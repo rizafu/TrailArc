@@ -1,0 +1,26 @@
+# Local environment & secrets (never commit STITCH_API_KEY or other credentials)
+.env
+.env.local
+.env.*.local
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.vite/
+.svelte-kit/
+*.tsbuildinfo
+
+# Logs & temporary files
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+*.local
+.stitch/tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

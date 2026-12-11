@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "path": ".agents/plugins/stitch-design/skills" },
+    { "path": ".agents/plugins/stitch-build/skills" },
+    { "path": ".agents/plugins/stitch-utilities/skills" }
+  ]
+}
