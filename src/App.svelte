@@ -139,9 +139,13 @@
 >
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 md:px-page-margin">
     <div class="flex items-center gap-gutter-sm">
-      <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">
-        terrain
-      </span>
+      <img
+        src="./brand/trailarc-logo.png"
+        alt="TrailArc logo"
+        width="32"
+        height="32"
+        class="h-8 w-8 shrink-0 rounded-full"
+      />
       <div class="flex items-baseline gap-gutter-sm">
         <span class="font-body text-title-md tracking-tight text-on-surface">TrailArc</span>
         <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">

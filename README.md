@@ -1,3 +1,5 @@
+![TrailArc — Open-Source Trail & Ultra Planner](./public/brand/trailarc-banner.jpg)
+
 # TrailArc (`trailarc.run`)
 
 **Plan your mountain course and your yearly trail journey.**
