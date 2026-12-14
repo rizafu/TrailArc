@@ -107,7 +107,7 @@
             name: wp.name,
             km: wp.km,
             shortLabel: `${wp.km.toFixed(1)}k`,
-            color: statusColor(status, isDark),
+            color: statusColor(status, false),
           },
           geometry: {
             type: 'Point' as const,
@@ -162,30 +162,21 @@
     };
   }
 
-  function createStyle(dark: boolean): maplibregl.StyleSpecification {
-    const basemapTiles = dark
-      ? [
-          'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-          'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-          'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-        ]
-      : [
-          'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
-          'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
-          'https://c.tile.opentopomap.org/{z}/{x}/{y}.png',
-        ];
-
+  function createStyle(): maplibregl.StyleSpecification {
     return {
       version: 8,
       sources: {
         basemap: {
           type: 'raster',
-          tiles: basemapTiles,
+          tiles: [
+            'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+            'https://c.tile.opentopomap.org/{z}/{x}/{y}.png',
+          ],
           tileSize: 256,
-          maxzoom: dark ? 19 : 17,
-          attribution: dark
-            ? '&copy; OpenStreetMap contributors &copy; CARTO'
-            : '&copy; OpenStreetMap contributors, &copy; OpenTopoMap (CC-BY-SA)',
+          maxzoom: 17,
+          attribution:
+            '&copy; OpenStreetMap contributors, &copy; OpenTopoMap (CC-BY-SA)',
         },
         'terrarium-terrain': {
           type: 'raster-dem',
@@ -208,7 +199,7 @@
           type: 'raster',
           source: 'basemap',
           paint: {
-            'raster-opacity': dark ? 0.92 : 0.95,
+            'raster-opacity': 0.96,
           },
         },
         {
@@ -216,9 +207,9 @@
           type: 'hillshade',
           source: 'terrarium-hillshade',
           paint: {
-            'hillshade-exaggeration': dark ? 0.45 : 0.28,
-            'hillshade-shadow-color': dark ? '#020612' : '#1E293B',
-            'hillshade-highlight-color': dark ? '#334155' : '#FFFFFF',
+            'hillshade-exaggeration': 0.25,
+            'hillshade-shadow-color': '#1E293B',
+            'hillshade-highlight-color': '#FFFFFF',
           },
         },
       ],
@@ -448,11 +439,8 @@
     });
   }
 
-  let currentStyleDark = false;
-
   onMount(() => {
     if (!containerEl) return;
-    currentStyleDark = isDark;
     const initialBounds = computeBounds(points);
     const center: [number, number] = initialBounds
       ? [
@@ -463,7 +451,7 @@
 
     const instance = new maplibregl.Map({
       container: containerEl,
-      style: createStyle(isDark),
+      style: createStyle(),
       center,
       zoom: 11,
       pitch: 0,
@@ -476,7 +464,7 @@
     instance.on('load', () => {
       map = instance;
       mapReady = true;
-      ensureRouteLayers(instance, isDark);
+      ensureRouteLayers(instance, false);
       setupInteractions(instance);
       applyTerrainMode(viewMode, false);
       fitRouteBounds(false);
@@ -489,19 +477,6 @@
     map?.remove();
     map = null;
     mapReady = false;
-  });
-
-  // React to Light / Dark theme switching
-  $effect(() => {
-    const dark = isDark;
-    if (!map || !mapReady || dark === currentStyleDark) return;
-    currentStyleDark = dark;
-    map.setStyle(createStyle(dark));
-    map.once('style.load', () => {
-      if (!map) return;
-      ensureRouteLayers(map, dark);
-      applyTerrainMode(viewMode, false);
-    });
   });
 
   // Update route geometry & fit bounds when a new GPX track loads

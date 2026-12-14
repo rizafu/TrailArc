@@ -199,6 +199,13 @@ describe('GPX Parser & Automatic <wpt> Extraction', () => {
     assert.ok(Math.abs(parsed.waypoints[1]!.km - 1.5) < 0.05);
   });
 
+  it('strips UTF-8 BOM cleanly on Garmin Desktop App GPX exports', () => {
+    const bomGpx = `\uFEFF<?xml version="1.0" encoding="utf-8"?><gpx version="1.1" creator="Garmin Desktop App" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>BOM Track</name><trkseg><trkpt lat="-7.94" lon="112.93"><ele>2100</ele></trkpt><trkpt lat="-7.95" lon="112.94"><ele>2250</ele></trkpt></trkseg></trk></gpx>`;
+    const parsed = parseGpxXml(bomGpx);
+    assert.equal(parsed.name, 'BOM Track');
+    assert.equal(parsed.trackPoints.length, 2);
+  });
+
   it('throws GpxParseError on invalid or empty GPX input', () => {
     assert.throws(() => parseGpxXml(''), GpxParseError);
     assert.throws(() => parseGpxXml('<notgpx></notgpx>'), GpxParseError);

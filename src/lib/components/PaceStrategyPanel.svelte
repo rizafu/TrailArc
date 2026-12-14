@@ -11,6 +11,7 @@
   interface Props {
     maxKm: number;
     targetTotalSec: number;
+    overallCotMin: number | null;
     fatigueDrift: number;
     flagOffTime: string;
     startTimeISO: string;
@@ -18,6 +19,7 @@
     draftOverrideSpan: { fromKm: number; toKm: number } | null;
     result: PaceStrategyResult | null;
     onUpdateTargetSec: (sec: number) => void;
+    onUpdateOverallCotMin: (cotMin: number | null) => void;
     onUpdateFatigueDrift: (drift: number) => void;
     onUpdateFlagOffTime: (hhmm: string) => void;
     onAddOverride: (override: SegmentOverride) => void;
@@ -28,6 +30,7 @@
   let {
     maxKm,
     targetTotalSec,
+    overallCotMin,
     fatigueDrift,
     flagOffTime,
     startTimeISO,
@@ -35,6 +38,7 @@
     draftOverrideSpan,
     result,
     onUpdateTargetSec,
+    onUpdateOverallCotMin,
     onUpdateFatigueDrift,
     onUpdateFlagOffTime,
     onAddOverride,
@@ -161,7 +165,7 @@
           <input
             type="number"
             min="0"
-            max="72"
+            max="96"
             value={targetHours}
             onchange={(e) =>
               updateHoursMinutes(Number((e.currentTarget as HTMLInputElement).value), targetMins)}
@@ -180,6 +184,68 @@
             class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
           />
           <span class="text-body-sm text-on-surface-variant">m</span>
+        </div>
+      </div>
+
+      <!-- Overall Race COT (Finish Cut-Off) -->
+      <div class="mt-2 rounded bg-surface-container-low dark:bg-surface-container px-3 py-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-label-md text-on-surface-variant">Overall COT</span>
+            {#if overallCotMin !== null}
+              <span class="ml-1.5 telemetry text-body-sm text-on-surface-variant">
+                ({formatClockTime(startTimeISO, overallCotMin * 60)})
+              </span>
+            {/if}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input
+              type="number"
+              min="0"
+              max="96"
+              placeholder="—"
+              value={overallCotMin !== null ? Math.floor(overallCotMin / 60) : ''}
+              onchange={(e) => {
+                const raw = (e.currentTarget as HTMLInputElement).value;
+                if (raw === '') {
+                  onUpdateOverallCotMin(null);
+                  return;
+                }
+                const h = Math.max(0, Math.min(96, Math.floor(Number(raw) || 0)));
+                const m = overallCotMin !== null ? Math.round(overallCotMin % 60) : 0;
+                onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
+              }}
+              aria-label="Overall COT hours"
+              class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            />
+            <span class="text-body-sm text-on-surface-variant">h</span>
+            <input
+              type="number"
+              min="0"
+              max="59"
+              placeholder="00"
+              value={overallCotMin !== null ? Math.round(overallCotMin % 60) : ''}
+              onchange={(e) => {
+                const m = Math.max(0, Math.min(59, Math.floor(Number((e.currentTarget as HTMLInputElement).value) || 0)));
+                const h = overallCotMin !== null ? Math.floor(overallCotMin / 60) : Math.ceil(targetTotalSec / 3600);
+                onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
+              }}
+              aria-label="Overall COT minutes"
+              class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            />
+            <span class="text-body-sm text-on-surface-variant">m</span>
+            {#if overallCotMin !== null}
+              <button
+                type="button"
+                onclick={() => onUpdateOverallCotMin(null)}
+                aria-label="Clear overall COT"
+                title="Clear overall COT"
+                class="rounded p-0.5 text-on-surface-variant hover:text-status-danger"
+              >
+                <span class="material-symbols-outlined text-[15px]">close</span>
+              </button>
+            {/if}
+          </div>
         </div>
       </div>
     </div>

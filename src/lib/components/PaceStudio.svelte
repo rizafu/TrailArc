@@ -51,6 +51,7 @@
   // Waypoint Add/Edit modal state
   let modalOpen = $state(false);
   let modalMode = $state<'add' | 'edit'>('add');
+  let modalAutoEnableCot = $state(false);
   let editingWaypoint = $state<PlanWaypoint | null>(null);
 
   // Pre-fill span when user clicks "Override" on an auto-detected segment
@@ -61,7 +62,15 @@
 
   const startTimeISO = $derived(`2026-05-02T${flagOffTime || '06:00'}:00+08:00`);
 
+  const finishWaypoint = $derived.by(() => {
+    if (!course) return null;
+    return waypoints.find((wp) => wp.km >= course!.distanceKm - 0.05) ?? null;
+  });
+
   const overallCotMinutes = $derived.by(() => {
+    if (finishWaypoint && finishWaypoint.cotMin !== null && finishWaypoint.cotMin > 0) {
+      return finishWaypoint.cotMin;
+    }
     const cots = waypoints
       .map((wp) => wp.cotMin)
       .filter((v): v is number => v !== null && Number.isFinite(v) && v > 0);
@@ -207,6 +216,7 @@
     if (!course) return;
     const clampedKm = Math.max(0.1, Math.min(course.distanceKm - 0.05, km));
     modalMode = 'add';
+    modalAutoEnableCot = false;
     editingWaypoint = {
       id: `wp-custom-${Date.now()}`,
       name: `AS ${waypoints.length + 1} (KM ${clampedKm.toFixed(1)})`,
@@ -218,16 +228,64 @@
     modalOpen = true;
   }
 
-  function openEditWaypoint(waypointId: string) {
+  function openEditWaypoint(waypointId: string, focusCot = false) {
     const found = waypoints.find((wp) => wp.id === waypointId);
     if (!found) return;
     modalMode = 'edit';
+    modalAutoEnableCot = focusCot;
     editingWaypoint = { ...found };
     modalOpen = true;
   }
 
+  function openEditFinishCot() {
+    if (!course) return;
+    if (finishWaypoint) {
+      openEditWaypoint(finishWaypoint.id, true);
+      return;
+    }
+    modalMode = 'add';
+    modalAutoEnableCot = true;
+    editingWaypoint = {
+      id: 'wp-finish-cot',
+      name: 'Finish',
+      km: Number(course.distanceKm.toFixed(2)),
+      type: 'checkpoint',
+      restSec: 0,
+      cotMin: null,
+    };
+    modalOpen = true;
+  }
+
+  function updateOverallCotMin(nextCotMin: number | null) {
+    if (!course) return;
+    const cleanCot =
+      nextCotMin !== null && Number.isFinite(nextCotMin) && nextCotMin > 0
+        ? Math.round(nextCotMin)
+        : null;
+
+    if (finishWaypoint) {
+      waypoints = waypoints.map((wp) =>
+        wp.id === finishWaypoint.id ? { ...wp, cotMin: cleanCot } : wp,
+      );
+      return;
+    }
+
+    if (cleanCot !== null) {
+      const nextFinish: PlanWaypoint = {
+        id: 'wp-finish-cot',
+        name: 'Finish',
+        km: Number(course.distanceKm.toFixed(2)),
+        type: 'checkpoint',
+        restSec: 0,
+        cotMin: cleanCot,
+      };
+      waypoints = [...waypoints, nextFinish].sort((a, b) => a.km - b.km);
+    }
+  }
+
   function saveWaypoint(saved: PlanWaypoint) {
-    if (modalMode === 'add') {
+    const exists = waypoints.some((wp) => wp.id === saved.id);
+    if (!exists) {
       waypoints = [...waypoints, saved].sort((a, b) => a.km - b.km);
     } else {
       waypoints = waypoints
@@ -235,12 +293,14 @@
         .sort((a, b) => a.km - b.km);
     }
     modalOpen = false;
+    modalAutoEnableCot = false;
     editingWaypoint = null;
   }
 
   function deleteWaypoint(id: string) {
     waypoints = waypoints.filter((wp) => wp.id !== id);
     modalOpen = false;
+    modalAutoEnableCot = false;
     editingWaypoint = null;
   }
 
@@ -526,6 +586,7 @@
         onAddCheckpoint={() =>
           openAddWaypointAtKm(course ? Number((course.distanceKm / 2).toFixed(1)) : 10)}
         onEditCheckpoint={openEditWaypoint}
+        onEditFinishCot={openEditFinishCot}
         onHoverKm={(km) => (hoveredKm = km)}
       />
 
@@ -541,6 +602,7 @@
       <PaceStrategyPanel
         maxKm={course?.distanceKm ?? 36}
         {targetTotalSec}
+        overallCotMin={finishWaypoint?.cotMin ?? overallCotMinutes}
         {fatigueDrift}
         {flagOffTime}
         {startTimeISO}
@@ -548,6 +610,7 @@
         {draftOverrideSpan}
         {result}
         onUpdateTargetSec={(sec) => (targetTotalSec = sec)}
+        onUpdateOverallCotMin={updateOverallCotMin}
         onUpdateFatigueDrift={(drift) => (fatigueDrift = drift)}
         onUpdateFlagOffTime={(hhmm) => (flagOffTime = hhmm)}
         onAddOverride={addSegmentOverride}
@@ -562,12 +625,14 @@
   open={modalOpen}
   mode={modalMode}
   initialWaypoint={editingWaypoint}
+  autoEnableCot={modalAutoEnableCot}
   maxKm={course?.distanceKm ?? 36}
   {startTimeISO}
   onSave={saveWaypoint}
   onDelete={deleteWaypoint}
   onClose={() => {
     modalOpen = false;
+    modalAutoEnableCot = false;
     editingWaypoint = null;
   }}
 />

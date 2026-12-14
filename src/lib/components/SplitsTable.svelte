@@ -16,7 +16,8 @@
     isParsing: boolean;
     onUpdateRest: (waypointId: string, restMinutes: number) => void;
     onAddCheckpoint: () => void;
-    onEditCheckpoint: (waypointId: string) => void;
+    onEditCheckpoint: (waypointId: string, focusCot?: boolean) => void;
+    onEditFinishCot: () => void;
     onHoverKm: (km: number | null) => void;
   }
 
@@ -27,6 +28,7 @@
     onUpdateRest,
     onAddCheckpoint,
     onEditCheckpoint,
+    onEditFinishCot,
     onHoverKm,
   }: Props = $props();
 
@@ -79,9 +81,9 @@
 >
   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-4 py-3">
     <div>
-      <h2 class="text-title-md text-on-surface">Aid-Station Splits &amp; COT Margins</h2>
+      <h2 class="text-title-md text-on-surface">Aid-Station Splits &amp; COP / COT Margins</h2>
       <p class="text-body-sm text-on-surface-variant">
-        Click map or elevation profile to insert checkpoints · Edit rest minutes inline · COT margin = COT − ETD
+        Click any <strong>+ Set COP</strong> or margin badge to set Elapsed or Clock cut-off · COT margin = COT − ETD
       </p>
     </div>
 
@@ -108,13 +110,14 @@
           <th class="px-3 py-2.5 text-right">ETA</th>
           <th class="px-3 py-2.5 text-right">Rest (m)</th>
           <th class="px-3 py-2.5 text-right">ETD</th>
-          <th class="px-3 py-2.5 text-right">COT Margin</th>
+          <th class="px-3 py-2.5 text-right">COP / COT</th>
           <th class="px-3 py-2.5 text-right"><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-outline-variant/60 text-body-md">
         {#if result && result.feasible}
           {#each result.legs as leg (leg.index)}
+            {@const isFinishRow = leg.index === result.legs.length - 1}
             <tr
               onmouseenter={() => onHoverKm(leg.toKm)}
               onmouseleave={() => onHoverKm(null)}
@@ -125,7 +128,7 @@
                   <span
                     class="inline-flex rounded-sm bg-secondary-container px-1.5 py-0.5 text-label-sm text-secondary-on-container"
                   >
-                    {typeTag(leg.waypointType)}
+                    {isFinishRow ? 'FIN' : typeTag(leg.waypointType)}
                   </span>
                   <span class="font-medium text-on-surface">{leg.toName}</span>
                 </div>
@@ -154,7 +157,7 @@
                 </div>
               </td>
               <td class="px-3 py-2.5 text-right">
-                {#if leg.waypointId && leg.index < result.legs.length - 1}
+                {#if leg.waypointId && !isFinishRow}
                   <input
                     type="number"
                     min="0"
@@ -177,28 +180,46 @@
                 {formatClockTime(startTimeISO, leg.departureSec)}
               </td>
               <td class="px-3 py-2.5 text-right">
-                {#if leg.cotStatus !== 'none'}
-                  <span
-                    class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 telemetry text-metric-sm {cotBadgeClasses(leg.cotStatus)}"
+                {#if leg.cotStatus !== 'none' && leg.cotSec !== null}
+                  <button
+                    type="button"
+                    onclick={() =>
+                      leg.waypointId ? onEditCheckpoint(leg.waypointId, true) : onEditFinishCot()}
+                    title="Click to edit COP / COT time"
+                    class="inline-flex flex-col items-end gap-0.5 hover:opacity-85 transition-opacity duration-state-change"
                   >
-                    <span class="h-1.5 w-1.5 rounded-full {cotDotClasses(leg.cotStatus)}"></span>
-                    {formatCotMargin(leg.cotMarginSec)}
-                  </span>
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 telemetry text-metric-sm {cotBadgeClasses(leg.cotStatus)}"
+                    >
+                      <span class="h-1.5 w-1.5 rounded-full {cotDotClasses(leg.cotStatus)}"></span>
+                      {formatCotMargin(leg.cotMarginSec)}
+                    </span>
+                    <span class="telemetry text-[11px] text-on-surface-variant">
+                      {formatClockTime(startTimeISO, leg.cotSec)} · {formatDuration(leg.cotSec, { compact: true })}
+                    </span>
+                  </button>
                 {:else}
-                  <span class="telemetry text-metric-sm text-on-surface-variant">—</span>
+                  <button
+                    type="button"
+                    onclick={() =>
+                      leg.waypointId ? onEditCheckpoint(leg.waypointId, true) : onEditFinishCot()}
+                    class="inline-flex items-center gap-1 rounded border border-dashed border-outline-variant px-2 py-1 text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors duration-state-change"
+                  >
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">timer</span>
+                    <span>{isFinishRow ? '+ Set COT' : '+ Set COP'}</span>
+                  </button>
                 {/if}
               </td>
               <td class="px-3 py-2.5 text-right">
-                {#if leg.waypointId}
-                  <button
-                    type="button"
-                    onclick={() => onEditCheckpoint(leg.waypointId!)}
-                    aria-label={`Edit ${leg.toName}`}
-                    class="rounded p-1 text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change"
-                  >
-                    <span class="material-symbols-outlined text-[18px]">edit</span>
-                  </button>
-                {/if}
+                <button
+                  type="button"
+                  onclick={() =>
+                    leg.waypointId ? onEditCheckpoint(leg.waypointId, false) : onEditFinishCot()}
+                  aria-label={isFinishRow ? 'Edit Finish COT' : `Edit ${leg.toName}`}
+                  class="rounded p-1 text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                </button>
               </td>
             </tr>
           {/each}

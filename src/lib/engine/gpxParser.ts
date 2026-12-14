@@ -151,22 +151,23 @@ export function snapWaypointToTrack(
   }
 
   const cosLat = Math.cos((lat * Math.PI) / 180);
-  const candidates: Array<{ km: number; snapDistMeters: number }> = [];
-  let minSnapDist = Infinity;
+  const px = lon * cosLat;
+  const py = lat;
+  const hasHint = kmHint !== null && Number.isFinite(kmHint);
 
+  let bestApproxDistSq = Infinity;
+  let bestLat = trackPoints[0]!.lat;
+  let bestLon = trackPoints[0]!.lon;
+  let bestKm = 0;
+
+  // Fast pass: find closest projected point using squared local-tangent distance (zero trig)
   for (let i = 0; i < trackPoints.length - 1; i++) {
     const a = trackPoints[i]!;
     const b = trackPoints[i + 1]!;
-    const dA = cumDistancesMeters[i]!;
-    const dB = cumDistancesMeters[i + 1]!;
-
-    // Local tangent projection to find t in [0, 1]
     const ax = a.lon * cosLat;
     const ay = a.lat;
     const bx = b.lon * cosLat;
     const by = b.lat;
-    const px = lon * cosLat;
-    const py = lat;
 
     const dx = bx - ax;
     const dy = by - ay;
@@ -176,44 +177,72 @@ export function snapWaypointToTrack(
         ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq))
         : 0;
 
-    const projLat = a.lat + (b.lat - a.lat) * t;
-    const projLon = a.lon + (b.lon - a.lon) * t;
-    const snapDist = haversineMeters(lat, lon, projLat, projLon);
-    const km = (dA + (dB - dA) * t) / 1000;
+    const projX = ax + dx * t;
+    const projY = ay + dy * t;
+    const distSq = (px - projX) * (px - projX) + (py - projY) * (py - projY);
 
-    if (snapDist < minSnapDist) {
-      minSnapDist = snapDist;
+    if (distSq < bestApproxDistSq) {
+      bestApproxDistSq = distSq;
+      bestLat = a.lat + (b.lat - a.lat) * t;
+      bestLon = a.lon + (b.lon - a.lon) * t;
+      bestKm = (cumDistancesMeters[i]! + (cumDistancesMeters[i + 1]! - cumDistancesMeters[i]!) * t) / 1000;
     }
-    candidates.push({ km, snapDistMeters: snapDist });
   }
 
-  // If a KM hint is present (useful on out-and-back tracks), prefer candidates within
-  // max(50m, minSnapDist + 50m) whose km is closest to the hint.
-  if (kmHint !== null && Number.isFinite(kmHint)) {
-    const tolerance = Math.max(50, minSnapDist + 50);
-    let bestNear = candidates[0]!;
+  const minSnapDist = haversineMeters(lat, lon, bestLat, bestLon);
+
+  // If a KM hint is present (out-and-back disambiguation), check only segments near minSnapDist + 50m
+  if (hasHint) {
+    const toleranceMeters = Math.max(50, minSnapDist + 50);
+    const tolDeg = (toleranceMeters + 25) / 111_000;
+    const tolDegSq = tolDeg * tolDeg;
+    let bestNearKm = bestKm;
+    let bestNearSnap = minSnapDist;
     let bestKmDiff = Infinity;
-    for (const c of candidates) {
-      if (c.snapDistMeters <= tolerance) {
-        const diff = Math.abs(c.km - kmHint);
+
+    for (let i = 0; i < trackPoints.length - 1; i++) {
+      const a = trackPoints[i]!;
+      const b = trackPoints[i + 1]!;
+      const ax = a.lon * cosLat;
+      const ay = a.lat;
+      const bx = b.lon * cosLat;
+      const by = b.lat;
+
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      const t =
+        lenSq > 1e-18
+          ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq))
+          : 0;
+
+      const projX = ax + dx * t;
+      const projY = ay + dy * t;
+      const distSq = (px - projX) * (px - projX) + (py - projY) * (py - projY);
+      if (distSq > tolDegSq) continue;
+
+      const projLat = a.lat + (b.lat - a.lat) * t;
+      const projLon = a.lon + (b.lon - a.lon) * t;
+      const snapDist = haversineMeters(lat, lon, projLat, projLon);
+      if (snapDist <= toleranceMeters) {
+        const km =
+          (cumDistancesMeters[i]! + (cumDistancesMeters[i + 1]! - cumDistancesMeters[i]!) * t) /
+          1000;
+        const diff = Math.abs(km - (kmHint as number));
         if (diff < bestKmDiff) {
           bestKmDiff = diff;
-          bestNear = c;
+          bestNearKm = km;
+          bestNearSnap = snapDist;
         }
       }
     }
+
     if (bestKmDiff < Infinity) {
-      return bestNear;
+      return { km: bestNearKm, snapDistMeters: bestNearSnap };
     }
   }
 
-  let best = candidates[0]!;
-  for (const c of candidates) {
-    if (c.snapDistMeters < best.snapDistMeters) {
-      best = c;
-    }
-  }
-  return best;
+  return { km: bestKm, snapDistMeters: minSnapDist };
 }
 
 function asString(value: unknown): string | undefined {
@@ -249,7 +278,7 @@ function parseCoordinateTuple(
  * Automatically extracts trackpoints and embedded <wpt> water/aid stations snapped to course km.
  */
 export function parseGpxXml(xmlString: string): ParsedGpx {
-  const trimmed = xmlString.trim();
+  const trimmed = xmlString.replace(/^\uFEFF/, '').trim();
   if (!trimmed || !trimmed.includes('<gpx')) {
     throw new GpxParseError('Input is not a valid GPX XML document.');
   }
