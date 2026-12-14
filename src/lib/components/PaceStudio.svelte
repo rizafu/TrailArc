@@ -2,6 +2,8 @@
   import { onDestroy, onMount } from 'svelte';
   import type {
     CotStatus,
+    NutritionTargets,
+    PacePlan,
     PaceStrategyResult,
     PlanWaypoint,
     PreprocessedCourse,
@@ -9,6 +11,7 @@
   } from '../types/domain.ts';
   import {
     computeTrailMetrics,
+    DEFAULT_NUTRITION_TARGETS,
     defaultRestSecondsForType,
     formatCotMargin,
     formatDuration,
@@ -25,14 +28,18 @@
   import SplitsTable from './SplitsTable.svelte';
   import CourseSegmentsGrid from './CourseSegmentsGrid.svelte';
   import WaypointModal from './WaypointModal.svelte';
+  import RouteWeatherCard from './RouteWeatherCard.svelte';
+  import NutritionGearCard from './NutritionGearCard.svelte';
+  import ExportStudioModal from './exports/ExportStudioModal.svelte';
 
   interface Props {
     isDark: boolean;
     preloadedRace?: RacePreloadPayload | null;
     onClearPreload?: () => void;
+    onSyncActivePlan?: (plan: PacePlan | null) => void;
   }
 
-  let { isDark, preloadedRace = null, onClearPreload }: Props = $props();
+  let { isDark, preloadedRace = null, onClearPreload, onSyncActivePlan }: Props = $props();
 
   let activeDemoId = $state<DemoRouteMeta['id'] | 'custom'>('mountain-36k');
   let activeRaceContext = $state<RacePreloadPayload | null>(null);
@@ -41,6 +48,7 @@
   let parseError = $state<string | null>(null);
   let solveMs = $state<number | null>(null);
   let isDraggingFile = $state(false);
+  let exportModalOpen = $state(false);
 
   let course = $state<PreprocessedCourse | null>(null);
   let waypoints = $state<PlanWaypoint[]>([]);
@@ -48,6 +56,7 @@
   let targetTotalSec = $state(9 * 3600);
   let fatigueDrift = $state(0.08);
   let flagOffTime = $state('06:00');
+  let nutritionTargets = $state<NutritionTargets>({ ...DEFAULT_NUTRITION_TARGETS });
   let result = $state<PaceStrategyResult | null>(null);
 
   // Bidirectional Chart <-> Map hover cursor state
@@ -476,6 +485,23 @@
     applyPreloadedRace(payload);
   });
 
+  $effect(() => {
+    if (!onSyncActivePlan || !course) return;
+    onSyncActivePlan({
+      raceId: activeRaceContext?.race.id ?? null,
+      categoryId: activeRaceContext?.category.id ?? null,
+      planName: activeRaceContext
+        ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
+        : course.name,
+      startTimeISO,
+      targetTotalSec,
+      fatigueDrift,
+      nutritionTargets: $state.snapshot(nutritionTargets),
+      waypoints: $state.snapshot(waypoints),
+      segmentOverrides: $state.snapshot(segmentOverrides),
+    });
+  });
+
   onMount(() => {
     workerClient = new GpxEngineWorkerClient();
     workerReady = true;
@@ -616,12 +642,22 @@
       </div>
 
       <label
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded bg-primary px-3.5 py-2 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3.5 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
       >
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
         <span>Upload .GPX</span>
         <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
       </label>
+
+      <button
+        type="button"
+        disabled={!result || !result.feasible}
+        onclick={() => (exportModalOpen = true)}
+        class="inline-flex items-center gap-1.5 rounded bg-primary px-3.5 py-2 text-label-lg text-primary-on hover:bg-primary-hover disabled:opacity-45 transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
+        <span>Export &amp; Crew</span>
+      </button>
     </div>
   </div>
 
@@ -731,7 +767,7 @@
 
   <!-- Asymmetric 62% / 38% Desktop Layout (DESIGN.md Section 5) -->
   <div class="grid grid-cols-1 gap-gutter-lg lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]">
-    <!-- Left 62%: 2D/3D Map + Synced Elevation/Pace Chart + Splits + Auto-Segments -->
+    <!-- Left 62%: 2D/3D Map + Synced Elevation/Pace Chart + Weather + Nutrition/Gear + Splits + Segments -->
     <div class="min-w-0 space-y-gutter-lg">
       <RouteMap
         points={course?.points ?? []}
@@ -754,6 +790,20 @@
         onHoverKm={(km) => (hoveredKm = km)}
         onAddWaypointAtKm={openAddWaypointAtKm}
         onEditWaypoint={openEditWaypoint}
+      />
+
+      <RouteWeatherCard
+        points={course?.points ?? []}
+        legs={result?.legs ?? []}
+        {startTimeISO}
+      />
+
+      <NutritionGearCard
+        legs={result?.legs ?? []}
+        {waypoints}
+        {nutritionTargets}
+        onUpdateTargets={(next) => (nutritionTargets = next)}
+        onEditWaypoint={(id) => openEditWaypoint(id, false)}
       />
 
       <SplitsTable
@@ -813,4 +863,20 @@
     modalAutoEnableCot = false;
     editingWaypoint = null;
   }}
+/>
+
+<ExportStudioModal
+  open={exportModalOpen}
+  planName={activeRaceContext
+    ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
+    : (course?.name ?? 'TrailArc Pace Plan')}
+  subtitle={activeRaceContext
+    ? `${activeRaceContext.race.startDate} · ${activeRaceContext.race.location}`
+    : `${startTimeISO.slice(0, 10)} · Flag-Off ${flagOffTime}`}
+  {startTimeISO}
+  {course}
+  {waypoints}
+  {result}
+  {nutritionTargets}
+  onClose={() => (exportModalOpen = false)}
 />

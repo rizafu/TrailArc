@@ -1,9 +1,11 @@
 <script lang="ts">
-  import type { Race, RaceCategory, RunnerProfile } from '../../types/domain.ts';
+  import type { Race, RaceCategory, RunnerProfile, SeasonRace } from '../../types/domain.ts';
   import {
     assessReadiness,
+    buildRaceIcs,
     computeCountdownDays,
     computeTrailMetrics,
+    downloadTextFile,
     formatClockTime,
     formatCountdown,
     formatCurrency,
@@ -24,6 +26,8 @@
     race: Race | null;
     initialCategoryId: string | null;
     profile: RunnerProfile;
+    seasonRaces?: SeasonRace[];
+    onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onPlanRace: (race: Race, category: RaceCategory) => void;
     onClose: () => void;
   }
@@ -33,6 +37,8 @@
     race,
     initialCategoryId,
     profile,
+    seasonRaces = [],
+    onToggleSeasonRace,
     onPlanRace,
     onClose,
   }: Props = $props();
@@ -285,15 +291,42 @@
               Official GPX Source
             </a>
           {/if}
+          <button
+            type="button"
+            onclick={() =>
+              downloadTextFile(
+                `${race.id}-${activeCategory.label.toLowerCase().replace(/\s+/g, '-')}.ics`,
+                buildRaceIcs(race, activeCategory),
+                'text/calendar;charset=utf-8',
+              )}
+            class="inline-flex items-center gap-1 rounded border border-outline-variant px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+          >
+            <span class="material-symbols-outlined text-[16px]">event</span>
+            Export .ICS
+          </button>
         </div>
       </div>
 
       <!-- Sticky Footer CTA -->
-      <div class="flex items-center justify-between gap-3 border-t border-outline-variant px-6 py-4">
-        <div class="text-body-sm text-on-surface-variant">
-          {activeCategory.gpxUrl
-            ? 'Includes demo GPX + official COP schedule'
-            : 'Pre-loads official COPs & goal into GPX Pace Studio'}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant px-6 py-4">
+        <div class="flex items-center gap-2">
+          {#if onToggleSeasonRace}
+            {@const inSeason = seasonRaces.some(
+              (sr) => sr.raceId === race.id && sr.categoryId === activeCategory.id,
+            )}
+            <button
+              type="button"
+              onclick={() => onToggleSeasonRace(race.id, activeCategory.id)}
+              class="inline-flex items-center gap-1.5 rounded border px-3.5 py-2 text-label-md transition-colors duration-state-change {inSeason
+                ? 'border-primary bg-secondary-container text-secondary-on-container'
+                : 'border-outline-variant text-on-surface hover:border-primary hover:text-primary'}"
+            >
+              <span class="material-symbols-outlined text-[17px]">
+                {inSeason ? 'bookmark_added' : 'bookmark_add'}
+              </span>
+              <span>{inSeason ? 'In Season Arc' : 'Add to Season'}</span>
+            </button>
+          {/if}
         </div>
         <button
           type="button"

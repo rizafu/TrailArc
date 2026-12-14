@@ -6,6 +6,7 @@
     RaceRegion,
     RaceStatus,
     RunnerProfile,
+    SeasonRace,
     UtmbIndexBucket,
   } from '../../types/domain.ts';
   import {
@@ -28,11 +29,19 @@
 
   interface Props {
     profile: RunnerProfile;
+    seasonRaces?: SeasonRace[];
     onUpdateProfile: (profile: RunnerProfile) => void;
+    onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
 
-  let { profile, onUpdateProfile, onPlanRace }: Props = $props();
+  let {
+    profile,
+    seasonRaces = [],
+    onUpdateProfile,
+    onToggleSeasonRace,
+    onPlanRace,
+  }: Props = $props();
 
   let races = $state<Race[]>([]);
   let isLoading = $state(true);
@@ -390,6 +399,8 @@
   race={drawerRace}
   initialCategoryId={drawerCategoryId}
   {profile}
+  {seasonRaces}
+  {onToggleSeasonRace}
   onPlanRace={triggerPlanRace}
   onClose={() => (drawerOpen = false)}
 />

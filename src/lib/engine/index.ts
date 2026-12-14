@@ -5,3 +5,8 @@ export * from './gpxParser.ts';
 export * from './paceSolver.ts';
 export * from './geoHelpers.ts';
 export * from './calendar.ts';
+export * from './logistics.ts';
+export * from './weather.ts';
+export * from './exports.ts';
+export * from './shareBackup.ts';
+export * from './season.ts';

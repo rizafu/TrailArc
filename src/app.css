@@ -138,3 +138,36 @@ input[type='range'].ta-slider::-moz-range-thumb {
   cursor: pointer;
   transition: transform 100ms ease-out;
 }
+
+/* Race-Day Print / PDF Roadbook formatting */
+@media print {
+  header,
+  main,
+  .ta-no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .ta-print-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .ta-print-modal-root > div {
+    max-height: none !important;
+    max-width: none !important;
+    border: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .ta-print-sheet {
+    page-break-inside: avoid;
+  }
+}

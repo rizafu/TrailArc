@@ -1,0 +1,212 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import type { PlanWaypoint, Race, TrailArcBackup } from '../src/lib/types/domain.ts';
+import {
+  buildEnrichedGpx,
+  buildRaceIcs,
+  buildRoadbookCsv,
+  computeNutritionPlan,
+  computeSeasonSummary,
+  decodeCrewShareHash,
+  describeWmoWeatherCode,
+  encodeCrewShareHash,
+  isWithinForecastWindow,
+  parseAndPreprocessGpx,
+  parseGpxXml,
+  parseTrailArcBackup,
+  serializeTrailArcBackup,
+  solvePaceStrategy,
+  type CrewSharePayload,
+} from '../src/lib/engine/index.ts';
+import { buildDemoMountain36kGpx } from '../src/lib/demo/demoRoute.ts';
+
+const catalog = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/races.json'), 'utf8'),
+) as Race[];
+
+describe('Module 4 Logistics: Nutrition & Weather Helpers', () => {
+  it('computes per-leg gels, carbs, fluids, and soft flasks accurately', () => {
+    const course = parseAndPreprocessGpx(buildDemoMountain36kGpx());
+    const waypoints: PlanWaypoint[] = course.waypoints.map((wp) => ({
+      id: wp.id,
+      name: wp.name,
+      km: wp.km,
+      type: wp.type,
+      restSec: wp.km >= course.distanceKm - 0.1 ? 0 : wp.defaultRestSec,
+      cotMin: wp.cotMin,
+    }));
+    const solved = solvePaceStrategy({
+      points: course.points,
+      targetTotalSec: 9 * 3600,
+      waypoints,
+    });
+
+    const nut = computeNutritionPlan(solved.legs, { carbsPerHr: 60, fluidsMlPerHr: 500 });
+    assert.equal(nut.legs.length, solved.legs.length);
+    assert.ok(nut.totalCarbsGrams > 480 && nut.totalCarbsGrams < 560);
+    assert.ok(nut.totalGels >= 20);
+    assert.ok(nut.totalFluidsMl >= 4000);
+    assert.ok(nut.maxFlasksPerLeg >= 2);
+  });
+
+  it('checks 7-day Open-Meteo forecast window and decodes WMO weather codes', () => {
+    const refNow = new Date(Date.UTC(2026, 4, 1)); // 2026-05-01
+    assert.equal(isWithinForecastWindow('2026-05-05', refNow), true);
+    assert.equal(isWithinForecastWindow('2026-05-20', refNow), false);
+    assert.equal(isWithinForecastWindow('2026-04-28', refNow), false);
+
+    assert.equal(describeWmoWeatherCode(0).condition, 'Clear');
+    assert.equal(describeWmoWeatherCode(63).condition, 'Rain');
+    assert.equal(describeWmoWeatherCode(95).condition, 'Thunderstorm');
+    assert.equal(describeWmoWeatherCode(null).condition, 'Unknown');
+  });
+});
+
+describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share & Backup JSON', () => {
+  it('exports valid RFC-4180 CSV roadbook and round-trip watch-ready enriched GPX 1.1', () => {
+    const course = parseAndPreprocessGpx(buildDemoMountain36kGpx());
+    const waypoints: PlanWaypoint[] = [
+      { id: 'w1', name: 'WS 1 Pos 2', km: 11.5, type: 'water', restSec: 180, cotMin: 270, note: 'Refill 2x500ml, salt' },
+      { id: 'w2', name: 'AS 2 Crater Rim', km: 18.0, type: 'drop_bag', restSec: 300, cotMin: 480, note: 'Pick up headlamp' },
+      { id: 'w3', name: 'Finish', km: course.distanceKm, type: 'checkpoint', restSec: 0, cotMin: 900 },
+    ];
+    const solved = solvePaceStrategy({
+      points: course.points,
+      targetTotalSec: 9 * 3600,
+      waypoints,
+    });
+
+    const csv = buildRoadbookCsv({
+      planName: 'Rinjani 36K Sub-9h',
+      startTimeISO: '2027-05-15T06:00:00+08:00',
+      result: solved,
+      waypoints,
+      nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550 },
+    });
+
+    const lines = csv.trim().split('\r\n');
+    assert.equal(lines.length, 4); // header + 3 legs
+    assert.ok(lines[0]!.includes('ETA Clock') && lines[0]!.includes('COT Margin'));
+    assert.ok(lines[1]!.includes('"Refill 2x500ml, salt"')); // properly CSV-quoted comma
+
+    // Round-trip GPX export -> parseGpxXml
+    const gpxXml = buildEnrichedGpx({
+      planName: 'Rinjani 36K Sub-9h',
+      course,
+      waypoints,
+      result: solved,
+      startTimeISO: '2027-05-15T06:00:00+08:00',
+    });
+    const reparsed = parseGpxXml(gpxXml);
+    assert.equal(reparsed.name, 'Rinjani 36K Sub-9h');
+    assert.equal(reparsed.waypoints.length, 3);
+    assert.equal(reparsed.trackPoints.length, course.points.length);
+  });
+
+  it('generates valid .ics iCalendar content for a race category', () => {
+    const rinjani = catalog.find((r) => r.id === 'rinjani100-2027')!;
+    const cat36 = rinjani.categories.find((c) => c.id === 'rinjani100-2027-36k')!;
+    const ics = buildRaceIcs(rinjani, cat36);
+    assert.ok(ics.includes('BEGIN:VCALENDAR'));
+    assert.ok(ics.includes('SUMMARY:Rinjani100 — 36K'));
+    assert.ok(ics.includes('DTSTART:20270515T060000'));
+    assert.ok(ics.includes('END:VCALENDAR'));
+  });
+
+  it('round-trips lz-string Crew Share URL hash cleanly and rejects corrupted hashes', () => {
+    const payload: CrewSharePayload = {
+      v: 1,
+      planName: 'BTS100 100K Sub-26h',
+      startTimeISO: '2026-11-06T06:00:00+07:00',
+      distanceKm: 100.2,
+      elevationGainM: 3970,
+      targetTotalSec: 26 * 3600,
+      totalRestSec: 2400,
+      baseFlatPaceSecPerKm: 540,
+      bibNumber: '1042',
+      nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550 },
+      legs: [
+        {
+          name: 'WS 2 Ranupane 1',
+          km: 17.1,
+          etaSec: 13200,
+          restSec: 240,
+          etdSec: 13440,
+          cotSec: 19800,
+          marginSec: 6360,
+          status: 'safe',
+          note: 'Dry socks & electrolytes',
+        },
+      ],
+    };
+
+    const hash = encodeCrewShareHash(payload);
+    assert.ok(hash.startsWith('#crew='));
+    assert.ok(hash.length < 600); // compact for WhatsApp links
+
+    const decoded = decodeCrewShareHash(hash);
+    assert.deepEqual(decoded, payload);
+    assert.equal(decodeCrewShareHash('#other=123'), null);
+    assert.equal(decodeCrewShareHash('#crew=corrupted!!!'), null);
+  });
+
+  it('serializes and validates portable v2 .trailarc.json backups', () => {
+    const backup: TrailArcBackup = {
+      version: 2,
+      runnerProfile: { itraIndex: 420, comfortEffortPerHr: 5.2 },
+      activePlan: null,
+      seasonRaces: [
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-36k', priority: 'A' },
+        { raceId: 'slu-2027', categoryId: 'slu-2027-50k', priority: 'B' },
+      ],
+    };
+    const json = serializeTrailArcBackup(backup);
+    const parsed = parseTrailArcBackup(json);
+    assert.deepEqual(parsed, backup);
+
+    assert.throws(() => parseTrailArcBackup('{"version": 99}'), /Unsupported TrailArc backup version/);
+    assert.throws(() => parseTrailArcBackup('not json'), /Invalid JSON/);
+  });
+});
+
+describe('Module 6: 12-Month Season Arc Summary & Recovery Spacing', () => {
+  it('sorts bookmarked races chronologically, flags tight ultra recovery gaps, and totals Effort-KM & budgets', () => {
+    const summary = computeSeasonSummary(
+      [
+        // Intentionally unsorted input; Mantra116 (Jul 3) and SLU 80K (Jul 17) are only 14 days apart!
+        { raceId: 'slu-2027', categoryId: 'slu-2027-80k', priority: 'A' },
+        { raceId: 'mantra116-2027', categoryId: 'mantra116-2027-68k', priority: 'B' },
+        { raceId: 'mt-fuji-100-2027', categoryId: 'mt-fuji-100-2027-70k', priority: 'A' },
+      ],
+      catalog,
+    );
+
+    assert.equal(summary.raceCount, 3);
+    assert.equal(summary.priorityCounts.A, 2);
+    assert.equal(summary.priorityCounts.B, 1);
+
+    // Chronological order: Apr 23 (Mt Fuji) -> Jul 3 (Mantra116) -> Jul 17 (SLU)
+    assert.equal(summary.entries[0]!.race.id, 'mt-fuji-100-2027');
+    assert.equal(summary.entries[1]!.race.id, 'mantra116-2027');
+    assert.equal(summary.entries[2]!.race.id, 'slu-2027');
+
+    // Apr 23 -> Jul 3 = 71 days -> ok
+    assert.equal(summary.entries[1]!.recoveryDaysFromPrev, 71);
+    assert.equal(summary.entries[1]!.recoveryStatus, 'ok');
+
+    // Jul 3 (68K + 4300m = 111 Effort-KM) -> Jul 17 = 14 days (< 28 days) -> tight!
+    assert.equal(summary.entries[2]!.recoveryDaysFromPrev, 14);
+    assert.equal(summary.entries[2]!.recoveryStatus, 'tight');
+    assert.equal(summary.tightRecoveryCount, 1);
+
+    // Multi-currency budget: JPY 28,000 + IDR 3,600,000
+    const jpy = summary.budgetsByCurrency.find((b) => b.currency === 'JPY');
+    const idr = summary.budgetsByCurrency.find((b) => b.currency === 'IDR');
+    assert.equal(jpy?.amount, 28000);
+    assert.equal(idr?.amount, 1_950_000 + 1_650_000);
+    assert.ok(summary.totalEffortKm > 300);
+  });
+});
