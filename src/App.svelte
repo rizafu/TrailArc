@@ -1,11 +1,21 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { RunnerProfile } from './lib/types/domain.ts';
+  import type { RacePreloadPayload } from './lib/engine/index.ts';
+  import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
   import PaceStudio from './lib/components/PaceStudio.svelte';
 
   type NavTab = 'calendar' | 'studio' | 'season';
 
-  let activeTab = $state<NavTab>('studio');
+  const PROFILE_STORAGE_KEY = 'trailarc-runner-profile';
+
+  let activeTab = $state<NavTab>('calendar');
   let isDark = $state(false);
+  let runnerProfile = $state<RunnerProfile>({
+    itraIndex: null,
+    comfortEffortPerHr: null,
+  });
+  let preloadedRace = $state<RacePreloadPayload | null>(null);
 
   function toggleTheme() {
     isDark = !isDark;
@@ -17,8 +27,36 @@
     }
   }
 
+  function updateRunnerProfile(next: RunnerProfile) {
+    runnerProfile = next;
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function handlePlanRace(payload: RacePreloadPayload) {
+    preloadedRace = payload;
+    activeTab = 'studio';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   onMount(() => {
     isDark = document.documentElement.classList.contains('dark');
+    try {
+      const savedProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (savedProfile) {
+        const parsed = JSON.parse(savedProfile) as Partial<RunnerProfile>;
+        runnerProfile = {
+          itraIndex: typeof parsed.itraIndex === 'number' ? parsed.itraIndex : null,
+          comfortEffortPerHr:
+            typeof parsed.comfortEffortPerHr === 'number' ? parsed.comfortEffortPerHr : null,
+        };
+      }
+    } catch {
+      // ignore invalid saved profile
+    }
   });
 </script>
 
@@ -78,34 +116,50 @@
 </header>
 
 <main class="mx-auto max-w-[1440px] px-4 py-6 md:px-page-margin">
-  {#if activeTab === 'studio'}
-    <PaceStudio {isDark} />
+  {#if activeTab === 'calendar'}
+    <RaceCalendar
+      profile={runnerProfile}
+      onUpdateProfile={updateRunnerProfile}
+      onPlanRace={handlePlanRace}
+    />
+  {:else if activeTab === 'studio'}
+    <PaceStudio
+      {isDark}
+      {preloadedRace}
+      onClearPreload={() => (preloadedRace = null)}
+    />
   {:else}
     <section
       class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-6"
     >
       <div class="flex items-center gap-2 text-primary">
         <span class="material-symbols-outlined text-[20px]">construction</span>
-        <span class="text-label-sm uppercase tracking-wider">Upcoming Milestone</span>
+        <span class="text-label-sm uppercase tracking-wider">Milestone 4</span>
       </div>
       <h1 class="mt-2 text-headline-lg text-on-surface">
-        {activeTab === 'calendar'
-          ? 'Trail Race Calendar & Decision Matrix'
-          : '12-Month Season Arc'}
+        12-Month Season Arc &amp; Race-Day Exports
       </h1>
       <p class="mt-2 max-w-2xl text-body-md text-on-surface-variant">
-        {activeTab === 'calendar'
-          ? 'Scheduled for Milestone 3: Indonesia & Asia UTMB directory with Card Feed ↔ Analytics Table toggle, multi-axis filters, "Am I Ready?" readiness score, and one-click Plan This Race.'
-          : 'Scheduled for Milestone 4: 12-month A/B/C race timeline, portable .trailarc.json save/import, lz-string crew share links, and race-day Lock-Screen & Print exports.'}
+        Scheduled for Milestone 4: 12-month A/B/C race timeline, recovery spacing, portable .trailarc.json save/import, lz-string crew share links, Lock-Screen PNG card, and Print/CSV/GPX exports.
       </p>
-      <button
-        type="button"
-        onclick={() => (activeTab = 'studio')}
-        class="mt-4 inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
-      >
-        <span class="material-symbols-outlined text-[18px]">route</span>
-        Open GPX Pace Studio
-      </button>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onclick={() => (activeTab = 'calendar')}
+          class="inline-flex items-center gap-2 rounded bg-primary px-4 py-2 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+        >
+          <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+          Browse Race Calendar
+        </button>
+        <button
+          type="button"
+          onclick={() => (activeTab = 'studio')}
+          class="inline-flex items-center gap-2 rounded border border-outline-variant px-4 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+        >
+          <span class="material-symbols-outlined text-[18px]">route</span>
+          Open GPX Pace Studio
+        </button>
+      </div>
     </section>
   {/if}
 </main>

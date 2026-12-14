@@ -1,0 +1,152 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import type { Race } from '../src/lib/types/domain.ts';
+import {
+  computeCountdownDays,
+  computeMonthBuckets,
+  DEFAULT_CALENDAR_FILTERS,
+  enrichRaceCategories,
+  filterRaceCategories,
+  formatCountdown,
+  formatCurrency,
+  groupRowsByMonthAndRace,
+  MISSING_VALUE,
+  seedTargetSecondsForCategory,
+  sortRaceRows,
+} from '../src/lib/engine/index.ts';
+
+const racesJsonPath = resolve(process.cwd(), 'public/data/races.json');
+const catalog = JSON.parse(readFileSync(racesJsonPath, 'utf8')) as Race[];
+
+describe('Static Trail Catalog Validation (public/data/races.json)', () => {
+  it('has valid schema, unique IDs, valid coordinates, and satisfies GPX hygiene rules', () => {
+    assert.ok(Array.isArray(catalog) && catalog.length >= 12);
+
+    const raceIds = new Set<string>();
+    const categoryIds = new Set<string>();
+    const validStatuses = new Set(['open', 'closed', 'done', 'rescheduled', 'canceled', 'unclear']);
+    const validRegions = new Set(['indonesia', 'asia_utmb']);
+    const validCurrencies = new Set(['IDR', 'THB', 'MYR', 'JPY', 'HKD', 'USD']);
+
+    for (const race of catalog) {
+      assert.ok(race.id && !raceIds.has(race.id), `Duplicate or empty race id: ${race.id}`);
+      raceIds.add(race.id);
+      assert.ok(validRegions.has(race.region), `Invalid region: ${race.region}`);
+      assert.ok(validStatuses.has(race.status), `Invalid status: ${race.status}`);
+      assert.ok(validCurrencies.has(race.currency), `Invalid currency: ${race.currency}`);
+      assert.match(race.startDate, /^\d{4}-\d{2}-\d{2}$/);
+      assert.match(race.endDate, /^\d{4}-\d{2}-\d{2}$/);
+      assert.equal(race.coords.length, 2);
+      assert.ok(race.coords[0] >= -90 && race.coords[0] <= 90);
+      assert.ok(race.coords[1] >= -180 && race.coords[1] <= 180);
+      assert.ok(race.categories.length > 0);
+
+      for (const cat of race.categories) {
+        assert.ok(cat.id && !categoryIds.has(cat.id), `Duplicate category id: ${cat.id}`);
+        categoryIds.add(cat.id);
+
+        if (cat.gpxUrl) {
+          // Any hosted GPX file referenced in races.json must actually exist in public/gpx/
+          const localPath = resolve(process.cwd(), 'public', cat.gpxUrl.replace(/^\.?\//, ''));
+          assert.ok(
+            existsSync(localPath),
+            `Referenced gpxUrl ${cat.gpxUrl} does not exist at ${localPath}`,
+          );
+          assert.ok(cat.gpxSourceUrl, `Hosted gpxUrl ${cat.gpxUrl} must include gpxSourceUrl attribution`);
+        }
+      }
+    }
+  });
+});
+
+describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () => {
+  const refDate = new Date(Date.UTC(2026, 11, 14)); // 2026-12-14
+
+  it('computes accurate H-X countdowns and status overrides', () => {
+    assert.equal(computeCountdownDays('2026-12-27', refDate), 13);
+    assert.equal(formatCountdown(13, 'open'), 'H-13');
+    assert.equal(formatCountdown(0, 'open'), 'H-0');
+    assert.equal(formatCountdown(-5, 'done'), 'DONE');
+    assert.equal(formatCountdown(50, 'canceled'), 'CANC');
+  });
+
+  it('formats multi-currency fees safely and renders em-dash on null', () => {
+    assert.equal(formatCurrency(1_250_000, 'IDR', true), 'IDR 1.25M');
+    assert.equal(formatCurrency(48_000, 'JPY'), 'JPY 48,000');
+    assert.equal(formatCurrency(220, 'USD'), 'USD 220');
+    assert.equal(formatCurrency(null, 'IDR'), MISSING_VALUE);
+    assert.equal(formatCurrency(Number.NaN, 'THB'), MISSING_VALUE);
+  });
+
+  it('filters multi-axis criteria including region, UTMB bucket, readiness, and month scrubber', () => {
+    const profile = { itraIndex: 420, comfortEffortPerHr: 5.2 };
+    const rows = enrichRaceCategories(catalog, profile, refDate);
+
+    // Region filter: Asia UTMB
+    const asia = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      region: 'asia_utmb',
+    });
+    assert.ok(asia.length > 0);
+    assert.ok(asia.every((r) => r.race.region === 'asia_utmb'));
+
+    // Search + UTMB bucket filter
+    const rinjani50 = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      query: 'rinjani',
+      utmbBucket: '50K',
+    });
+    assert.equal(rinjani50.length, 1);
+    assert.equal(rinjani50[0]!.category.label, '36K');
+
+    // Readiness filter
+    const readyOnly = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      readiness: 'ready',
+    });
+    assert.ok(readyOnly.length > 0);
+    assert.ok(readyOnly.every((r) => r.readiness === 'ready'));
+
+    // Relative time filter: next 30 days from 2026-12-14 -> includes Sentul (Dec 27)
+    const next30 = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'next_30d',
+    });
+    assert.ok(next30.some((r) => r.race.id === 'sentul-hill-trail-2026'));
+    assert.ok(next30.every((r) => r.countdownDays >= 0 && r.countdownDays <= 30));
+  });
+
+  it('sorts analytics rows cleanly with missing/null metrics always pinned to bottom', () => {
+    const rows = enrichRaceCategories(catalog, null, refDate);
+    const byEffortPerHrDesc = sortRaceRows(rows, 'effortPerHr', 'desc');
+    const lastRow = byEffortPerHrDesc[byEffortPerHrDesc.length - 1]!;
+    // Kerinci has overallCotMinutes: null => effortPerHr: null => must sort last
+    assert.equal(lastRow.metrics.effortPerHr, null);
+
+    const byEffortPerHrAsc = sortRaceRows(rows, 'effortPerHr', 'asc');
+    assert.equal(byEffortPerHrAsc[byEffortPerHrAsc.length - 1]!.metrics.effortPerHr, null);
+    assert.ok(byEffortPerHrAsc[0]!.metrics.effortPerHr !== null);
+  });
+
+  it('computes month buckets, groups rows chronologically, and seeds Plan This Race goal time', () => {
+    const buckets = computeMonthBuckets(catalog);
+    assert.ok(buckets.length >= 6);
+    const totalCount = buckets.reduce((acc, b) => acc + b.raceCount, 0);
+    assert.equal(totalCount, catalog.length);
+
+    const rows = enrichRaceCategories(catalog, { itraIndex: 420, comfortEffortPerHr: 5.5 }, refDate);
+    const grouped = groupRowsByMonthAndRace(rows);
+    assert.equal(grouped.length, buckets.length);
+
+    // Seeded goal for Rinjani 36K (62.5 Effort-KM) at 5.5 e-km/hr ≈ 11.36h -> < 15h COT
+    const rinjani36 = rows.find((r) => r.category.id === 'rinjani100-2027-36k')!;
+    const seededSec = seedTargetSecondsForCategory(rinjani36.category, {
+      itraIndex: 420,
+      comfortEffortPerHr: 5.5,
+    });
+    assert.ok(seededSec >= 8 * 3600 && seededSec <= 14 * 3600);
+  });
+});

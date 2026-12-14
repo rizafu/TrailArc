@@ -15,6 +15,7 @@
     formatElevation,
     formatMetric,
     formatPace,
+    type RacePreloadPayload,
   } from '../engine/index.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { DEMO_ROUTES, type DemoRouteMeta } from '../demo/demoRoute.ts';
@@ -27,11 +28,15 @@
 
   interface Props {
     isDark: boolean;
+    preloadedRace?: RacePreloadPayload | null;
+    onClearPreload?: () => void;
   }
 
-  let { isDark }: Props = $props();
+  let { isDark, preloadedRace = null, onClearPreload }: Props = $props();
 
   let activeDemoId = $state<DemoRouteMeta['id'] | 'custom'>('mountain-36k');
+  let activeRaceContext = $state<RacePreloadPayload | null>(null);
+  let lastAppliedPreloadKey = '';
   let isParsing = $state(false);
   let parseError = $state<string | null>(null);
   let solveMs = $state<number | null>(null);
@@ -60,7 +65,9 @@
   let workerClient: GpxEngineWorkerClient | null = null;
   let solveToken = 0;
 
-  const startTimeISO = $derived(`2026-05-02T${flagOffTime || '06:00'}:00+08:00`);
+  const startTimeISO = $derived(
+    `${activeRaceContext?.race.startDate ?? '2026-05-02'}T${flagOffTime || '06:00'}:00+08:00`,
+  );
 
   const finishWaypoint = $derived.by(() => {
     if (!course) return null;
@@ -127,9 +134,50 @@
     }
   }
 
+  function buildOfficialWaypointsForDistance(
+    payload: RacePreloadPayload,
+    courseDistanceKm: number,
+  ): PlanWaypoint[] {
+    const official = payload.category.officialWaypoints ?? [];
+    const mapped: PlanWaypoint[] = official
+      .filter((wp) => wp.km > 0 && wp.km <= courseDistanceKm + 1.5)
+      .map((wp, idx) => {
+        const clampedKm = Math.min(courseDistanceKm, wp.km);
+        const isFin = clampedKm >= courseDistanceKm - 0.1;
+        return {
+          id: `official-wp-${idx + 1}`,
+          name: wp.name,
+          km: Number(clampedKm.toFixed(2)),
+          type: wp.type,
+          restSec: isFin ? 0 : wp.defaultRestSec,
+          cotMin: wp.cotMin,
+        };
+      });
+
+    // Ensure Finish overall COT is present even if officialWaypoints omitted Finish
+    const hasFinish = mapped.some((wp) => wp.km >= courseDistanceKm - 0.1);
+    if (!hasFinish && payload.category.overallCotMinutes) {
+      mapped.push({
+        id: 'wp-finish-cot',
+        name: 'Finish',
+        km: Number(courseDistanceKm.toFixed(2)),
+        type: 'checkpoint',
+        restSec: 0,
+        cotMin: payload.category.overallCotMinutes,
+      });
+    }
+
+    return mapped.sort((a, b) => a.km - b.km);
+  }
+
   async function loadGpxXml(
     xml: string,
-    presets?: { flagOff?: string; targetSec?: number; sourceId?: DemoRouteMeta['id'] | 'custom' },
+    presets?: {
+      flagOff?: string;
+      targetSec?: number;
+      sourceId?: DemoRouteMeta['id'] | 'custom';
+      raceContext?: RacePreloadPayload | null;
+    },
   ) {
     if (!workerClient) return;
     isParsing = true;
@@ -141,7 +189,9 @@
       segmentOverrides = [];
       activeDemoId = presets?.sourceId ?? 'custom';
 
-      waypoints = parsed.waypoints.map((wp) => ({
+      const ctx = presets?.raceContext !== undefined ? presets.raceContext : activeRaceContext;
+
+      const parsedWaypoints: PlanWaypoint[] = parsed.waypoints.map((wp) => ({
         id: wp.id,
         name: wp.name,
         km: wp.km,
@@ -151,12 +201,24 @@
         note: wp.desc,
       }));
 
+      // If a race context is active and the uploaded GPX lacks embedded COTs, overlay official COP/COTs
+      const gpxHasCots = parsedWaypoints.some((wp) => wp.cotMin !== null);
+      if (ctx && !gpxHasCots && (ctx.category.officialWaypoints?.length || ctx.category.overallCotMinutes)) {
+        waypoints = buildOfficialWaypointsForDistance(ctx, parsed.distanceKm);
+      } else {
+        waypoints = parsedWaypoints;
+      }
+
       if (presets?.flagOff) {
         flagOffTime = presets.flagOff;
+      } else if (ctx?.category.flagOffTime) {
+        flagOffTime = ctx.category.flagOffTime;
       }
 
       if (presets?.targetSec) {
         targetTotalSec = presets.targetSec;
+      } else if (ctx) {
+        targetTotalSec = ctx.seededTargetSec;
       } else {
         const eKm = parsed.distanceKm + parsed.elevationGainM / 100;
         const estimatedSec = Math.round(((eKm / 5.5) * 3600) / 300) * 300;
@@ -169,11 +231,59 @@
     }
   }
 
+  async function applyPreloadedRace(payload: RacePreloadPayload) {
+    activeRaceContext = payload;
+    if (payload.category.flagOffTime) {
+      flagOffTime = payload.category.flagOffTime;
+    }
+    targetTotalSec = payload.seededTargetSec;
+
+    if (payload.category.gpxUrl) {
+      isParsing = true;
+      parseError = null;
+      try {
+        const res = await fetch(payload.category.gpxUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const xml = await res.text();
+        await loadGpxXml(xml, {
+          flagOff: payload.category.flagOffTime ?? '06:00',
+          targetSec: payload.seededTargetSec,
+          sourceId: 'custom',
+          raceContext: payload,
+        });
+        return;
+      } catch (err) {
+        parseError = `Could not fetch hosted GPX (${err instanceof Error ? err.message : String(err)}). You can upload the official GPX below.`;
+      } finally {
+        isParsing = false;
+      }
+    }
+
+    // No hosted GPX: load the closest matching synthetic demo shape for exploration while preserving official race banner & COPs
+    const dist = payload.category.distanceKm ?? 36;
+    const fallbackDemo =
+      dist <= 28
+        ? DEMO_ROUTES[0]!
+        : dist >= 46
+          ? DEMO_ROUTES[2]!
+          : DEMO_ROUTES[1]!;
+
+    await loadGpxXml(fallbackDemo.buildGpx(), {
+      flagOff: payload.category.flagOffTime ?? fallbackDemo.defaultFlagOff,
+      targetSec: payload.seededTargetSec,
+      sourceId: fallbackDemo.id,
+      raceContext: payload,
+    });
+  }
+
   async function loadDemoRoute(demo: DemoRouteMeta) {
+    activeRaceContext = null;
+    onClearPreload?.();
     await loadGpxXml(demo.buildGpx(), {
       flagOff: demo.defaultFlagOff,
       targetSec: demo.defaultTargetSec,
       sourceId: demo.id,
+      raceContext: null,
     });
   }
 
@@ -355,10 +465,24 @@
       });
   });
 
+  let workerReady = $state(false);
+
+  $effect(() => {
+    const payload = preloadedRace;
+    if (!workerReady || !payload) return;
+    const key = `${payload.race.id}:${payload.category.id}:${payload.seededTargetSec}`;
+    if (key === lastAppliedPreloadKey) return;
+    lastAppliedPreloadKey = key;
+    applyPreloadedRace(payload);
+  });
+
   onMount(() => {
     workerClient = new GpxEngineWorkerClient();
-    const initial = DEMO_ROUTES.find((r) => r.id === 'mountain-36k') ?? DEMO_ROUTES[0]!;
-    loadDemoRoute(initial);
+    workerReady = true;
+    if (!preloadedRace) {
+      const initial = DEMO_ROUTES.find((r) => r.id === 'mountain-36k') ?? DEMO_ROUTES[0]!;
+      loadDemoRoute(initial);
+    }
   });
 
   onDestroy(() => {
@@ -387,6 +511,60 @@
         <div class="text-body-md text-on-surface-variant">
           Resamples to 100 m, smooths elevation, and extracts embedded &lt;wpt&gt; aid stations locally
         </div>
+      </div>
+    </div>
+  {/if}
+
+  <!-- Active Race Context Banner (when launched from Calendar "Plan This Race") -->
+  {#if activeRaceContext}
+    <div
+      class="mb-4 flex flex-col gap-3 rounded-md border border-primary/50 bg-secondary-container/40 px-4 py-3 md:flex-row md:items-center md:justify-between"
+    >
+      <div class="flex items-start gap-2.5">
+        <span class="material-symbols-outlined mt-0.5 text-[20px] text-primary" aria-hidden="true">
+          flag
+        </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-title-md text-on-surface">
+              {activeRaceContext.race.name} — {activeRaceContext.category.label}
+            </span>
+            <span class="telemetry text-body-sm text-on-surface-variant">
+              {activeRaceContext.race.startDate} · {activeRaceContext.race.location}
+            </span>
+          </div>
+          <p class="text-body-sm text-on-surface-variant">
+            {#if activeRaceContext.category.gpxUrl}
+              Pre-loaded with official COP schedule, flag-off ({activeRaceContext.category.flagOffTime ?? '06:00'}), and seeded finish target.
+            {:else}
+              Official flag-off ({activeRaceContext.category.flagOffTime ?? '06:00'}) &amp; COP/COT schedule are active. Upload the official .GPX below to overlay them onto the real course (currently previewing on a similar synthetic profile).
+            {/if}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        {#if activeRaceContext.category.gpxSourceUrl && !activeRaceContext.category.gpxUrl}
+          <a
+            href={activeRaceContext.category.gpxSourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-2.5 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+          >
+            <span class="material-symbols-outlined text-[16px]">download</span>
+            Official GPX
+          </a>
+        {/if}
+        <button
+          type="button"
+          onclick={() => {
+            activeRaceContext = null;
+            onClearPreload?.();
+          }}
+          class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-2.5 py-1.5 text-label-md text-on-surface-variant hover:text-on-surface"
+        >
+          Clear Race Context
+        </button>
       </div>
     </div>
   {/if}
