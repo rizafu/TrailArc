@@ -4,7 +4,9 @@
 
 TrailArc is an open-source, 100% static web application built for trail and ultramarathon runners across **Indonesia** and **regional Asian UTMB World Series** events. It combines a **2D/3D MapLibre GPX Course Visualizer**, a **COROS-style Pace Strategy & Cut-Off Engine**, and a curated **Trail Race Decision Matrix**—running completely in the browser with zero backend servers or login walls.
 
-- **Live App:** [https://trailarc.run](https://trailarc.run)
+> **Status:** Active development (pre-release) — features and race catalog are still being refined. You can run TrailArc locally today via `npm run dev`.
+
+- **Live App:** `trailarc.run` *(coming soon)*
 - **Repository:** [https://github.com/rizafu/TrailArc](https://github.com/rizafu/TrailArc)
 - **License:** [MIT](./LICENSE)
 
