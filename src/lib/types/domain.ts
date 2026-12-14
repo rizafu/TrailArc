@@ -1,0 +1,300 @@
+/**
+ * Core TrailArc domain schemas (PLAN.md Section 5 & Modules 1–6).
+ */
+
+export type RaceRegion = 'indonesia' | 'asia_utmb';
+
+export type RaceStatus =
+  | 'open'
+  | 'closed'
+  | 'done'
+  | 'rescheduled'
+  | 'canceled'
+  | 'unclear';
+
+export type Currency = 'IDR' | 'THB' | 'MYR' | 'JPY' | 'HKD' | 'USD';
+
+export type UtmbIndexBucket = '20K' | '50K' | '100K' | '100M';
+
+export type WaypointType = 'water' | 'aid' | 'drop_bag' | 'crew' | 'checkpoint';
+
+export type RacePriority = 'A' | 'B' | 'C';
+
+export type CotStatus = 'safe' | 'tight' | 'missed' | 'none';
+
+export type ReadinessLevel = 'ready' | 'stretch' | 'risk' | 'unknown';
+
+export interface OfficialWaypoint {
+  name: string;
+  km: number;
+  type: WaypointType;
+  cotMin: number | null;
+  defaultRestSec: number;
+}
+
+export interface PrevYearStats {
+  year: number;
+  finishers: number | null;
+  dnf: number | null;
+}
+
+export interface RaceCategory {
+  id: string;
+  label: string;
+  distanceKm: number | null;
+  elevationGainM: number | null;
+  flagOffTime?: string | null;
+  overallCotMinutes: number | null;
+  mtLevel?: number | null;
+  itraPoints?: number | null;
+  utmbIndex?: UtmbIndexBucket | null;
+  fee?: number | null;
+  minItraScore?: number | null;
+  prevYearStats?: PrevYearStats | null;
+  gpxUrl?: string | null;
+  gpxSourceUrl?: string | null;
+  officialWaypoints?: OfficialWaypoint[];
+}
+
+export interface Race {
+  id: string;
+  name: string;
+  region: RaceRegion;
+  status: RaceStatus;
+  startDate: string;
+  endDate: string;
+  location: string;
+  province: string;
+  coords: [number, number];
+  currency: Currency;
+  registrationUrl?: string | null;
+  categories: RaceCategory[];
+}
+
+export interface RunnerProfile {
+  itraIndex: number | null;
+  comfortEffortPerHr: number | null;
+}
+
+export interface NutritionTargets {
+  carbsPerHr: number;
+  fluidsMlPerHr: number;
+}
+
+export interface PlanWaypoint {
+  id: string;
+  name: string;
+  km: number;
+  type: WaypointType;
+  restSec: number;
+  cotMin: number | null;
+  note?: string;
+}
+
+export interface SegmentOverride {
+  fromKm: number;
+  toKm: number;
+  /** Terrain difficulty multiplier: 1.00 Road/Gravel, 1.15 Singletrack, 1.30–1.40 Technical */
+  terrainMult: number;
+  /** Optional locked pace in sec/km (overrides GAP solver for this span) */
+  lockedPaceSecPerKm: number | null;
+}
+
+export interface PacePlan {
+  raceId: string | null;
+  categoryId: string | null;
+  planName: string;
+  startTimeISO: string | null;
+  targetTotalSec: number;
+  fatigueDrift: number;
+  nutritionTargets: NutritionTargets;
+  waypoints: PlanWaypoint[];
+  segmentOverrides: SegmentOverride[];
+}
+
+export interface SeasonRace {
+  raceId: string;
+  categoryId: string;
+  priority: RacePriority;
+}
+
+export interface TrailArcBackup {
+  version: 2;
+  runnerProfile: RunnerProfile;
+  activePlan: PacePlan | null;
+  seasonRaces: SeasonRace[];
+}
+
+/* ── GPX & Track Preprocessing Types ─────────────────────────────────── */
+
+export interface RawTrackPoint {
+  lat: number;
+  lon: number;
+  ele: number | null;
+  time?: string;
+}
+
+export interface ExtractedGpxWaypoint {
+  id: string;
+  name: string;
+  desc?: string;
+  sym?: string;
+  lat: number;
+  lon: number;
+  ele: number | null;
+  /** Snapped cumulative distance along the track in km */
+  km: number;
+  /** Horizontal distance from the waypoint coordinate to the nearest track point in meters */
+  snapDistMeters: number;
+  type: WaypointType;
+  defaultRestSec: number;
+  cotMin: number | null;
+}
+
+export interface ParsedGpx {
+  name: string;
+  description: string | null;
+  trackPoints: RawTrackPoint[];
+  waypoints: ExtractedGpxWaypoint[];
+  rawDistanceKm: number;
+  hasElevation: boolean;
+}
+
+export interface ResampledPoint {
+  index: number;
+  lat: number;
+  lon: number;
+  /** Raw interpolated elevation before smoothing (meters) */
+  rawEle: number | null;
+  /** 200m centered moving-average smoothed elevation (meters) */
+  ele: number | null;
+  /** Distance from previous resampled point (meters) */
+  distMeters: number;
+  /** Cumulative horizontal distance from start (meters) */
+  cumDistMeters: number;
+  /** Fractional grade g_i = (e_i - e_{i-1}) / distMeters, clamped to [-0.45, 0.45] */
+  grade: number;
+}
+
+export type SegmentKind = 'climb' | 'descent' | 'flat';
+
+export interface CourseSegment {
+  index: number;
+  kind: SegmentKind;
+  fromKm: number;
+  toKm: number;
+  distMeters: number;
+  gainM: number;
+  lossM: number;
+  avgGrade: number;
+}
+
+export interface PreprocessedCourse {
+  name: string;
+  description: string | null;
+  points: ResampledPoint[];
+  waypoints: ExtractedGpxWaypoint[];
+  segments: CourseSegment[];
+  distanceKm: number;
+  elevationGainM: number;
+  elevationLossM: number;
+  minElevationM: number | null;
+  maxElevationM: number | null;
+  hasElevation: boolean;
+}
+
+/* ── Pace Strategy Solver Types ──────────────────────────────────────── */
+
+export interface PaceStrategyInput {
+  points: ResampledPoint[];
+  targetTotalSec: number;
+  /** Positive split drift (e.g. 0.08 = +8% slower at end vs start), 0 = even, negative = negative split */
+  fatigueDrift?: number;
+  waypoints?: PlanWaypoint[];
+  segmentOverrides?: SegmentOverride[];
+  startTimeISO?: string | null;
+}
+
+export interface SolvedInterval {
+  fromMeters: number;
+  toMeters: number;
+  distMeters: number;
+  grade: number;
+  gradeMult: number;
+  terrainMult: number;
+  fatigueMult: number;
+  isLocked: boolean;
+  timeSec: number;
+  paceSecPerKm: number | null;
+  cumElapsedSec: number;
+}
+
+export interface SolvedWaypoint {
+  id: string;
+  name: string;
+  km: number;
+  type: WaypointType;
+  restSec: number;
+  arrivalSec: number;
+  departureSec: number;
+  cotSec: number | null;
+  cotMarginSec: number | null;
+  cotStatus: CotStatus;
+  note?: string;
+}
+
+export interface SolvedLeg {
+  index: number;
+  fromName: string;
+  toName: string;
+  waypointId: string | null;
+  waypointType: WaypointType | 'finish';
+  fromKm: number;
+  toKm: number;
+  distKm: number;
+  gainM: number;
+  lossM: number;
+  avgGrade: number;
+  movingSec: number;
+  restSec: number;
+  avgPaceSecPerKm: number | null;
+  arrivalSec: number;
+  departureSec: number;
+  cotSec: number | null;
+  cotMarginSec: number | null;
+  cotStatus: CotStatus;
+  hasLockedOverride: boolean;
+  avgTerrainMult: number;
+}
+
+export interface PaceStrategyResult {
+  feasible: boolean;
+  warnings: string[];
+  totalDistKm: number;
+  totalGainM: number;
+  totalLossM: number;
+  targetTotalSec: number;
+  projectedTotalSec: number | null;
+  totalMovingSec: number | null;
+  totalRestSec: number;
+  lockedMovingSec: number;
+  baseFlatPaceSecPerKm: number | null;
+  avgMovingPaceSecPerKm: number | null;
+  avgOverallPaceSecPerKm: number | null;
+  worstCotMarginSec: number | null;
+  worstCotStatus: CotStatus;
+  legs: SolvedLeg[];
+  waypoints: SolvedWaypoint[];
+  intervals: SolvedInterval[];
+}
+
+/* ── Derived Trail Difficulty & Value Metrics ────────────────────────── */
+
+export interface TrailDifficultyMetrics {
+  effortKm: number | null;
+  effortPerHr: number | null;
+  verticalDensity: number | null;
+  dnfRatePercent: number | null;
+  feePerEffortKm: number | null;
+  feePerCotHr: number | null;
+}

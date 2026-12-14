@@ -1,0 +1,32 @@
+{
+  "name": "trailarc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "TrailArc (trailarc.run) — 100% static client-side trail & ultramarathon race planner",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test tests/**/*.test.ts"
+  },
+  "dependencies": {
+    "@tmcw/togeojson": "^6.0.0",
+    "@xmldom/xmldom": "^0.9.8",
+    "lz-string": "^1.5.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@tsconfig/svelte": "^5.0.4",
+    "@types/node": "^26.6.12",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "svelte": "^5.28.0",
+    "svelte-check": "^4.1.6",
+    "tailwindcss": "^3.4.17",
+    "tslib": "^2.8.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
