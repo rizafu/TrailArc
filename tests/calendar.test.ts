@@ -102,14 +102,14 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     assert.ok(asia.length > 0);
     assert.ok(asia.every((r) => r.race.region === 'asia_utmb'));
 
-    // Search + UTMB bucket filter
+    // Search + UTMB bucket filter (matches both 2026 & 2027 Rinjani 36K editions)
     const rinjani50 = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,
       query: 'rinjani',
       utmbBucket: '50K',
     });
-    assert.equal(rinjani50.length, 1);
-    assert.equal(rinjani50[0]!.category.label, '36K');
+    assert.equal(rinjani50.length, 2);
+    assert.ok(rinjani50.every((r) => r.category.label === '36K'));
 
     // Readiness filter
     const readyOnly = filterRaceCategories(rows, {

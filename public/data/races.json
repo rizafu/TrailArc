@@ -1,5 +1,1061 @@
 [
   {
+    "id": "lintas-sentul-2026",
+    "name": "Lintas Sentul Trail Run 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-01-10",
+    "endDate": "2026-01-10",
+    "location": "Megamendung, Kab. Bogor",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.6476,
+      106.8979
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": null,
+    "itraUrl": "https://itra.run/Races/RaceDetails/109376",
+    "utmbUrl": null,
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "2nd Edition completed Jan 10, 2026. Distances, D+, COTs, Mt. Level 7, ITRA/UTMB points, and fees verified via ITRA (109376/109378) and Komparasi Race 2026.",
+    "categories": [
+      {
+        "id": "lintas-sentul-2026-33k",
+        "label": "33K",
+        "distanceKm": 33,
+        "elevationGainM": 2099,
+        "flagOffTime": null,
+        "overallCotMinutes": 900,
+        "mtLevel": 7,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": 850000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/109378",
+        "itraUrl": "https://itra.run/Races/RaceDetails/109378",
+        "officialWaypoints": []
+      },
+      {
+        "id": "lintas-sentul-2026-21k",
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": 1455,
+        "flagOffTime": null,
+        "overallCotMinutes": 480,
+        "mtLevel": 7,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": 650000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/109376",
+        "itraUrl": "https://itra.run/Races/RaceDetails/109376",
+        "officialWaypoints": []
+      },
+      {
+        "id": "lintas-sentul-2026-10k",
+        "label": "10K",
+        "distanceKm": 10,
+        "elevationGainM": 658,
+        "flagOffTime": null,
+        "overallCotMinutes": 360,
+        "mtLevel": 7,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": 400000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/109376",
+        "officialWaypoints": []
+      },
+      {
+        "id": "lintas-sentul-2026-5k",
+        "label": "5K",
+        "distanceKm": 5,
+        "elevationGainM": 258,
+        "flagOffTime": null,
+        "overallCotMinutes": 180,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": 300000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "bali-mountain-marathon-2026",
+    "name": "Bali Mountain Marathon 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-01-11",
+    "endDate": "2026-01-11",
+    "location": "Bedugul, Tabanan",
+    "province": "Bali",
+    "coords": [
+      -8.2752,
+      115.1668
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": "https://www.instagram.com/balimountainmarathon",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Jan 11, 2026. Distances (9K/29K/44K), D+, COTs, Mt. Level 5, ITRA/UTMB points, and fees cross-checked via Komparasi Race 2026; direct ITRA/organizer course URL to be added.",
+    "categories": [
+      {
+        "id": "bmm-2026-44k",
+        "label": "44K",
+        "distanceKm": 44,
+        "elevationGainM": 2077,
+        "flagOffTime": null,
+        "overallCotMinutes": 480,
+        "mtLevel": 5,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": 1200000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "bmm-2026-29k",
+        "label": "29K",
+        "distanceKm": 29,
+        "elevationGainM": 1201,
+        "flagOffTime": null,
+        "overallCotMinutes": 480,
+        "mtLevel": 5,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": 950000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "bmm-2026-9k",
+        "label": "9K",
+        "distanceKm": 9,
+        "elevationGainM": 300,
+        "flagOffTime": null,
+        "overallCotMinutes": 180,
+        "mtLevel": 5,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": 550000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "tahura-trail-2026",
+    "name": "Tahura Trail Running Race 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-01-24",
+    "endDate": "2026-01-25",
+    "location": "Taman Hutan Raya Ir. H. Djuanda, Bandung",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.8586,
+      107.6326
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://trailruntahura.com/",
+    "instagramUrl": "https://www.instagram.com/tahuratrailrunning",
+    "itraUrl": "https://itra.run/Races/RaceDetails/113478",
+    "utmbUrl": null,
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "11th Edition completed Jan 24-25, 2026 (Family 6K / 10K / 21K / 42K) verified via ITRA (113478); exact 2026 D+ and finisher counts to be added from ITRA results.",
+    "categories": [
+      {
+        "id": "tahura-trail-2026-42k",
+        "label": "42K",
+        "distanceKm": 42,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 6,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113478",
+        "itraUrl": "https://itra.run/Races/RaceDetails/113478",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tahura-trail-2026-21k",
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 6,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113478",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tahura-trail-2026-10k",
+        "label": "10K",
+        "distanceKm": 10,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 6,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113478",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "forest-adventure-trail-2026",
+    "name": "Forest Adventure Trail 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-02-01",
+    "endDate": "2026-02-01",
+    "location": "Lawu via Tambak, Karanganyar",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.6242,
+      111.1684
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Feb 1, 2026. 27K specs (+2,401m, COT 12h, Mt. Level 11, ITRA 2, UTMB 50K, IDR 800k, min ITRA 180, 2025 127 fin / 19 DNF) cross-checked via Komparasi Race 2026.",
+    "categories": [
+      {
+        "id": "forest-adventure-2026-27k",
+        "label": "27K",
+        "distanceKm": 27,
+        "elevationGainM": 2401,
+        "flagOffTime": null,
+        "overallCotMinutes": 720,
+        "mtLevel": 11,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": 800000,
+        "minItraScore": 180,
+        "prevYearStats": {
+          "year": 2025,
+          "finishers": 127,
+          "dnf": 19
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "ctc-night-trail-2026",
+    "name": "Coast to Coast Night Trail Ultra (CTC) 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-02-14",
+    "endDate": "2026-02-15",
+    "location": "Depok Beach, Bantul",
+    "province": "DI Yogyakarta",
+    "coords": [
+      -8.0145,
+      110.2921
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://ctcultra.com/",
+    "instagramUrl": "https://www.instagram.com/coasttocoastultra",
+    "itraUrl": "https://itra.run/Races/RaceDetails/COAST.TO.COAST.NIGHT.TRAIL.ULTRA..80K/2026/110255",
+    "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Feb 14-15, 2026. Course pages verified on ITRA (110254/110255) & UTMB Index (43794); useful prior-year reference while 2027 date is TBD.",
+    "categories": [
+      {
+        "id": "ctc-2026-80k",
+        "label": "CTC 80K",
+        "distanceKm": 80,
+        "elevationGainM": 2508,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/COAST.TO.COAST.NIGHT.TRAIL.ULTRA..80K/2026/110255",
+        "itraUrl": "https://itra.run/Races/RaceDetails/COAST.TO.COAST.NIGHT.TRAIL.ULTRA..80K/2026/110255",
+        "officialWaypoints": []
+      },
+      {
+        "id": "ctc-2026-50k",
+        "label": "CTC 50K",
+        "distanceKm": 50,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/50K/2026/110254",
+        "itraUrl": "https://itra.run/Races/RaceCourse/50K/2026/110254",
+        "officialWaypoints": []
+      },
+      {
+        "id": "ctc-2026-30k",
+        "label": "CTC 30K",
+        "distanceKm": 30,
+        "elevationGainM": 1086,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "mt-fuji-100-2026",
+    "name": "Mt. Fuji 100 2026 (14th Edition)",
+    "region": "asia_utmb",
+    "status": "done",
+    "startDate": "2026-04-24",
+    "endDate": "2026-04-26",
+    "location": "Fuji Hokuroku Park, Fujiyoshida",
+    "province": "Japan",
+    "coords": [
+      35.4875,
+      138.8079
+    ],
+    "currency": "JPY",
+    "registrationUrl": "https://en.mtfuji100.com/news/20251001v2/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "2026 Racer Info PDF",
+        "url": "https://mtfuji100.com/wp-content/uploads/2026/04/2026Mt.FUJI100_information_EN_0424.pdf"
+      },
+      {
+        "type": "official",
+        "label": "Official Course Map",
+        "url": "https://en.mtfuji100.com/racers/course/"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "14th Edition completed Apr 24-26, 2026 (4,470 entrants across 47 countries). Official 2026 racer guide PDF and course maps linked for pacing/GPX reference.",
+    "categories": [
+      {
+        "id": "mt-fuji-100-2026-100m",
+        "label": "FUJI100mi",
+        "distanceKm": 168,
+        "elevationGainM": 6254,
+        "flagOffTime": "17:00",
+        "overallCotMinutes": 2730,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "mt-fuji-100-2026-70k",
+        "label": "KAI70k",
+        "distanceKm": 70.2,
+        "elevationGainM": 3052,
+        "flagOffTime": null,
+        "overallCotMinutes": 1260,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "mt-fuji-100-2026-40k",
+        "label": "ASUMI40k",
+        "distanceKm": 40.2,
+        "elevationGainM": 1445,
+        "flagOffTime": null,
+        "overallCotMinutes": 570,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": 22000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "amazean-jungle-utmb-2026",
+    "name": "Amazean Jungle Thailand by UTMB 2026",
+    "region": "asia_utmb",
+    "status": "done",
+    "startDate": "2026-04-30",
+    "endDate": "2026-05-03",
+    "location": "Betong Mongkollit Tunnel, Betong, Yala",
+    "province": "Thailand",
+    "coords": [
+      5.7743,
+      101.0723
+    ],
+    "currency": "THB",
+    "registrationUrl": "https://amazean.utmb.world/past-events/2026",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://live.utmb.world/amazeanjungletrail/2026",
+    "sources": [
+      {
+        "type": "official",
+        "label": "2026 Runner Guide",
+        "url": "https://amazean.utmb.world/races-runners/runners/guide"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Apr 30 - May 3, 2026. Betong 100M (+5,400m, 16:00 start, 32h COT), Tunnel 100K, and Jungle 50K verified via amazean.utmb.world & UTMB Live 2026.",
+    "categories": [
+      {
+        "id": "amazean-2026-100m",
+        "label": "Betong 100M",
+        "distanceKm": 115,
+        "elevationGainM": 5400,
+        "flagOffTime": "16:00",
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://live.utmb.world/amazeanjungletrail/2026/100M",
+        "utmbUrl": "https://live.utmb.world/amazeanjungletrail/2026/100M",
+        "officialWaypoints": []
+      },
+      {
+        "id": "amazean-2026-100k",
+        "label": "Tunnel 100K",
+        "distanceKm": 91,
+        "elevationGainM": 4400,
+        "flagOffTime": null,
+        "overallCotMinutes": 1440,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://live.utmb.world/amazeanjungletrail/2026",
+        "utmbUrl": "https://live.utmb.world/amazeanjungletrail/2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "amazean-2026-50k",
+        "label": "Jungle 50K",
+        "distanceKm": 56,
+        "elevationGainM": 2600,
+        "flagOffTime": null,
+        "overallCotMinutes": 900,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://live.utmb.world/amazeanjungletrail/2026/50K",
+        "utmbUrl": "https://utmb.world/utmb-index/races/32634.amazeanjunglethailandbyutmbjungle50k-2026.2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "rinjani100-2026",
+    "name": "Rinjani 100 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-05-01",
+    "endDate": "2026-05-03",
+    "location": "Belanting / Sembalun, Lombok Timur",
+    "province": "Nusa Tenggara Barat",
+    "coords": [
+      -8.3686,
+      116.5269
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://fonesport.id/rinjani100",
+    "instagramUrl": "https://www.instagram.com/rinjani100",
+    "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
+    "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed May 1-3, 2026. 162K (+13,413m on UTMB 31243) and 100K/36K/12K ITRA course pages verified for prior-year pacing and GPX reference.",
+    "categories": [
+      {
+        "id": "rinjani100-2026-162k",
+        "label": "162K",
+        "distanceKm": 162,
+        "elevationGainM": 13413,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 12,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "rinjani100-2026-100k",
+        "label": "100K",
+        "distanceKm": 100,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 12,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
+        "officialWaypoints": []
+      },
+      {
+        "id": "rinjani100-2026-36k",
+        "label": "36K",
+        "distanceKm": 36,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": 11,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
+        "officialWaypoints": []
+      },
+      {
+        "id": "rinjani100-2026-12k",
+        "label": "12K",
+        "distanceKm": 12,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.12.kM/2026/118743",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.12.kM/2026/118743",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "merbabu-skyrace-2026",
+    "name": "Merbabu SkyRace 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-05-02",
+    "endDate": "2026-05-03",
+    "location": "Basecamp Thekelan, Desa Batur, Getasan, Kab. Semarang",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.4192,
+      110.4272
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://merbabu-skyrace.com/",
+    "instagramUrl": "https://www.instagram.com/merbabuskyrace",
+    "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
+    "utmbUrl": null,
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed May 2026. Certified ITRA course pages (SkyUltra 57.62km +6,405m, SkyRace 20K +2,290m, 10K, 5K) linked for prior-year GPX/elevation reference.",
+    "categories": [
+      {
+        "id": "merbabu-skyrace-2026-skyultra",
+        "label": "SkyUltra (58K)",
+        "distanceKm": 57.6,
+        "elevationGainM": 6405,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
+        "itraUrl": "https://itra.run/Races/RaceCourse/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
+        "officialWaypoints": []
+      },
+      {
+        "id": "merbabu-skyrace-2026-20k",
+        "label": "SkyRace 20K",
+        "distanceKm": 20,
+        "elevationGainM": 2290,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
+        "officialWaypoints": []
+      },
+      {
+        "id": "merbabu-skyrace-2026-10k",
+        "label": "SkyRace 10K",
+        "distanceKm": 10,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.10K/2026/106464",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.10K/2026/106464",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "btru-2026",
+    "name": "MyBCA BTR Ultra (Bali Trail Running Ultra) 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-05-15",
+    "endDate": "2026-05-17",
+    "location": "Batur Natural Hot Spring, Kintamani, Bangli",
+    "province": "Bali",
+    "coords": [
+      -8.2422,
+      115.3775
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://balitrailrunning.com/",
+    "instagramUrl": "https://www.instagram.com/balitrailrunning",
+    "itraUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.60K/2026/112049",
+    "utmbUrl": null,
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed May 15-17, 2026. Exact 2026 course specs (106.2km +7,244m COT 34h; 61.3km +3,819m; 28.9km +1,205m COT 8h; 18.26km +860m; 6.53km +257m) verified from balitrailrunning.com & ITRA.",
+    "categories": [
+      {
+        "id": "btru-2026-100k",
+        "label": "BTRU 100K",
+        "distanceKm": 106.2,
+        "elevationGainM": 7244,
+        "flagOffTime": "18:00",
+        "overallCotMinutes": 2040,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://balitrailrunning.com/race-categories/btr-ultra-100km/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "btru-2026-60k",
+        "label": "BTRU 60K",
+        "distanceKm": 61.3,
+        "elevationGainM": 3819,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://balitrailrunning.com/race-categories/btr-ultra-60km/",
+        "itraUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.60K/2026/112049",
+        "officialWaypoints": []
+      },
+      {
+        "id": "btru-2026-30k",
+        "label": "BTRU 30K",
+        "distanceKm": 28.9,
+        "elevationGainM": 1205,
+        "flagOffTime": null,
+        "overallCotMinutes": 480,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://balitrailrunning.com/race-categories/btr-ultra-30km/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "btru-2026-18k",
+        "label": "BTRU 18K",
+        "distanceKm": 18.3,
+        "elevationGainM": 860,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.18K/2026/112051",
+        "itraUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.18K/2026/112051",
+        "officialWaypoints": []
+      },
+      {
+        "id": "btru-2026-7k",
+        "label": "BTRU 7K",
+        "distanceKm": 6.5,
+        "elevationGainM": 257,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 240,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://balitrailrunning.com/race-categories/btr-ultra-7km/",
+        "itraUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.7K/2026/114667",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "trail-of-the-kings-toba-2026",
+    "name": "Trail of the Kings — Lake Toba 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-06-13",
+    "endDate": "2026-06-14",
+    "location": "Samosir, Lake Toba",
+    "province": "Sumatera Utara",
+    "coords": [
+      2.6167,
+      98.8264
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Jun 13, 2026 (Caldera Crown 101.2km, Ultimate Expedition 64km, King's Ascent 23.6km); exact D+, COTs, and official GPX/ITRA URLs to be added.",
+    "categories": [
+      {
+        "id": "totk-toba-2026-100k",
+        "label": "Caldera Crown 100K",
+        "distanceKm": 101.2,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "totk-toba-2026-60k",
+        "label": "Ultimate Expedition 60K",
+        "distanceKm": 64,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "totk-toba-2026-28k",
+        "label": "King's Ascent 28K",
+        "distanceKm": 23.6,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "dieng-caldera-race-2026",
+    "name": "Dieng Caldera Race 2026 (5th Edition)",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-06-20",
+    "endDate": "2026-06-21",
+    "location": "Tambi Tea Resort, Wonosobo",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.2584,
+      109.9537
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://diengcalderarace.com/",
+    "instagramUrl": "https://www.instagram.com/diengcalderarace",
+    "itraUrl": "https://itra.run/Races/RaceDetails/115830",
+    "utmbUrl": "https://utmb.world/utmb-index/races/50284.diengcalderarace2026trailrun45k.2026",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "5th Edition completed Jun 20-21, 2026. Certified distances, D+, and exact 2026 finisher counts (85K: 67, 45K: 209, 25K: 509) verified directly from UTMB Index & ITRA.",
+    "categories": [
+      {
+        "id": "dieng-2026-85k",
+        "label": "85K",
+        "distanceKm": 85,
+        "elevationGainM": 5495,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 67,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://utmb.world/utmb-index/races/50286.diengcalderarace2026trailrun85k.2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/50286.diengcalderarace2026trailrun85k.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dieng-2026-45k",
+        "label": "45K",
+        "distanceKm": 45,
+        "elevationGainM": 3114,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 209,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/115830",
+        "itraUrl": "https://itra.run/Races/RaceDetails/115830",
+        "utmbUrl": "https://utmb.world/utmb-index/races/50284.diengcalderarace2026trailrun45k.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dieng-2026-25k",
+        "label": "25K",
+        "distanceKm": 25,
+        "elevationGainM": 2330,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 509,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "kaga-spa-utmb-2026",
+    "name": "Kaga Spa Trail Endurance 100 by UTMB 2026",
+    "region": "asia_utmb",
+    "status": "done",
+    "startDate": "2026-06-20",
+    "endDate": "2026-06-21",
+    "location": "Yamanaka Onsen, Kaga, Ishikawa",
+    "province": "Japan",
+    "coords": [
+      36.2454,
+      136.3736
+    ],
+    "currency": "JPY",
+    "registrationUrl": "https://kagaspa.utmb.world/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://kagaspa.utmb.world/",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "2nd Edition completed Jun 20, 2026 (athletes from 55 countries). 100K (97.4km +5,122m COT 27h) and 50K (56.8km +2,607m COT 14h, 716 fin / 106 DNF) verified via kagaspa.utmb.world.",
+    "categories": [
+      {
+        "id": "kaga-spa-2026-100k",
+        "label": "KagaSpa100",
+        "distanceKm": 97.4,
+        "elevationGainM": 5122,
+        "flagOffTime": null,
+        "overallCotMinutes": 1620,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa100",
+        "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa100",
+        "officialWaypoints": []
+      },
+      {
+        "id": "kaga-spa-2026-50k",
+        "label": "KagaSpa50",
+        "distanceKm": 56.8,
+        "elevationGainM": 2607,
+        "flagOffTime": "05:00",
+        "overallCotMinutes": 840,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 716,
+          "dnf": 106
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
+        "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "mantra116-2026",
     "name": "Mantra116 (Arjuno-Welirang)",
     "region": "indonesia",
@@ -8,7 +1064,10 @@
     "endDate": "2026-07-05",
     "location": "Kaliandra Resort, Prigen, Pasuruan",
     "province": "Jawa Timur",
-    "coords": [-7.7219, 112.6486],
+    "coords": [
+      -7.7219,
+      112.6486
+    ],
     "currency": "IDR",
     "registrationUrl": "https://mantra116.id/the-trail",
     "instagramUrl": "https://www.instagram.com/mantra116",
@@ -21,7 +1080,7 @@
       {
         "id": "mantra116-2026-116k",
         "label": "116K",
-        "distanceKm": 116.0,
+        "distanceKm": 116,
         "elevationGainM": 7400,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -39,7 +1098,7 @@
       {
         "id": "mantra116-2026-38k",
         "label": "38K Welirang",
-        "distanceKm": 38.0,
+        "distanceKm": 38,
         "elevationGainM": 2750,
         "flagOffTime": "00:01",
         "overallCotMinutes": 900,
@@ -56,7 +1115,7 @@
       {
         "id": "mantra116-2026-34k",
         "label": "34K Arjuno",
-        "distanceKm": 34.0,
+        "distanceKm": 34,
         "elevationGainM": 3050,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -74,7 +1133,7 @@
       {
         "id": "mantra116-2026-17k",
         "label": "17K",
-        "distanceKm": 17.0,
+        "distanceKm": 17,
         "elevationGainM": 1000,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -92,6 +1151,164 @@
     ]
   },
   {
+    "id": "cultra-malaysia-2026",
+    "name": "Cameron Ultra (CULTRA) 2026",
+    "region": "asia_utmb",
+    "status": "done",
+    "startDate": "2026-07-18",
+    "endDate": "2026-07-19",
+    "location": "Tanah Rata, Cameron Highlands, Pahang",
+    "province": "Malaysia",
+    "coords": [
+      4.4718,
+      101.3767
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://boltevents.asia/cultra/",
+    "instagramUrl": "https://www.instagram.com/cameronultra",
+    "itraUrl": "https://itra.run/Races/RaceDetails/113126",
+    "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Jul 18-19, 2026. MOSSY100 (100.4km), BEREMBUN60 (57.5km), HABU30-DAY (29.6km +1,428m), and PAUH14 verified on ITRA, UTMB Index, and boltevents.asia/cultra.",
+    "categories": [
+      {
+        "id": "cultra-2026-100k",
+        "label": "MOSSY100",
+        "distanceKm": 100.4,
+        "elevationGainM": null,
+        "flagOffTime": "02:45",
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113126",
+        "itraUrl": "https://itra.run/Races/RaceDetails/113126",
+        "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cultra-2026-60k",
+        "label": "BEREMBUN60",
+        "distanceKm": 57.5,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://utmb.world/utmb-index/races/8265.cameronultraberembun60.2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/8265.cameronultraberembun60.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cultra-2026-30k",
+        "label": "HABU30-DAY",
+        "distanceKm": 29.6,
+        "elevationGainM": 1428,
+        "flagOffTime": "05:30",
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113127",
+        "itraUrl": "https://itra.run/Races/RaceDetails/113127",
+        "utmbUrl": "https://utmb.world/utmb-index/races/31716.cameronultrahabu30-day.2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "malaysia-utmb-2026",
+    "name": "Malaysia Ultra-Trail by UTMB 2026",
+    "region": "asia_utmb",
+    "status": "done",
+    "startDate": "2026-09-11",
+    "endDate": "2026-09-13",
+    "location": "Jalan Kota, Taiping, Perak",
+    "province": "Malaysia",
+    "coords": [
+      4.8519,
+      100.7416
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://malaysia.utmb.world/overview",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://malaysia.utmb.world/",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Sep 11-13, 2026. Distances and elevation gains (+4,802m / +1,977m / +1,252m / +382m) verified directly from malaysia.utmb.world/overview.",
+    "categories": [
+      {
+        "id": "malaysia-utmb-2026-100k",
+        "label": "MYULTRA100",
+        "distanceKm": 100,
+        "elevationGainM": 4802,
+        "flagOffTime": "05:00",
+        "overallCotMinutes": 1800,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA100",
+        "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA100",
+        "officialWaypoints": []
+      },
+      {
+        "id": "malaysia-utmb-2026-50k",
+        "label": "MYULTRA50",
+        "distanceKm": 50,
+        "elevationGainM": 1977,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA50",
+        "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA50",
+        "officialWaypoints": []
+      },
+      {
+        "id": "malaysia-utmb-2026-25k",
+        "label": "MYULTRA25",
+        "distanceKm": 25,
+        "elevationGainM": 1252,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 540,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA25",
+        "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA25",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "transjeju-utmb-2026",
     "name": "TransJeju by UTMB",
     "region": "asia_utmb",
@@ -100,7 +1317,10 @@
     "endDate": "2026-10-04",
     "location": "Jeju World Cup Stadium, Seogwipo",
     "province": "South Korea",
-    "coords": [33.2462, 126.5093],
+    "coords": [
+      33.2462,
+      126.5093
+    ],
     "currency": "USD",
     "registrationUrl": "https://transjeju.utmb.world/races-runners/runners/Registration",
     "instagramUrl": null,
@@ -113,7 +1333,7 @@
       {
         "id": "transjeju-2026-100m",
         "label": "Jeju100M",
-        "distanceKm": 148.0,
+        "distanceKm": 148,
         "elevationGainM": 5000,
         "flagOffTime": null,
         "overallCotMinutes": 2220,
@@ -131,7 +1351,7 @@
       {
         "id": "transjeju-2026-100k",
         "label": "Jeju100K",
-        "distanceKm": 104.0,
+        "distanceKm": 104,
         "elevationGainM": 4000,
         "flagOffTime": null,
         "overallCotMinutes": 1680,
@@ -149,7 +1369,7 @@
       {
         "id": "transjeju-2026-20k",
         "label": "Jeju20K",
-        "distanceKm": 20.0,
+        "distanceKm": 20,
         "elevationGainM": 508,
         "flagOffTime": null,
         "overallCotMinutes": 240,
@@ -167,6 +1387,217 @@
     ]
   },
   {
+    "id": "mesastila-100-2026",
+    "name": "MesaStila 100 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-10-03",
+    "endDate": "2026-10-04",
+    "location": "Losari, Magelang",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.3596,
+      110.3347
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": "https://www.instagram.com/mesastila100",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Finishers / RunRun Reference",
+        "url": "https://www.finishers.com/en/event/mesastila-100"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Oct 3-4, 2026. Five-mountain ultra distances & elevation gains (120K +10,340m, 75K +6,120m, 50K +2,960m, 25K +1,350m) cross-checked via UTMB Index listings; COT, fees, and direct ITRA/UTMB URLs to be added.",
+    "categories": [
+      {
+        "id": "mesastila-2026-120k",
+        "label": "120K",
+        "distanceKm": 120,
+        "elevationGainM": 10340,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2026-75k",
+        "label": "75K",
+        "distanceKm": 75,
+        "elevationGainM": 6120,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2026-50k",
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": 2960,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2026-25k",
+        "label": "25K",
+        "distanceKm": 25,
+        "elevationGainM": 1350,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "bts100-2026",
+    "name": "Bromo Tengger Semeru 100 (BTS100) Ultra 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-11-07",
+    "endDate": "2026-11-08",
+    "location": "Artotel Cabin Bromo, Ngadisari, Probolinggo",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.9261,
+      112.9522
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://fonesport.id/bts100",
+    "instagramUrl": "https://www.instagram.com/btsultra",
+    "itraUrl": "https://itra.run/Races/RaceDetails/120303",
+    "utmbUrl": null,
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Completed Nov 7-8, 2026. Certified ITRA course pages (70K: 120303, 35K: 120308, 18K: 120305, 8K: 120304) and full D+/COT specs verified via ITRA & fonesport.id/bts100.",
+    "categories": [
+      {
+        "id": "bts100-2026-170k",
+        "label": "170K",
+        "distanceKm": 170,
+        "elevationGainM": 7439,
+        "flagOffTime": null,
+        "overallCotMinutes": 2520,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "officialWaypoints": []
+      },
+      {
+        "id": "bts100-2026-100k",
+        "label": "100K",
+        "distanceKm": 100,
+        "elevationGainM": 4187,
+        "flagOffTime": null,
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "officialWaypoints": []
+      },
+      {
+        "id": "bts100-2026-70k",
+        "label": "70K",
+        "distanceKm": 70,
+        "elevationGainM": 2960,
+        "flagOffTime": null,
+        "overallCotMinutes": 1080,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.BTS.70K/2026/120303",
+        "itraUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.BTS.70K/2026/120303",
+        "officialWaypoints": []
+      },
+      {
+        "id": "bts100-2026-35k",
+        "label": "35K",
+        "distanceKm": 35,
+        "elevationGainM": 1305,
+        "flagOffTime": null,
+        "overallCotMinutes": 510,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Bromo.Tengger.Semeru.100.Ultra.35.KM/2026/120308",
+        "itraUrl": "https://itra.run/Races/RaceDetails/Bromo.Tengger.Semeru.100.Ultra.35.KM/2026/120308",
+        "officialWaypoints": []
+      },
+      {
+        "id": "bts100-2026-18k",
+        "label": "18K",
+        "distanceKm": 18,
+        "elevationGainM": 555,
+        "flagOffTime": null,
+        "overallCotMinutes": 240,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.18.KM/2026/120305",
+        "itraUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.18.KM/2026/120305",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "translantau-utmb-2026",
     "name": "TransLantau by UTMB",
     "region": "asia_utmb",
@@ -175,7 +1606,10 @@
     "endDate": "2026-11-15",
     "location": "Mui Wo, Lantau Island",
     "province": "Hong Kong",
-    "coords": [22.2652, 113.9978],
+    "coords": [
+      22.2652,
+      113.9978
+    ],
     "currency": "HKD",
     "registrationUrl": "https://translantau.utmb.world/",
     "instagramUrl": null,
@@ -188,7 +1622,7 @@
       {
         "id": "translantau-2026-100k",
         "label": "TransLantau100",
-        "distanceKm": 104.0,
+        "distanceKm": 104,
         "elevationGainM": 4500,
         "flagOffTime": "19:30",
         "overallCotMinutes": 1620,
@@ -206,7 +1640,7 @@
       {
         "id": "translantau-2026-50k",
         "label": "TransLantau50",
-        "distanceKm": 45.0,
+        "distanceKm": 45,
         "elevationGainM": 2500,
         "flagOffTime": "09:00",
         "overallCotMinutes": 660,
@@ -224,7 +1658,7 @@
       {
         "id": "translantau-2026-25k",
         "label": "TransLantau25",
-        "distanceKm": 27.0,
+        "distanceKm": 27,
         "elevationGainM": 1100,
         "flagOffTime": "09:30",
         "overallCotMinutes": null,
@@ -250,7 +1684,10 @@
     "endDate": "2026-12-06",
     "location": "Chiang Mai PAO Park",
     "province": "Thailand",
-    "coords": [18.8364, 98.9694],
+    "coords": [
+      18.8364,
+      98.9694
+    ],
     "currency": "THB",
     "registrationUrl": "https://chiangmai.utmb.world/races",
     "instagramUrl": null,
@@ -263,7 +1700,7 @@
       {
         "id": "chiang-mai-2026-160k",
         "label": "Chiang Dao 160",
-        "distanceKm": 173.0,
+        "distanceKm": 173,
         "elevationGainM": 9800,
         "flagOffTime": null,
         "overallCotMinutes": 2880,
@@ -281,7 +1718,7 @@
       {
         "id": "chiang-mai-2026-100k",
         "label": "Elephant 100",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": 5500,
         "flagOffTime": "08:00",
         "overallCotMinutes": 1680,
@@ -299,7 +1736,7 @@
       {
         "id": "chiang-mai-2026-hmong50",
         "label": "Hmong 50",
-        "distanceKm": 63.0,
+        "distanceKm": 63,
         "elevationGainM": 3000,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -317,7 +1754,7 @@
       {
         "id": "chiang-mai-2026-pagoda50",
         "label": "Pagoda 50",
-        "distanceKm": 57.0,
+        "distanceKm": 57,
         "elevationGainM": 3600,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -343,7 +1780,10 @@
     "endDate": "2026-12-06",
     "location": "Sekipan, Tawangmangu, Karanganyar",
     "province": "Jawa Tengah",
-    "coords": [-7.6654, 111.1328],
+    "coords": [
+      -7.6654,
+      111.1328
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": "https://www.instagram.com/siksorogolawuultra",
@@ -356,7 +1796,7 @@
       {
         "id": "slu-2026-120k",
         "label": "120K",
-        "distanceKm": 120.0,
+        "distanceKm": 120,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -373,7 +1813,7 @@
       {
         "id": "slu-2026-80k",
         "label": "80K",
-        "distanceKm": 80.0,
+        "distanceKm": 80,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -390,7 +1830,7 @@
       {
         "id": "slu-2026-50k",
         "label": "50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -407,7 +1847,7 @@
       {
         "id": "slu-2026-30k",
         "label": "30K",
-        "distanceKm": 31.0,
+        "distanceKm": 31,
         "elevationGainM": 1923,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -433,7 +1873,10 @@
     "endDate": "2026-12-20",
     "location": "Tulungagung",
     "province": "Jawa Timur",
-    "coords": [-8.0657, 111.9024],
+    "coords": [
+      -8.0657,
+      111.9024
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -453,7 +1896,7 @@
       {
         "id": "roof-of-tulungagung-2026-51k",
         "label": "51K",
-        "distanceKm": 51.0,
+        "distanceKm": 51,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -470,7 +1913,7 @@
       {
         "id": "roof-of-tulungagung-2026-29k",
         "label": "29K",
-        "distanceKm": 29.0,
+        "distanceKm": 29,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -495,7 +1938,10 @@
     "endDate": "2026-12-27",
     "location": "Cibodas, Cianjur",
     "province": "Jawa Barat",
-    "coords": [-6.7429, 107.0056],
+    "coords": [
+      -6.7429,
+      107.0056
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": "https://www.instagram.com/gedepangrango100",
@@ -515,7 +1961,7 @@
       {
         "id": "gp100-2026-150k",
         "label": "150K",
-        "distanceKm": 150.0,
+        "distanceKm": 150,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -532,7 +1978,7 @@
       {
         "id": "gp100-2026-100k",
         "label": "100K",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -549,7 +1995,7 @@
       {
         "id": "gp100-2026-50k",
         "label": "50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -566,7 +2012,7 @@
       {
         "id": "gp100-2026-25k",
         "label": "25K",
-        "distanceKm": 25.0,
+        "distanceKm": 25,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -591,7 +2037,10 @@
     "endDate": "2027-01-10",
     "location": "Ciamis",
     "province": "Jawa Barat",
-    "coords": [-7.3258, 108.3534],
+    "coords": [
+      -7.3258,
+      108.3534
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -611,7 +2060,7 @@
       {
         "id": "syalana-2027-21k",
         "label": "21K",
-        "distanceKm": 21.0,
+        "distanceKm": 21,
         "elevationGainM": 1012,
         "flagOffTime": null,
         "overallCotMinutes": 480,
@@ -628,7 +2077,7 @@
       {
         "id": "syalana-2027-13k",
         "label": "13K",
-        "distanceKm": 13.0,
+        "distanceKm": 13,
         "elevationGainM": 636,
         "flagOffTime": null,
         "overallCotMinutes": 360,
@@ -645,7 +2094,7 @@
       {
         "id": "syalana-2027-7k",
         "label": "7K",
-        "distanceKm": 7.0,
+        "distanceKm": 7,
         "elevationGainM": 399,
         "flagOffTime": null,
         "overallCotMinutes": 240,
@@ -670,7 +2119,10 @@
     "endDate": "2027-01-16",
     "location": "Kusuma Agrowisata, Batu",
     "province": "Jawa Timur",
-    "coords": [-7.8825, 112.5171],
+    "coords": [
+      -7.8825,
+      112.5171
+    ],
     "currency": "IDR",
     "registrationUrl": "https://ayolari.id/en/events/detail/lelono-by-mantra-2027/",
     "instagramUrl": "https://www.instagram.com/mantra116",
@@ -683,7 +2135,7 @@
       {
         "id": "lelono-mantra-2027-55k",
         "label": "55K The Muncak",
-        "distanceKm": 55.0,
+        "distanceKm": 55,
         "elevationGainM": 3014,
         "flagOffTime": null,
         "overallCotMinutes": 960,
@@ -700,7 +2152,7 @@
       {
         "id": "lelono-mantra-2027-35k",
         "label": "35K The Coban",
-        "distanceKm": 35.0,
+        "distanceKm": 35,
         "elevationGainM": 1626,
         "flagOffTime": null,
         "overallCotMinutes": 480,
@@ -717,7 +2169,7 @@
       {
         "id": "lelono-mantra-2027-16k",
         "label": "16K The Wono",
-        "distanceKm": 16.0,
+        "distanceKm": 16,
         "elevationGainM": 990,
         "flagOffTime": null,
         "overallCotMinutes": 300,
@@ -734,7 +2186,7 @@
       {
         "id": "lelono-mantra-2027-8k",
         "label": "8K The Uklam",
-        "distanceKm": 8.0,
+        "distanceKm": 8,
         "elevationGainM": 410,
         "flagOffTime": null,
         "overallCotMinutes": 180,
@@ -759,7 +2211,10 @@
     "endDate": "2027-01-17",
     "location": "Babakan Madang, Sentul, Bogor",
     "province": "Jawa Barat",
-    "coords": [-6.5784, 106.8902],
+    "coords": [
+      -6.5784,
+      106.8902
+    ],
     "currency": "IDR",
     "registrationUrl": "https://ayolari.id/events/detail/lintas-sentul-trail-run-2027/",
     "instagramUrl": null,
@@ -772,7 +2227,7 @@
       {
         "id": "lintas-sentul-2027-50k",
         "label": "50K Luar Biasa",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": 2900,
         "flagOffTime": "01:00",
         "overallCotMinutes": 960,
@@ -789,7 +2244,7 @@
       {
         "id": "lintas-sentul-2027-30k",
         "label": "30K Gembira",
-        "distanceKm": 30.0,
+        "distanceKm": 30,
         "elevationGainM": 1570,
         "flagOffTime": "05:00",
         "overallCotMinutes": 660,
@@ -806,7 +2261,7 @@
       {
         "id": "lintas-sentul-2027-15k",
         "label": "15K Bugar",
-        "distanceKm": 15.0,
+        "distanceKm": 15,
         "elevationGainM": 900,
         "flagOffTime": "06:00",
         "overallCotMinutes": 360,
@@ -823,7 +2278,7 @@
       {
         "id": "lintas-sentul-2027-5k",
         "label": "5K Sehat",
-        "distanceKm": 5.0,
+        "distanceKm": 5,
         "elevationGainM": 135,
         "flagOffTime": "07:00",
         "overallCotMinutes": 180,
@@ -848,7 +2303,10 @@
     "endDate": "2027-01-31",
     "location": "Taman Hutan Raya Ir. H. Djuanda, Bandung",
     "province": "Jawa Barat",
-    "coords": [-6.8586, 107.6326],
+    "coords": [
+      -6.8586,
+      107.6326
+    ],
     "currency": "IDR",
     "registrationUrl": "https://trailruntahura.com/",
     "instagramUrl": "https://www.instagram.com/tahuratrailrunning",
@@ -861,7 +2319,7 @@
       {
         "id": "tahura-trail-2027-42k",
         "label": "Ultimate 42K",
-        "distanceKm": 42.0,
+        "distanceKm": 42,
         "elevationGainM": 2015,
         "flagOffTime": "05:30",
         "overallCotMinutes": 780,
@@ -878,7 +2336,7 @@
       {
         "id": "tahura-trail-2027-25k",
         "label": "Challenge 25K",
-        "distanceKm": 25.0,
+        "distanceKm": 25,
         "elevationGainM": 1030,
         "flagOffTime": "06:00",
         "overallCotMinutes": 480,
@@ -895,7 +2353,7 @@
       {
         "id": "tahura-trail-2027-17k",
         "label": "Explorer 17K",
-        "distanceKm": 17.0,
+        "distanceKm": 17,
         "elevationGainM": 810,
         "flagOffTime": "06:30",
         "overallCotMinutes": 360,
@@ -912,7 +2370,7 @@
       {
         "id": "tahura-trail-2027-10k",
         "label": "Speed 10K",
-        "distanceKm": 10.0,
+        "distanceKm": 10,
         "elevationGainM": 450,
         "flagOffTime": "06:30",
         "overallCotMinutes": 240,
@@ -937,7 +2395,10 @@
     "endDate": "2027-01-31",
     "location": "Merumatta Senggigi, Lombok Barat",
     "province": "Nusa Tenggara Barat",
-    "coords": [-8.4979, 116.0402],
+    "coords": [
+      -8.4979,
+      116.0402
+    ],
     "currency": "IDR",
     "registrationUrl": "https://ayolari.id/en/events/detail/merumatta-coast-trail-2027/",
     "instagramUrl": null,
@@ -950,7 +2411,7 @@
       {
         "id": "merumatta-2027-50k",
         "label": "50K Ultra",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": 2781,
         "flagOffTime": null,
         "overallCotMinutes": 900,
@@ -967,7 +2428,7 @@
       {
         "id": "merumatta-2027-25k",
         "label": "25K",
-        "distanceKm": 25.0,
+        "distanceKm": 25,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -992,7 +2453,10 @@
     "endDate": "2027-02-21",
     "location": "Depok Beach, Bantul",
     "province": "DI Yogyakarta",
-    "coords": [-8.0145, 110.2921],
+    "coords": [
+      -8.0145,
+      110.2921
+    ],
     "currency": "IDR",
     "registrationUrl": "https://ctcultra.com/",
     "instagramUrl": "https://www.instagram.com/coasttocoastultra",
@@ -1022,7 +2486,7 @@
       {
         "id": "ctc-2027-80k",
         "label": "CTC 80K",
-        "distanceKm": 80.0,
+        "distanceKm": 80,
         "elevationGainM": 2678,
         "flagOffTime": "16:00",
         "overallCotMinutes": 1140,
@@ -1039,7 +2503,7 @@
       {
         "id": "ctc-2027-55k",
         "label": "CTC 55K",
-        "distanceKm": 55.0,
+        "distanceKm": 55,
         "elevationGainM": 1848,
         "flagOffTime": "18:30",
         "overallCotMinutes": 990,
@@ -1056,7 +2520,7 @@
       {
         "id": "ctc-2027-35k",
         "label": "CTC 35K",
-        "distanceKm": 35.0,
+        "distanceKm": 35,
         "elevationGainM": 1295,
         "flagOffTime": "00:00",
         "overallCotMinutes": 660,
@@ -1073,7 +2537,7 @@
       {
         "id": "ctc-2027-18k",
         "label": "CTC 18K",
-        "distanceKm": 18.0,
+        "distanceKm": 18,
         "elevationGainM": 345,
         "flagOffTime": "05:00",
         "overallCotMinutes": 360,
@@ -1098,7 +2562,10 @@
     "endDate": "2027-03-21",
     "location": "Mojokerto",
     "province": "Jawa Timur",
-    "coords": [-7.6695, 112.5675],
+    "coords": [
+      -7.6695,
+      112.5675
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -1118,7 +2585,7 @@
       {
         "id": "butterfly-2027-50k",
         "label": "50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1135,7 +2602,7 @@
       {
         "id": "butterfly-2027-22k",
         "label": "22K",
-        "distanceKm": 22.0,
+        "distanceKm": 22,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1160,7 +2627,10 @@
     "endDate": "2027-04-04",
     "location": "Lawu via Tambak, Karanganyar",
     "province": "Jawa Tengah",
-    "coords": [-7.6242, 111.1684],
+    "coords": [
+      -7.6242,
+      111.1684
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -1180,7 +2650,7 @@
       {
         "id": "forest-adventure-2027-50k",
         "label": "50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1197,7 +2667,7 @@
       {
         "id": "forest-adventure-2027-30k",
         "label": "30K",
-        "distanceKm": 30.0,
+        "distanceKm": 30,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1206,7 +2676,11 @@
         "utmbIndex": "50K",
         "fee": null,
         "minItraScore": 180,
-        "prevYearStats": { "year": 2025, "finishers": 127, "dnf": 19 },
+        "prevYearStats": {
+          "year": 2025,
+          "finishers": 127,
+          "dnf": 19
+        },
         "gpxUrl": null,
         "gpxSourceUrl": null,
         "officialWaypoints": []
@@ -1222,7 +2696,10 @@
     "endDate": "2027-04-18",
     "location": "Baturraden, Banyumas",
     "province": "Jawa Tengah",
-    "coords": [-7.3119, 109.2289],
+    "coords": [
+      -7.3119,
+      109.2289
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -1242,7 +2719,7 @@
       {
         "id": "banyumas-2027-50k",
         "label": "50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1259,7 +2736,7 @@
       {
         "id": "banyumas-2027-25k",
         "label": "25K",
-        "distanceKm": 25.0,
+        "distanceKm": 25,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1284,7 +2761,10 @@
     "endDate": "2027-04-25",
     "location": "Fuji Hokuroku Park, Fujiyoshida",
     "province": "Japan",
-    "coords": [35.4875, 138.8079],
+    "coords": [
+      35.4875,
+      138.8079
+    ],
     "currency": "JPY",
     "registrationUrl": "https://en.mtfuji100.com/about/information/",
     "instagramUrl": null,
@@ -1308,7 +2788,7 @@
         "minItraScore": null,
         "prevYearStats": null,
         "gpxUrl": null,
-        "gpxSourceUrl": "https://en.mtfuji100.com/about/information/",
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
       {
@@ -1325,7 +2805,7 @@
         "minItraScore": null,
         "prevYearStats": null,
         "gpxUrl": null,
-        "gpxSourceUrl": "https://en.mtfuji100.com/about/information/",
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
       {
@@ -1342,7 +2822,7 @@
         "minItraScore": null,
         "prevYearStats": null,
         "gpxUrl": null,
-        "gpxSourceUrl": "https://en.mtfuji100.com/about/information/",
+        "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       }
     ]
@@ -1356,7 +2836,10 @@
     "endDate": "2027-05-02",
     "location": "Betong Mongkollit Tunnel, Betong, Yala",
     "province": "Thailand",
-    "coords": [5.7743, 101.0723],
+    "coords": [
+      5.7743,
+      101.0723
+    ],
     "currency": "THB",
     "registrationUrl": "https://amazean.utmb.world/races-runners/runners/registration",
     "instagramUrl": null,
@@ -1369,7 +2852,7 @@
       {
         "id": "amazean-2027-100m",
         "label": "Betong 100M",
-        "distanceKm": 115.0,
+        "distanceKm": 115,
         "elevationGainM": 5600,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1387,7 +2870,7 @@
       {
         "id": "amazean-2027-100k",
         "label": "Tunnel 100K",
-        "distanceKm": 91.0,
+        "distanceKm": 91,
         "elevationGainM": 4400,
         "flagOffTime": null,
         "overallCotMinutes": 1440,
@@ -1405,7 +2888,7 @@
       {
         "id": "amazean-2027-50k",
         "label": "Jungle 50K",
-        "distanceKm": 56.0,
+        "distanceKm": 56,
         "elevationGainM": 2600,
         "flagOffTime": null,
         "overallCotMinutes": 900,
@@ -1423,7 +2906,7 @@
       {
         "id": "amazean-2027-20k",
         "label": "Flower 20K",
-        "distanceKm": 17.0,
+        "distanceKm": 17,
         "elevationGainM": 500,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1449,7 +2932,10 @@
     "endDate": "2027-05-09",
     "location": "Sembalun / TNGR, Lombok Timur",
     "province": "Nusa Tenggara Barat",
-    "coords": [-8.3686, 116.5269],
+    "coords": [
+      -8.3686,
+      116.5269
+    ],
     "currency": "IDR",
     "registrationUrl": "https://fonesport.id/rinjani100",
     "instagramUrl": "https://www.instagram.com/rinjani100",
@@ -1480,7 +2966,7 @@
       {
         "id": "rinjani100-2027-100k",
         "label": "100K",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": 9194,
         "flagOffTime": null,
         "overallCotMinutes": 2160,
@@ -1498,7 +2984,7 @@
       {
         "id": "rinjani100-2027-60k",
         "label": "60K",
-        "distanceKm": 60.0,
+        "distanceKm": 60,
         "elevationGainM": 5493,
         "flagOffTime": null,
         "overallCotMinutes": 1200,
@@ -1515,7 +3001,7 @@
       {
         "id": "rinjani100-2027-36k",
         "label": "36K",
-        "distanceKm": 36.0,
+        "distanceKm": 36,
         "elevationGainM": 3179,
         "flagOffTime": "06:00",
         "overallCotMinutes": 900,
@@ -1533,7 +3019,7 @@
       {
         "id": "rinjani100-2027-27k",
         "label": "27K",
-        "distanceKm": 27.0,
+        "distanceKm": 27,
         "elevationGainM": 1847,
         "flagOffTime": null,
         "overallCotMinutes": 540,
@@ -1558,7 +3044,10 @@
     "endDate": "2027-05-23",
     "location": "Batur Natural Hot Spring, Kintamani, Bangli",
     "province": "Bali",
-    "coords": [-8.2422, 115.3775],
+    "coords": [
+      -8.2422,
+      115.3775
+    ],
     "currency": "IDR",
     "registrationUrl": "https://balitrailrunning.com/",
     "instagramUrl": "https://www.instagram.com/balitrailrunning",
@@ -1571,7 +3060,7 @@
       {
         "id": "btru-2027-100k",
         "label": "100K",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1588,7 +3077,7 @@
       {
         "id": "btru-2027-60k",
         "label": "60K",
-        "distanceKm": 60.0,
+        "distanceKm": 60,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1605,7 +3094,7 @@
       {
         "id": "btru-2027-30k",
         "label": "30K",
-        "distanceKm": 30.0,
+        "distanceKm": 30,
         "elevationGainM": 1205,
         "flagOffTime": null,
         "overallCotMinutes": 480,
@@ -1631,7 +3120,10 @@
     "endDate": "2027-06-06",
     "location": "Basecamp Thekelan, Desa Batur, Getasan, Kab. Semarang",
     "province": "Jawa Tengah",
-    "coords": [-7.4192, 110.4272],
+    "coords": [
+      -7.4192,
+      110.4272
+    ],
     "currency": "IDR",
     "registrationUrl": "https://merbabu-skyrace.com/",
     "instagramUrl": "https://www.instagram.com/merbabuskyrace",
@@ -1644,7 +3136,7 @@
       {
         "id": "merbabu-skyrace-2027-50k",
         "label": "SkyUltra 50K",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": 6118,
         "flagOffTime": "02:00",
         "overallCotMinutes": 1440,
@@ -1662,7 +3154,7 @@
       {
         "id": "merbabu-skyrace-2027-40k",
         "label": "SkyMarathon 40K",
-        "distanceKm": 40.0,
+        "distanceKm": 40,
         "elevationGainM": 5112,
         "flagOffTime": "02:00",
         "overallCotMinutes": 1140,
@@ -1679,7 +3171,7 @@
       {
         "id": "merbabu-skyrace-2027-20k",
         "label": "SkyRace 20K",
-        "distanceKm": 20.0,
+        "distanceKm": 20,
         "elevationGainM": 2290,
         "flagOffTime": "05:00",
         "overallCotMinutes": 600,
@@ -1697,7 +3189,7 @@
       {
         "id": "merbabu-skyrace-2027-10k",
         "label": "SkySprint 10K",
-        "distanceKm": 10.0,
+        "distanceKm": 10,
         "elevationGainM": 1306,
         "flagOffTime": "05:00",
         "overallCotMinutes": 300,
@@ -1722,7 +3214,10 @@
     "endDate": "2027-06-13",
     "location": "Samosir, Lake Toba",
     "province": "Sumatera Utara",
-    "coords": [2.6167, 98.8264],
+    "coords": [
+      2.6167,
+      98.8264
+    ],
     "currency": "IDR",
     "registrationUrl": null,
     "instagramUrl": null,
@@ -1752,7 +3247,7 @@
       {
         "id": "totk-toba-2027-60k",
         "label": "Ultimate Expedition 60K",
-        "distanceKm": 64.0,
+        "distanceKm": 64,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1794,7 +3289,10 @@
     "endDate": "2027-06-20",
     "location": "Tambi Tea Resort, Wonosobo",
     "province": "Jawa Tengah",
-    "coords": [-7.2584, 109.9537],
+    "coords": [
+      -7.2584,
+      109.9537
+    ],
     "currency": "IDR",
     "registrationUrl": "https://diengcalderarace.com/",
     "instagramUrl": "https://www.instagram.com/diengcalderarace",
@@ -1807,7 +3305,7 @@
       {
         "id": "dieng-2027-85k",
         "label": "85K",
-        "distanceKm": 85.0,
+        "distanceKm": 85,
         "elevationGainM": 6268,
         "flagOffTime": "04:00",
         "overallCotMinutes": 1560,
@@ -1816,7 +3314,11 @@
         "utmbIndex": "100K",
         "fee": 1700000,
         "minItraScore": null,
-        "prevYearStats": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 67,
+          "dnf": null
+        },
         "gpxUrl": null,
         "gpxSourceUrl": "https://diengcalderarace.com/category-85k",
         "officialWaypoints": []
@@ -1824,7 +3326,7 @@
       {
         "id": "dieng-2027-45k",
         "label": "45K",
-        "distanceKm": 45.0,
+        "distanceKm": 45,
         "elevationGainM": 3114,
         "flagOffTime": null,
         "overallCotMinutes": 960,
@@ -1833,7 +3335,11 @@
         "utmbIndex": "50K",
         "fee": null,
         "minItraScore": null,
-        "prevYearStats": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 209,
+          "dnf": null
+        },
         "gpxUrl": null,
         "gpxSourceUrl": "https://diengcalderarace.com/category-45k",
         "itraUrl": "https://itra.run/Races/RaceDetails/115830",
@@ -1842,7 +3348,7 @@
       {
         "id": "dieng-2027-25k",
         "label": "25K",
-        "distanceKm": 25.0,
+        "distanceKm": 25,
         "elevationGainM": 2330,
         "flagOffTime": "05:00",
         "overallCotMinutes": 720,
@@ -1851,7 +3357,11 @@
         "utmbIndex": "20K",
         "fee": 1150000,
         "minItraScore": null,
-        "prevYearStats": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 509,
+          "dnf": null
+        },
         "gpxUrl": null,
         "gpxSourceUrl": "https://diengcalderarace.com/category-25k",
         "utmbUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
@@ -1868,7 +3378,10 @@
     "endDate": "2027-06-20",
     "location": "Yamanaka Onsen, Kaga, Ishikawa",
     "province": "Japan",
-    "coords": [36.2454, 136.3736],
+    "coords": [
+      36.2454,
+      136.3736
+    ],
     "currency": "JPY",
     "registrationUrl": "https://kagaspa.utmb.world/",
     "instagramUrl": null,
@@ -1908,7 +3421,11 @@
         "utmbIndex": "50K",
         "fee": null,
         "minItraScore": null,
-        "prevYearStats": { "year": 2026, "finishers": 716, "dnf": 106 },
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 716,
+          "dnf": 106
+        },
         "gpxUrl": null,
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
@@ -1925,20 +3442,23 @@
     "endDate": "2027-07-18",
     "location": "Tanah Rata, Cameron Highlands, Pahang",
     "province": "Malaysia",
-    "coords": [4.4718, 101.3767],
+    "coords": [
+      4.4718,
+      101.3767
+    ],
     "currency": "MYR",
-    "registrationUrl": null,
+    "registrationUrl": "https://boltevents.asia/cultra/",
     "instagramUrl": "https://www.instagram.com/cameronultra",
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "partial",
     "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Tentative Jul 17, 2027 date listed on regional trail calendars; official 2027 categories, COTs, fees, and registration URL pending organizer announcement.",
+    "verificationNote": "Tentative Jul 17, 2027 date listed on regional trail calendars; official 2027 categories, COTs, and MYR fees pending announcement on boltevents.asia/cultra. Refer to cultra-malaysia-2026 for verified prior-year course specs.",
     "categories": [
       {
         "id": "cultra-2027-100k",
         "label": "100K",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": null,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1955,7 +3475,7 @@
       {
         "id": "cultra-2027-55k",
         "label": "55K",
-        "distanceKm": 55.0,
+        "distanceKm": 55,
         "elevationGainM": 2673,
         "flagOffTime": null,
         "overallCotMinutes": null,
@@ -1980,7 +3500,10 @@
     "endDate": "2027-09-05",
     "location": "Jalan Kota, Taiping, Perak",
     "province": "Malaysia",
-    "coords": [4.8519, 100.7416],
+    "coords": [
+      4.8519,
+      100.7416
+    ],
     "currency": "MYR",
     "registrationUrl": "https://malaysia.utmb.world/runners/entry-info",
     "instagramUrl": null,
@@ -1988,13 +3511,13 @@
     "utmbUrl": "https://malaysia.utmb.world/",
     "verificationStatus": "verified",
     "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 X-Edition (Sep 4-5, 2027). Race dates, COTs (30h/16h/9h), and MYULTRA50 elevation (+1,977m) verified directly from malaysia.utmb.world; MYR entry fees & exact 100K D+ to be added.",
+    "verificationNote": "2027 X-Edition (Sep 4-5, 2027). Race dates, COTs (30h/16h/9h), and elevation gains (+4,802m / +1,977m / +1,252m) verified directly from malaysia.utmb.world/overview; MYR entry fees to be added.",
     "categories": [
       {
         "id": "malaysia-utmb-2027-100k",
         "label": "MYULTRA100",
-        "distanceKm": 100.0,
-        "elevationGainM": null,
+        "distanceKm": 100,
+        "elevationGainM": 4802,
         "flagOffTime": "05:00",
         "overallCotMinutes": 1800,
         "mtLevel": null,
@@ -2011,7 +3534,7 @@
       {
         "id": "malaysia-utmb-2027-50k",
         "label": "MYULTRA50",
-        "distanceKm": 50.0,
+        "distanceKm": 50,
         "elevationGainM": 1977,
         "flagOffTime": "06:00",
         "overallCotMinutes": 960,
@@ -2029,8 +3552,8 @@
       {
         "id": "malaysia-utmb-2027-25k",
         "label": "MYULTRA25",
-        "distanceKm": 25.0,
-        "elevationGainM": null,
+        "distanceKm": 25,
+        "elevationGainM": 1252,
         "flagOffTime": "07:00",
         "overallCotMinutes": 540,
         "mtLevel": null,
@@ -2047,6 +3570,105 @@
     ]
   },
   {
+    "id": "mesastila-100-2027",
+    "name": "MesaStila 100 2027",
+    "region": "indonesia",
+    "status": "unclear",
+    "startDate": "2027-10-03",
+    "endDate": "2027-10-04",
+    "location": "Losari, Magelang",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.3596,
+      110.3347
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": "https://www.instagram.com/mesastila100",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Finishers / RunRun Reference",
+        "url": "https://www.finishers.com/en/event/mesastila-100"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-14",
+    "verificationNote": "Projected early Oct 2027 based on 2026 edition (Oct 3, 2026); official 2027 date, fees, and COT pending organizer announcement. Course D+ carried over from 2026 for early planning.",
+    "categories": [
+      {
+        "id": "mesastila-2027-120k",
+        "label": "120K",
+        "distanceKm": 120,
+        "elevationGainM": 10340,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2027-75k",
+        "label": "75K",
+        "distanceKm": 75,
+        "elevationGainM": 6120,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2027-50k",
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": 2960,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      },
+      {
+        "id": "mesastila-2027-25k",
+        "label": "25K",
+        "distanceKm": 25,
+        "elevationGainM": 1350,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "bts100-2027",
     "name": "Bromo Tengger Semeru 100 (BTS100) Ultra 2027",
     "region": "indonesia",
@@ -2055,7 +3677,10 @@
     "endDate": "2027-11-07",
     "location": "Artotel Cabin Bromo, Ngadisari, Sukapura, Probolinggo",
     "province": "Jawa Timur",
-    "coords": [-7.9261, 112.9522],
+    "coords": [
+      -7.9261,
+      112.9522
+    ],
     "currency": "IDR",
     "registrationUrl": "https://fonesport.id/bts100",
     "instagramUrl": "https://www.instagram.com/btsultra",
@@ -2068,7 +3693,7 @@
       {
         "id": "bts100-2027-170k",
         "label": "170K",
-        "distanceKm": 170.0,
+        "distanceKm": 170,
         "elevationGainM": 7439,
         "flagOffTime": null,
         "overallCotMinutes": 2520,
@@ -2081,14 +3706,26 @@
         "gpxUrl": null,
         "gpxSourceUrl": "https://fonesport.id/bts100",
         "officialWaypoints": [
-          { "name": "Mid-Course COP (KM 93)", "km": 93.0, "type": "checkpoint", "cotMin": 1440, "defaultRestSec": 600 },
-          { "name": "Finish Artotel Cabin Bromo", "km": 170.0, "type": "checkpoint", "cotMin": 2520, "defaultRestSec": 0 }
+          {
+            "name": "Mid-Course COP (KM 93)",
+            "km": 93,
+            "type": "checkpoint",
+            "cotMin": 1440,
+            "defaultRestSec": 600
+          },
+          {
+            "name": "Finish Artotel Cabin Bromo",
+            "km": 170,
+            "type": "checkpoint",
+            "cotMin": 2520,
+            "defaultRestSec": 0
+          }
         ]
       },
       {
         "id": "bts100-2027-100k",
         "label": "100K",
-        "distanceKm": 100.0,
+        "distanceKm": 100,
         "elevationGainM": 4187,
         "flagOffTime": null,
         "overallCotMinutes": 1920,
@@ -2101,14 +3738,26 @@
         "gpxUrl": null,
         "gpxSourceUrl": "https://fonesport.id/bts100",
         "officialWaypoints": [
-          { "name": "Mid-Course COP (KM 57)", "km": 57.0, "type": "checkpoint", "cotMin": 1200, "defaultRestSec": 600 },
-          { "name": "Finish Artotel Cabin Bromo", "km": 100.0, "type": "checkpoint", "cotMin": 1920, "defaultRestSec": 0 }
+          {
+            "name": "Mid-Course COP (KM 57)",
+            "km": 57,
+            "type": "checkpoint",
+            "cotMin": 1200,
+            "defaultRestSec": 600
+          },
+          {
+            "name": "Finish Artotel Cabin Bromo",
+            "km": 100,
+            "type": "checkpoint",
+            "cotMin": 1920,
+            "defaultRestSec": 0
+          }
         ]
       },
       {
         "id": "bts100-2027-70k",
         "label": "70K",
-        "distanceKm": 70.0,
+        "distanceKm": 70,
         "elevationGainM": 2960,
         "flagOffTime": null,
         "overallCotMinutes": 1080,
@@ -2126,7 +3775,7 @@
       {
         "id": "bts100-2027-35k",
         "label": "35K",
-        "distanceKm": 35.0,
+        "distanceKm": 35,
         "elevationGainM": 1305,
         "flagOffTime": null,
         "overallCotMinutes": 510,
@@ -2144,7 +3793,7 @@
       {
         "id": "bts100-2027-18k",
         "label": "18K",
-        "distanceKm": 18.0,
+        "distanceKm": 18,
         "elevationGainM": 555,
         "flagOffTime": null,
         "overallCotMinutes": 240,
