@@ -57,7 +57,7 @@
 - **[V2] DEM Elevation Correction:** Optional repair for noisy or missing GPS altitude data.
 - **[V2] Course Reversal & 3D Flythrough:** Reverse track direction or animate a 3D camera sweep along the ridge.
 
-### Module 3: COROS-Style Pace Strategy & Aid-Station Engine
+### Module 3: Grade-Adjusted Pace (GAP) & Aid-Station Engine
 - **[MVP] Target Finish Time Slider:** Drag slider (or enter goal time / base flat pace) to compute grade-adjusted pace (GAP) across all segments in `< 5ms`.
 - **[MVP] Click-to-Add Aid Stations & Rest Timers:** Click directly on the elevation chart or map to add/edit checkpoints (`water`, `aid`, `drop_bag`, `crew`) with planned stop durations; downstream ETAs and total finish time update live.
 - **[MVP] Cut-Off Time (COT) Margin Alerts:** Evaluates `COT - ETD` (departure time) per checkpoint with color-coded safety alerts (Green ≥ 20m, Yellow 0–20m, Red missed).

@@ -4,7 +4,7 @@
 
 **Plan your mountain course and your yearly trail journey.**
 
-TrailArc is an open-source, 100% static web application built for trail and ultramarathon runners across **Indonesia** and **regional Asian UTMB World Series** events. It combines a **2D/3D MapLibre GPX Course Visualizer**, a **COROS-style Pace Strategy & Cut-Off Engine**, and a curated **Trail Race Decision Matrix**—running completely in the browser with zero backend servers or login walls.
+TrailArc is an open-source, 100% static web application built for trail and ultramarathon runners across **Indonesia** and **regional Asian UTMB World Series** events. It combines a **2D/3D MapLibre GPX Course Visualizer**, a **Grade-Adjusted Pace (GAP) & Cut-Off Engine**, and a curated **Trail Race Decision Matrix**—running completely in the browser with zero backend servers or login walls.
 
 > **Status:** Active development (pre-release) — features and race catalog are still being refined. You can run TrailArc locally today via `npm run dev`.
 
@@ -24,7 +24,7 @@ TrailArc is an open-source, 100% static web application built for trail and ultr
    - Drag-and-drop any `.gpx` file or launch a pre-loaded race / built-in demo route.
    - Off-main-thread Web Worker pipeline with 100m resampling, 200m elevation smoothing, and automatic `<wpt>` water/aid station extraction.
    - One-click **2D ↔ 3D** terrain toggle in MapLibre GL JS (OpenTopoMap + AWS Terrarium DEM) synced with an interactive Apache ECharts elevation and stepped-pace chart.
-3. **COROS-Style Pace Strategy & Cut-Off Engine**
+3. **Grade-Adjusted Pace (GAP) & Cut-Off Engine**
    - Hybrid Minetti-2002 uphill & empirical trail downhill Grade-Adjusted Pace (GAP) solver with fatigue drift, terrain multipliers, and per-segment pace locks.
    - Click-to-add aid stations with custom rest timers, inline Elapsed/Clock Cut-Off Time (COT) editing, live COT safety alerts, nutrition/gear checklists, and Open-Meteo route weather forecasts.
 4. **Race-Day Exports & Yearly Season Arc**
