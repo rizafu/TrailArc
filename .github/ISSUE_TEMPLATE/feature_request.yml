@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest a new trail planning feature, pacing model improvement, or export format
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What runner problem does this solve?
+      description: Describe your use case (race planning, crew logistics, GPX analysis, etc.).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How would you expect this to work in TrailArc (keeping in mind the 100% static, zero-backend architecture)?
+    validations:
+      required: true

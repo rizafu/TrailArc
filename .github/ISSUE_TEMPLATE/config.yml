@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Product Spec & Roadmap (PLAN.md)
+    url: https://github.com/rizafu/TrailArc/blob/main/PLAN.md
+    about: Check planned modules, pacing math, and milestone status before proposing large changes.
+  - name: Contributing Guide
+    url: https://github.com/rizafu/TrailArc/blob/main/CONTRIBUTING.md
+    about: Guidelines for code, pacing engine, UI design system, and trail race catalog PRs.

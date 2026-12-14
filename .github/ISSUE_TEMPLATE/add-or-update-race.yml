@@ -1,0 +1,54 @@
+name: Add or Update Trail Race
+description: Submit a new trail/ultra race or update GPX, cut-off times, or status in races.json
+title: "[Race]: "
+labels: ["race-data"]
+body:
+  - type: input
+    id: race_name
+    attributes:
+      label: Race Name
+      placeholder: e.g., Rinjani100 2027
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location & Province / Country
+      placeholder: e.g., Sembalun, Lombok, Nusa Tenggara Barat
+    validations:
+      required: true
+  - type: input
+    id: dates
+    attributes:
+      label: Race Dates (YYYY-MM-DD)
+      placeholder: e.g., 2027-05-01 to 2027-05-03
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: Official Website / Registration Link
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: categories
+    attributes:
+      label: Categories (Distance, D+, COT, Fee, ITRA/UTMB)
+      placeholder: |
+        - 36K | +3,000m | COT 15h | IDR 1,200,000 | ITRA 2 / UTMB 50K
+        - 60K | +5,400m | COT 20h | IDR 1,850,000 | ITRA 3 / UTMB 100K
+    validations:
+      required: true
+  - type: input
+    id: gpx_source
+    attributes:
+      label: Official GPX Source Link (if available)
+      placeholder: Link to official organizer route/GPX page
+  - type: checkboxes
+    id: gpx_policy
+    attributes:
+      label: GPX Attribution Confirmation
+      options:
+        - label: If providing a GPX link or file, it comes from the official race organizer (or my own recorded track) — not scraped from a third-party site.
+          required: false

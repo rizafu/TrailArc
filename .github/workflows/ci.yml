@@ -1,0 +1,40 @@
+name: CI (Validate, Test & Build)
+
+on:
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate trail race catalog (races.json)
+        run: npm run validate:races
+
+      - name: Run Svelte & TypeScript check
+        run: npm run check
+
+      - name: Run GPX & pacing unit tests (node --test)
+        run: npm test
+
+      - name: Build static bundle
+        run: npm run build

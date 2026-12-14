@@ -11,7 +11,7 @@
 
 - **100% Trail & Ultra Focus:** The race directory, metrics, and UI are dedicated exclusively to trail running, skyraces, and ultramarathons across **Indonesia** and **regional Asian UTMB World Series** events. (The GPX Pace Studio still accepts any `.gpx` file a runner drops in.)
 - **Zero-Backend Static Architecture:** Hosted on **GitHub Pages** at `trailarc.run`. All GPX parsing, 3D mapping, pacing math, and race-day exports run locally in the browser.
-- **User-Owned Data:** No login wall. Auto-saves to `localStorage`, exports/imports portable `.json` plan files, generates zero-backend read-only crew links via `lz-string` URL hashes, and uses **Google Forms** for organizer/community race submissions.
+- **User-Owned Data:** No login wall. Auto-saves to `localStorage`, exports/imports portable `.trailarc.json` plan files, generates zero-backend read-only crew links via `lz-string` URL hashes, and uses **Google Forms** + GitHub PRs for organizer/community race submissions.
 
 ---
 
@@ -24,7 +24,7 @@
 | **2D / 3D Mapping** | **MapLibre GL JS** | Single WebGL canvas supporting both flat 2D topo maps and 3D terrain mesh via one-click `map.setTerrain()` + camera pitch toggle. |
 | **Elevation & Pace Chart** | **Apache ECharts** (or **uPlot**) | Renders 2,000+ GPX points smoothly with dual Y-axes (elevation area + stepped target pace line), night-section shading, clickable waypoints, and hover-sync to MapLibre. |
 | **GPX & Pacing Engine** | **Client-Side TypeScript** (`@tmcw/togeojson` + Web Worker + `node --test`) | Resamples GPX tracks, smooths elevation, auto-extracts `<wpt>` aid stations, and runs the hybrid Minetti/GAP + COT solver off the main thread. |
-| **Persistence & Sharing** | `localStorage` + `.json` file export/import + `lz-string` URL hash | Offline-friendly personal workspace with portable backups and one-tap WhatsApp crew links. |
+| **Persistence & Sharing** | `localStorage` + `.trailarc.json` export/import + `lz-string` URL hash | Offline-friendly personal workspace with portable backups and one-tap WhatsApp crew links. |
 | **Client-Side External APIs** | **Open-Meteo** (route weather) + **AWS Terrarium / MapTiler DEM** | Free, CORS-enabled endpoints requiring no secret server keys. |
 | **Hosting & Intake** | **GitHub Pages** (`trailarc.run`) + **GitHub Actions** + **Google Forms** | Zero server cost; GitHub Actions validates `races.json`, runs math tests, and auto-deploys static builds. |
 
@@ -35,7 +35,7 @@
 ### Module 1: Trail Race Calendar & Decision Matrix
 - **[MVP] Dual View Toggle (Card Feed & Analytics Table):**
   - **Card Feed View:** Chronological feed grouped by month/day with `H-X` countdowns, category pills (`15K`–`100M`), `+D`, `ITRA` / `UTMB Index` badges, and granular status pills (`open`, `closed`, `done`, `rescheduled`, `canceled`, `unclear`).
-  - **Analytics Table View:** Sortable, filterable comparison matrix (inspired by trail decision spreadsheets) with safe null handling (`—`, never `#DIV/0!`).
+  - **Analytics Table View:** Sortable, filterable comparison matrix with safe null handling (`—`, never `#DIV/0!`).
 - **[MVP] Auto-Computed Trail Difficulty & Value Metrics:**
   - **Effort-KM:** `distanceKm + elevationGainM / 100`
   - **Effort per Hour (COT Tightness):** `effortKm / (overallCotMinutes / 60)`
@@ -46,7 +46,7 @@
 - **[MVP] Event Detail & Reality Check:** Registration status, official link, fee, historical finisher/DNF stats (`% DNF`, `#Finisher`, `#DNF`, `Min ITRA Score`), official COT table, `gpxSourceUrl` attribution, and a **"Plan This Race"** button.
 - **[MVP] Interactive Trail Race Map:** Pin view of Indonesian and regional Asian trail events on MapLibre.
 - **[V2] One-Click `.ics` / Google Calendar Export:** Export race flag-off and registration reminders.
-- **[V2] Organizer & Community Submission:** Link to a Google Form for submitting new trail races, official GPX files, or updated COTs.
+- **[V2] Organizer & Community Submission:** Link to a Google Form + GitHub PR workflow for submitting new trail races, official GPX files, or updated COTs.
 
 ### Module 2: GPX Route & 2D/3D Course Visualizer
 - **[MVP] GPX Upload + Built-In Demo Mode:** Drag-and-drop `.gpx` upload plus curated demo routes (1 steep skyrace + 1 mountain 50K+ ultra) for zero-login exploration.

@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug in the GPX parser, pacing calculations, map, or race calendar
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Load GPX file or open race '...'
+        2. Set target time to '...'
+        3. Observe error in '...'
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & Device
+      placeholder: e.g., Chrome on macOS / Safari on iOS

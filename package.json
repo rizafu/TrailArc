@@ -3,13 +3,26 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "license": "MIT",
   "description": "TrailArc (trailarc.run) — 100% static client-side trail & ultramarathon race planner",
+  "homepage": "https://trailarc.run",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rizafu/TrailArc.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rizafu/TrailArc/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node --test tests/**/*.test.ts"
+    "test": "node --test tests/**/*.test.ts",
+    "validate:races": "node scripts/validate-races.mjs"
   },
   "dependencies": {
     "@tmcw/togeojson": "^6.0.0",
