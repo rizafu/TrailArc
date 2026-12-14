@@ -267,44 +267,130 @@
           {/if}
         </section>
 
-        <!-- Official Source & GPX Attribution Links -->
-        <div class="flex flex-wrap items-center gap-3 text-body-sm">
-          {#if race.registrationUrl}
-            <a
-              href={race.registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded border border-outline-variant px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
-            >
-              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-              Official Registration
-            </a>
+        <!-- Multi-Source Attribution & GPX Links -->
+        <section class="rounded-md border border-outline-variant bg-surface-container-low/60 dark:bg-surface-container/60 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-label-md uppercase tracking-wide text-on-surface-variant">
+              Data Sources &amp; Links
+            </h3>
+            {#if race.verificationStatus || race.lastVerifiedAt}
+              <span
+                class="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 telemetry text-label-sm {race.verificationStatus === 'verified'
+                  ? 'border-status-safe/40 bg-status-safe/10 text-status-safe'
+                  : race.verificationStatus === 'partial'
+                    ? 'border-status-warn/40 bg-status-warn/10 text-status-warn'
+                    : 'border-outline-variant text-on-surface-variant'}"
+              >
+                <span class="material-symbols-outlined text-[14px]">
+                  {race.verificationStatus === 'verified'
+                    ? 'verified'
+                    : race.verificationStatus === 'partial'
+                      ? 'fact_check'
+                      : 'help'}
+                </span>
+                <span>
+                  {race.verificationStatus === 'verified'
+                    ? 'Verified'
+                    : race.verificationStatus === 'partial'
+                      ? 'Partial'
+                      : 'Unverified'}{race.lastVerifiedAt ? ` · ${race.lastVerifiedAt}` : ''}
+                </span>
+              </span>
+            {/if}
+          </div>
+
+          {#if race.verificationNote}
+            <p class="mt-1.5 text-body-sm text-on-surface-variant">
+              {race.verificationNote}
+            </p>
           {/if}
-          {#if activeCategory.gpxSourceUrl}
-            <a
-              href={activeCategory.gpxSourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded border border-outline-variant px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-body-sm">
+            {#if race.registrationUrl}
+              <a
+                href={race.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                Official / Registration
+              </a>
+            {/if}
+            {#if race.instagramUrl}
+              <a
+                href={race.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">photo_camera</span>
+                Instagram
+              </a>
+            {/if}
+            {#if activeCategory.itraUrl ?? race.itraUrl}
+              <a
+                href={activeCategory.itraUrl ?? race.itraUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">landscape</span>
+                ITRA
+              </a>
+            {/if}
+            {#if activeCategory.utmbUrl ?? race.utmbUrl}
+              <a
+                href={activeCategory.utmbUrl ?? race.utmbUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">public</span>
+                UTMB World
+              </a>
+            {/if}
+            {#if activeCategory.gpxSourceUrl}
+              <a
+                href={activeCategory.gpxSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]">download</span>
+                Official GPX Source
+              </a>
+            {/if}
+            {#if race.sources && race.sources.length > 0}
+              {#each race.sources as src (src.url + src.label)}
+                {#if src.url !== race.registrationUrl && src.url !== race.instagramUrl && src.url !== race.itraUrl && src.url !== race.utmbUrl && src.url !== activeCategory.itraUrl && src.url !== activeCategory.utmbUrl && src.url !== activeCategory.gpxSourceUrl}
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">link</span>
+                    {src.label}
+                  </a>
+                {/if}
+              {/each}
+            {/if}
+            <button
+              type="button"
+              onclick={() =>
+                downloadTextFile(
+                  `${race.id}-${activeCategory.label.toLowerCase().replace(/\s+/g, '-')}.ics`,
+                  buildRaceIcs(race, activeCategory),
+                  'text/calendar;charset=utf-8',
+                )}
+              class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
             >
-              <span class="material-symbols-outlined text-[16px]">download</span>
-              Official GPX Source
-            </a>
-          {/if}
-          <button
-            type="button"
-            onclick={() =>
-              downloadTextFile(
-                `${race.id}-${activeCategory.label.toLowerCase().replace(/\s+/g, '-')}.ics`,
-                buildRaceIcs(race, activeCategory),
-                'text/calendar;charset=utf-8',
-              )}
-            class="inline-flex items-center gap-1 rounded border border-outline-variant px-3 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
-          >
-            <span class="material-symbols-outlined text-[16px]">event</span>
-            Export .ICS
-          </button>
-        </div>
+              <span class="material-symbols-outlined text-[16px]">event</span>
+              Export .ICS
+            </button>
+          </div>
+        </section>
       </div>
 
       <!-- Sticky Footer CTA -->

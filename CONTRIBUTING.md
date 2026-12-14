@@ -41,7 +41,13 @@ TrailArc focuses exclusively on **trail running, skyraces, and ultramarathons** 
 ### Race Data Rules
 1. **No `#DIV/0!` or placeholder strings in numeric fields:** Use `null` if an official distance, elevation gain, cut-off time (`overallCotMinutes`), fee, or ITRA score has not been announced yet.
 2. **Status values:** Must be one of `"open"`, `"closed"`, `"done"`, `"rescheduled"`, `"canceled"`, or `"unclear"`.
-3. **GPX Copyright & Attribution Policy:**
+3. **Multi-Source Metadata Policy (`races.json`):**
+   - Many Indonesian and regional trail races do not run standalone websites. Race metadata may be sourced and cross-checked across:
+     - **ITRA (`itra.run`)** — authoritative for `itraPoints`, `mtLevel`, `minItraScore`, certified distance/`+D`, and historical finisher/DNF counts (`itraUrl`).
+     - **UTMB (`utmb.world`)** — authoritative for `utmbIndex` buckets (`20K`/`50K`/`100K`/`100M`) and UTMB World Series schedules (`utmbUrl`).
+     - **Official Organizer Website / Official Instagram / Ticketing Portal** — authoritative for `registrationUrl`, `instagramUrl`, fees, status, flag-off times, and checkpoint COT tables.
+     - **Community Calendars** (e.g., Indonesian trail community spreadsheets) — welcome for race discovery and cross-checking, but always verify values against ITRA, UTMB, or organizer channels before setting `"verificationStatus": "verified"` and `"lastVerifiedAt"`.
+4. **GPX Copyright & Attribution Policy (`public/gpx/`):**
    - **Only commit official organizer GPX files** (or your own self-recorded tracks) into `public/gpx/`.
    - **Do not** scrape or re-host GPX files from third-party community sites without explicit permission.
    - Always include `"gpxSourceUrl"` pointing to the official organizer race/route page. If an organizer has not published a downloadable GPX, omit `"gpxUrl"` (or set it to `null`) and provide `"gpxSourceUrl"` so runners can view the official course map directly.

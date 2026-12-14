@@ -106,7 +106,9 @@
 ## 5. Data Schemas
 
 ### A. Static Trail Catalog (`public/data/races.json`)
-> **GPX Sourcing Rule:** Host only official organizer GPX files (with `gpxSourceUrl` attribution) or author-owned demo tracks in `public/gpx/`. For races without an official public GPX, omit `gpxUrl` and link out cleanly via `gpxSourceUrl`.
+> **Metadata vs. GPX Sourcing Rule:**
+> - **Race Metadata** (`distanceKm`, `elevationGainM`, `mtLevel`, `itraPoints`, `utmbIndex`, `prevYearStats`, `fee`, `status`, dates) may be compiled and cross-checked across **ITRA (`itra.run`)**, **UTMB (`utmb.world`)**, **official organizer websites / Instagram accounts**, and community calendars (with `"verificationStatus"` and `"lastVerifiedAt"` tracking provenance).
+> - **GPX Files:** Host only official organizer GPX files (with `gpxSourceUrl` attribution) or author-owned demo tracks in `public/gpx/`. For races without an official public GPX, omit `gpxUrl` (or set `null`) and link out cleanly via `gpxSourceUrl`.
 
 ```json
 {
@@ -121,6 +123,12 @@
   "coords": [-8.3686, 116.5269],
   "currency": "IDR",
   "registrationUrl": "https://rinjani100.com",
+  "instagramUrl": "https://www.instagram.com/rinjani100",
+  "itraUrl": "https://itra.run/Races/RaceDetails/...",
+  "utmbUrl": "https://utmb.world/utmb-index/races/...",
+  "verificationStatus": "verified",
+  "lastVerifiedAt": "2026-12-14",
+  "verificationNote": "Cross-checked with official organizer site, ITRA, and UTMB Index.",
   "categories": [
     {
       "id": "rinjani100-2026-36k",

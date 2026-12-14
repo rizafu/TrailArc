@@ -27,10 +27,15 @@ body:
   - type: input
     id: official_url
     attributes:
-      label: Official Website / Registration Link
-      placeholder: https://...
+      label: Official Website / Registration Link (or Official Instagram)
+      placeholder: https://... (website, RaceX/Loket/Yesplis, or Instagram)
     validations:
       required: true
+  - type: input
+    id: itra_utmb_urls
+    attributes:
+      label: ITRA / UTMB World Links (if listed)
+      placeholder: https://itra.run/... | https://utmb.world/...
   - type: textarea
     id: categories
     attributes:

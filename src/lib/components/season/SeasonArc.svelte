@@ -148,10 +148,10 @@
 
   function loadStarterSeason() {
     onUpdateSeasonRaces([
-      { raceId: 'merbabu-skyrace-2027', categoryId: 'merbabu-skyrace-2027-22k', priority: 'B' },
+      { raceId: 'tahura-trail-2027', categoryId: 'tahura-trail-2027-42k', priority: 'B' },
       { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-36k', priority: 'A' },
-      { raceId: 'slu-2027', categoryId: 'slu-2027-50k', priority: 'B' },
-      { raceId: 'bali-trail-running-2027', categoryId: 'btru-2027-55k', priority: 'A' },
+      { raceId: 'merbabu-skyrace-2027', categoryId: 'merbabu-skyrace-2027-20k', priority: 'B' },
+      { raceId: 'dieng-caldera-race-2027', categoryId: 'dieng-2027-45k', priority: 'A' },
     ]);
   }
 

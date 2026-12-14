@@ -111,8 +111,8 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
     const cat36 = rinjani.categories.find((c) => c.id === 'rinjani100-2027-36k')!;
     const ics = buildRaceIcs(rinjani, cat36);
     assert.ok(ics.includes('BEGIN:VCALENDAR'));
-    assert.ok(ics.includes('SUMMARY:Rinjani100 — 36K'));
-    assert.ok(ics.includes('DTSTART:20270515T060000'));
+    assert.ok(ics.includes(`SUMMARY:${rinjani.name} — ${cat36.label}`));
+    assert.ok(ics.includes('DTSTART:20270507T060000'));
     assert.ok(ics.includes('END:VCALENDAR'));
   });
 
@@ -176,10 +176,10 @@ describe('Module 6: 12-Month Season Arc Summary & Recovery Spacing', () => {
   it('sorts bookmarked races chronologically, flags tight ultra recovery gaps, and totals Effort-KM & budgets', () => {
     const summary = computeSeasonSummary(
       [
-        // Intentionally unsorted input; Mantra116 (Jul 3) and SLU 80K (Jul 17) are only 14 days apart!
-        { raceId: 'slu-2027', categoryId: 'slu-2027-80k', priority: 'A' },
-        { raceId: 'mantra116-2027', categoryId: 'mantra116-2027-68k', priority: 'B' },
-        { raceId: 'mt-fuji-100-2027', categoryId: 'mt-fuji-100-2027-70k', priority: 'A' },
+        // Intentionally unsorted input; Merbabu 50K (Jun 5) and Dieng 85K (Jun 18) are only 13 days apart!
+        { raceId: 'dieng-caldera-race-2027', categoryId: 'dieng-2027-85k', priority: 'A' },
+        { raceId: 'merbabu-skyrace-2027', categoryId: 'merbabu-skyrace-2027-50k', priority: 'B' },
+        { raceId: 'amazean-jungle-utmb-2027', categoryId: 'amazean-2027-50k', priority: 'A' },
       ],
       catalog,
     );
@@ -188,25 +188,25 @@ describe('Module 6: 12-Month Season Arc Summary & Recovery Spacing', () => {
     assert.equal(summary.priorityCounts.A, 2);
     assert.equal(summary.priorityCounts.B, 1);
 
-    // Chronological order: Apr 23 (Mt Fuji) -> Jul 3 (Mantra116) -> Jul 17 (SLU)
-    assert.equal(summary.entries[0]!.race.id, 'mt-fuji-100-2027');
-    assert.equal(summary.entries[1]!.race.id, 'mantra116-2027');
-    assert.equal(summary.entries[2]!.race.id, 'slu-2027');
+    // Chronological order: Apr 29 (Amazean) -> Jun 5 (Merbabu) -> Jun 18 (Dieng)
+    assert.equal(summary.entries[0]!.race.id, 'amazean-jungle-utmb-2027');
+    assert.equal(summary.entries[1]!.race.id, 'merbabu-skyrace-2027');
+    assert.equal(summary.entries[2]!.race.id, 'dieng-caldera-race-2027');
 
-    // Apr 23 -> Jul 3 = 71 days -> ok
-    assert.equal(summary.entries[1]!.recoveryDaysFromPrev, 71);
+    // Apr 29 -> Jun 5 = 37 days -> ok
+    assert.equal(summary.entries[1]!.recoveryDaysFromPrev, 37);
     assert.equal(summary.entries[1]!.recoveryStatus, 'ok');
 
-    // Jul 3 (68K + 4300m = 111 Effort-KM) -> Jul 17 = 14 days (< 28 days) -> tight!
-    assert.equal(summary.entries[2]!.recoveryDaysFromPrev, 14);
+    // Jun 5 (50K + 6118m = 111.18 Effort-KM) -> Jun 18 = 13 days (< 28 days) -> tight!
+    assert.equal(summary.entries[2]!.recoveryDaysFromPrev, 13);
     assert.equal(summary.entries[2]!.recoveryStatus, 'tight');
     assert.equal(summary.tightRecoveryCount, 1);
 
-    // Multi-currency budget: JPY 28,000 + IDR 3,600,000
-    const jpy = summary.budgetsByCurrency.find((b) => b.currency === 'JPY');
+    // Multi-currency budget: THB 3,500 + IDR 3,350,000
+    const thb = summary.budgetsByCurrency.find((b) => b.currency === 'THB');
     const idr = summary.budgetsByCurrency.find((b) => b.currency === 'IDR');
-    assert.equal(jpy?.amount, 28000);
-    assert.equal(idr?.amount, 1_950_000 + 1_650_000);
+    assert.equal(thb?.amount, 3500);
+    assert.equal(idr?.amount, 1_650_000 + 1_700_000);
     assert.ok(summary.totalEffortKm > 300);
   });
 });

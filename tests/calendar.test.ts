@@ -29,7 +29,10 @@ describe('Static Trail Catalog Validation (public/data/races.json)', () => {
     const categoryIds = new Set<string>();
     const validStatuses = new Set(['open', 'closed', 'done', 'rescheduled', 'canceled', 'unclear']);
     const validRegions = new Set(['indonesia', 'asia_utmb']);
-    const validCurrencies = new Set(['IDR', 'THB', 'MYR', 'JPY', 'HKD', 'USD']);
+    const validCurrencies = new Set([
+      'IDR', 'THB', 'MYR', 'JPY', 'HKD', 'USD', 'KRW', 'CNY', 'VND', 'SGD', 'PHP', 'TWD',
+    ]);
+    const validVerifications = new Set(['verified', 'partial', 'unverified']);
 
     for (const race of catalog) {
       assert.ok(race.id && !raceIds.has(race.id), `Duplicate or empty race id: ${race.id}`);
@@ -42,6 +45,12 @@ describe('Static Trail Catalog Validation (public/data/races.json)', () => {
       assert.equal(race.coords.length, 2);
       assert.ok(race.coords[0] >= -90 && race.coords[0] <= 90);
       assert.ok(race.coords[1] >= -180 && race.coords[1] <= 180);
+      if (race.verificationStatus) {
+        assert.ok(validVerifications.has(race.verificationStatus), `Invalid verificationStatus: ${race.verificationStatus}`);
+      }
+      if (race.lastVerifiedAt) {
+        assert.match(race.lastVerifiedAt, /^\d{4}-\d{2}-\d{2}$/);
+      }
       assert.ok(race.categories.length > 0);
 
       for (const cat of race.categories) {
@@ -110,12 +119,12 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     assert.ok(readyOnly.length > 0);
     assert.ok(readyOnly.every((r) => r.readiness === 'ready'));
 
-    // Relative time filter: next 30 days from 2026-12-14 -> includes Sentul (Dec 27)
+    // Relative time filter: next 30 days from 2026-12-14 -> includes GP100 (Dec 25) & Syalana (Jan 10)
     const next30 = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,
       relativeTime: 'next_30d',
     });
-    assert.ok(next30.some((r) => r.race.id === 'sentul-hill-trail-2026'));
+    assert.ok(next30.some((r) => r.race.id === 'gp100-2026'));
     assert.ok(next30.every((r) => r.countdownDays >= 0 && r.countdownDays <= 30));
   });
 
@@ -123,7 +132,7 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     const rows = enrichRaceCategories(catalog, null, refDate);
     const byEffortPerHrDesc = sortRaceRows(rows, 'effortPerHr', 'desc');
     const lastRow = byEffortPerHrDesc[byEffortPerHrDesc.length - 1]!;
-    // Kerinci has overallCotMinutes: null => effortPerHr: null => must sort last
+    // Categories with pending/null COT must have effortPerHr: null and sort last
     assert.equal(lastRow.metrics.effortPerHr, null);
 
     const byEffortPerHrAsc = sortRaceRows(rows, 'effortPerHr', 'asc');
@@ -141,12 +150,12 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     const grouped = groupRowsByMonthAndRace(rows);
     assert.equal(grouped.length, buckets.length);
 
-    // Seeded goal for Rinjani 36K (62.5 Effort-KM) at 5.5 e-km/hr ≈ 11.36h -> < 15h COT
+    // Seeded goal for Rinjani 36K (67.79 Effort-KM) at 5.5 e-km/hr ≈ 12.3h -> < 15h COT
     const rinjani36 = rows.find((r) => r.category.id === 'rinjani100-2027-36k')!;
     const seededSec = seedTargetSecondsForCategory(rinjani36.category, {
       itraIndex: 420,
       comfortEffortPerHr: 5.5,
     });
-    assert.ok(seededSec >= 8 * 3600 && seededSec <= 14 * 3600);
+    assert.ok(seededSec >= 8 * 3600 && seededSec <= 14.5 * 3600);
   });
 });

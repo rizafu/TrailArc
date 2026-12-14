@@ -14,7 +14,20 @@ const ALLOWED_STATUSES = new Set([
   "canceled",
   "unclear",
 ]);
-const ALLOWED_CURRENCIES = new Set(["IDR", "THB", "MYR", "JPY", "HKD", "USD"]);
+const ALLOWED_CURRENCIES = new Set([
+  "IDR",
+  "THB",
+  "MYR",
+  "JPY",
+  "HKD",
+  "USD",
+  "KRW",
+  "CNY",
+  "VND",
+  "SGD",
+  "PHP",
+  "TWD",
+]);
 const ALLOWED_UTMB_BUCKETS = new Set(["20K", "50K", "100K", "100M"]);
 const ALLOWED_WAYPOINT_TYPES = new Set([
   "water",
@@ -22,6 +35,19 @@ const ALLOWED_WAYPOINT_TYPES = new Set([
   "drop_bag",
   "crew",
   "checkpoint",
+]);
+const ALLOWED_SOURCE_TYPES = new Set([
+  "official",
+  "instagram",
+  "itra",
+  "utmb",
+  "registration",
+  "community",
+]);
+const ALLOWED_VERIFICATION_STATUSES = new Set([
+  "verified",
+  "partial",
+  "unverified",
 ]);
 
 function isFiniteNumber(v) {
@@ -144,12 +170,62 @@ for (const [idx, race] of races.entries()) {
     errors.push(`${prefix}: invalid 'currency' (${race.currency}).`);
   }
 
+  for (const field of ["registrationUrl", "instagramUrl", "itraUrl", "utmbUrl"]) {
+    if (
+      race[field] !== null &&
+      race[field] !== undefined &&
+      !isHttpUrl(race[field])
+    ) {
+      errors.push(`${prefix}: '${field}' must be a valid http(s) URL or null.`);
+    }
+  }
+
+  if (race.sources !== undefined) {
+    if (!Array.isArray(race.sources)) {
+      errors.push(`${prefix}: 'sources' must be an array when present.`);
+    } else {
+      for (const [sIdx, src] of race.sources.entries()) {
+        const sPrefix = `${prefix} -> Source[${sIdx}]`;
+        if (!src || typeof src !== "object") {
+          errors.push(`${sPrefix}: source entry must be an object.`);
+          continue;
+        }
+        if (!ALLOWED_SOURCE_TYPES.has(src.type)) {
+          errors.push(`${sPrefix}: invalid 'type' (${src.type}).`);
+        }
+        if (!src.label || typeof src.label !== "string") {
+          errors.push(`${sPrefix}: missing valid string 'label'.`);
+        }
+        if (!isHttpUrl(src.url)) {
+          errors.push(`${sPrefix}: 'url' must be a valid http(s) URL.`);
+        }
+      }
+    }
+  }
+
   if (
-    race.registrationUrl !== null &&
-    race.registrationUrl !== undefined &&
-    !isHttpUrl(race.registrationUrl)
+    race.verificationStatus !== undefined &&
+    !ALLOWED_VERIFICATION_STATUSES.has(race.verificationStatus)
   ) {
-    errors.push(`${prefix}: 'registrationUrl' must be a valid http(s) URL or null.`);
+    errors.push(
+      `${prefix}: invalid 'verificationStatus' (${race.verificationStatus}); expected verified, partial, or unverified.`
+    );
+  }
+
+  if (
+    race.lastVerifiedAt !== null &&
+    race.lastVerifiedAt !== undefined &&
+    !isValidIsoDate(race.lastVerifiedAt)
+  ) {
+    errors.push(`${prefix}: 'lastVerifiedAt' must be a valid YYYY-MM-DD date or null.`);
+  }
+
+  if (
+    race.verificationNote !== null &&
+    race.verificationNote !== undefined &&
+    typeof race.verificationNote !== "string"
+  ) {
+    errors.push(`${prefix}: 'verificationNote' must be a string or null.`);
   }
 
   if (!Array.isArray(race.categories) || race.categories.length === 0) {
@@ -266,14 +342,16 @@ for (const [idx, race] of races.entries()) {
       }
     }
 
-    if (
-      cat.gpxSourceUrl !== null &&
-      cat.gpxSourceUrl !== undefined &&
-      !isHttpUrl(cat.gpxSourceUrl)
-    ) {
-      errors.push(
-        `${cPrefix}: 'gpxSourceUrl' must be a valid http(s) URL or null.`
-      );
+    for (const cUrlField of ["gpxSourceUrl", "itraUrl", "utmbUrl"]) {
+      if (
+        cat[cUrlField] !== null &&
+        cat[cUrlField] !== undefined &&
+        !isHttpUrl(cat[cUrlField])
+      ) {
+        errors.push(
+          `${cPrefix}: '${cUrlField}' must be a valid http(s) URL or null.`
+        );
+      }
     }
 
     if (cat.gpxUrl !== null && cat.gpxUrl !== undefined) {
@@ -347,6 +425,10 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+const verifiedCount = races.filter((r) => r.verificationStatus === "verified").length;
+const partialCount = races.filter((r) => r.verificationStatus === "partial").length;
+const unverifiedCount = races.length - verifiedCount - partialCount;
+
 console.log(
-  `✅ Validated ${races.length} races (${seenCategoryIds.size} categories) in public/data/races.json.`
+  `✅ Validated ${races.length} races (${seenCategoryIds.size} categories) in public/data/races.json — verified: ${verifiedCount}, partial: ${partialCount}, unverified: ${unverifiedCount}.`
 );

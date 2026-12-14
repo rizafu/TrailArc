@@ -12,7 +12,19 @@ export type RaceStatus =
   | 'canceled'
   | 'unclear';
 
-export type Currency = 'IDR' | 'THB' | 'MYR' | 'JPY' | 'HKD' | 'USD';
+export type Currency =
+  | 'IDR'
+  | 'THB'
+  | 'MYR'
+  | 'JPY'
+  | 'HKD'
+  | 'USD'
+  | 'KRW'
+  | 'CNY'
+  | 'VND'
+  | 'SGD'
+  | 'PHP'
+  | 'TWD';
 
 export type UtmbIndexBucket = '20K' | '50K' | '100K' | '100M';
 
@@ -23,6 +35,22 @@ export type RacePriority = 'A' | 'B' | 'C';
 export type CotStatus = 'safe' | 'tight' | 'missed' | 'none';
 
 export type ReadinessLevel = 'ready' | 'stretch' | 'risk' | 'unknown';
+
+export type RaceSourceType =
+  | 'official'
+  | 'instagram'
+  | 'itra'
+  | 'utmb'
+  | 'registration'
+  | 'community';
+
+export interface RaceSource {
+  type: RaceSourceType;
+  label: string;
+  url: string;
+}
+
+export type DataVerificationStatus = 'verified' | 'partial' | 'unverified';
 
 export interface OfficialWaypoint {
   name: string;
@@ -53,6 +81,8 @@ export interface RaceCategory {
   prevYearStats?: PrevYearStats | null;
   gpxUrl?: string | null;
   gpxSourceUrl?: string | null;
+  itraUrl?: string | null;
+  utmbUrl?: string | null;
   officialWaypoints?: OfficialWaypoint[];
 }
 
@@ -68,6 +98,13 @@ export interface Race {
   coords: [number, number];
   currency: Currency;
   registrationUrl?: string | null;
+  instagramUrl?: string | null;
+  itraUrl?: string | null;
+  utmbUrl?: string | null;
+  sources?: RaceSource[];
+  verificationStatus?: DataVerificationStatus;
+  lastVerifiedAt?: string | null;
+  verificationNote?: string | null;
   categories: RaceCategory[];
 }
 
