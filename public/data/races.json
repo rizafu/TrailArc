@@ -558,8 +558,8 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
     "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Completed May 1-3, 2026. 162K (+13,413m on UTMB 31243) and 100K/36K/12K ITRA course pages verified for prior-year pacing and GPX reference.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Completed May 1-3, 2026. 162K (+13,413m on UTMB 31243) and 100K/36K/12K ITRA course pages verified for prior-year pacing and GPX reference. Official Drive GPX files attached from fonesport.id/rinjani100/course-map-* (note: organizer's 100K GPX currently lacks trackpoint <ele> elevation tags).",
     "categories": [
       {
         "id": "rinjani100-2026-162k",
@@ -574,8 +574,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
+        "gpxUrl": "./gpx/rinjani100-162k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-162km",
         "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
         "officialWaypoints": []
       },
@@ -592,8 +592,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
+        "gpxUrl": "./gpx/rinjani100-100k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-100km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
         "officialWaypoints": []
       },
@@ -610,8 +610,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
+        "gpxUrl": "./gpx/rinjani100-36k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-36km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
         "officialWaypoints": []
       },
@@ -628,8 +628,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.12.kM/2026/118743",
+        "gpxUrl": "./gpx/rinjani100-12k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-12km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.12.kM/2026/118743",
         "officialWaypoints": []
       }
@@ -732,7 +732,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/BTR.Ultra.BTRU.60K/2026/112049",
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed May 15-17, 2026. Exact 2026 course specs (106.2km +7,244m COT 34h; 61.3km +3,819m; 28.9km +1,205m COT 8h; 18.26km +860m; 6.53km +257m) verified from balitrailrunning.com & ITRA.",
     "categories": [
       {
@@ -839,12 +839,12 @@
       98.8264
     ],
     "currency": "IDR",
-    "registrationUrl": null,
+    "registrationUrl": "https://laketoba.utmb.world/",
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://laketoba.utmb.world/",
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed Jun 13, 2026 (Caldera Crown 101.2km, Ultimate Expedition 64km, King's Ascent 23.6km); exact D+, COTs, and official GPX/ITRA URLs to be added.",
     "categories": [
       {
@@ -897,6 +897,13 @@
         "gpxUrl": null,
         "gpxSourceUrl": null,
         "officialWaypoints": []
+      }
+    ],
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "Trail of the Kings by UTMB",
+        "url": "https://laketoba.utmb.world/"
       }
     ]
   },
@@ -1387,105 +1394,6 @@
     ]
   },
   {
-    "id": "mesastila-100-2026",
-    "name": "MesaStila 100 2026",
-    "region": "indonesia",
-    "status": "done",
-    "startDate": "2026-10-03",
-    "endDate": "2026-10-04",
-    "location": "Losari, Magelang",
-    "province": "Jawa Tengah",
-    "coords": [
-      -7.3596,
-      110.3347
-    ],
-    "currency": "IDR",
-    "registrationUrl": null,
-    "instagramUrl": "https://www.instagram.com/mesastila100",
-    "itraUrl": null,
-    "utmbUrl": null,
-    "sources": [
-      {
-        "type": "community",
-        "label": "Finishers / RunRun Reference",
-        "url": "https://www.finishers.com/en/event/mesastila-100"
-      }
-    ],
-    "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Completed Oct 3-4, 2026. Five-mountain ultra distances & elevation gains (120K +10,340m, 75K +6,120m, 50K +2,960m, 25K +1,350m) cross-checked via UTMB Index listings; COT, fees, and direct ITRA/UTMB URLs to be added.",
-    "categories": [
-      {
-        "id": "mesastila-2026-120k",
-        "label": "120K",
-        "distanceKm": 120,
-        "elevationGainM": 10340,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "100M",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2026-75k",
-        "label": "75K",
-        "distanceKm": 75,
-        "elevationGainM": 6120,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "100K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2026-50k",
-        "label": "50K",
-        "distanceKm": 50,
-        "elevationGainM": 2960,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "50K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2026-25k",
-        "label": "25K",
-        "distanceKm": 25,
-        "elevationGainM": 1350,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "20K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      }
-    ]
-  },
-  {
     "id": "bts100-2026",
     "name": "Bromo Tengger Semeru 100 (BTS100) Ultra 2026",
     "region": "indonesia",
@@ -1504,8 +1412,8 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/120303",
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Completed Nov 7-8, 2026. Certified ITRA course pages (70K: 120303, 35K: 120308, 18K: 120305, 8K: 120304) and full D+/COT specs verified via ITRA & fonesport.id/bts100.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Completed Nov 7-8, 2026. Certified ITRA course pages (70K: 120303, 35K: 120308, 18K: 120305, 8K: 120304) and full D+/COT specs verified via ITRA & fonesport.id/bts100. Official 170K/100K/70K Drive GPX files attached from fonesport.id/bts100/course-map-* (35K & 18K Drive links not yet posted on fonesport.id).",
     "categories": [
       {
         "id": "bts100-2026-170k",
@@ -1520,8 +1428,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "gpxUrl": "./gpx/bts100-170k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-170k",
         "officialWaypoints": []
       },
       {
@@ -1537,8 +1445,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "gpxUrl": "./gpx/bts100-100k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-100k",
         "officialWaypoints": []
       },
       {
@@ -1554,8 +1462,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.BTS.70K/2026/120303",
+        "gpxUrl": "./gpx/bts100-70k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-70k",
         "itraUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.BTS.70K/2026/120303",
         "officialWaypoints": []
       },
@@ -1676,6 +1584,110 @@
     ]
   },
   {
+    "id": "broder-2026",
+    "name": "BRODER by Mantra 2026",
+    "region": "indonesia",
+    "status": "done",
+    "startDate": "2026-11-21",
+    "endDate": "2026-11-21",
+    "location": "Padang Pasir Bromo, Probolinggo",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.9425,
+      112.953
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://mantra116.id/broder/",
+    "instagramUrl": "https://www.instagram.com/mantra116",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Mantra Official (BRODER)",
+        "url": "https://mantra116.id/broder/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@mantra116)",
+        "url": "https://www.instagram.com/mantra116"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Held Nov 21, 2026 at Padang Pasir Bromo under Mantra116. Official GPX tracks and COTs (16h / 8h / 6h / 4h) verified directly from mantra116.id.",
+    "categories": [
+      {
+        "id": "broder-2026-65k",
+        "label": "65K Circle of Pain",
+        "distanceKm": 65,
+        "elevationGainM": 1906,
+        "flagOffTime": "00:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/broder-2026-65k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/65k-circle-of-pain/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "broder-2026-35k",
+        "label": "35K The Northern Face",
+        "distanceKm": 35,
+        "elevationGainM": 997,
+        "flagOffTime": null,
+        "overallCotMinutes": 480,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/broder-2026-35k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/35k-the-northern-face/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "broder-2026-25k",
+        "label": "25K Classic",
+        "distanceKm": 25,
+        "elevationGainM": 662,
+        "flagOffTime": null,
+        "overallCotMinutes": 360,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/broder-2026-25k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/25k-classic/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "broder-2026-15k",
+        "label": "15K Explorer",
+        "distanceKm": 15,
+        "elevationGainM": 278,
+        "flagOffTime": null,
+        "overallCotMinutes": 240,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/broder-2026-15k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/15k-explorer/",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "chiang-mai-utmb-2026",
     "name": "HOKA Chiang Mai Thailand by UTMB",
     "region": "asia_utmb",
@@ -1785,13 +1797,13 @@
       111.1328
     ],
     "currency": "IDR",
-    "registrationUrl": null,
+    "registrationUrl": "https://siksorogo.id/",
     "instagramUrl": "https://www.instagram.com/siksorogolawuultra",
     "itraUrl": "https://itra.run/Races/RaceDetails/96413",
     "utmbUrl": null,
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2026 edition held Dec 4-6, 2026 (7K/15K/30K/50K/80K/120K). Exact 2026 certified +D, COT, and results pending ITRA publication; 30K +D referenced from ITRA.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "2026 edition held Dec 4-6, 2026 (7K/15K/30K/50K/80K/120K). Exact 2026 certified +D, COT, and results pending ITRA publication; 30K +D referenced from ITRA. Official SLU2025 reference GPX files (30K/50K/80K/120K) attached from siksorogo.id/event/*.",
     "categories": [
       {
         "id": "slu-2026-120k",
@@ -1806,8 +1818,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/slu-120k.gpx",
+        "gpxSourceUrl": "https://siksorogo.id/event/trail-120-km/",
         "officialWaypoints": []
       },
       {
@@ -1823,8 +1835,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/slu-80k.gpx",
+        "gpxSourceUrl": "https://siksorogo.id/event/trail-80km/",
         "officialWaypoints": []
       },
       {
@@ -1840,8 +1852,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/slu-50k.gpx",
+        "gpxSourceUrl": "https://siksorogo.id/event/trail-50km/",
         "officialWaypoints": []
       },
       {
@@ -1857,10 +1869,17 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/slu-30k.gpx",
+        "gpxSourceUrl": "https://siksorogo.id/event/trail-30km/",
         "itraUrl": "https://itra.run/Races/RaceDetails/96413",
         "officialWaypoints": []
+      }
+    ],
+    "sources": [
+      {
+        "type": "official",
+        "label": "Siksorogo Official",
+        "url": "https://siksorogo.id/"
       }
     ]
   },
@@ -2129,7 +2148,7 @@
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Registration ran Sep 8 - Nov 23, 2026 via Mantra Race app. Distances, elevation gain, and COT verified via organizer listing on ayolari.id.",
     "categories": [
       {
@@ -2199,6 +2218,13 @@
         "gpxUrl": null,
         "gpxSourceUrl": null,
         "officialWaypoints": []
+      }
+    ],
+    "sources": [
+      {
+        "type": "official",
+        "label": "Mantra Official (Lelono)",
+        "url": "https://mantra116.id/lelono-category/"
       }
     ]
   },
@@ -2405,8 +2431,8 @@
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Confirmed Jan 31, 2027 (registration closes Dec 31, 2026); 50K Ultra (+2,781m, 15h COT) verified on ayolari.id. 25K/15K/8K exact D+ and per-category fees pending.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Confirmed Jan 31, 2027 (registration closes Dec 31, 2026); 50K Ultra (+2,781m, 15h COT) verified on ayolari.id. 25K/15K/8K exact D+ and per-category fees pending. Official 50K & 25K Drive GPX files attached from merumattacoasttrail.com/map-graphics-xFJZJ.",
     "categories": [
       {
         "id": "merumatta-2027-50k",
@@ -2421,8 +2447,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/merumatta-2027-50k.gpx",
+        "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
         "officialWaypoints": []
       },
       {
@@ -2438,9 +2464,16 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/merumatta-2027-25k.gpx",
+        "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
         "officialWaypoints": []
+      }
+    ],
+    "sources": [
+      {
+        "type": "official",
+        "label": "Merumatta Official Course Maps & GPX",
+        "url": "https://merumattacoasttrail.com/map-graphics-xFJZJ"
       }
     ]
   },
@@ -2632,57 +2665,62 @@
       111.1684
     ],
     "currency": "IDR",
-    "registrationUrl": null,
+    "registrationUrl": "https://stridein.id/events/forest-adventure-trail",
     "instagramUrl": null,
     "itraUrl": null,
     "utmbUrl": null,
     "sources": [
+      {
+        "type": "registration",
+        "label": "StrideIn Official Registration & GPX",
+        "url": "https://stridein.id/events/forest-adventure-trail"
+      },
       {
         "type": "community",
         "label": "AYOLARI.ID Listing",
         "url": "https://ayolari.id/events/trail/"
       }
     ],
-    "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Confirmed Apr 4, 2027 (7K/15K/30K/50K, ITRA 2-3 & UTMB Index) on ayolari.id; exact 2027 D+, COT, and fees pending organizer announcement.",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Confirmed Apr 4, 2027 on stridein.id/events/forest-adventure-trail. 50K (51.53km +4,000m, 18h COT, IDR 1.3M) & 30K (31.53km +2,892m, 13h COT, IDR 1.0M) specs and official GPX files verified directly from StrideIn.",
     "categories": [
       {
         "id": "forest-adventure-2027-50k",
         "label": "50K",
-        "distanceKm": 50,
-        "elevationGainM": null,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
+        "distanceKm": 51.53,
+        "elevationGainM": 4000,
+        "flagOffTime": "01:00",
+        "overallCotMinutes": 1080,
         "mtLevel": null,
         "itraPoints": 3,
         "utmbIndex": "50K",
-        "fee": null,
+        "fee": 1300000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/forest-adventure-2027-50k.gpx",
+        "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
         "officialWaypoints": []
       },
       {
         "id": "forest-adventure-2027-30k",
         "label": "30K",
-        "distanceKm": 30,
-        "elevationGainM": null,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
+        "distanceKm": 31.53,
+        "elevationGainM": 2892,
+        "flagOffTime": "05:00",
+        "overallCotMinutes": 780,
         "mtLevel": 11,
         "itraPoints": 2,
         "utmbIndex": "50K",
-        "fee": null,
+        "fee": 1000000,
         "minItraScore": 180,
         "prevYearStats": {
           "year": 2025,
           "finishers": 127,
           "dnf": 19
         },
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/forest-adventure-2027-30k.gpx",
+        "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
         "officialWaypoints": []
       }
     ]
@@ -2942,8 +2980,8 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
     "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "14th Edition (May 7-9, 2027). Dates, categories (12K-162K), D+, and COTs verified via fonesport.id/rinjani100, ayolari.id, and ITRA/UTMB 2026 references. WNI fees for 60K/100K/162K to be confirmed.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "14th Edition (May 7-9, 2027). Dates, categories (12K-162K), D+, and COTs verified via fonesport.id/rinjani100, ayolari.id, and ITRA/UTMB 2026 references. WNI fees for 60K/100K/162K to be confirmed. Official Drive GPX files attached from fonesport.id/rinjani100/course-map-* (note: organizer's 100K GPX currently lacks trackpoint <ele> elevation tags).",
     "categories": [
       {
         "id": "rinjani100-2027-162k",
@@ -2958,8 +2996,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/rinjani100",
+        "gpxUrl": "./gpx/rinjani100-162k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-162km",
         "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
         "officialWaypoints": []
       },
@@ -2976,8 +3014,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/rinjani100",
+        "gpxUrl": "./gpx/rinjani100-100k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-100km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
         "officialWaypoints": []
       },
@@ -2994,8 +3032,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/rinjani100",
+        "gpxUrl": "./gpx/rinjani100-60k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-60km",
         "officialWaypoints": []
       },
       {
@@ -3011,8 +3049,8 @@
         "fee": 1250000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/rinjani100",
+        "gpxUrl": "./gpx/rinjani100-36k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-36km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
         "officialWaypoints": []
       },
@@ -3029,8 +3067,8 @@
         "fee": 1050000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/rinjani100",
+        "gpxUrl": "./gpx/rinjani100-27k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-27km",
         "officialWaypoints": []
       }
     ]
@@ -3054,7 +3092,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/98322",
     "utmbUrl": null,
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2027 dates (May 20-23, 2027) confirmed on ayolari.id; 2027 registration fees and updated 60K/100K specs pending release on balitrailrunning.com. 30K D+/COT referenced from ITRA.",
     "categories": [
       {
@@ -3071,7 +3109,7 @@
         "minItraScore": null,
         "prevYearStats": null,
         "gpxUrl": null,
-        "gpxSourceUrl": "https://balitrailrunning.com/",
+        "gpxSourceUrl": "https://balitrailrunning.com/race-categories/btr-ultra-100km/",
         "officialWaypoints": []
       },
       {
@@ -3219,13 +3257,13 @@
       98.8264
     ],
     "currency": "IDR",
-    "registrationUrl": null,
+    "registrationUrl": "https://laketoba.utmb.world/",
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
-    "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 date (Jun 12, 2027) and 100K/60K/28K distances referenced from 2026-2027 trail listings; official 2027 D+, COT, fees, and registration link pending.",
+    "utmbUrl": "https://laketoba.utmb.world/",
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Official 2027 GPX tracks (Caldera Crown 100K, Ultimate Expedition 60K, King's Ascent 25K) verified and downloaded directly from laketoba.utmb.world.",
     "categories": [
       {
         "id": "totk-toba-2027-100k",
@@ -3240,9 +3278,10 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
+        "gpxUrl": "./gpx/totk-toba-2027-100k.gpx",
+        "gpxSourceUrl": "https://laketoba.utmb.world/races/calderacrown100k",
+        "officialWaypoints": [],
+        "utmbUrl": "https://laketoba.utmb.world/races/calderacrown100k"
       },
       {
         "id": "totk-toba-2027-60k",
@@ -3257,9 +3296,10 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
+        "gpxUrl": "./gpx/totk-toba-2027-60k.gpx",
+        "gpxSourceUrl": "https://laketoba.utmb.world/races/ultimateexpedition60k",
+        "officialWaypoints": [],
+        "utmbUrl": "https://laketoba.utmb.world/races/ultimateexpedition60k"
       },
       {
         "id": "totk-toba-2027-28k",
@@ -3274,9 +3314,17 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
+        "gpxUrl": "./gpx/totk-toba-2027-25k.gpx",
+        "gpxSourceUrl": "https://laketoba.utmb.world/races/kingsascent25k",
+        "officialWaypoints": [],
+        "utmbUrl": "https://laketoba.utmb.world/races/kingsascent25k"
+      }
+    ],
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "Trail of the Kings by UTMB",
+        "url": "https://laketoba.utmb.world/"
       }
     ]
   },
@@ -3299,8 +3347,8 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/115830",
     "utmbUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 dates (Jun 18-20, 2027) and 25K/45K/85K elevation gains, COTs, and fees verified directly from diengcalderarace.com; ITRA & UTMB 2026 links attached.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "2027 dates (Jun 18-20, 2027) and 25K/45K/85K elevation gains, COTs, and fees verified directly from diengcalderarace.com; ITRA & UTMB 2026 links attached. Official 2027 GPX tracks (85K/45K/25K) attached from diengcalderarace.com embedded course maps.",
     "categories": [
       {
         "id": "dieng-2027-85k",
@@ -3319,7 +3367,7 @@
           "finishers": 67,
           "dnf": null
         },
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/dieng-2027-85k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-85k",
         "officialWaypoints": []
       },
@@ -3340,7 +3388,7 @@
           "finishers": 209,
           "dnf": null
         },
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/dieng-2027-45k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-45k",
         "itraUrl": "https://itra.run/Races/RaceDetails/115830",
         "officialWaypoints": []
@@ -3362,7 +3410,7 @@
           "finishers": 509,
           "dnf": null
         },
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/dieng-2027-25k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-25k",
         "utmbUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
         "officialWaypoints": []
@@ -3570,105 +3618,6 @@
     ]
   },
   {
-    "id": "mesastila-100-2027",
-    "name": "MesaStila 100 2027",
-    "region": "indonesia",
-    "status": "unclear",
-    "startDate": "2027-10-03",
-    "endDate": "2027-10-04",
-    "location": "Losari, Magelang",
-    "province": "Jawa Tengah",
-    "coords": [
-      -7.3596,
-      110.3347
-    ],
-    "currency": "IDR",
-    "registrationUrl": null,
-    "instagramUrl": "https://www.instagram.com/mesastila100",
-    "itraUrl": null,
-    "utmbUrl": null,
-    "sources": [
-      {
-        "type": "community",
-        "label": "Finishers / RunRun Reference",
-        "url": "https://www.finishers.com/en/event/mesastila-100"
-      }
-    ],
-    "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Projected early Oct 2027 based on 2026 edition (Oct 3, 2026); official 2027 date, fees, and COT pending organizer announcement. Course D+ carried over from 2026 for early planning.",
-    "categories": [
-      {
-        "id": "mesastila-2027-120k",
-        "label": "120K",
-        "distanceKm": 120,
-        "elevationGainM": 10340,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "100M",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2027-75k",
-        "label": "75K",
-        "distanceKm": 75,
-        "elevationGainM": 6120,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "100K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2027-50k",
-        "label": "50K",
-        "distanceKm": 50,
-        "elevationGainM": 2960,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "50K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      },
-      {
-        "id": "mesastila-2027-25k",
-        "label": "25K",
-        "distanceKm": 25,
-        "elevationGainM": 1350,
-        "flagOffTime": null,
-        "overallCotMinutes": null,
-        "mtLevel": null,
-        "itraPoints": null,
-        "utmbIndex": "20K",
-        "fee": null,
-        "minItraScore": null,
-        "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
-        "officialWaypoints": []
-      }
-    ]
-  },
-  {
     "id": "bts100-2027",
     "name": "Bromo Tengger Semeru 100 (BTS100) Ultra 2027",
     "region": "indonesia",
@@ -3687,8 +3636,8 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/120303",
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 dates (Nov 6-7, 2027), all categories (8K-170K), D+, COTs, ITRA/UTMB points, and WNI IDR fees verified directly from fonesport.id/bts100/fee & ITRA.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "2027 dates (Nov 6-7, 2027), all categories (8K-170K), D+, COTs, ITRA/UTMB points, and WNI IDR fees verified directly from fonesport.id/bts100/fee & ITRA. Official 170K/100K/70K Drive GPX files attached from fonesport.id/bts100/course-map-* (35K & 18K Drive links not yet posted on fonesport.id).",
     "categories": [
       {
         "id": "bts100-2027-170k",
@@ -3703,8 +3652,8 @@
         "fee": 2500000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "gpxUrl": "./gpx/bts100-170k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-170k",
         "officialWaypoints": [
           {
             "name": "Mid-Course COP (KM 93)",
@@ -3735,8 +3684,8 @@
         "fee": 2150000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "gpxUrl": "./gpx/bts100-100k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-100k",
         "officialWaypoints": [
           {
             "name": "Mid-Course COP (KM 57)",
@@ -3767,8 +3716,8 @@
         "fee": 1800000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://fonesport.id/bts100",
+        "gpxUrl": "./gpx/bts100-70k.gpx",
+        "gpxSourceUrl": "https://fonesport.id/bts100/course-map-70k",
         "itraUrl": "https://itra.run/Races/RaceDetails/120303",
         "officialWaypoints": []
       },
