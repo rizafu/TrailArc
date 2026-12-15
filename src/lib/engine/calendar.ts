@@ -15,6 +15,12 @@ import {
   computeTrailMetrics,
   estimateComfortEffortPerHr,
 } from './metrics.ts';
+import {
+  assessRaceReadiness,
+  estimateProfileFromItra,
+  type RaceReadinessAssessment,
+  type RunnerReadinessProfile,
+} from './readiness.ts';
 
 export type RelativeTimeFilter = 'all' | 'upcoming' | 'next_30d' | 'next_3m';
 export type ReadinessFilter = 'all' | 'ready' | 'ready_or_stretch';
@@ -53,6 +59,7 @@ export interface EnrichedRaceCategoryRow {
   category: RaceCategory;
   metrics: TrailDifficultyMetrics;
   readiness: ReadinessLevel;
+  assessment: RaceReadinessAssessment | null;
   countdownDays: number;
   monthKey: string;
 }
@@ -159,26 +166,69 @@ export function formatCurrency(
   })}`;
 }
 
+function isReadinessProfile(
+  profile: RunnerProfile | RunnerReadinessProfile | null,
+): profile is RunnerReadinessProfile {
+  return (
+    profile !== null &&
+    'source' in profile &&
+    (profile.source === 'itra' || profile.source === 'road-estimate') &&
+    'baseEffortKmPerHr' in profile &&
+    isFiniteNumber(profile.baseEffortKmPerHr)
+  );
+}
+
+function mapAssessmentLevel(level: RaceReadinessAssessment['level']): ReadinessLevel {
+  return level === 'high-risk' ? 'risk' : level;
+}
+
 /**
- * Flattens all races × categories into enriched rows with computed difficulty/value metrics and readiness.
+ * Flattens all races × categories into enriched rows with computed difficulty/value metrics,
+ * readiness level, and optional predicted finish / COT buffer assessment.
  */
 export function enrichRaceCategories(
   races: Race[],
-  profile: RunnerProfile | null,
+  profile: RunnerProfile | RunnerReadinessProfile | null,
   referenceDate: Date = new Date(),
 ): EnrichedRaceCategoryRow[] {
   const rows: EnrichedRaceCategoryRow[] = [];
+  const structuredProfile: RunnerReadinessProfile | null = isReadinessProfile(profile)
+    ? profile
+    : profile && isFiniteNumber(profile.itraIndex) && profile.itraIndex > 0 && !isFiniteNumber(profile.comfortEffortPerHr)
+      ? estimateProfileFromItra(profile.itraIndex)
+      : null;
+
   for (const race of races) {
     const countdownDays = computeCountdownDays(race.startDate, referenceDate);
     const monthKey = getMonthKey(race.startDate);
     for (const category of race.categories) {
       const metrics = computeTrailMetrics(category);
-      const readiness = assessReadiness(category, profile);
+      let assessment: RaceReadinessAssessment | null = null;
+      let readiness: ReadinessLevel = 'unknown';
+
+      if (structuredProfile) {
+        assessment = assessRaceReadiness(structuredProfile, category);
+        readiness = mapAssessmentLevel(assessment.level);
+      } else if (profile && !isReadinessProfile(profile)) {
+        readiness = assessReadiness(category, profile);
+        if (isFiniteNumber(profile.comfortEffortPerHr) && profile.comfortEffortPerHr > 0) {
+          assessment = assessRaceReadiness(
+            {
+              source: profile.source ?? 'itra',
+              itraIndex: profile.itraIndex ?? 400,
+              baseEffortKmPerHr: profile.comfortEffortPerHr,
+            },
+            category,
+          );
+        }
+      }
+
       rows.push({
         race,
         category,
         metrics,
         readiness,
+        assessment,
         countdownDays,
         monthKey,
       });
@@ -353,25 +403,35 @@ export function groupRowsByMonthAndRace(rows: EnrichedRaceCategoryRow[]): Array<
 }
 
 /**
- * Seeds a realistic initial Target Finish Time (seconds) when clicking "Plan This Race"
- * using the runner's comfortEffortPerHr (or ITRA estimate), capped cleanly inside overall COT when available.
+ * Seeds a realistic initial Target Finish Time (seconds) when clicking "Plan This Race".
+ * When a RunnerReadinessProfile is active, initializes directly from assessment.predictedFinishSec
+ * so aid-station ETAs and COT margins immediately reflect the runner's fitness.
  */
 export function seedTargetSecondsForCategory(
   category: RaceCategory,
-  profile: RunnerProfile | null,
+  profile: RunnerProfile | RunnerReadinessProfile | null,
 ): number {
+  if (isReadinessProfile(profile)) {
+    const assessment = assessRaceReadiness(profile, category);
+    if (assessment.predictedFinishSec !== null && isFiniteNumber(assessment.predictedFinishSec)) {
+      const rounded = Math.round(assessment.predictedFinishSec / 60) * 60;
+      return Math.max(1800, Math.min(72 * 3600, rounded));
+    }
+  }
+
   const metrics = computeTrailMetrics(category);
   const eKm = metrics.effortKm ?? 40;
 
+  const legacyProfile = profile && !isReadinessProfile(profile) ? profile : null;
   const runnerEffortPerHr =
-    profile && isFiniteNumber(profile.comfortEffortPerHr) && profile.comfortEffortPerHr > 0
-      ? profile.comfortEffortPerHr
-      : estimateComfortEffortPerHr(profile?.itraIndex);
+    legacyProfile && isFiniteNumber(legacyProfile.comfortEffortPerHr) && legacyProfile.comfortEffortPerHr > 0
+      ? legacyProfile.comfortEffortPerHr
+      : estimateComfortEffortPerHr(legacyProfile?.itraIndex);
 
   const chosenEffortPerHr = runnerEffortPerHr ?? 5.4;
   let targetSec = Math.round(((eKm / chosenEffortPerHr) * 3600) / 300) * 300;
 
-  // Keep seeded goal safely below overall COT (e.g. 90% of COT if runner pace is close/slower)
+  // Keep fallback seeded goal safely below overall COT when no readiness profile is active
   if (isFiniteNumber(category.overallCotMinutes) && category.overallCotMinutes > 0) {
     const cotSec = category.overallCotMinutes * 60;
     if (targetSec >= cotSec * 0.95) {

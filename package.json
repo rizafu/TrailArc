@@ -21,7 +21,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node --test tests/**/*.test.ts",
+    "test": "node --test tests/**/*.test.ts src/**/*.test.ts",
     "validate:races": "node scripts/validate-races.mjs",
     "audit:races": "node scripts/audit-races.mjs",
     "export:races-csv": "node scripts/sync-race-sources.mjs export-csv",

@@ -20,11 +20,13 @@
     seedTargetSecondsForCategory,
     serializeTrailArcBackup,
     type RacePreloadPayload,
+    type RunnerReadinessProfile,
   } from '../../engine/index.ts';
 
   interface Props {
     seasonRaces: SeasonRace[];
-    profile: RunnerProfile;
+    profile: RunnerReadinessProfile | null;
+    backupProfile: RunnerProfile;
     activePlan: PacePlan | null;
     onUpdateSeasonRaces: (next: SeasonRace[]) => void;
     onImportBackup: (backup: TrailArcBackup) => void;
@@ -34,6 +36,7 @@
   let {
     seasonRaces,
     profile,
+    backupProfile,
     activePlan,
     onUpdateSeasonRaces,
     onImportBackup,
@@ -109,7 +112,7 @@
   function exportTrailArcJson() {
     const backup: TrailArcBackup = {
       version: 2,
-      runnerProfile: $state.snapshot(profile),
+      runnerProfile: $state.snapshot(backupProfile),
       activePlan: activePlan ? $state.snapshot(activePlan) : null,
       seasonRaces: $state.snapshot(seasonRaces),
     };

@@ -111,6 +111,13 @@ export interface Race {
 export interface RunnerProfile {
   itraIndex: number | null;
   comfortEffortPerHr: number | null;
+  source?: 'itra' | 'road-estimate';
+  marathonEquivalentMinutes?: number;
+  roadPr?: {
+    distanceKm: number;
+    timeSeconds: number;
+    experience: 'road-only' | 'occasional-trail' | 'mountain-experienced';
+  };
 }
 
 export interface NutritionTargets {

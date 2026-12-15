@@ -1,57 +1,35 @@
 <script lang="ts">
-  import type { RunnerProfile } from '../../types/domain.ts';
-  import type { ReadinessFilter } from '../../engine/index.ts';
-  import { estimateComfortEffortPerHr } from '../../engine/index.ts';
+  import {
+    formatDuration,
+    ROAD_PR_PRESETS,
+    type ReadinessFilter,
+    type RunnerReadinessProfile,
+  } from '../../engine/index.ts';
 
   interface Props {
-    profile: RunnerProfile;
+    profile: RunnerReadinessProfile | null;
     readinessFilter: ReadinessFilter;
-    onUpdateProfile: (profile: RunnerProfile) => void;
+    onOpenModal: () => void;
+    onClearProfile: () => void;
     onUpdateReadinessFilter: (filter: ReadinessFilter) => void;
   }
 
   let {
     profile,
     readinessFilter,
-    onUpdateProfile,
+    onOpenModal,
+    onClearProfile,
     onUpdateReadinessFilter,
   }: Props = $props();
 
-  const estimatedEffort = $derived(estimateComfortEffortPerHr(profile.itraIndex));
-  const activeProfileSet = $derived(
-    (profile.itraIndex !== null && profile.itraIndex > 0) ||
-      (profile.comfortEffortPerHr !== null && profile.comfortEffortPerHr > 0),
-  );
-
-  function setItra(raw: string) {
-    if (raw.trim() === '') {
-      onUpdateProfile({ ...profile, itraIndex: null });
-      return;
-    }
-    const parsed = Number(raw);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      onUpdateProfile({ ...profile, itraIndex: Math.min(1000, Math.round(parsed)) });
-    }
-  }
-
-  function setComfortEffort(raw: string) {
-    if (raw.trim() === '') {
-      onUpdateProfile({ ...profile, comfortEffortPerHr: null });
-      return;
-    }
-    const parsed = Number(raw);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      onUpdateProfile({
-        ...profile,
-        comfortEffortPerHr: Math.min(15, Math.round(parsed * 10) / 10),
-      });
-    }
-  }
-
-  function clearProfile() {
-    onUpdateProfile({ itraIndex: null, comfortEffortPerHr: null });
-    onUpdateReadinessFilter('all');
-  }
+  const roadPrSummary = $derived.by(() => {
+    if (!profile || profile.source !== 'road-estimate' || !profile.roadPr) return null;
+    const preset = ROAD_PR_PRESETS.find(
+      (p) => Math.abs(p.distanceKm - profile.roadPr!.distanceKm) < 0.25,
+    );
+    const label = preset ? preset.label : `${profile.roadPr.distanceKm}K`;
+    return `${label} ${formatDuration(profile.roadPr.timeSeconds)}`;
+  });
 </script>
 
 <section
@@ -65,48 +43,41 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-title-md text-on-surface">“Am I Ready?” Personal Readiness</h2>
-          {#if activeProfileSet}
+          {#if profile}
             <span
-              class="rounded-sm bg-status-safe-bg px-2 py-0.5 text-label-sm uppercase text-status-safe"
+              class="rounded-sm bg-status-safe-bg px-2 py-0.5 telemetry text-label-sm uppercase text-status-safe"
             >
-              Active · Seeds Pace Studio
+              {profile.source === 'road-estimate' ? `Est. ITRA ${profile.itraIndex}` : `ITRA ${profile.itraIndex}`}
+              · {profile.baseEffortKmPerHr.toFixed(2)} e-km/h
             </span>
+            {#if roadPrSummary}
+              <span class="telemetry text-body-sm text-on-surface-variant">
+                from {roadPrSummary}
+              </span>
+            {/if}
           {/if}
         </div>
         <p class="text-body-sm text-on-surface-variant">
-          Enter your ITRA Index or comfortable Effort-KM/hr to score every category against COT tightness &amp; DNF risk (saved locally).
+          {#if profile}
+            Predicted finish times and COT buffers are active across every race and automatically pre-seed GPX Pace Studio.
+          {:else}
+            No official ITRA score? Estimate your trail readiness and race pace from a recent <strong>5K / 10K / Half / Marathon PR</strong> or enter your ITRA PI directly.
+          {/if}
         </p>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <label class="flex items-center gap-1.5 text-label-md text-on-surface-variant">
-        <span>ITRA Index</span>
-        <input
-          type="number"
-          min="150"
-          max="950"
-          step="10"
-          placeholder="e.g. 420"
-          value={profile.itraIndex ?? ''}
-          oninput={(e) => setItra((e.currentTarget as HTMLInputElement).value)}
-          class="w-24 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
-        />
-      </label>
-
-      <label class="flex items-center gap-1.5 text-label-md text-on-surface-variant">
-        <span>Comfort e-KM/h</span>
-        <input
-          type="number"
-          min="2.0"
-          max="12.0"
-          step="0.1"
-          placeholder={estimatedEffort ? `~${estimatedEffort.toFixed(1)}` : 'e.g. 5.2'}
-          value={profile.comfortEffortPerHr ?? ''}
-          oninput={(e) => setComfortEffort((e.currentTarget as HTMLInputElement).value)}
-          class="w-24 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
-        />
-      </label>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        onclick={onOpenModal}
+        class="inline-flex items-center gap-1.5 rounded bg-primary px-3.5 py-1.5 text-label-md text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+          {profile ? 'tune' : 'directions_run'}
+        </span>
+        <span>{profile ? 'Edit ITRA / Road PR' : 'Set ITRA or Road PR'}</span>
+      </button>
 
       <!-- Readiness Quick Filter Chips -->
       <div
@@ -121,7 +92,7 @@
         ] as opt (opt.id)}
           <button
             type="button"
-            disabled={!activeProfileSet && opt.id !== 'all'}
+            disabled={!profile && opt.id !== 'all'}
             onclick={() => onUpdateReadinessFilter(opt.id as ReadinessFilter)}
             class="rounded-sm px-2.5 py-1 text-label-sm transition-colors duration-state-change disabled:cursor-not-allowed disabled:opacity-45 {readinessFilter === opt.id
               ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
@@ -132,10 +103,10 @@
         {/each}
       </div>
 
-      {#if activeProfileSet}
+      {#if profile}
         <button
           type="button"
-          onclick={clearProfile}
+          onclick={onClearProfile}
           class="text-label-sm text-on-surface-variant underline hover:text-on-surface"
         >
           Reset

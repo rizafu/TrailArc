@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import type {
     PacePlan,
-    RunnerProfile,
     SeasonRace,
     TrailArcBackup,
   } from './lib/types/domain.ts';
@@ -11,6 +10,7 @@
     type CrewSharePayload,
     type RacePreloadPayload,
   } from './lib/engine/index.ts';
+  import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
   import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
   import PaceStudio from './lib/components/PaceStudio.svelte';
   import SeasonArc from './lib/components/season/SeasonArc.svelte';
@@ -18,15 +18,10 @@
 
   type NavTab = 'calendar' | 'studio' | 'season';
 
-  const PROFILE_STORAGE_KEY = 'trailarc-runner-profile';
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
   let activeTab = $state<NavTab>('calendar');
   let isDark = $state(false);
-  let runnerProfile = $state<RunnerProfile>({
-    itraIndex: null,
-    comfortEffortPerHr: null,
-  });
   let seasonRaces = $state<SeasonRace[]>([]);
   let activePlanSnapshot = $state<PacePlan | null>(null);
   let preloadedRace = $state<RacePreloadPayload | null>(null);
@@ -37,15 +32,6 @@
     document.documentElement.classList.toggle('dark', isDark);
     try {
       localStorage.setItem('trailarc-theme', isDark ? 'dark' : 'light');
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function updateRunnerProfile(next: RunnerProfile) {
-    runnerProfile = next;
-    try {
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage errors
     }
@@ -74,7 +60,7 @@
   }
 
   function handleImportBackup(backup: TrailArcBackup) {
-    updateRunnerProfile(backup.runnerProfile);
+    runnerProfileStore.importFromBackup(backup.runnerProfile);
     updateSeasonRaces(backup.seasonRaces);
     if (backup.activePlan) {
       activePlanSnapshot = backup.activePlan;
@@ -107,15 +93,6 @@
     window.addEventListener('hashchange', checkCrewHash);
 
     try {
-      const savedProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
-      if (savedProfile) {
-        const parsed = JSON.parse(savedProfile) as Partial<RunnerProfile>;
-        runnerProfile = {
-          itraIndex: typeof parsed.itraIndex === 'number' ? parsed.itraIndex : null,
-          comfortEffortPerHr:
-            typeof parsed.comfortEffortPerHr === 'number' ? parsed.comfortEffortPerHr : null,
-        };
-      }
       const savedSeason = localStorage.getItem(SEASON_STORAGE_KEY);
       if (savedSeason) {
         const parsed = JSON.parse(savedSeason) as SeasonRace[];
@@ -211,9 +188,9 @@
 
   {#if activeTab === 'calendar'}
     <RaceCalendar
-      profile={runnerProfile}
+      profile={runnerProfileStore.profile}
       {seasonRaces}
-      onUpdateProfile={updateRunnerProfile}
+      onUpdateProfile={(next) => runnerProfileStore.setProfile(next)}
       onToggleSeasonRace={toggleSeasonRace}
       onPlanRace={handlePlanRace}
     />
@@ -227,7 +204,8 @@
   {:else}
     <SeasonArc
       {seasonRaces}
-      profile={runnerProfile}
+      profile={runnerProfileStore.profile}
+      backupProfile={runnerProfileStore.backupProfile}
       activePlan={activePlanSnapshot}
       onUpdateSeasonRaces={updateSeasonRaces}
       onImportBackup={handleImportBackup}

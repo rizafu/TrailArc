@@ -109,8 +109,38 @@ export function parseTrailArcBackup(jsonString: string): TrailArcBackup {
       typeof rawProfile.comfortEffortPerHr === 'number' &&
       Number.isFinite(rawProfile.comfortEffortPerHr)
         ? rawProfile.comfortEffortPerHr
-        : null,
+        : typeof rawProfile.baseEffortKmPerHr === 'number' &&
+            Number.isFinite(rawProfile.baseEffortKmPerHr)
+          ? rawProfile.baseEffortKmPerHr
+          : null,
   };
+  if (rawProfile.source === 'itra' || rawProfile.source === 'road-estimate') {
+    runnerProfile.source = rawProfile.source;
+  }
+  if (
+    typeof rawProfile.marathonEquivalentMinutes === 'number' &&
+    Number.isFinite(rawProfile.marathonEquivalentMinutes)
+  ) {
+    runnerProfile.marathonEquivalentMinutes = rawProfile.marathonEquivalentMinutes;
+  }
+  if (rawProfile.roadPr && typeof rawProfile.roadPr === 'object') {
+    const rp = rawProfile.roadPr as Record<string, unknown>;
+    const validExp = new Set(['road-only', 'occasional-trail', 'mountain-experienced']);
+    if (
+      typeof rp.distanceKm === 'number' &&
+      Number.isFinite(rp.distanceKm) &&
+      typeof rp.timeSeconds === 'number' &&
+      Number.isFinite(rp.timeSeconds) &&
+      typeof rp.experience === 'string' &&
+      validExp.has(rp.experience)
+    ) {
+      runnerProfile.roadPr = {
+        distanceKm: rp.distanceKm,
+        timeSeconds: rp.timeSeconds,
+        experience: rp.experience as 'road-only' | 'occasional-trail' | 'mountain-experienced',
+      };
+    }
+  }
 
   const validPriorities = new Set(['A', 'B', 'C']);
   const seasonRaces: SeasonRace[] = Array.isArray(obj.seasonRaces)

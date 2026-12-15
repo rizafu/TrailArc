@@ -5,7 +5,6 @@
     RaceCategory,
     RaceRegion,
     RaceStatus,
-    RunnerProfile,
     SeasonRace,
     UtmbIndexBucket,
   } from '../../types/domain.ts';
@@ -18,8 +17,10 @@
     type CalendarFilters,
     type RacePreloadPayload,
     type RelativeTimeFilter,
+    type RunnerReadinessProfile,
   } from '../../engine/index.ts';
   import ReadinessBar from './ReadinessBar.svelte';
+  import ReadinessModal from '../ReadinessModal.svelte';
   import RaceCardFeed from './RaceCardFeed.svelte';
   import RaceAnalyticsTable from './RaceAnalyticsTable.svelte';
   import RaceCalendarMap from './RaceCalendarMap.svelte';
@@ -28,9 +29,9 @@
   type CalendarViewMode = 'cards' | 'table' | 'map';
 
   interface Props {
-    profile: RunnerProfile;
+    profile: RunnerReadinessProfile | null;
     seasonRaces?: SeasonRace[];
-    onUpdateProfile: (profile: RunnerProfile) => void;
+    onUpdateProfile: (profile: RunnerReadinessProfile | null) => void;
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
@@ -50,6 +51,7 @@
   let viewMode = $state<CalendarViewMode>('cards');
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
 
+  let readinessModalOpen = $state(false);
   let drawerOpen = $state(false);
   let drawerRace = $state<Race | null>(null);
   let drawerCategoryId = $state<string | null>(null);
@@ -171,7 +173,11 @@
   <ReadinessBar
     {profile}
     readinessFilter={filters.readiness}
-    {onUpdateProfile}
+    onOpenModal={() => (readinessModalOpen = true)}
+    onClearProfile={() => {
+      onUpdateProfile(null);
+      filters = { ...filters, readiness: 'all' };
+    }}
     onUpdateReadinessFilter={(readiness) => (filters = { ...filters, readiness })}
   />
 
@@ -403,4 +409,19 @@
   {onToggleSeasonRace}
   onPlanRace={triggerPlanRace}
   onClose={() => (drawerOpen = false)}
+/>
+
+<ReadinessModal
+  open={readinessModalOpen}
+  initialProfile={profile}
+  onSave={(next) => {
+    onUpdateProfile(next);
+    readinessModalOpen = false;
+  }}
+  onClear={() => {
+    onUpdateProfile(null);
+    filters = { ...filters, readiness: 'all' };
+    readinessModalOpen = false;
+  }}
+  onClose={() => (readinessModalOpen = false)}
 />

@@ -1,17 +1,19 @@
 <script lang="ts">
-  import type { Race, RaceCategory, RunnerProfile, SeasonRace } from '../../types/domain.ts';
+  import type { Race, RaceCategory, ReadinessLevel, SeasonRace } from '../../types/domain.ts';
   import {
-    assessReadiness,
+    assessRaceReadiness,
     buildRaceIcs,
     computeCountdownDays,
     computeTrailMetrics,
     downloadTextFile,
     formatClockTime,
+    formatCotMargin,
     formatCountdown,
     formatCurrency,
     formatDuration,
     formatElevation,
     formatMetric,
+    type RunnerReadinessProfile,
   } from '../../engine/index.ts';
   import {
     readinessDotClasses,
@@ -25,7 +27,7 @@
     open: boolean;
     race: Race | null;
     initialCategoryId: string | null;
-    profile: RunnerProfile;
+    profile: RunnerReadinessProfile | null;
     seasonRaces?: SeasonRace[];
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onPlanRace: (race: Race, category: RaceCategory) => void;
@@ -57,7 +59,12 @@
   });
 
   const metrics = $derived(activeCategory ? computeTrailMetrics(activeCategory) : null);
-  const readiness = $derived(activeCategory ? assessReadiness(activeCategory, profile) : 'unknown');
+  const assessment = $derived(
+    activeCategory && profile ? assessRaceReadiness(profile, activeCategory) : null,
+  );
+  const readiness = $derived<ReadinessLevel>(
+    !assessment ? 'unknown' : assessment.level === 'high-risk' ? 'risk' : assessment.level,
+  );
   const countdown = $derived(race ? computeCountdownDays(race.startDate) : 0);
   const startTimeISO = $derived(
     race && activeCategory?.flagOffTime
@@ -175,6 +182,60 @@
             </div>
           </div>
         </div>
+
+        <!-- Personal Readiness Assessment (when ITRA or Road PR profile is active) -->
+        {#if assessment}
+          <section class="rounded-md border border-primary/50 bg-secondary-container/25 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-title-md text-on-surface">Personal Readiness Projection</h3>
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-sm {readinessPillClasses(readiness)}"
+              >
+                <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
+                {readinessLabel(readiness)}
+              </span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-3 gap-gutter-sm">
+              <div>
+                <div class="text-label-sm uppercase text-on-surface-variant">Predicted Finish</div>
+                <div class="telemetry text-metric-md text-telemetry-ink">
+                  {formatDuration(assessment.predictedFinishSec)}
+                </div>
+              </div>
+              <div>
+                <div class="text-label-sm uppercase text-on-surface-variant">Projected Rate</div>
+                <div class="telemetry text-metric-md text-telemetry-ink">
+                  {formatMetric(assessment.predictedEffortKmPerHr, 2, ' e-km/h')}
+                </div>
+              </div>
+              <div>
+                <div class="text-label-sm uppercase text-on-surface-variant">COT Buffer</div>
+                <div
+                  class="telemetry text-metric-md {assessment.cotBufferMinutes === null
+                    ? 'text-on-surface-variant'
+                    : assessment.cotBufferMinutes < 0
+                      ? 'text-status-danger'
+                      : assessment.cotBufferMinutes < 45
+                        ? 'text-status-caution'
+                        : 'text-status-safe'}"
+                >
+                  {assessment.cotBufferMinutes !== null
+                    ? formatCotMargin(assessment.cotBufferMinutes * 60)
+                    : '—'}
+                </div>
+              </div>
+            </div>
+
+            {#if assessment.reasons.length > 0}
+              <ul class="mt-2.5 space-y-1 border-t border-outline-variant/60 pt-2.5 text-body-sm text-on-surface-variant">
+                {#each assessment.reasons as reason (reason)}
+                  <li>• {reason}</li>
+                {/each}
+              </ul>
+            {/if}
+          </section>
+        {/if}
 
         <!-- Reality Check & Value Section -->
         <section class="rounded-md border border-outline-variant p-4">

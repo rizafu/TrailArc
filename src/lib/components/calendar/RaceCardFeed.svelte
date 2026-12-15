@@ -2,6 +2,7 @@
   import type { Race, RaceCategory } from '../../types/domain.ts';
   import type { EnrichedRaceCategoryRow } from '../../engine/index.ts';
   import {
+    formatCotMargin,
     formatCountdown,
     formatCurrency,
     formatDuration,
@@ -212,6 +213,29 @@
                     DNF {formatMetric(active.metrics.dnfRatePercent, 0, '%')}
                   </span>
                 </div>
+
+                {#if active.assessment && active.assessment.predictedFinishSec !== null}
+                  <div
+                    class="mt-2.5 flex items-center justify-between gap-2 rounded border border-outline-variant/80 bg-surface-container-low/70 dark:bg-surface-container px-2.5 py-1.5 text-body-sm"
+                  >
+                    <span class="text-on-surface-variant">
+                      Est. <strong class="telemetry text-telemetry-ink">{formatDuration(active.assessment.predictedFinishSec, { compact: true })}</strong>
+                    </span>
+                    <span
+                      class="telemetry font-semibold {active.assessment.cotBufferMinutes === null
+                        ? 'text-on-surface-variant'
+                        : active.assessment.cotBufferMinutes < 0
+                          ? 'text-status-danger'
+                          : active.assessment.cotBufferMinutes < 45
+                            ? 'text-status-caution'
+                            : 'text-status-safe'}"
+                    >
+                      COT {active.assessment.cotBufferMinutes !== null
+                        ? formatCotMargin(active.assessment.cotBufferMinutes * 60)
+                        : '—'}
+                    </span>
+                  </div>
+                {/if}
               </div>
 
               <!-- Card Footer Actions -->

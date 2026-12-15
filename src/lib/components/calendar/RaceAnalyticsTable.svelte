@@ -6,6 +6,7 @@
     SortDirection,
   } from '../../engine/index.ts';
   import {
+    formatCotMargin,
     formatCountdown,
     formatCurrency,
     formatDuration,
@@ -234,6 +235,14 @@
                     <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(row.readiness)}"></span>
                     {readinessLabel(row.readiness)}
                   </span>
+                  {#if row.assessment && row.assessment.predictedFinishSec !== null}
+                    <div class="mt-0.5 telemetry text-[11px] text-on-surface-variant">
+                      {formatDuration(row.assessment.predictedFinishSec, { compact: true })}
+                      · {row.assessment.cotBufferMinutes !== null
+                        ? formatCotMargin(row.assessment.cotBufferMinutes * 60)
+                        : '—'}
+                    </div>
+                  {/if}
                 {:else}
                   <span class="telemetry text-metric-sm text-on-surface-variant">—</span>
                 {/if}

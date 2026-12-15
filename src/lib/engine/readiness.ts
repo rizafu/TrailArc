@@ -1,0 +1,260 @@
+import type { RaceCategory } from '../types/domain.ts';
+import { isFiniteNumber } from './format.ts';
+import { effortKm as computeEffortKm } from './metrics.ts';
+
+export type TrailExperience = 'road-only' | 'occasional-trail' | 'mountain-experienced';
+
+export type ReadinessAssessmentLevel = 'ready' | 'stretch' | 'high-risk';
+
+export interface RoadPrInput {
+  distanceKm: number;
+  timeSeconds: number;
+  experience: TrailExperience;
+}
+
+export interface RunnerReadinessProfile {
+  source: 'itra' | 'road-estimate';
+  itraIndex: number;
+  marathonEquivalentMinutes?: number;
+  baseEffortKmPerHr: number;
+  roadPr?: RoadPrInput;
+}
+
+export interface RaceReadinessAssessment {
+  level: ReadinessAssessmentLevel;
+  effortKm: number | null;
+  durationDecayFactor: number;
+  predictedEffortKmPerHr: number | null;
+  predictedFinishSec: number | null;
+  requiredEffortKmPerHr: number | null;
+  cotBufferMinutes: number | null;
+  reasons: string[];
+}
+
+export const ROAD_PR_PRESETS = [
+  { id: '5k', label: '5K', distanceKm: 5.0 },
+  { id: '10k', label: '10K', distanceKm: 10.0 },
+  { id: 'hm', label: 'Half Marathon', distanceKm: 21.0975 },
+  { id: 'fm', label: 'Marathon', distanceKm: 42.195 },
+] as const;
+
+export const TRAIL_EXPERIENCE_MULTIPLIERS: Record<TrailExperience, number> = {
+  'road-only': 0.9,
+  'occasional-trail': 0.93,
+  'mountain-experienced': 0.97,
+};
+
+const MARATHON_KM = 42.195;
+const RIEGEL_EXPONENT = 1.06;
+const ITRA_CALIBRATION_NUMERATOR = 123_000;
+const BASELINE_DURATION_FACTOR = 0.78;
+const MIN_ITRA_INDEX = 200;
+const MAX_ITRA_INDEX = 950;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+/**
+ * Returns the ultra duration decay factor fDur relative to the 0.78 baseline
+ * calibrated to 45–90 Effort-KM mountain ultras.
+ */
+export function getDurationDecayFactor(effortKmValue: number): number {
+  if (effortKmValue < 45) return 0.85;
+  if (effortKmValue <= 90) return 0.78;
+  if (effortKmValue <= 150) return 0.7;
+  return 0.62;
+}
+
+/**
+ * Estimates a RunnerReadinessProfile from a road Personal Best (5K, 10K, HM, Marathon)
+ * using Riegel's formula to normalize to flat marathon equivalent minutes,
+ * scaled by trail technicality multiplier kTrail.
+ */
+export function estimateProfileFromRoadPr(input: RoadPrInput): RunnerReadinessProfile {
+  const { distanceKm, timeSeconds, experience } = input;
+  if (!isFiniteNumber(distanceKm) || distanceKm <= 0) {
+    throw new Error('Road PR distance must be a positive number of kilometers.');
+  }
+  if (!isFiniteNumber(timeSeconds) || timeSeconds <= 0) {
+    throw new Error('Road PR time must be a positive number of seconds.');
+  }
+
+  const kTrail = TRAIL_EXPERIENCE_MULTIPLIERS[experience] ?? TRAIL_EXPERIENCE_MULTIPLIERS['occasional-trail'];
+  const marathonEqMin =
+    (timeSeconds / 60) * Math.pow(MARATHON_KM / distanceKm, RIEGEL_EXPONENT);
+
+  const itraIndex = clamp(
+    Math.round((ITRA_CALIBRATION_NUMERATOR / marathonEqMin) * kTrail),
+    MIN_ITRA_INDEX,
+    MAX_ITRA_INDEX,
+  );
+
+  const baseEffortKmPerHr = Number(
+    ((MARATHON_KM / (marathonEqMin / 60)) * kTrail * BASELINE_DURATION_FACTOR).toFixed(2),
+  );
+
+  return {
+    source: 'road-estimate',
+    itraIndex,
+    marathonEquivalentMinutes: Number(marathonEqMin.toFixed(1)),
+    baseEffortKmPerHr,
+    roadPr: {
+      distanceKm,
+      timeSeconds: Math.round(timeSeconds),
+      experience,
+    },
+  };
+}
+
+/**
+ * Derives a consistent RunnerReadinessProfile directly from an official ITRA Performance Index
+ * using the exact algebraic equivalent of estimateProfileFromRoadPr so both input modes
+ * share identical downstream race readiness & pace prediction behavior.
+ */
+export function estimateProfileFromItra(itraIndex: number): RunnerReadinessProfile {
+  if (!isFiniteNumber(itraIndex) || itraIndex <= 0) {
+    throw new Error('ITRA Performance Index must be a positive number.');
+  }
+
+  const clampedItra = clamp(Math.round(itraIndex), MIN_ITRA_INDEX, MAX_ITRA_INDEX);
+  const effortPerItra =
+    (MARATHON_KM * 60 * BASELINE_DURATION_FACTOR) / ITRA_CALIBRATION_NUMERATOR;
+  const baseEffortKmPerHr = Number((clampedItra * effortPerItra).toFixed(2));
+
+  return {
+    source: 'itra',
+    itraIndex: clampedItra,
+    baseEffortKmPerHr,
+  };
+}
+
+/**
+ * Evaluates a runner's readiness, predicted finish time, and COT buffer for a race category.
+ * Handles missing overallCotMinutes or minItraScore safely (never NaN or Infinity).
+ */
+export function assessRaceReadiness(
+  profile: RunnerReadinessProfile,
+  category: Pick<
+    RaceCategory,
+    'distanceKm' | 'elevationGainM' | 'overallCotMinutes' | 'minItraScore'
+  >,
+): RaceReadinessAssessment {
+  const eKm = computeEffortKm(category.distanceKm, category.elevationGainM);
+  if (eKm === null || !isFiniteNumber(profile.baseEffortKmPerHr) || profile.baseEffortKmPerHr <= 0) {
+    return {
+      level: 'stretch',
+      effortKm: null,
+      durationDecayFactor: BASELINE_DURATION_FACTOR,
+      predictedEffortKmPerHr: null,
+      predictedFinishSec: null,
+      requiredEffortKmPerHr: null,
+      cotBufferMinutes: null,
+      reasons: ['Insufficient course distance or elevation data to project finish time.'],
+    };
+  }
+
+  const fDur = getDurationDecayFactor(eKm);
+  const predictedEffortKmPerHr = Number(
+    (profile.baseEffortKmPerHr * (fDur / BASELINE_DURATION_FACTOR)).toFixed(2),
+  );
+  const predictedFinishSec = Math.round((eKm / predictedEffortKmPerHr) * 3600);
+
+  const hasCot =
+    isFiniteNumber(category.overallCotMinutes) && category.overallCotMinutes > 0;
+  const requiredEffortKmPerHr = hasCot
+    ? Number((eKm / ((category.overallCotMinutes as number) / 60)).toFixed(2))
+    : null;
+  const cotBufferMinutes = hasCot
+    ? Math.round((category.overallCotMinutes as number) - predictedFinishSec / 60)
+    : null;
+
+  const minItra =
+    isFiniteNumber(category.minItraScore) && category.minItraScore > 0
+      ? category.minItraScore
+      : null;
+
+  const highRiskReasons: string[] = [];
+  const stretchReasons: string[] = [];
+
+  if (cotBufferMinutes !== null && cotBufferMinutes < 0) {
+    highRiskReasons.push(
+      `Projected finish exceeds overall COT by ${Math.abs(cotBufferMinutes)} min.`,
+    );
+  }
+  if (minItra !== null && profile.itraIndex < minItra - 40) {
+    highRiskReasons.push(
+      `ITRA PI (${profile.itraIndex}) is ${minItra - profile.itraIndex} pts below minimum ITRA (${minItra}).`,
+    );
+  }
+
+  if (highRiskReasons.length > 0) {
+    return {
+      level: 'high-risk',
+      effortKm: eKm,
+      durationDecayFactor: fDur,
+      predictedEffortKmPerHr,
+      predictedFinishSec,
+      requiredEffortKmPerHr,
+      cotBufferMinutes,
+      reasons: highRiskReasons,
+    };
+  }
+
+  if (cotBufferMinutes !== null && cotBufferMinutes < 45) {
+    stretchReasons.push(
+      `Tight COT buffer (+${cotBufferMinutes} min — below 45 min safety margin).`,
+    );
+  }
+  if (
+    requiredEffortKmPerHr !== null &&
+    predictedEffortKmPerHr < requiredEffortKmPerHr * 1.12
+  ) {
+    stretchReasons.push(
+      `Projected pace (${predictedEffortKmPerHr.toFixed(2)} e-km/h) is within 12% of COT pace (${requiredEffortKmPerHr.toFixed(2)} e-km/h).`,
+    );
+  }
+  if (minItra !== null && profile.itraIndex < minItra) {
+    stretchReasons.push(
+      `ITRA PI (${profile.itraIndex}) is slightly below recommended minimum (${minItra}).`,
+    );
+  }
+
+  if (stretchReasons.length > 0) {
+    return {
+      level: 'stretch',
+      effortKm: eKm,
+      durationDecayFactor: fDur,
+      predictedEffortKmPerHr,
+      predictedFinishSec,
+      requiredEffortKmPerHr,
+      cotBufferMinutes,
+      reasons: stretchReasons,
+    };
+  }
+
+  const readyReasons: string[] = [];
+  if (cotBufferMinutes !== null) {
+    readyReasons.push(
+      `Projected +${cotBufferMinutes} min buffer ahead of overall COT at ${predictedEffortKmPerHr.toFixed(2)} e-km/h.`,
+    );
+  } else {
+    readyReasons.push(
+      `Projected ${predictedEffortKmPerHr.toFixed(2)} e-km/h pace (no official COT published yet).`,
+    );
+  }
+  if (minItra !== null) {
+    readyReasons.push(`Meets recommended ITRA PI (${profile.itraIndex} ≥ ${minItra}).`);
+  }
+
+  return {
+    level: 'ready',
+    effortKm: eKm,
+    durationDecayFactor: fDur,
+    predictedEffortKmPerHr,
+    predictedFinishSec,
+    requiredEffortKmPerHr,
+    cotBufferMinutes,
+    reasons: readyReasons,
+  };
+}
