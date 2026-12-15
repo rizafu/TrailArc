@@ -11,10 +11,13 @@
     type RacePreloadPayload,
   } from './lib/engine/index.ts';
   import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
+  import { supportPromptStore } from './lib/stores/supportPromptStore.svelte.ts';
   import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
   import PaceStudio from './lib/components/PaceStudio.svelte';
   import SeasonArc from './lib/components/season/SeasonArc.svelte';
   import CrewShareView from './lib/components/exports/CrewShareView.svelte';
+  import SupportModal from './lib/components/support/SupportModal.svelte';
+  import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
 
   type NavTab = 'calendar' | 'studio' | 'season';
 
@@ -226,6 +229,43 @@
   {/if}
 </main>
 
+<footer class="mt-4 border-t border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low pb-20 md:mt-8 md:pb-0">
+  <div
+    class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-5 text-body-sm text-on-surface-variant sm:flex-row sm:items-center sm:justify-between md:px-page-margin"
+  >
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span class="font-medium text-on-surface">TrailArc</span>
+      <span aria-hidden="true">·</span>
+      <span>100% Free &amp; Open-Source (MIT)</span>
+      <span aria-hidden="true">·</span>
+      <span>Maps: OpenTopoMap &amp; AWS Terrarium · Weather: Open-Meteo</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a
+        href="https://github.com/rizafu/TrailArc"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">code</span>
+        <span>GitHub</span>
+      </a>
+
+      <button
+        type="button"
+        onclick={() => supportPromptStore.openModal()}
+        class="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-3 py-1.5 text-label-md font-medium text-primary hover:border-primary hover:bg-secondary-container/40 transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+          volunteer_activism
+        </span>
+        <span>Support TrailArc</span>
+      </button>
+    </div>
+  </div>
+</footer>
+
 <!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md) -->
 <nav
   aria-label="Mobile navigation"
@@ -285,3 +325,9 @@
     <span class="text-[11px] leading-tight">Print</span>
   </button>
 </nav>
+
+<SupportModal
+  open={supportPromptStore.modalOpen}
+  onClose={() => supportPromptStore.closeModal()}
+/>
+<PostExportSupportToast />

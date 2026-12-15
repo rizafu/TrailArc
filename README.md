@@ -111,6 +111,17 @@ To enable Stitch MCP, provide your `STITCH_API_KEY` via environment settings (ne
 
 ---
 
+## Support TrailArc
+
+TrailArc is 100% free, ad-free, and open-source with `Rp 0/year` hosting on GitHub Pages. Community tips go directly toward the annual `trailarc.run` domain renewal (`~Rp 350.000/year`):
+
+- **Indonesian Runners (QRIS / GoPay / OVO / DANA / VA):** [Trakteer (`trakteer.id/trailarc`)](https://trakteer.id/trailarc)
+- **International Runners & Contributors:** [Ko-fi (`ko-fi.com/trailarc`)](https://ko-fi.com/trailarc)
+
+Trail-themed micro-tiers: **1 Energy Gel (`Rp 25.000`)** · **1 Aid Station Drop Bag (`Rp 50.000`)** · **1 Race Bib (`Rp 100.000`)**.
+
+---
+
 ## License
 
 Released under the [MIT License](./LICENSE).

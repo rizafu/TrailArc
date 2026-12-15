@@ -20,6 +20,7 @@
     type CrewSharePayload,
   } from '../../engine/index.ts';
   import { renderLockScreenCanvas } from '../../engine/lockScreenCanvas.ts';
+  import { supportPromptStore } from '../../stores/supportPromptStore.svelte.ts';
 
   type ExportTab = 'lockscreen' | 'credit_card' | 'a4_sheet' | 'gpx_crew';
 
@@ -129,6 +130,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+    supportPromptStore.notifyExport('Lock-Screen PNG');
   }
 
   function downloadCsv() {
@@ -141,6 +143,7 @@
       nutritionTargets,
     });
     downloadTextFile(`${slugify(planName)}-roadbook.csv`, csv, 'text/csv;charset=utf-8');
+    supportPromptStore.notifyExport('Roadbook CSV');
   }
 
   function downloadEnrichedGpx() {
@@ -157,6 +160,7 @@
       xml,
       'application/gpx+xml;charset=utf-8',
     );
+    supportPromptStore.notifyExport('Waypoint GPX');
   }
 
   async function copyCrewLink() {
@@ -173,10 +177,13 @@
 
   function triggerPrint() {
     window.print();
+    supportPromptStore.notifyExport('PDF Roadbook');
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (open && e.key === 'Escape') onClose();
+    if (open && !e.defaultPrevented && e.key === 'Escape' && !supportPromptStore.modalOpen) {
+      onClose();
+    }
   }
 </script>
 

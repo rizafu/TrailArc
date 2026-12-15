@@ -143,6 +143,7 @@ input[type='range'].ta-slider::-moz-range-thumb {
 @media print {
   header,
   main,
+  footer,
   .ta-no-print {
     display: none !important;
   }
