@@ -16,9 +16,10 @@ description: Core architecture, design system, and Google Stitch workflow rules 
    - Keep GPX preprocessing (100m resampling, 200m elevation smoothing) and the hybrid Minetti/GAP + COT solver off the main thread and covered by unit tests (`node --test`).
    - Handle missing or null metrics safely—render `—`, never `NaN`, `Infinity`, `N/A`, `0`, or `#DIV/0!`.
 4. **Telemetry UI Fidelity (`DESIGN.md`):**
-   - Pair `Barlow Condensed` (`600`/`700`, always with `tabular-nums`) for telemetry numbers with `IBM Plex Sans` (`400`/`500`/`600`) for UI copy and `Material Symbols Outlined` for icons.
-   - Support Light and Dark mode across all desktop views (keep the `9:19.5` Mobile Lock-Screen Pace Card permanently dark on `#060E20`).
-   - Use flat tonal surface stepping with `1px` `outline-variant` hairlines—avoid decorative drop shadows and glassmorphism.
+   - Pair `Barlow Condensed` (`600`/`700`, always with `tabular-nums`) for telemetry numbers with `IBM Plex Sans` (`400`/`500`/`600`) for UI copy and `Material Symbols Outlined` for icons. Use `./brand/trailarc-logo.png` (`public/brand/trailarc-logo.png`) for the circular `TrailArc` header mark.
+   - Support Light and Dark mode across all desktop/mobile views (keep the `9:19.5` Mobile Lock-Screen Pace Card permanently dark on `#060E20`).
+   - Use flat tonal surface stepping with `1px` `outline-variant` hairlines—avoid decorative drop shadows and glassmorphism (the fixed mobile 4-tab bottom nav bar's subtle `/95 backdrop-blur` is the sole intentional exception).
+   - Keep Module 1 Calendar as a streamlined chronological Card Feed with collapsible mobile filters and the Event Detail drawer (no separate Calendar analytics table or calendar pin map).
    - Keep semantic colors strictly functional: Forest Emerald (`#15803D` / `#79DB8D`) for safe COT (`>= 20m`) and readiness, Ochre/Amber for tight COT (`0–20m`) or stretch goals, Crimson for missed COT (`< 0m`) or high DNF risk.
 5. **Stitch Skills & Incremental Builds:**
    - Use the bundled Stitch skills in `.agents/plugins/stitch-{design,build,utilities}/` when generating screens, syncing `DESIGN.md`, or converting Stitch designs.

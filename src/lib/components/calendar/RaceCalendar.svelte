@@ -22,11 +22,7 @@
   import ReadinessBar from './ReadinessBar.svelte';
   import ReadinessModal from '../ReadinessModal.svelte';
   import RaceCardFeed from './RaceCardFeed.svelte';
-  import RaceAnalyticsTable from './RaceAnalyticsTable.svelte';
-  import RaceCalendarMap from './RaceCalendarMap.svelte';
   import RaceDetailDrawer from './RaceDetailDrawer.svelte';
-
-  type CalendarViewMode = 'cards' | 'table' | 'map';
 
   interface Props {
     profile: RunnerReadinessProfile | null;
@@ -48,8 +44,8 @@
   let isLoading = $state(true);
   let loadError = $state<string | null>(null);
 
-  let viewMode = $state<CalendarViewMode>('cards');
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
+  let mobileFiltersOpen = $state(false);
 
   let readinessModalOpen = $state(false);
   let drawerOpen = $state(false);
@@ -73,15 +69,19 @@
 
   const uniqueRaceCount = $derived(new Set(filteredRows.map((r) => r.race.id)).size);
 
+  const activeSecondaryFilterCount = $derived(
+    Number(filters.region !== 'all') +
+      Number(filters.province !== 'all') +
+      Number(filters.utmbBucket !== 'all') +
+      Number(filters.status !== 'all') +
+      Number(filters.minItra !== null) +
+      Number(filters.minMtLevel !== null) +
+      Number(filters.relativeTime !== 'all'),
+  );
+
   const hasActiveFilters = $derived(
     filters.query.trim() !== '' ||
-      filters.region !== 'all' ||
-      filters.province !== 'all' ||
-      filters.utmbBucket !== 'all' ||
-      filters.status !== 'all' ||
-      filters.minItra !== null ||
-      filters.minMtLevel !== null ||
-      filters.relativeTime !== 'all' ||
+      activeSecondaryFilterCount > 0 ||
       filters.monthKey !== 'all' ||
       filters.readiness !== 'all',
   );
@@ -120,9 +120,9 @@
   });
 </script>
 
-<div class="space-y-5">
-  <!-- Header & View Mode Switcher -->
-  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+<div class="space-y-4 md:space-y-5">
+  <!-- Header -->
+  <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
     <div>
       <div class="flex items-center gap-2">
         <span
@@ -134,38 +134,10 @@
           {uniqueRaceCount} races · {filteredRows.length} categories
         </span>
       </div>
-      <h1 class="mt-1 text-headline-lg text-on-surface">
-        Trail Race Calendar &amp; Decision Matrix
-      </h1>
+      <h1 class="mt-1 text-headline-lg text-on-surface">Trail Race Calendar</h1>
       <p class="text-body-sm text-on-surface-variant">
-        Compare Effort-KM, COT tightness, vertical density, historical DNF%, and launch directly into GPX Pace Studio.
+        Find Indonesia &amp; Asia UTMB trail races · Compare Effort-KM, COT tightness, DNF%, and launch into GPX Pace Studio.
       </p>
-    </div>
-
-    <!-- Segmented View Toggle: Card Feed <-> Analytics Table <-> Pin Map -->
-    <div
-      class="inline-flex self-start rounded border border-outline-variant bg-surface-container p-1 md:self-auto"
-      role="tablist"
-      aria-label="Calendar view mode"
-    >
-      {#each [
-        { id: 'cards', label: 'Card Feed', icon: 'view_agenda' },
-        { id: 'table', label: 'Analytics Table', icon: 'table_chart' },
-        { id: 'map', label: 'Pin Map', icon: 'pin_drop' },
-      ] as tab (tab.id)}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === tab.id}
-          onclick={() => (viewMode = tab.id as CalendarViewMode)}
-          class="inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-label-md transition-colors duration-state-change {viewMode === tab.id
-            ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-            : 'text-on-surface-variant hover:text-on-surface'}"
-        >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{tab.icon}</span>
-          <span>{tab.label}</span>
-        </button>
-      {/each}
     </div>
   </div>
 
@@ -183,13 +155,13 @@
 
   <!-- Multi-Axis Filters & Month Scrubber -->
   <section
-    class="space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4"
+    class="space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5 md:p-4"
   >
     <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-6">
-      <!-- Search -->
-      <div class="sm:col-span-2">
+      <!-- Search + Mobile Filters Toggle -->
+      <div class="flex items-center gap-2 sm:col-span-2">
         <label for="cal-search" class="sr-only">Search races</label>
-        <div class="relative">
+        <div class="relative flex-1">
           <span
             class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant"
             aria-hidden="true"
@@ -204,6 +176,22 @@
             class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high py-1.5 pl-9 pr-3 text-body-md text-on-surface focus:border-primary focus:outline-none"
           />
         </div>
+
+        <button
+          id="mobile-filters-toggle"
+          type="button"
+          aria-expanded={mobileFiltersOpen}
+          onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
+          class="sm:hidden inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1.5 text-label-md transition-colors duration-state-change {mobileFiltersOpen || activeSecondaryFilterCount > 0
+            ? 'border-primary bg-secondary-container text-secondary-on-container'
+            : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'}"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+          <span>Filters</span>
+          {#if activeSecondaryFilterCount > 0}
+            <span class="telemetry text-label-sm font-bold">({activeSecondaryFilterCount})</span>
+          {/if}
+        </button>
       </div>
 
       <!-- Region -->
@@ -216,7 +204,7 @@
             region: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceRegion,
             province: 'all',
           })}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
       >
         <option value="all">All Regions</option>
         <option value="indonesia">Indonesia</option>
@@ -227,7 +215,7 @@
       <select
         aria-label="Filter by province or country"
         bind:value={filters.province}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
       >
         <option value="all">All Provinces / Countries</option>
         {#each provinces as prov (prov)}
@@ -244,7 +232,7 @@
             ...filters,
             utmbBucket: (e.currentTarget as HTMLSelectElement).value as 'all' | UtmbIndexBucket,
           })}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
       >
         <option value="all">All Distances (20K–100M)</option>
         <option value="20K">20K Bucket</option>
@@ -262,7 +250,7 @@
             ...filters,
             status: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceStatus,
           })}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
       >
         <option value="all">All Statuses</option>
         <option value="open">Open</option>
@@ -275,8 +263,10 @@
     </div>
 
     <!-- Secondary Filter Row: ITRA, MT Level, Relative Time, Reset -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 pt-3">
-      <div class="flex flex-wrap items-center gap-2">
+    <div
+      class="{mobileFiltersOpen || hasActiveFilters ? 'flex' : 'hidden sm:flex'} flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 pt-3"
+    >
+      <div class="{mobileFiltersOpen ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2">
         <select
           aria-label="Minimum ITRA points"
           value={filters.minItra ?? ''}
@@ -373,7 +363,7 @@
     </div>
   </section>
 
-  <!-- Main Calendar Body -->
+  <!-- Main Calendar Body (Chronological Card Feed) -->
   {#if isLoading}
     <div
       class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 text-center text-body-md text-on-surface-variant"
@@ -387,16 +377,8 @@
     >
       Failed to load race directory: {loadError}
     </div>
-  {:else if viewMode === 'cards'}
-    <RaceCardFeed rows={filteredRows} onInspectRace={openDetail} onPlanRace={triggerPlanRace} />
-  {:else if viewMode === 'table'}
-    <RaceAnalyticsTable
-      rows={filteredRows}
-      onInspectRace={openDetail}
-      onPlanRace={triggerPlanRace}
-    />
   {:else}
-    <RaceCalendarMap rows={filteredRows} onInspectRace={openDetail} onPlanRace={triggerPlanRace} />
+    <RaceCardFeed rows={filteredRows} onInspectRace={openDetail} onPlanRace={triggerPlanRace} />
   {/if}
 </div>
 

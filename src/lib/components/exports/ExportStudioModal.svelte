@@ -206,9 +206,9 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto">
           <div
-            class="flex flex-wrap items-center gap-1 rounded border border-outline-variant bg-surface-container p-1"
+            class="grid w-full grid-cols-2 gap-1 rounded border border-outline-variant bg-surface-container p-1 sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center"
             role="tablist"
             aria-label="Export format"
           >
@@ -223,12 +223,12 @@
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onclick={() => (activeTab = tab.id as ExportTab)}
-                class="inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-label-md transition-colors duration-state-change {activeTab === tab.id
+                class="inline-flex items-center justify-center gap-1 rounded-sm px-2.5 py-1.5 text-label-md transition-colors duration-state-change sm:py-1 {activeTab === tab.id
                   ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
                   : 'text-on-surface-variant hover:text-on-surface'}"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">{tab.icon}</span>
-                <span>{tab.label}</span>
+                <span class="truncate">{tab.label}</span>
               </button>
             {/each}
           </div>
@@ -246,9 +246,9 @@
 
       <!-- Bib & SOS Controls Strip (hidden in @media print) -->
       <div
-        class="ta-no-print flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container px-5 py-2.5"
+        class="ta-no-print flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low dark:bg-surface-container px-4 py-2.5 sm:px-5"
       >
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:gap-4">
           <label class="flex items-center gap-1.5 text-label-md text-on-surface-variant">
             <span>Bib #</span>
             <input
@@ -259,13 +259,13 @@
             />
           </label>
 
-          <label class="flex items-center gap-1.5 text-label-md text-on-surface-variant">
-            <span>SOS / ICE</span>
+          <label class="flex flex-1 items-center gap-1.5 text-label-md text-on-surface-variant sm:flex-initial">
+            <span class="shrink-0">SOS / ICE</span>
             <input
               type="text"
               bind:value={sosContact}
               placeholder="Race HQ / Family Phone"
-              class="w-56 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+              class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none sm:w-56"
             />
           </label>
         </div>
@@ -311,7 +311,7 @@
       </div>
 
       <!-- Preview Body -->
-      <div class="flex-1 overflow-y-auto p-5">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5">
         {#if activeTab === 'lockscreen'}
           <div class="flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
             <!-- Permanently Dark 9:19.5 Lock-Screen Preview -->
@@ -355,7 +355,7 @@
               Two-sided race-day lamination card (<strong>85.6 × 54 mm</strong> aspect ratio). Print on heavy stock, fold along the divider, and laminate for your vest pocket.
             </p>
 
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <!-- FRONT SIDE: Splits & COTs (Always light ink-on-white per DESIGN.md) -->
               <div class="rounded border-2 border-[#131B2E] bg-white p-4 text-[#0F172A]">
                 <div class="flex items-baseline justify-between border-b border-[#BECABC] pb-2">
@@ -375,44 +375,46 @@
                   </div>
                 </div>
 
-                <table class="mt-2 w-full border-collapse text-[11px]">
-                  <thead>
-                    <tr class="border-b border-[#BECABC] text-[9px] uppercase text-[#3F493F]">
-                      <th class="py-1 text-left">WP</th>
-                      <th class="py-1 text-right">KM</th>
-                      <th class="py-1 text-right">ETA</th>
-                      <th class="py-1 text-right">REST</th>
-                      <th class="py-1 text-right">COT</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-[#E2E7FF]">
-                    {#each result.legs as leg (leg.index)}
-                      <tr>
-                        <td class="py-1 font-medium">
-                          {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').slice(0, 18)}
-                        </td>
-                        <td class="py-1 text-right telemetry font-semibold">
-                          {formatMetric(leg.toKm, 1)}
-                        </td>
-                        <td class="py-1 text-right telemetry font-bold">
-                          {formatClockTime(startTimeISO, leg.arrivalSec)}
-                        </td>
-                        <td class="py-1 text-right telemetry">
-                          {leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}
-                        </td>
-                        <td
-                          class="py-1 text-right telemetry font-bold {leg.cotStatus === 'missed'
-                            ? 'text-[#BF0715]'
-                            : leg.cotStatus === 'tight'
-                              ? 'text-[#904D00]'
-                              : 'text-[#15803D]'}"
-                        >
-                          {formatCotMargin(leg.cotMarginSec)}
-                        </td>
+                <div class="mt-2 overflow-x-auto">
+                  <table class="w-full border-collapse text-[11px]">
+                    <thead>
+                      <tr class="border-b border-[#BECABC] text-[9px] uppercase text-[#3F493F]">
+                        <th class="py-1 text-left">WP</th>
+                        <th class="py-1 text-right">KM</th>
+                        <th class="py-1 text-right">ETA</th>
+                        <th class="py-1 text-right">REST</th>
+                        <th class="py-1 text-right">COT</th>
                       </tr>
-                    {/each}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-[#E2E7FF]">
+                      {#each result.legs as leg (leg.index)}
+                        <tr>
+                          <td class="py-1 pr-2 font-medium">
+                            {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').slice(0, 18)}
+                          </td>
+                          <td class="py-1 px-1 text-right telemetry font-semibold">
+                            {formatMetric(leg.toKm, 1)}
+                          </td>
+                          <td class="py-1 px-1 text-right telemetry font-bold">
+                            {formatClockTime(startTimeISO, leg.arrivalSec)}
+                          </td>
+                          <td class="py-1 px-1 text-right telemetry">
+                            {leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}
+                          </td>
+                          <td
+                            class="py-1 pl-1 text-right telemetry font-bold {leg.cotStatus === 'missed'
+                              ? 'text-[#BF0715]'
+                              : leg.cotStatus === 'tight'
+                                ? 'text-[#904D00]'
+                                : 'text-[#15803D]'}"
+                          >
+                            {formatCotMargin(leg.cotMarginSec)}
+                          </td>
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               <!-- BACK SIDE: Fueling, Drop-Bag & SOS -->

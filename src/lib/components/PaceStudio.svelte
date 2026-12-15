@@ -35,11 +35,20 @@
   interface Props {
     isDark: boolean;
     preloadedRace?: RacePreloadPayload | null;
+    openExportSignal?: number;
+    onConsumeExportSignal?: () => void;
     onClearPreload?: () => void;
     onSyncActivePlan?: (plan: PacePlan | null) => void;
   }
 
-  let { isDark, preloadedRace = null, onClearPreload, onSyncActivePlan }: Props = $props();
+  let {
+    isDark,
+    preloadedRace = null,
+    openExportSignal = 0,
+    onConsumeExportSignal,
+    onClearPreload,
+    onSyncActivePlan,
+  }: Props = $props();
 
   let activeDemoId = $state<DemoRouteMeta['id'] | 'custom'>('mountain-36k');
   let activeRaceContext = $state<RacePreloadPayload | null>(null);
@@ -58,6 +67,13 @@
   let flagOffTime = $state('06:00');
   let nutritionTargets = $state<NutritionTargets>({ ...DEFAULT_NUTRITION_TARGETS });
   let result = $state<PaceStrategyResult | null>(null);
+
+  $effect(() => {
+    if (openExportSignal > 0 && result && result.feasible) {
+      exportModalOpen = true;
+      onConsumeExportSignal?.();
+    }
+  });
 
   // Bidirectional Chart <-> Map hover cursor state
   let hoveredKm = $state<number | null>(null);
@@ -765,10 +781,12 @@
     </div>
   </section>
 
-  <!-- Asymmetric 62% / 38% Desktop Layout (DESIGN.md Section 5) -->
-  <div class="grid grid-cols-1 gap-gutter-lg lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]">
-    <!-- Left 62%: 2D/3D Map + Synced Elevation/Pace Chart + Weather + Nutrition/Gear + Splits + Segments -->
-    <div class="min-w-0 space-y-gutter-lg">
+  <!-- Responsive 12-Column Grid (DESIGN.md Section 5):
+       Desktop (lg+): Left 7/12 stacks Map+Chart on top and Splits/Nutrition/Weather below; Right 5/12 spans both rows for Pace Strategy Panel.
+       Mobile (< lg): Natural DOM order puts Map+Chart -> Pace Strategy Panel -> Aid Splits -> Nutrition & Weather. -->
+  <div class="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
+    <!-- Block 1 (Desktop Top-Left 7/12): 2D/3D Map + Synced Elevation/Pace Chart -->
+    <div class="min-w-0 space-y-gutter-lg lg:col-span-7">
       <RouteMap
         points={course?.points ?? []}
         {waypoints}
@@ -791,42 +809,10 @@
         onAddWaypointAtKm={openAddWaypointAtKm}
         onEditWaypoint={openEditWaypoint}
       />
-
-      <RouteWeatherCard
-        points={course?.points ?? []}
-        legs={result?.legs ?? []}
-        {startTimeISO}
-      />
-
-      <NutritionGearCard
-        legs={result?.legs ?? []}
-        {waypoints}
-        {nutritionTargets}
-        onUpdateTargets={(next) => (nutritionTargets = next)}
-        onEditWaypoint={(id) => openEditWaypoint(id, false)}
-      />
-
-      <SplitsTable
-        {result}
-        {startTimeISO}
-        {isParsing}
-        onUpdateRest={updateWaypointRest}
-        onAddCheckpoint={() =>
-          openAddWaypointAtKm(course ? Number((course.distanceKm / 2).toFixed(1)) : 10)}
-        onEditCheckpoint={openEditWaypoint}
-        onEditFinishCot={openEditFinishCot}
-        onHoverKm={(km) => (hoveredKm = km)}
-      />
-
-      <CourseSegmentsGrid
-        segments={course?.segments ?? []}
-        onHoverKm={(km) => (hoveredKm = km)}
-        onOverrideSegment={(fromKm, toKm) => (draftOverrideSpan = { fromKm, toKm })}
-      />
     </div>
 
-    <!-- Right 38%: Sticky Pace Strategy Panel -->
-    <div class="min-w-0">
+    <!-- Block 2 (Desktop Right 5/12 spanning 2 rows; Mobile right below Chart): Pace Strategy Panel -->
+    <div class="min-w-0 lg:col-span-5 lg:row-span-2 lg:sticky lg:top-20">
       <PaceStrategyPanel
         maxKm={course?.distanceKm ?? 36}
         {targetTotalSec}
@@ -844,6 +830,41 @@
         onAddOverride={addSegmentOverride}
         onRemoveOverride={removeSegmentOverride}
         onClearDraftOverride={() => (draftOverrideSpan = null)}
+      />
+    </div>
+
+    <!-- Block 3 (Desktop Bottom-Left 7/12): Aid-Station Splits, Nutrition/Gear, Weather & Course Segments -->
+    <div class="min-w-0 space-y-gutter-lg lg:col-span-7">
+      <SplitsTable
+        {result}
+        {startTimeISO}
+        {isParsing}
+        onUpdateRest={updateWaypointRest}
+        onAddCheckpoint={() =>
+          openAddWaypointAtKm(course ? Number((course.distanceKm / 2).toFixed(1)) : 10)}
+        onEditCheckpoint={openEditWaypoint}
+        onEditFinishCot={openEditFinishCot}
+        onHoverKm={(km) => (hoveredKm = km)}
+      />
+
+      <NutritionGearCard
+        legs={result?.legs ?? []}
+        {waypoints}
+        {nutritionTargets}
+        onUpdateTargets={(next) => (nutritionTargets = next)}
+        onEditWaypoint={(id) => openEditWaypoint(id, false)}
+      />
+
+      <RouteWeatherCard
+        points={course?.points ?? []}
+        legs={result?.legs ?? []}
+        {startTimeISO}
+      />
+
+      <CourseSegmentsGrid
+        segments={course?.segments ?? []}
+        onHoverKm={(km) => (hoveredKm = km)}
+        onOverrideSegment={(fromKm, toKm) => (draftOverrideSpan = { fromKm, toKm })}
       />
     </div>
   </div>

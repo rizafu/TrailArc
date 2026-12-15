@@ -309,12 +309,12 @@
       </div>
     </div>
 
-    <div class="overflow-x-auto p-4">
-      <div class="grid min-w-[780px] grid-cols-12 gap-2">
+    <div class="p-3.5 md:p-4">
+      <div class="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
         {#each MONTHS as label, mIdx (label)}
           {@const monthEntries = summary.entries.filter((e) => e.monthIndex === mIdx)}
           <div
-            class="flex min-h-[124px] flex-col rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2"
+            class="flex min-h-[104px] lg:min-h-[124px] flex-col rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2"
           >
             <div class="mb-2 flex items-center justify-between border-b border-outline-variant/60 pb-1">
               <span class="text-label-sm uppercase text-on-surface-variant">{label}</span>

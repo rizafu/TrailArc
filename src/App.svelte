@@ -26,6 +26,12 @@
   let activePlanSnapshot = $state<PacePlan | null>(null);
   let preloadedRace = $state<RacePreloadPayload | null>(null);
   let sharedCrewPlan = $state<CrewSharePayload | null>(null);
+  let exportRequestSeq = $state(0);
+
+  function openPrintStudio() {
+    activeTab = 'studio';
+    exportRequestSeq += 1;
+  }
 
   function toggleTheme() {
     isDark = !isDark;
@@ -112,10 +118,14 @@
 
 <!-- Sticky 56px Top Navigation Bar (DESIGN.md Section 4) -->
 <header
-  class="sticky top-0 z-30 h-14 border-b border-outline-variant bg-surface-container-lowest"
+  class="ta-no-print sticky top-0 z-30 h-14 border-b border-outline-variant bg-surface-container-lowest"
 >
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 md:px-page-margin">
-    <div class="flex items-center gap-gutter-sm">
+    <button
+      type="button"
+      onclick={() => (activeTab = 'calendar')}
+      class="flex items-center gap-gutter-sm text-left"
+    >
       <img
         src="./brand/trailarc-logo.png"
         alt="TrailArc logo"
@@ -129,9 +139,9 @@
           trailarc.run
         </span>
       </div>
-    </div>
+    </button>
 
-    <nav class="flex h-full items-center gap-gutter-xs sm:gap-gutter-sm" aria-label="Primary">
+    <nav class="hidden md:flex h-full items-center gap-gutter-sm" aria-label="Primary">
       {#each [
         { id: 'calendar', label: 'Race Calendar', icon: 'calendar_month', count: null },
         { id: 'studio', label: 'GPX Pace Studio', icon: 'route', count: null },
@@ -145,12 +155,12 @@
         <button
           type="button"
           onclick={() => (activeTab = tab.id as NavTab)}
-          class="relative flex h-full items-center gap-1.5 px-2.5 sm:px-3 text-label-lg transition-colors duration-state-change {activeTab === tab.id
+          class="relative flex h-full items-center gap-1.5 px-3 text-label-lg transition-colors duration-state-change {activeTab === tab.id
             ? 'text-primary font-semibold'
             : 'text-on-surface-variant hover:text-on-surface'}"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{tab.icon}</span>
-          <span class="hidden sm:inline">{tab.label}</span>
+          <span>{tab.label}</span>
           {#if tab.count !== null}
             <span
               class="rounded-sm bg-secondary-container px-1.5 py-0.5 telemetry text-[11px] font-bold text-secondary-on-container"
@@ -175,13 +185,13 @@
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
           {isDark ? 'light_mode' : 'dark_mode'}
         </span>
-        <span class="hidden md:inline">{isDark ? 'Light' : 'Dark'}</span>
+        <span class="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
       </button>
     </div>
   </div>
 </header>
 
-<main class="mx-auto max-w-[1440px] px-4 py-6 md:px-page-margin">
+<main class="mx-auto max-w-[1440px] px-4 pt-5 pb-24 md:px-page-margin md:py-6">
   {#if sharedCrewPlan}
     <CrewShareView payload={sharedCrewPlan} onDismiss={dismissCrewView} />
   {/if}
@@ -198,6 +208,8 @@
     <PaceStudio
       {isDark}
       {preloadedRace}
+      openExportSignal={exportRequestSeq}
+      onConsumeExportSignal={() => (exportRequestSeq = 0)}
       onClearPreload={() => (preloadedRace = null)}
       onSyncActivePlan={(plan) => (activePlanSnapshot = plan)}
     />
@@ -213,3 +225,63 @@
     />
   {/if}
 </main>
+
+<!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md) -->
+<nav
+  aria-label="Mobile navigation"
+  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid h-16 grid-cols-4 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur"
+>
+  <button
+    type="button"
+    onclick={() => (activeTab = 'calendar')}
+    aria-current={activeTab === 'calendar' ? 'page' : undefined}
+    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'calendar'
+      ? 'text-primary font-semibold'
+      : 'text-on-surface-variant'}"
+  >
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+    <span class="text-[11px] leading-tight">Calendar</span>
+  </button>
+
+  <button
+    type="button"
+    onclick={() => (activeTab = 'studio')}
+    aria-current={activeTab === 'studio' ? 'page' : undefined}
+    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'studio'
+      ? 'text-primary font-semibold'
+      : 'text-on-surface-variant'}"
+  >
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+    <span class="text-[11px] leading-tight">Studio</span>
+  </button>
+
+  <button
+    type="button"
+    onclick={() => (activeTab = 'season')}
+    aria-current={activeTab === 'season' ? 'page' : undefined}
+    class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'season'
+      ? 'text-primary font-semibold'
+      : 'text-on-surface-variant'}"
+  >
+    <span class="relative inline-flex">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_note</span>
+      {#if seasonRaces.length > 0}
+        <span
+          class="absolute -right-2.5 -top-1 rounded-full bg-primary px-1 telemetry text-[9px] font-bold text-primary-on"
+        >
+          {seasonRaces.length}
+        </span>
+      {/if}
+    </span>
+    <span class="text-[11px] leading-tight">Season</span>
+  </button>
+
+  <button
+    type="button"
+    onclick={openPrintStudio}
+    class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change"
+  >
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
+    <span class="text-[11px] leading-tight">Print</span>
+  </button>
+</nav>

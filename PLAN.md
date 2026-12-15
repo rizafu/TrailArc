@@ -19,7 +19,7 @@
 
 | Layer | Technology | Rationale |
 | :--- | :--- | :--- |
-| **Framework & Build** | **Svelte 5 (Runes) + Vite + TypeScript** | Tiny compiled bundle, zero Virtual DOM; `$state` and `$derived` drive 60fps reactivity across Target Time sliders, map hover, charts, and analytics tables. |
+| **Framework & Build** | **Svelte 5 (Runes) + Vite + TypeScript** | Tiny compiled bundle, zero Virtual DOM; `$state` and `$derived` drive 60fps reactivity across Target Time sliders, map hover, charts, and race filters. |
 | **Styling & Typography** | **Tailwind CSS** + **Barlow Condensed** / **IBM Plex Sans** | Clean, high-contrast telemetry aesthetic with tabular numerals for mobile pace tables and lock-screen cards. |
 | **2D / 3D Mapping** | **MapLibre GL JS** | Single WebGL canvas supporting both flat 2D topo maps and 3D terrain mesh via one-click `map.setTerrain()` + camera pitch toggle. |
 | **Elevation & Pace Chart** | **Apache ECharts** (or **uPlot**) | Renders 2,000+ GPX points smoothly with dual Y-axes (elevation area + stepped target pace line), night-section shading, clickable waypoints, and hover-sync to MapLibre. |
@@ -32,19 +32,16 @@
 
 ## 3. Master Feature List (6 Modules)
 
-### Module 1: Trail Race Calendar & Decision Matrix
-- **[MVP] Dual View Toggle (Card Feed & Analytics Table):**
-  - **Card Feed View:** Chronological feed grouped by month/day with `H-X` countdowns, category pills (`15K`–`100M`), `+D`, `ITRA` / `UTMB Index` badges, and granular status pills (`open`, `closed`, `done`, `rescheduled`, `canceled`, `unclear`).
-  - **Analytics Table View:** Sortable, filterable comparison matrix with safe null handling (`—`, never `#DIV/0!`).
-- **[MVP] Auto-Computed Trail Difficulty & Value Metrics:**
+### Module 1: Trail Race Calendar & Finder
+- **[MVP] Streamlined Chronological Race Card Feed:** Clean, scannable race list grouped chronologically with `H-X` countdowns, category pills (`15K`–`100M`), `+D`, `Effort-KM`, `ITRA` / `UTMB Index` badges, and granular status pills (`open`, `closed`, `done`, `rescheduled`, `canceled`, `unclear`) with safe null handling (`—`, never `#DIV/0!`). *(Intentionally omits separate calendar table and pin-map views to keep race discovery fast and mobile-friendly.)*
+- **[MVP] Auto-Computed Trail Difficulty & Value Metrics:** Computed automatically per category and surfaced on race cards and inside the Event Detail drawer:
   - **Effort-KM:** `distanceKm + elevationGainM / 100`
-  - **Effort per Hour (COT Tightness):** `effortKm / (overallCotMinutes / 60)`
+  - **COT Tightness (Effort per Hour):** `effortKm / (overallCotMinutes / 60)`
   - **Vertical Density (m/km):** `elevationGainM / distanceKm`
-  - **Value-for-Money (V2/Table):** `fee / effortKm` and `fee / cotHours` (supports multi-currency: `IDR`, `THB`, `MYR`, `JPY`, `HKD`, `USD`).
-- **[MVP] Multi-Axis Filters & Search:** Search by race name/mountain/city; filter by Region (`Indonesia`, `Asia UTMB`), Province, Distance/UTMB bucket (`20K`, `50K`, `100K`, `100M`), ITRA points (`0–6`), Mt. Level (`0–12`), relative time (`Next 30 days`, `Next 3 months`), and month scrubber with counts.
-- **[MVP] "Am I Ready?" Personal Readiness Filter:** Optional local profile where the runner enters their **ITRA Performance Index** (or comfortable Effort-KM/hr). Every race category displays a readiness indicator (Green: within range, Yellow: stretch goal, Red: high DNF / tight COT risk) and seeds initial pace estimates.
-- **[MVP] Event Detail & Reality Check:** Registration status, official link, fee, historical finisher/DNF stats (`% DNF`, `#Finisher`, `#DNF`, `Min ITRA Score`), official COT table, `gpxSourceUrl` attribution, and a **"Plan This Race"** button.
-- **[MVP] Interactive Trail Race Map:** Pin view of Indonesian and regional Asian trail events on MapLibre.
+  - **Value-for-Money (`Fee / Effort-KM`):** `fee / effortKm` (supports multi-currency: `IDR`, `THB`, `MYR`, `JPY`, `HKD`, `USD`).
+- **[MVP] Multi-Axis Filters & Collapsible Mobile Filter Bar:** Search by race name/mountain/city; filter by Region (`Indonesia`, `Asia UTMB`), Province, Distance/UTMB bucket (`20K`, `50K`, `100K`, `100M`), ITRA points (`0–6`), Mt. Level (`0–12`), relative time (`Next 30 days`, `Next 3 months`), and horizontal month scrubber with counts. On mobile (`< sm`), secondary filters collapse behind an inline `Filters` toggle so race cards stay above the fold.
+- **[MVP] "Am I Ready?" Personal Readiness Filter:** Optional local profile where the runner enters their **ITRA Performance Index** (or Road PR / comfortable Effort-KM/hr). Every race category displays a readiness indicator (Green: within range, Yellow: stretch goal, Red: high DNF / tight COT risk) and seeds initial pace estimates.
+- **[MVP] Event Detail & Reality Check Drawer:** Registration status, official link, fee, `COT Tightness`, `Vertical Density`, `Fee / Effort-KM`, historical finisher/DNF stats (`% DNF`, `#Finisher`, `#DNF`, `Min ITRA Score`), official COT table, `gpxSourceUrl` attribution, `.ics` export, and a **"Plan This Race"** button.
 - **[V2] One-Click `.ics` / Google Calendar Export:** Export race flag-off and registration reminders.
 - **[V2] Organizer & Community Submission:** Link to a Google Form + GitHub PR workflow for submitting new trail races, official GPX files, or updated COTs.
 
@@ -187,5 +184,5 @@
 
 1. **Milestone 1 — Core GPX & Pacing Engine:** Scaffold Vite + Svelte 5 + TypeScript + Tailwind CSS; implement GPX parser with automatic `<wpt>` extraction, 100m resampler, elevation smoother, `gradeMultiplier()`, `solvePaceStrategy()`, and derived trail metrics (`effortKm`, `effortPerHr`, `verticalDensity`) with full unit tests (`node --test`).
 2. **Milestone 2 — 2D/3D Map & Pace Studio:** Build MapLibre GL JS 2D/3D toggle canvas, synced ECharts elevation + stepped pace chart, click-to-add aid stations, rest timers, COT alerts, and per-segment overrides.
-3. **Milestone 3 — Trail Calendar & Decision Matrix:** Build `races.json` directory with Card Feed ↔ Analytics Table toggle, multi-axis filters, "Am I Ready?" readiness filter, Indonesia/Asia pin map, and "Plan This Race" pre-loader.
+3. **Milestone 3 — Trail Race Calendar & Finder:** Build `races.json` directory with the streamlined chronological Card Feed, multi-axis filters + collapsible mobile filter bar, horizontal month scrubber, "Am I Ready?" readiness filter, Event Detail & Reality Check drawer, and "Plan This Race" pre-loader.
 4. **Milestone 4 — Race-Day Exports, V2 Logistics & `trailarc.run` Deploy:** Add lock-screen PNG card generator, print/CSV roadbook, waypoint-enriched GPX export, portable JSON + `lz-string` crew links, 12-month season timeline, Open-Meteo route weather, and GitHub Actions CI/CD deploying to `https://trailarc.run`.
