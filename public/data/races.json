@@ -304,11 +304,11 @@
     ],
     "currency": "IDR",
     "registrationUrl": "https://ctcultra.com/",
-    "instagramUrl": "https://www.instagram.com/coasttocoastultra",
+    "instagramUrl": "https://www.instagram.com/ctc.ultra/",
     "itraUrl": "https://itra.run/Races/RaceDetails/COAST.TO.COAST.NIGHT.TRAIL.ULTRA..80K/2026/110255",
     "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed Feb 14-15, 2026. Course pages verified on ITRA (110254/110255) & UTMB Index (43794); useful prior-year reference while 2027 date is TBD.",
     "categories": [
       {
@@ -342,8 +342,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/50K/2026/110254",
+        "gpxUrl": "./gpx/ctc-2026-50k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/new/CTCX_2026_50K_UPDATE2.gpx",
         "itraUrl": "https://itra.run/Races/RaceCourse/50K/2026/110254",
         "officialWaypoints": []
       },
@@ -360,8 +360,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
+        "gpxUrl": "./gpx/ctc-2026-30k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/new/CTCX_2026_30K_UPDATE2.gpx",
         "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
         "officialWaypoints": []
       }
@@ -398,7 +398,7 @@
       }
     ],
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "14th Edition completed Apr 24-26, 2026 (4,470 entrants across 47 countries). Official 2026 racer guide PDF and course maps linked for pacing/GPX reference.",
     "categories": [
       {
@@ -414,7 +414,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-100m.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
@@ -431,7 +431,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-70k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
@@ -448,7 +448,7 @@
         "fee": 22000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-40k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       }
@@ -654,7 +654,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed May 2026. Certified ITRA course pages (SkyUltra 57.62km +6,405m, SkyRace 20K +2,290m, 10K, 5K) linked for prior-year GPX/elevation reference.",
     "categories": [
       {
@@ -670,8 +670,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceCourse/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
+        "gpxUrl": "./gpx/merbabu-skyrace-50k.gpx",
+        "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceCourse/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
         "officialWaypoints": []
       },
@@ -688,8 +688,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
+        "gpxUrl": "./gpx/merbabu-skyrace-20k.gpx",
+        "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
         "officialWaypoints": []
       },
@@ -706,8 +706,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.10K/2026/106464",
+        "gpxUrl": "./gpx/merbabu-skyrace-10k.gpx",
+        "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.10K/2026/106464",
         "officialWaypoints": []
       }
@@ -1010,7 +1010,7 @@
     "itraUrl": null,
     "utmbUrl": "https://kagaspa.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2nd Edition completed Jun 20, 2026 (athletes from 55 countries). 100K (97.4km +5,122m COT 27h) and 50K (56.8km +2,607m COT 14h, 716 fin / 106 DNF) verified via kagaspa.utmb.world.",
     "categories": [
       {
@@ -1026,7 +1026,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/kaga-spa-2026-100k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "officialWaypoints": []
@@ -1048,7 +1048,7 @@
           "finishers": 716,
           "dnf": 106
         },
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/kaga-spa-2026-50k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "officialWaypoints": []
@@ -1074,7 +1074,7 @@
     "itraUrl": null,
     "utmbUrl": "https://utmb.world/utmb-index/races/33902.mantra116mantra116-34karjuno.2026",
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2026 edition completed (July 4-5, 2026) and verified via UTMB Index & official site; 2027 edition dates, fees, and 2026 finisher/DNF counts pending organizer publication.",
     "categories": [
       {
@@ -1090,8 +1090,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://mantra116.id/the-trail",
+        "gpxUrl": "./gpx/mantra116-2026-116k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33900.mantra116mantra116-116k.2025",
         "officialWaypoints": []
       },
@@ -1108,8 +1108,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://mantra116.id/the-trail",
+        "gpxUrl": "./gpx/mantra116-2026-38k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "officialWaypoints": []
       },
       {
@@ -1125,8 +1125,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://mantra116.id/the-trail",
+        "gpxUrl": "./gpx/mantra116-2026-34k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33902.mantra116mantra116-34karjuno.2026",
         "officialWaypoints": []
       },
@@ -1143,8 +1143,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://mantra116.id/the-trail",
+        "gpxUrl": "./gpx/mantra116-2026-17k.gpx",
+        "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33910.mantra116mantra116-17k.2026",
         "officialWaypoints": []
       }
@@ -1169,7 +1169,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/113126",
     "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed Jul 18-19, 2026. MOSSY100 (100.4km), BEREMBUN60 (57.5km), HABU30-DAY (29.6km +1,428m), and PAUH14 verified on ITRA, UTMB Index, and boltevents.asia/cultra.",
     "categories": [
       {
@@ -1185,8 +1185,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113126",
+        "gpxUrl": "./gpx/cultra-2026-100k.gpx",
+        "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "itraUrl": "https://itra.run/Races/RaceDetails/113126",
         "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
         "officialWaypoints": []
@@ -1204,8 +1204,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://utmb.world/utmb-index/races/8265.cameronultraberembun60.2026",
+        "gpxUrl": "./gpx/cultra-2026-60k.gpx",
+        "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "utmbUrl": "https://utmb.world/utmb-index/races/8265.cameronultraberembun60.2026",
         "officialWaypoints": []
       },
@@ -1222,8 +1222,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://itra.run/Races/RaceDetails/113127",
+        "gpxUrl": "./gpx/cultra-2026-30k.gpx",
+        "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "itraUrl": "https://itra.run/Races/RaceDetails/113127",
         "utmbUrl": "https://utmb.world/utmb-index/races/31716.cameronultrahabu30-day.2026",
         "officialWaypoints": []
@@ -1249,7 +1249,7 @@
     "itraUrl": null,
     "utmbUrl": "https://malaysia.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "Completed Sep 11-13, 2026. Distances and elevation gains (+4,802m / +1,977m / +1,252m / +382m) verified directly from malaysia.utmb.world/overview.",
     "categories": [
       {
@@ -1265,7 +1265,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-100k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "officialWaypoints": []
@@ -1283,7 +1283,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-50k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "officialWaypoints": []
@@ -1301,7 +1301,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-25k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "officialWaypoints": []
@@ -1327,7 +1327,7 @@
     "itraUrl": null,
     "utmbUrl": "https://transjeju.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2026 edition completed (Oct 2-4, 2026); 2027 dates not yet announced by organizer. Distances, elevation, and COT verified from transjeju.utmb.world.",
     "categories": [
       {
@@ -1343,7 +1343,7 @@
         "fee": 280,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/transjeju-2026-100m.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju100M",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju100M",
         "officialWaypoints": []
@@ -1361,7 +1361,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/transjeju-2026-100k.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju100K",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju100K",
         "officialWaypoints": []
@@ -1379,7 +1379,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/transjeju-2026-20k.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju20K",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju20K",
         "officialWaypoints": []
@@ -1616,7 +1616,7 @@
     "itraUrl": null,
     "utmbUrl": "https://translantau.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2026 edition completed (Nov 13-15, 2026); 2027 dates pending organizer announcement. Specs verified from translantau.utmb.world.",
     "categories": [
       {
@@ -1632,7 +1632,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/translantau-2026-100k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/",
         "utmbUrl": "https://translantau.utmb.world/",
         "officialWaypoints": []
@@ -1650,7 +1650,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/translantau-2026-50k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/races/tl50",
         "utmbUrl": "https://translantau.utmb.world/races/tl50",
         "officialWaypoints": []
@@ -1668,7 +1668,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/translantau-2026-25k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/",
         "utmbUrl": "https://translantau.utmb.world/",
         "officialWaypoints": []
@@ -1694,7 +1694,7 @@
     "itraUrl": null,
     "utmbUrl": "https://chiangmai.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2026 Asia UTMB World Series Major completed (Nov 28 - Dec 6, 2026). Distances, D+, and COTs verified from chiangmai.utmb.world; 2027 dates pending.",
     "categories": [
       {
@@ -1710,7 +1710,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/chiang-mai-2026-160k.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races",
         "utmbUrl": "https://chiangmai.utmb.world/races",
         "officialWaypoints": []
@@ -1728,7 +1728,7 @@
         "fee": 8600,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/chiang-mai-2026-100k.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races/ELEPHANT100",
         "utmbUrl": "https://chiangmai.utmb.world/races/ELEPHANT100",
         "officialWaypoints": []
@@ -1746,7 +1746,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/chiang-mai-2026-hmong50.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races/HMONG50-DAY",
         "utmbUrl": "https://chiangmai.utmb.world/races/HMONG50-DAY",
         "officialWaypoints": []
@@ -1764,7 +1764,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/chiang-mai-2026-pagoda50.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races",
         "utmbUrl": "https://chiangmai.utmb.world/races",
         "officialWaypoints": []
@@ -2459,11 +2459,11 @@
     ],
     "currency": "IDR",
     "registrationUrl": "https://ctcultra.com/",
-    "instagramUrl": "https://www.instagram.com/coasttocoastultra",
+    "instagramUrl": "https://www.instagram.com/ctc.ultra/",
     "itraUrl": "https://itra.run/Races/RaceDetails/COAST.TO.COAST.NIGHT.TRAIL.ULTRA..80K/2026/110255",
     "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "All 2027 distances, D+, flag-off times, COTs, and Early Bird fees verified directly from ctcultra.com; exact 2027 date is marked TBD on official site (Feb placeholder based on prior editions).",
     "categories": [
       {
@@ -2479,8 +2479,8 @@
         "fee": 1675000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://ctcultra.com/",
+        "gpxUrl": "./gpx/ctc-2027-100k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_100K_2027.gpx",
         "officialWaypoints": []
       },
       {
@@ -2496,8 +2496,8 @@
         "fee": 1325000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://ctcultra.com/",
+        "gpxUrl": "./gpx/ctc-2027-80k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_80K_2027.gpx",
         "officialWaypoints": []
       },
       {
@@ -2513,8 +2513,8 @@
         "fee": 1175000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://ctcultra.com/",
+        "gpxUrl": "./gpx/ctc-2027-55k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_55K_2027.gpx",
         "officialWaypoints": []
       },
       {
@@ -2530,8 +2530,8 @@
         "fee": 825000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://ctcultra.com/",
+        "gpxUrl": "./gpx/ctc-2027-35k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_35K_2027.gpx",
         "officialWaypoints": []
       },
       {
@@ -2547,8 +2547,8 @@
         "fee": 625000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://ctcultra.com/",
+        "gpxUrl": "./gpx/ctc-2027-18k.gpx",
+        "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_18K_2027.gpx",
         "officialWaypoints": []
       }
     ]
@@ -2771,8 +2771,8 @@
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 dates (Apr 23-25), exact distances, elevation gains, start times, and COTs verified directly from en.mtfuji100.com. General entry window closed Nov 15, 2026.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "2027 dates (Apr 23-25), exact distances, elevation gains, start times, and COTs verified directly from en.mtfuji100.com. General entry window closed Nov 15, 2026. Official GPX files attached are the latest 2026 course tracks published on en.mtfuji100.com/racers/course/ for pacing reference until 2027 GPX files are released.",
     "categories": [
       {
         "id": "mt-fuji-100-2027-100m",
@@ -2787,7 +2787,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-100m.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
@@ -2804,7 +2804,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-70k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       },
@@ -2821,7 +2821,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/mt-fuji-100-2026-40k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
         "officialWaypoints": []
       }
@@ -2846,7 +2846,7 @@
     "itraUrl": null,
     "utmbUrl": "https://amazean.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "2027 dates (Apr 29 - May 2), distances, elevation gains, COTs, and THB fees verified directly from amazean.utmb.world.",
     "categories": [
       {
@@ -2862,8 +2862,8 @@
         "fee": 8000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://amazean.utmb.world/races-runners/other-information/regulation",
+        "gpxUrl": "./gpx/amazean-2027-100m.gpx",
+        "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
         "officialWaypoints": []
       },
@@ -2880,8 +2880,8 @@
         "fee": 6000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://amazean.utmb.world/races-runners/other-information/regulation",
+        "gpxUrl": "./gpx/amazean-2027-100k.gpx",
+        "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
         "officialWaypoints": []
       },
@@ -2898,8 +2898,8 @@
         "fee": 3500,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://amazean.utmb.world/races-runners/other-information/regulation",
+        "gpxUrl": "./gpx/amazean-2027-50k.gpx",
+        "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
         "officialWaypoints": []
       },
@@ -2916,8 +2916,8 @@
         "fee": 1000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": "https://amazean.utmb.world/race/information",
+        "gpxUrl": "./gpx/amazean-2027-20k.gpx",
+        "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://utmb.world/utmb-index/races/35768.amazeanjunglethailandbyutmbflower20k.2027",
         "officialWaypoints": []
       }
@@ -3130,7 +3130,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-15",
     "verificationNote": "5th Edition (Jun 5-6, 2027; reg closes May 7, 2027). Distances, D+, flag-off times, and COTs verified from merbabu-skyrace.com & ITRA. Fees shown are published Expat tier (WNI tier to be verified).",
     "categories": [
       {
@@ -3146,7 +3146,7 @@
         "fee": 1650000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/merbabu-skyrace-50k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
         "officialWaypoints": []
@@ -3164,7 +3164,7 @@
         "fee": 1450000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/merbabu-skyrace-40k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "officialWaypoints": []
       },
@@ -3181,7 +3181,7 @@
         "fee": 1200000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/merbabu-skyrace-20k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
         "officialWaypoints": []
@@ -3199,7 +3199,7 @@
         "fee": 950000,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/merbabu-skyrace-10k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "officialWaypoints": []
       }
@@ -3388,8 +3388,8 @@
     "itraUrl": null,
     "utmbUrl": "https://kagaspa.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "3rd Edition (Jun 19-20, 2027; registration Oct 20, 2026 - Mar 31, 2027). Distances, D+, COTs, and 2026 50K finisher/DNF stats (716 fin / 106 DNF) verified via kagaspa.utmb.world.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "3rd Edition (Jun 19-20, 2027; registration Oct 20, 2026 - Mar 31, 2027). Distances, D+, COTs, and 2026 50K finisher/DNF stats (716 fin / 106 DNF) verified via kagaspa.utmb.world. Official GPX files attached are the live 2026 course tracks currently published on kagaspa.utmb.world for pacing reference until 2027 updates are posted.",
     "categories": [
       {
         "id": "kaga-spa-2027-100k",
@@ -3404,7 +3404,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/kaga-spa-2026-100k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "officialWaypoints": []
@@ -3426,7 +3426,7 @@
           "finishers": 716,
           "dnf": 106
         },
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/kaga-spa-2026-50k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "officialWaypoints": []
@@ -3452,8 +3452,8 @@
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "Tentative Jul 17, 2027 date listed on regional trail calendars; official 2027 categories, COTs, and MYR fees pending announcement on boltevents.asia/cultra. Refer to cultra-malaysia-2026 for verified prior-year course specs.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "Tentative Jul 17, 2027 date listed on regional trail calendars; official 2027 categories, COTs, and MYR fees pending announcement on boltevents.asia/cultra. Refer to cultra-malaysia-2026 for verified prior-year course specs. Official GPX files attached are the 2026 MOSSY100 & BEREMBUN60 Final tracks from boltevents.asia/cultra for pacing reference until 2027 GPX files are released.",
     "categories": [
       {
         "id": "cultra-2027-100k",
@@ -3468,8 +3468,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/cultra-2026-100k.gpx",
+        "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "officialWaypoints": []
       },
       {
@@ -3485,8 +3485,8 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
-        "gpxSourceUrl": null,
+        "gpxUrl": "./gpx/cultra-2026-60k.gpx",
+        "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "officialWaypoints": []
       }
     ]
@@ -3510,8 +3510,8 @@
     "itraUrl": null,
     "utmbUrl": "https://malaysia.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
-    "verificationNote": "2027 X-Edition (Sep 4-5, 2027). Race dates, COTs (30h/16h/9h), and elevation gains (+4,802m / +1,977m / +1,252m) verified directly from malaysia.utmb.world/overview; MYR entry fees to be added.",
+    "lastVerifiedAt": "2026-12-15",
+    "verificationNote": "2027 X-Edition (Sep 4-5, 2027). Race dates, COTs (30h/16h/9h), and elevation gains (+4,802m / +1,977m / +1,252m) verified directly from malaysia.utmb.world/overview; MYR entry fees to be added. Official GPX files attached are the live 2026 MYULTRA course tracks currently published on malaysia.utmb.world for pacing reference until 2027 X-Edition GPX files are released.",
     "categories": [
       {
         "id": "malaysia-utmb-2027-100k",
@@ -3526,7 +3526,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-100k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "officialWaypoints": []
@@ -3544,7 +3544,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-50k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "officialWaypoints": []
@@ -3562,7 +3562,7 @@
         "fee": null,
         "minItraScore": null,
         "prevYearStats": null,
-        "gpxUrl": null,
+        "gpxUrl": "./gpx/malaysia-utmb-2026-25k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "officialWaypoints": []
