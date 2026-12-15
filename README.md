@@ -8,7 +8,7 @@ TrailArc is an open-source, 100% static web application built for trail and ultr
 
 > **Status:** Active development (pre-release) — features and race catalog are still being refined. You can run TrailArc locally today via `npm run dev`.
 
-- **Live App:** `trailarc.run` *(coming soon)*
+- **Live App:** [https://trailarc.run](https://trailarc.run)
 - **Repository:** [https://github.com/rizafu/TrailArc](https://github.com/rizafu/TrailArc)
 - **License:** [MIT](./LICENSE)
 
