@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "TrailArc — Trail & Ultramarathon Race Planner",
+  "short_name": "TrailArc",
+  "description": "100% static trail & ultramarathon race planner with 2D/3D GPX visualizer, Minetti/GAP pace & COT solver, and Indonesian/Asian trail race calendar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0B1326",
+  "theme_color": "#15803D",
+  "categories": ["sports", "fitness", "navigation", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Race Calendar",
+      "short_name": "Calendar",
+      "description": "Browse upcoming Indonesia & Asia trail races",
+      "url": "./#calendar",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "GPX Pace Studio",
+      "short_name": "Pace Studio",
+      "description": "Plan splits, COT margins, and 3D GPX terrain",
+      "url": "./#studio",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Season Arc",
+      "short_name": "Season",
+      "description": "Manage your 12-month A/B/C trail race plan",
+      "url": "./#season",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

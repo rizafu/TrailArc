@@ -12,6 +12,7 @@
   } from './lib/engine/index.ts';
   import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
   import { supportPromptStore } from './lib/stores/supportPromptStore.svelte.ts';
+  import { pwaStore } from './lib/stores/pwaStore.svelte.ts';
   import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
   import PaceStudio from './lib/components/PaceStudio.svelte';
   import SeasonArc from './lib/components/season/SeasonArc.svelte';
@@ -89,8 +90,13 @@
     }
   }
 
-  function checkCrewHash() {
-    const decoded = decodeCrewShareHash(window.location.hash);
+  function handleLocationHash() {
+    const hash = window.location.hash;
+    if (hash === '#calendar' || hash === '#studio' || hash === '#season') {
+      activeTab = hash.slice(1) as NavTab;
+      return;
+    }
+    const decoded = decodeCrewShareHash(hash);
     if (decoded) {
       sharedCrewPlan = decoded;
     }
@@ -98,8 +104,9 @@
 
   onMount(() => {
     isDark = document.documentElement.classList.contains('dark');
-    checkCrewHash();
-    window.addEventListener('hashchange', checkCrewHash);
+    handleLocationHash();
+    window.addEventListener('hashchange', handleLocationHash);
+    const cleanupPwa = pwaStore.init();
 
     try {
       const savedSeason = localStorage.getItem(SEASON_STORAGE_KEY);
@@ -114,7 +121,8 @@
     }
 
     return () => {
-      window.removeEventListener('hashchange', checkCrewHash);
+      window.removeEventListener('hashchange', handleLocationHash);
+      cleanupPwa();
     };
   });
 </script>
@@ -179,6 +187,18 @@
     </nav>
 
     <div class="flex items-center gap-gutter-sm">
+      {#if pwaStore.canInstall}
+        <button
+          type="button"
+          onclick={() => pwaStore.promptInstall()}
+          class="flex h-9 items-center gap-1.5 rounded bg-primary px-3 text-label-md text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">install_mobile</span>
+          <span class="hidden sm:inline">Install App</span>
+          <span class="sm:hidden">Install</span>
+        </button>
+      {/if}
+
       <button
         type="button"
         onclick={toggleTheme}
@@ -269,7 +289,7 @@
 <!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md) -->
 <nav
   aria-label="Mobile navigation"
-  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid h-16 grid-cols-4 border-t border-outline-variant bg-surface-container-lowest/95 backdrop-blur"
+  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-outline-variant bg-surface-container-lowest/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
 >
   <button
     type="button"
