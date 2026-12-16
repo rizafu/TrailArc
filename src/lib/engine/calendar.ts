@@ -22,7 +22,7 @@ import {
   type RunnerReadinessProfile,
 } from './readiness.ts';
 
-export type RelativeTimeFilter = 'all' | 'upcoming' | 'next_30d' | 'next_3m';
+export type RelativeTimeFilter = 'all' | 'upcoming' | 'done' | 'next_30d' | 'next_3m';
 export type ReadinessFilter = 'all' | 'ready' | 'ready_or_stretch';
 
 export interface CalendarFilters {
@@ -283,6 +283,9 @@ export function filterRaceCategories(
     if (filters.year !== 'all' && !race.startDate.startsWith(filters.year)) return false;
 
     if (filters.relativeTime === 'upcoming' && countdownDays < 0) return false;
+    if (filters.relativeTime === 'done' && countdownDays >= 0 && race.status !== 'done') {
+      return false;
+    }
     if (filters.relativeTime === 'next_30d' && (countdownDays < 0 || countdownDays > 30)) {
       return false;
     }

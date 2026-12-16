@@ -144,6 +144,14 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     assert.ok(readyOnly.length > 0);
     assert.ok(readyOnly.every((r) => r.readiness === 'ready'));
 
+    // Done filter returns past / completed races
+    const doneOnly = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'done',
+    });
+    assert.ok(doneOnly.length > 0);
+    assert.ok(doneOnly.every((r) => r.countdownDays < 0 || r.race.status === 'done'));
+
     // Relative time filter: next 30 days from 2026-12-14 -> includes GP100 (Dec 25) & Syalana (Jan 10)
     const next30 = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,

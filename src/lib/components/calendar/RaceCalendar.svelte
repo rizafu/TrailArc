@@ -16,8 +16,6 @@
     enrichRaceCategories,
     estimateProfileFromItra,
     filterRaceCategories,
-    formatDuration,
-    ROAD_PR_PRESETS,
     seedTargetSecondsForCategory,
     type CalendarFilters,
     type RacePreloadPayload,
@@ -52,7 +50,7 @@
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
   let mobileFiltersOpen = $state(false);
 
-  // Inline ITRA PI input (synced with profile when profile changes externally)
+  // Inline ITRA PI input (synced when profile changes externally)
   let itraDraft = $state('');
 
   $effect(() => {
@@ -70,15 +68,6 @@
   let drawerRace = $state<Race | null>(null);
   let drawerCategoryId = $state<string | null>(null);
 
-  const roadPrSummary = $derived.by(() => {
-    if (!profile || profile.source !== 'road-estimate' || !profile.roadPr) return null;
-    const preset = ROAD_PR_PRESETS.find(
-      (p) => Math.abs(p.distanceKm - profile.roadPr!.distanceKm) < 0.25,
-    );
-    const label = preset ? preset.label : `${profile.roadPr.distanceKm}K`;
-    return `${label} ${formatDuration(profile.roadPr.timeSeconds)}`;
-  });
-
   const provinces = $derived.by(() => {
     const set = new Set<string>();
     for (const r of races) {
@@ -91,12 +80,13 @@
 
   const yearBuckets = $derived(computeYearBuckets(races));
 
-  // Scope month scrubber to the currently active year + relativeTime window
+  // Scope month scrubber to the active year + relativeTime window
   const scopedRacesForMonths = $derived.by(() => {
     return races.filter((race) => {
       if (filters.year !== 'all' && !race.startDate.startsWith(filters.year)) return false;
       const days = computeCountdownDays(race.startDate);
       if (filters.relativeTime === 'upcoming' && days < 0) return false;
+      if (filters.relativeTime === 'done' && days >= 0 && race.status !== 'done') return false;
       if (filters.relativeTime === 'next_30d' && (days < 0 || days > 30)) return false;
       if (filters.relativeTime === 'next_3m' && (days < 0 || days > 92)) return false;
       return true;
@@ -110,8 +100,9 @@
 
   const uniqueRaceCount = $derived(new Set(filteredRows.map((r) => r.race.id)).size);
 
-  const activeSecondaryFilterCount = $derived(
-    Number(filters.region !== 'all') +
+  const activeCollapsibleFilterCount = $derived(
+    Number(filters.year !== 'all') +
+      Number(filters.region !== 'all') +
       Number(filters.province !== 'all') +
       Number(filters.utmbBucket !== 'all') +
       Number(filters.status !== 'all') +
@@ -121,8 +112,7 @@
 
   const hasActiveFilters = $derived(
     filters.query.trim() !== '' ||
-      activeSecondaryFilterCount > 0 ||
-      filters.year !== 'all' ||
+      activeCollapsibleFilterCount > 0 ||
       filters.relativeTime !== DEFAULT_CALENDAR_FILTERS.relativeTime ||
       filters.monthKey !== 'all' ||
       filters.readiness !== 'all',
@@ -164,9 +154,9 @@
   function selectYear(year: string) {
     const currentYear = new Date().getFullYear();
     const numericYear = Number(year);
-    // Picking the current or a past year switches to All Dates so full-year races are visible immediately
+    // Picking current/past year while on Upcoming switches to All so full-year races are visible
     const nextRelativeTime: RelativeTimeFilter =
-      year !== 'all' && Number.isFinite(numericYear) && numericYear <= currentYear && filters.relativeTime !== 'all'
+      year !== 'all' && Number.isFinite(numericYear) && numericYear <= currentYear && filters.relativeTime === 'upcoming'
         ? 'all'
         : filters.relativeTime;
     filters = {
@@ -228,13 +218,87 @@
     </span>
   </div>
 
-  <!-- Unified Search, Readiness (Inline ITRA PI + Road PR), Time/Year & Filters Card -->
+  <!-- Unified Readiness, Search, Collapsible Filters, Date Window & Month Scrubber Card -->
   <section
     class="space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5 md:p-4"
   >
-    <!-- Row 1: Search + Mobile Filters Toggle + Primary Dropdowns (sm+) -->
-    <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-6">
-      <div class="flex items-center gap-2 sm:col-span-2">
+    <!-- Section 1 (Top): Readiness — Inline ITRA PI + Aligned Road PR Button -->
+    <div class="space-y-2">
+      <div class="flex w-full items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-1.5 text-label-sm uppercase text-on-surface-variant">
+          <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">
+            verified_user
+          </span>
+          <span class="shrink-0">ITRA PI</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={itraDraft}
+            oninput={handleItraInput}
+            onblur={handleItraBlur}
+            placeholder={profile?.source === 'road-estimate' ? `~${profile.itraIndex}` : '420'}
+            aria-label="ITRA Performance Index"
+            class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+          />
+        </label>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onclick={() => (readinessModalOpen = true)}
+            class="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-label-md transition-colors duration-state-change {profile?.source === 'road-estimate'
+              ? 'border-primary bg-secondary-container text-secondary-on-container font-medium'
+              : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:border-primary hover:text-primary'}"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
+            <span>Road PR</span>
+            {#if profile?.source === 'road-estimate'}
+              <span class="telemetry text-label-sm">({profile.itraIndex})</span>
+            {/if}
+          </button>
+
+          {#if profile}
+            <button
+              type="button"
+              onclick={clearProfile}
+              aria-label="Clear readiness profile"
+              title="Clear ITRA / Road PR"
+              class="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:text-on-surface"
+            >
+              <span class="material-symbols-outlined text-[15px]">close</span>
+            </button>
+          {/if}
+        </div>
+      </div>
+
+      {#if profile}
+        <div
+          class="grid w-full grid-cols-3 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+          role="group"
+          aria-label="Filter by personal readiness"
+        >
+          {#each [
+            { id: 'all', label: 'All Races' },
+            { id: 'ready', label: 'Ready' },
+            { id: 'ready_or_stretch', label: 'Ready + Stretch' },
+          ] as opt (opt.id)}
+            <button
+              type="button"
+              onclick={() => (filters = { ...filters, readiness: opt.id as ReadinessFilter })}
+              class="w-full rounded-sm px-2 py-1 text-center text-label-sm transition-colors duration-state-change {filters.readiness === opt.id
+                ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'}"
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Section 2: Search + Mobile Filters Toggle + Collapsible Dropdowns (incl. Year) -->
+    <div class="space-y-2 border-t border-outline-variant/60 pt-3">
+      <div class="flex w-full items-center gap-2">
         <label for="cal-search" class="sr-only">Search races</label>
         <div class="relative flex-1">
           <span
@@ -257,266 +321,165 @@
           type="button"
           aria-expanded={mobileFiltersOpen}
           onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
-          class="sm:hidden inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1.5 text-label-md transition-colors duration-state-change {mobileFiltersOpen || activeSecondaryFilterCount > 0
+          class="sm:hidden inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1.5 text-label-md transition-colors duration-state-change {mobileFiltersOpen || activeCollapsibleFilterCount > 0
             ? 'border-primary bg-secondary-container text-secondary-on-container'
             : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'}"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
           <span>Filters</span>
-          {#if activeSecondaryFilterCount > 0}
-            <span class="telemetry text-label-sm font-bold">({activeSecondaryFilterCount})</span>
+          {#if activeCollapsibleFilterCount > 0}
+            <span class="telemetry text-label-sm font-bold">({activeCollapsibleFilterCount})</span>
           {/if}
         </button>
       </div>
 
-      <!-- Region -->
-      <select
-        aria-label="Filter by region"
-        value={filters.region}
-        onchange={(e) =>
-          (filters = {
-            ...filters,
-            region: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceRegion,
-            province: 'all',
-          })}
-        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+      <!-- Collapsible Popup Selectors (Justified Full-Width Grid) -->
+      <div
+        class="{mobileFiltersOpen ? 'grid' : 'hidden sm:grid'} w-full grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-7"
       >
-        <option value="all">All Regions</option>
-        <option value="indonesia">Indonesia</option>
-        <option value="asia_utmb">Asia UTMB / Regional</option>
-      </select>
-
-      <!-- Province / Country -->
-      <select
-        aria-label="Filter by province or country"
-        bind:value={filters.province}
-        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-      >
-        <option value="all">All Provinces / Countries</option>
-        {#each provinces as prov (prov)}
-          <option value={prov}>{prov}</option>
-        {/each}
-      </select>
-
-      <!-- UTMB / Distance Bucket -->
-      <select
-        aria-label="Filter by UTMB distance bucket"
-        value={filters.utmbBucket}
-        onchange={(e) =>
-          (filters = {
-            ...filters,
-            utmbBucket: (e.currentTarget as HTMLSelectElement).value as 'all' | UtmbIndexBucket,
-          })}
-        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-      >
-        <option value="all">All Distances (20K–100M)</option>
-        <option value="20K">20K Bucket</option>
-        <option value="50K">50K Bucket</option>
-        <option value="100K">100K Bucket</option>
-        <option value="100M">100M Bucket</option>
-      </select>
-
-      <!-- Status -->
-      <select
-        aria-label="Filter by registration status"
-        value={filters.status}
-        onchange={(e) =>
-          (filters = {
-            ...filters,
-            status: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceStatus,
-          })}
-        class="{mobileFiltersOpen ? 'block' : 'hidden sm:block'} rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-      >
-        <option value="all">All Statuses</option>
-        <option value="open">Open</option>
-        <option value="closed">Closed</option>
-        <option value="done">Done</option>
-        <option value="rescheduled">Rescheduled</option>
-        <option value="unclear">Unclear</option>
-        <option value="canceled">Canceled</option>
-      </select>
-    </div>
-
-    <!-- Collapsible Extra Dropdowns (ITRA Points & MT Level) -->
-    <div class="{mobileFiltersOpen ? 'grid' : 'hidden sm:flex'} grid-cols-2 gap-2 sm:flex-wrap sm:items-center">
-      <select
-        aria-label="Minimum ITRA points"
-        value={filters.minItra ?? ''}
-        onchange={(e) => {
-          const val = (e.currentTarget as HTMLSelectElement).value;
-          filters = { ...filters, minItra: val === '' ? null : Number(val) };
-        }}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
-      >
-        <option value="">ITRA Pts: Any</option>
-        <option value="1">ITRA 1+</option>
-        <option value="2">ITRA 2+</option>
-        <option value="3">ITRA 3+</option>
-        <option value="4">ITRA 4+</option>
-        <option value="5">ITRA 5+</option>
-      </select>
-
-      <select
-        aria-label="Minimum Mountain Level"
-        value={filters.minMtLevel ?? ''}
-        onchange={(e) => {
-          const val = (e.currentTarget as HTMLSelectElement).value;
-          filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
-        }}
-        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
-      >
-        <option value="">MT Level: Any</option>
-        <option value="5">MT 5+</option>
-        <option value="8">MT 8+</option>
-        <option value="10">MT 10+</option>
-        <option value="11">MT 11–12</option>
-      </select>
-    </div>
-
-    <!-- Row 2: Inline ITRA PI Input + Road PR Launcher + Readiness Filter -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-2.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="inline-flex items-center gap-1.5 text-label-sm uppercase text-on-surface-variant">
-          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
-            verified_user
-          </span>
-          <span>ITRA PI</span>
-          <input
-            type="text"
-            inputmode="numeric"
-            value={itraDraft}
-            oninput={handleItraInput}
-            onblur={handleItraBlur}
-            placeholder={profile?.source === 'road-estimate' ? `~${profile.itraIndex}` : '420'}
-            aria-label="ITRA Performance Index"
-            class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
-          />
-        </label>
-
-        <button
-          type="button"
-          onclick={() => (readinessModalOpen = true)}
-          class="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-label-sm transition-colors duration-state-change {profile?.source === 'road-estimate'
-            ? 'border-primary bg-secondary-container text-secondary-on-container'
-            : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:border-primary hover:text-primary'}"
+        <!-- Year -->
+        <select
+          aria-label="Filter by year"
+          value={filters.year}
+          onchange={(e) => selectYear((e.currentTarget as HTMLSelectElement).value)}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
         >
-          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
-          {#if roadPrSummary}
-            <span class="telemetry">Est. {profile?.itraIndex} · {roadPrSummary}</span>
-          {:else}
-            <span>Estimate via Road PR</span>
-          {/if}
-        </button>
+          <option value="all">All Years</option>
+          {#each yearBuckets as yb (yb.year)}
+            <option value={yb.year}>{yb.year} ({yb.raceCount})</option>
+          {/each}
+        </select>
 
-        {#if profile}
+        <!-- Region -->
+        <select
+          aria-label="Filter by region"
+          value={filters.region}
+          onchange={(e) =>
+            (filters = {
+              ...filters,
+              region: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceRegion,
+              province: 'all',
+            })}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+        >
+          <option value="all">All Regions</option>
+          <option value="indonesia">Indonesia</option>
+          <option value="asia_utmb">Asia UTMB</option>
+        </select>
+
+        <!-- Province / Country (full-width row on mobile so 7 items align cleanly in 2-col grid) -->
+        <select
+          aria-label="Filter by province or country"
+          bind:value={filters.province}
+          class="col-span-2 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none sm:col-span-1"
+        >
+          <option value="all">All Provinces / Countries</option>
+          {#each provinces as prov (prov)}
+            <option value={prov}>{prov}</option>
+          {/each}
+        </select>
+
+        <!-- Distance / UTMB Bucket -->
+        <select
+          aria-label="Filter by UTMB distance bucket"
+          value={filters.utmbBucket}
+          onchange={(e) =>
+            (filters = {
+              ...filters,
+              utmbBucket: (e.currentTarget as HTMLSelectElement).value as 'all' | UtmbIndexBucket,
+            })}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+        >
+          <option value="all">All Distances</option>
+          <option value="20K">20K Bucket</option>
+          <option value="50K">50K Bucket</option>
+          <option value="100K">100K Bucket</option>
+          <option value="100M">100M Bucket</option>
+        </select>
+
+        <!-- Status -->
+        <select
+          aria-label="Filter by registration status"
+          value={filters.status}
+          onchange={(e) =>
+            (filters = {
+              ...filters,
+              status: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceStatus,
+            })}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+        >
+          <option value="all">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+          <option value="done">Done</option>
+          <option value="rescheduled">Rescheduled</option>
+          <option value="unclear">Unclear</option>
+          <option value="canceled">Canceled</option>
+        </select>
+
+        <!-- Min ITRA Points -->
+        <select
+          aria-label="Minimum ITRA points"
+          value={filters.minItra ?? ''}
+          onchange={(e) => {
+            const val = (e.currentTarget as HTMLSelectElement).value;
+            filters = { ...filters, minItra: val === '' ? null : Number(val) };
+          }}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+        >
+          <option value="">ITRA Pts: Any</option>
+          <option value="1">ITRA 1+</option>
+          <option value="2">ITRA 2+</option>
+          <option value="3">ITRA 3+</option>
+          <option value="4">ITRA 4+</option>
+          <option value="5">ITRA 5+</option>
+        </select>
+
+        <!-- Min Mountain Level -->
+        <select
+          aria-label="Minimum Mountain Level"
+          value={filters.minMtLevel ?? ''}
+          onchange={(e) => {
+            const val = (e.currentTarget as HTMLSelectElement).value;
+            filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
+          }}
+          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+        >
+          <option value="">MT Level: Any</option>
+          <option value="5">MT 5+</option>
+          <option value="8">MT 8+</option>
+          <option value="10">MT 10+</option>
+          <option value="11">MT 11–12</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Section 3: Full-Width Justified Date Window (Upcoming | Done | All) -->
+    <div class="border-t border-outline-variant/60 pt-3">
+      <div
+        class="grid w-full grid-cols-3 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+        role="group"
+        aria-label="Date window"
+      >
+        {#each [
+          { id: 'upcoming', label: 'Upcoming' },
+          { id: 'done', label: 'Done' },
+          { id: 'all', label: 'All' },
+        ] as win (win.id)}
           <button
             type="button"
-            onclick={clearProfile}
-            aria-label="Clear readiness profile"
-            class="inline-flex items-center text-on-surface-variant hover:text-on-surface"
-            title="Clear ITRA / Road PR"
+            onclick={() => selectRelativeTime(win.id as RelativeTimeFilter)}
+            class="w-full rounded-sm px-2.5 py-1 text-center text-label-md transition-colors duration-state-change {filters.relativeTime === win.id
+              ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'}"
           >
-            <span class="material-symbols-outlined text-[16px]">close</span>
+            {win.label}
           </button>
-        {/if}
+        {/each}
       </div>
-
-      {#if profile}
-        <div
-          class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
-          role="group"
-          aria-label="Filter by personal readiness"
-        >
-          {#each [
-            { id: 'all', label: 'All' },
-            { id: 'ready', label: 'Ready' },
-            { id: 'ready_or_stretch', label: 'Ready+' },
-          ] as opt (opt.id)}
-            <button
-              type="button"
-              onclick={() => (filters = { ...filters, readiness: opt.id as ReadinessFilter })}
-              class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.readiness === opt.id
-                ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                : 'text-on-surface-variant hover:text-on-surface'}"
-            >
-              {opt.label}
-            </button>
-          {/each}
-        </div>
-      {/if}
     </div>
 
-    <!-- Row 3: Time Window (Upcoming Default) + Year Filter + Clear -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-2.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Relative Time Window -->
-        <div
-          class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
-          role="group"
-          aria-label="Date window"
-        >
-          {#each [
-            { id: 'upcoming', label: 'Upcoming' },
-            { id: 'next_30d', label: '30d' },
-            { id: 'next_3m', label: '3m' },
-            { id: 'all', label: 'All' },
-          ] as win (win.id)}
-            <button
-              type="button"
-              onclick={() => selectRelativeTime(win.id as RelativeTimeFilter)}
-              class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.relativeTime === win.id
-                ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                : 'text-on-surface-variant hover:text-on-surface'}"
-            >
-              {win.label}
-            </button>
-          {/each}
-        </div>
-
-        <!-- Year Filter -->
-        {#if yearBuckets.length > 0}
-          <div
-            class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
-            role="group"
-            aria-label="Filter by year"
-          >
-            <button
-              type="button"
-              onclick={() => selectYear('all')}
-              class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.year === 'all'
-                ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                : 'text-on-surface-variant hover:text-on-surface'}"
-            >
-              All Yr
-            </button>
-            {#each yearBuckets as yb (yb.year)}
-              <button
-                type="button"
-                onclick={() => selectYear(yb.year)}
-                class="rounded-sm px-2 py-0.5 telemetry text-label-sm transition-colors duration-state-change {filters.year === yb.year
-                  ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                  : 'text-on-surface-variant hover:text-on-surface'}"
-              >
-                {yb.year}
-              </button>
-            {/each}
-          </div>
-        {/if}
-      </div>
-
-      {#if hasActiveFilters}
-        <button
-          type="button"
-          onclick={resetFilters}
-          class="inline-flex items-center gap-1 text-label-sm text-primary hover:underline"
-        >
-          <span class="material-symbols-outlined text-[15px]">filter_alt_off</span>
-          Reset
-        </button>
-      {/if}
-    </div>
-
-    <!-- Row 4: Scoped Month Scrubber -->
+    <!-- Section 4: Scrollable Scoped Month Scrubber -->
     {#if monthBuckets.length > 0}
       <div class="flex items-center gap-1.5 overflow-x-auto border-t border-outline-variant/60 pt-2.5">
         <button
@@ -540,6 +503,20 @@
             {bucket.shortLabel} <span class="telemetry">({bucket.raceCount})</span>
           </button>
         {/each}
+      </div>
+    {/if}
+
+    <!-- Section 5 (Bottom-Right): Reset Filters -->
+    {#if hasActiveFilters}
+      <div class="flex w-full justify-end border-t border-outline-variant/60 pt-2.5">
+        <button
+          type="button"
+          onclick={resetFilters}
+          class="inline-flex items-center gap-1 text-label-md text-primary hover:underline"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_alt_off</span>
+          <span>Reset</span>
+        </button>
       </div>
     {/if}
   </section>
