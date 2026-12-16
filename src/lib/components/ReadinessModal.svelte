@@ -11,12 +11,13 @@
   interface Props {
     open: boolean;
     initialProfile: RunnerReadinessProfile | null;
+    initialTab?: 'itra' | 'road-estimate';
     onSave: (profile: RunnerReadinessProfile) => void;
     onClear?: () => void;
     onClose: () => void;
   }
 
-  let { open, initialProfile, onSave, onClear, onClose }: Props = $props();
+  let { open, initialProfile, initialTab, onSave, onClear, onClose }: Props = $props();
 
   type ModalTab = 'itra' | 'road-estimate';
 
@@ -76,7 +77,7 @@
   $effect(() => {
     if (!open) return;
     if (initialProfile?.source === 'road-estimate' && initialProfile.roadPr) {
-      activeTab = 'road-estimate';
+      activeTab = initialTab ?? 'road-estimate';
       const rp = initialProfile.roadPr;
       const match =
         ROAD_PR_PRESETS.find((p) => Math.abs(p.distanceKm - rp.distanceKm) < 0.25) ??
@@ -86,10 +87,13 @@
       trailExperience = rp.experience;
       itraInput = initialProfile.itraIndex;
     } else if (initialProfile?.source === 'itra') {
-      activeTab = 'itra';
+      activeTab = initialTab ?? 'itra';
       itraInput = initialProfile.itraIndex;
+      selectedPresetId = '10k';
+      setTimeFieldsFromSeconds(DEFAULT_SECONDS_BY_PRESET['10k']!);
+      trailExperience = 'occasional-trail';
     } else {
-      activeTab = 'road-estimate';
+      activeTab = initialTab ?? 'road-estimate';
       selectedPresetId = '10k';
       setTimeFieldsFromSeconds(DEFAULT_SECONDS_BY_PRESET['10k']!);
       trailExperience = 'occasional-trail';

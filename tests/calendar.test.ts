@@ -7,6 +7,7 @@ import type { Race } from '../src/lib/types/domain.ts';
 import {
   computeCountdownDays,
   computeMonthBuckets,
+  computeYearBuckets,
   DEFAULT_CALENDAR_FILTERS,
   enrichRaceCategories,
   filterRaceCategories,
@@ -90,21 +91,44 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     assert.equal(formatCurrency(Number.NaN, 'THB'), MISSING_VALUE);
   });
 
-  it('filters multi-axis criteria including region, UTMB bucket, readiness, and month scrubber', () => {
+  it('defaults to upcoming and filters multi-axis criteria including year, region, UTMB bucket, readiness, and month scrubber', () => {
+    assert.equal(DEFAULT_CALENDAR_FILTERS.relativeTime, 'upcoming');
+    assert.equal(DEFAULT_CALENDAR_FILTERS.year, 'all');
+
     const profile = { itraIndex: 420, comfortEffortPerHr: 5.2 };
     const rows = enrichRaceCategories(catalog, profile, refDate);
+
+    // Default upcoming filter excludes past races
+    const upcomingDefault = filterRaceCategories(rows, DEFAULT_CALENDAR_FILTERS);
+    assert.ok(upcomingDefault.length > 0);
+    assert.ok(upcomingDefault.every((r) => r.countdownDays >= 0));
+
+    // Year filter + All dates
+    const yearBuckets = computeYearBuckets(catalog);
+    assert.ok(yearBuckets.some((b) => b.year === '2026'));
+    assert.ok(yearBuckets.some((b) => b.year === '2027'));
+
+    const only2026 = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
+      year: '2026',
+    });
+    assert.ok(only2026.length > 0);
+    assert.ok(only2026.every((r) => r.race.startDate.startsWith('2026')));
 
     // Region filter: Asia UTMB
     const asia = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
       region: 'asia_utmb',
     });
     assert.ok(asia.length > 0);
     assert.ok(asia.every((r) => r.race.region === 'asia_utmb'));
 
-    // Search + UTMB bucket filter (matches both 2026 & 2027 Rinjani 36K editions)
+    // Search + UTMB bucket filter across all dates (matches both 2026 & 2027 Rinjani 36K editions)
     const rinjani50 = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
       query: 'rinjani',
       utmbBucket: '50K',
     });
@@ -114,6 +138,7 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     // Readiness filter
     const readyOnly = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
       readiness: 'ready',
     });
     assert.ok(readyOnly.length > 0);

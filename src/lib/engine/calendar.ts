@@ -33,9 +33,15 @@ export interface CalendarFilters {
   status: 'all' | RaceStatus;
   minItra: number | null;
   minMtLevel: number | null;
+  year: string; // 'all' or 'YYYY'
   relativeTime: RelativeTimeFilter;
   monthKey: string; // 'all' or 'YYYY-MM'
   readiness: ReadinessFilter;
+}
+
+export interface YearBucketSummary {
+  year: string;
+  raceCount: number;
 }
 
 export type AnalyticsSortKey =
@@ -85,7 +91,8 @@ export const DEFAULT_CALENDAR_FILTERS: CalendarFilters = {
   status: 'all',
   minItra: null,
   minMtLevel: null,
-  relativeTime: 'all',
+  year: 'all',
+  relativeTime: 'upcoming',
   monthKey: 'all',
   readiness: 'all',
 };
@@ -273,6 +280,8 @@ export function filterRaceCategories(
       }
     }
 
+    if (filters.year !== 'all' && !race.startDate.startsWith(filters.year)) return false;
+
     if (filters.relativeTime === 'upcoming' && countdownDays < 0) return false;
     if (filters.relativeTime === 'next_30d' && (countdownDays < 0 || countdownDays > 30)) {
       return false;
@@ -349,6 +358,22 @@ export function sortRaceRows(
     }
     return ((va as number) - (vb as number)) * mul;
   });
+}
+
+/**
+ * Computes chronological year buckets with unique race counts.
+ */
+export function computeYearBuckets(races: Race[]): YearBucketSummary[] {
+  const counts = new Map<string, number>();
+  for (const race of races) {
+    const y = race.startDate.slice(0, 4);
+    if (/^\d{4}$/.test(y)) {
+      counts.set(y, (counts.get(y) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([year, raceCount]) => ({ year, raceCount }));
 }
 
 /**

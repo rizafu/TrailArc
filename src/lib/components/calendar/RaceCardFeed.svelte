@@ -65,11 +65,13 @@
     </p>
   </section>
 {:else}
-  <div class="space-y-section">
+  <div class="space-y-6 md:space-y-section">
     {#each groupedMonths as group (group.monthKey)}
       <section>
-        <div class="mb-3 flex items-center justify-between border-b border-outline-variant pb-2">
-          <h2 class="text-headline-md text-on-surface">{group.monthLabel}</h2>
+        <div
+          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-b border-outline-variant bg-surface/95 px-4 py-2 backdrop-blur md:-mx-page-margin md:px-page-margin"
+        >
+          <h2 class="text-title-md md:text-headline-md text-on-surface">{group.monthLabel}</h2>
           <span class="telemetry text-metric-sm text-on-surface-variant">
             {group.races.length} {group.races.length === 1 ? 'event' : 'events'}
           </span>

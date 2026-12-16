@@ -9,17 +9,22 @@
     UtmbIndexBucket,
   } from '../../types/domain.ts';
   import {
+    computeCountdownDays,
     computeMonthBuckets,
+    computeYearBuckets,
     DEFAULT_CALENDAR_FILTERS,
     enrichRaceCategories,
+    estimateProfileFromItra,
     filterRaceCategories,
+    formatDuration,
+    ROAD_PR_PRESETS,
     seedTargetSecondsForCategory,
     type CalendarFilters,
     type RacePreloadPayload,
+    type ReadinessFilter,
     type RelativeTimeFilter,
     type RunnerReadinessProfile,
   } from '../../engine/index.ts';
-  import ReadinessBar from './ReadinessBar.svelte';
   import ReadinessModal from '../ReadinessModal.svelte';
   import RaceCardFeed from './RaceCardFeed.svelte';
   import RaceDetailDrawer from './RaceDetailDrawer.svelte';
@@ -47,10 +52,32 @@
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
   let mobileFiltersOpen = $state(false);
 
+  // Inline ITRA PI input (synced with profile when profile changes externally)
+  let itraDraft = $state('');
+
+  $effect(() => {
+    if (!profile) {
+      itraDraft = '';
+    } else if (profile.source === 'itra') {
+      itraDraft = String(profile.itraIndex);
+    } else {
+      itraDraft = '';
+    }
+  });
+
   let readinessModalOpen = $state(false);
   let drawerOpen = $state(false);
   let drawerRace = $state<Race | null>(null);
   let drawerCategoryId = $state<string | null>(null);
+
+  const roadPrSummary = $derived.by(() => {
+    if (!profile || profile.source !== 'road-estimate' || !profile.roadPr) return null;
+    const preset = ROAD_PR_PRESETS.find(
+      (p) => Math.abs(p.distanceKm - profile.roadPr!.distanceKm) < 0.25,
+    );
+    const label = preset ? preset.label : `${profile.roadPr.distanceKm}K`;
+    return `${label} ${formatDuration(profile.roadPr.timeSeconds)}`;
+  });
 
   const provinces = $derived.by(() => {
     const set = new Set<string>();
@@ -62,7 +89,21 @@
     return [...set].sort((a, b) => a.localeCompare(b));
   });
 
-  const monthBuckets = $derived(computeMonthBuckets(races));
+  const yearBuckets = $derived(computeYearBuckets(races));
+
+  // Scope month scrubber to the currently active year + relativeTime window
+  const scopedRacesForMonths = $derived.by(() => {
+    return races.filter((race) => {
+      if (filters.year !== 'all' && !race.startDate.startsWith(filters.year)) return false;
+      const days = computeCountdownDays(race.startDate);
+      if (filters.relativeTime === 'upcoming' && days < 0) return false;
+      if (filters.relativeTime === 'next_30d' && (days < 0 || days > 30)) return false;
+      if (filters.relativeTime === 'next_3m' && (days < 0 || days > 92)) return false;
+      return true;
+    });
+  });
+
+  const monthBuckets = $derived(computeMonthBuckets(scopedRacesForMonths));
 
   const enrichedRows = $derived(enrichRaceCategories(races, profile));
   const filteredRows = $derived(filterRaceCategories(enrichedRows, filters));
@@ -75,16 +116,74 @@
       Number(filters.utmbBucket !== 'all') +
       Number(filters.status !== 'all') +
       Number(filters.minItra !== null) +
-      Number(filters.minMtLevel !== null) +
-      Number(filters.relativeTime !== 'all'),
+      Number(filters.minMtLevel !== null),
   );
 
   const hasActiveFilters = $derived(
     filters.query.trim() !== '' ||
       activeSecondaryFilterCount > 0 ||
+      filters.year !== 'all' ||
+      filters.relativeTime !== DEFAULT_CALENDAR_FILTERS.relativeTime ||
       filters.monthKey !== 'all' ||
       filters.readiness !== 'all',
   );
+
+  function handleItraInput(e: Event) {
+    const raw = (e.currentTarget as HTMLInputElement).value.replace(/[^\d]/g, '').slice(0, 3);
+    itraDraft = raw;
+    if (raw === '') {
+      onUpdateProfile(null);
+      filters = { ...filters, readiness: 'all' };
+      return;
+    }
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed >= 200 && parsed <= 950) {
+      onUpdateProfile(estimateProfileFromItra(parsed));
+    }
+  }
+
+  function handleItraBlur() {
+    if (itraDraft === '') return;
+    const parsed = Number(itraDraft);
+    if (!Number.isFinite(parsed) || parsed < 200) {
+      const clamped = Math.max(200, Math.min(950, Number.isFinite(parsed) ? parsed : 420));
+      itraDraft = String(clamped);
+      onUpdateProfile(estimateProfileFromItra(clamped));
+    } else if (parsed > 950) {
+      itraDraft = '950';
+      onUpdateProfile(estimateProfileFromItra(950));
+    }
+  }
+
+  function clearProfile() {
+    itraDraft = '';
+    onUpdateProfile(null);
+    filters = { ...filters, readiness: 'all' };
+  }
+
+  function selectYear(year: string) {
+    const currentYear = new Date().getFullYear();
+    const numericYear = Number(year);
+    // Picking the current or a past year switches to All Dates so full-year races are visible immediately
+    const nextRelativeTime: RelativeTimeFilter =
+      year !== 'all' && Number.isFinite(numericYear) && numericYear <= currentYear && filters.relativeTime !== 'all'
+        ? 'all'
+        : filters.relativeTime;
+    filters = {
+      ...filters,
+      year,
+      relativeTime: nextRelativeTime,
+      monthKey: 'all',
+    };
+  }
+
+  function selectRelativeTime(relativeTime: RelativeTimeFilter) {
+    filters = {
+      ...filters,
+      relativeTime,
+      monthKey: 'all',
+    };
+  }
 
   function resetFilters() {
     filters = { ...DEFAULT_CALENDAR_FILTERS };
@@ -120,45 +219,21 @@
   });
 </script>
 
-<div class="space-y-4 md:space-y-5">
-  <!-- Header -->
-  <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-    <div>
-      <div class="flex items-center gap-2">
-        <span
-          class="rounded-sm bg-secondary-container px-2 py-0.5 text-label-sm uppercase text-secondary-on-container"
-        >
-          Indonesia &amp; Asia UTMB
-        </span>
-        <span class="telemetry text-metric-sm text-on-surface-variant">
-          {uniqueRaceCount} races · {filteredRows.length} categories
-        </span>
-      </div>
-      <h1 class="mt-1 text-headline-lg text-on-surface">Trail Race Calendar</h1>
-      <p class="text-body-sm text-on-surface-variant">
-        Find Indonesia &amp; Asia UTMB trail races · Compare Effort-KM, COT tightness, DNF%, and launch into GPX Pace Studio.
-      </p>
-    </div>
+<div class="space-y-4">
+  <!-- Clean Minimal Header -->
+  <div class="flex items-baseline justify-between gap-3">
+    <h1 class="text-headline-md md:text-headline-lg text-on-surface">Trail Race Calendar</h1>
+    <span class="shrink-0 telemetry text-metric-sm text-on-surface-variant">
+      {uniqueRaceCount} {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} cats
+    </span>
   </div>
 
-  <!-- "Am I Ready?" Personal Readiness Bar -->
-  <ReadinessBar
-    {profile}
-    readinessFilter={filters.readiness}
-    onOpenModal={() => (readinessModalOpen = true)}
-    onClearProfile={() => {
-      onUpdateProfile(null);
-      filters = { ...filters, readiness: 'all' };
-    }}
-    onUpdateReadinessFilter={(readiness) => (filters = { ...filters, readiness })}
-  />
-
-  <!-- Multi-Axis Filters & Month Scrubber -->
+  <!-- Unified Search, Readiness (Inline ITRA PI + Road PR), Time/Year & Filters Card -->
   <section
     class="space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5 md:p-4"
   >
+    <!-- Row 1: Search + Mobile Filters Toggle + Primary Dropdowns (sm+) -->
     <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-6">
-      <!-- Search + Mobile Filters Toggle -->
       <div class="flex items-center gap-2 sm:col-span-2">
         <label for="cal-search" class="sr-only">Search races</label>
         <div class="relative flex-1">
@@ -262,59 +337,133 @@
       </select>
     </div>
 
-    <!-- Secondary Filter Row: ITRA, MT Level, Relative Time, Reset -->
-    <div
-      class="{mobileFiltersOpen || hasActiveFilters ? 'flex' : 'hidden sm:flex'} flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 pt-3"
-    >
-      <div class="{mobileFiltersOpen ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-2">
-        <select
-          aria-label="Minimum ITRA points"
-          value={filters.minItra ?? ''}
-          onchange={(e) => {
-            const val = (e.currentTarget as HTMLSelectElement).value;
-            filters = { ...filters, minItra: val === '' ? null : Number(val) };
-          }}
-          class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
-        >
-          <option value="">ITRA: Any</option>
-          <option value="1">ITRA 1+</option>
-          <option value="2">ITRA 2+</option>
-          <option value="3">ITRA 3+</option>
-          <option value="4">ITRA 4+</option>
-          <option value="5">ITRA 5+</option>
-        </select>
+    <!-- Collapsible Extra Dropdowns (ITRA Points & MT Level) -->
+    <div class="{mobileFiltersOpen ? 'grid' : 'hidden sm:flex'} grid-cols-2 gap-2 sm:flex-wrap sm:items-center">
+      <select
+        aria-label="Minimum ITRA points"
+        value={filters.minItra ?? ''}
+        onchange={(e) => {
+          const val = (e.currentTarget as HTMLSelectElement).value;
+          filters = { ...filters, minItra: val === '' ? null : Number(val) };
+        }}
+        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+      >
+        <option value="">ITRA Pts: Any</option>
+        <option value="1">ITRA 1+</option>
+        <option value="2">ITRA 2+</option>
+        <option value="3">ITRA 3+</option>
+        <option value="4">ITRA 4+</option>
+        <option value="5">ITRA 5+</option>
+      </select>
 
-        <select
-          aria-label="Minimum Mountain Level"
-          value={filters.minMtLevel ?? ''}
-          onchange={(e) => {
-            const val = (e.currentTarget as HTMLSelectElement).value;
-            filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
-          }}
-          class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
-        >
-          <option value="">MT Level: Any</option>
-          <option value="5">MT 5+</option>
-          <option value="8">MT 8+</option>
-          <option value="10">MT 10+</option>
-          <option value="11">MT 11–12</option>
-        </select>
+      <select
+        aria-label="Minimum Mountain Level"
+        value={filters.minMtLevel ?? ''}
+        onchange={(e) => {
+          const val = (e.currentTarget as HTMLSelectElement).value;
+          filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
+        }}
+        class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+      >
+        <option value="">MT Level: Any</option>
+        <option value="5">MT 5+</option>
+        <option value="8">MT 8+</option>
+        <option value="10">MT 10+</option>
+        <option value="11">MT 11–12</option>
+      </select>
+    </div>
 
+    <!-- Row 2: Inline ITRA PI Input + Road PR Launcher + Readiness Filter -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 text-label-sm uppercase text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
+            verified_user
+          </span>
+          <span>ITRA PI</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={itraDraft}
+            oninput={handleItraInput}
+            onblur={handleItraBlur}
+            placeholder={profile?.source === 'road-estimate' ? `~${profile.itraIndex}` : '420'}
+            aria-label="ITRA Performance Index"
+            class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+          />
+        </label>
+
+        <button
+          type="button"
+          onclick={() => (readinessModalOpen = true)}
+          class="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-label-sm transition-colors duration-state-change {profile?.source === 'road-estimate'
+            ? 'border-primary bg-secondary-container text-secondary-on-container'
+            : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:border-primary hover:text-primary'}"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
+          {#if roadPrSummary}
+            <span class="telemetry">Est. {profile?.itraIndex} · {roadPrSummary}</span>
+          {:else}
+            <span>Estimate via Road PR</span>
+          {/if}
+        </button>
+
+        {#if profile}
+          <button
+            type="button"
+            onclick={clearProfile}
+            aria-label="Clear readiness profile"
+            class="inline-flex items-center text-on-surface-variant hover:text-on-surface"
+            title="Clear ITRA / Road PR"
+          >
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        {/if}
+      </div>
+
+      {#if profile}
         <div
-          class="flex items-center gap-1 rounded border border-outline-variant bg-surface-container p-0.5"
+          class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
           role="group"
-          aria-label="Relative date window"
+          aria-label="Filter by personal readiness"
         >
           {#each [
-            { id: 'all', label: 'All Dates' },
+            { id: 'all', label: 'All' },
+            { id: 'ready', label: 'Ready' },
+            { id: 'ready_or_stretch', label: 'Ready+' },
+          ] as opt (opt.id)}
+            <button
+              type="button"
+              onclick={() => (filters = { ...filters, readiness: opt.id as ReadinessFilter })}
+              class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.readiness === opt.id
+                ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'}"
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Row 3: Time Window (Upcoming Default) + Year Filter + Clear -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/60 pt-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Relative Time Window -->
+        <div
+          class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
+          role="group"
+          aria-label="Date window"
+        >
+          {#each [
             { id: 'upcoming', label: 'Upcoming' },
-            { id: 'next_30d', label: 'Next 30d' },
-            { id: 'next_3m', label: 'Next 3m' },
+            { id: 'next_30d', label: '30d' },
+            { id: 'next_3m', label: '3m' },
+            { id: 'all', label: 'All' },
           ] as win (win.id)}
             <button
               type="button"
-              onclick={() =>
-                (filters = { ...filters, relativeTime: win.id as RelativeTimeFilter })}
+              onclick={() => selectRelativeTime(win.id as RelativeTimeFilter)}
               class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.relativeTime === win.id
                 ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
                 : 'text-on-surface-variant hover:text-on-surface'}"
@@ -323,47 +472,79 @@
             </button>
           {/each}
         </div>
+
+        <!-- Year Filter -->
+        {#if yearBuckets.length > 0}
+          <div
+            class="flex items-center gap-0.5 rounded border border-outline-variant bg-surface-container p-0.5"
+            role="group"
+            aria-label="Filter by year"
+          >
+            <button
+              type="button"
+              onclick={() => selectYear('all')}
+              class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {filters.year === 'all'
+                ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'}"
+            >
+              All Yr
+            </button>
+            {#each yearBuckets as yb (yb.year)}
+              <button
+                type="button"
+                onclick={() => selectYear(yb.year)}
+                class="rounded-sm px-2 py-0.5 telemetry text-label-sm transition-colors duration-state-change {filters.year === yb.year
+                  ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
+                  : 'text-on-surface-variant hover:text-on-surface'}"
+              >
+                {yb.year}
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       {#if hasActiveFilters}
         <button
           type="button"
           onclick={resetFilters}
-          class="inline-flex items-center gap-1 text-label-md text-primary hover:underline"
+          class="inline-flex items-center gap-1 text-label-sm text-primary hover:underline"
         >
-          <span class="material-symbols-outlined text-[16px]">filter_alt_off</span>
-          Clear filters
+          <span class="material-symbols-outlined text-[15px]">filter_alt_off</span>
+          Reset
         </button>
       {/if}
     </div>
 
-    <!-- Month Scrubber with Race Counts -->
-    <div class="flex items-center gap-1.5 overflow-x-auto border-t border-outline-variant/60 pt-3">
-      <button
-        type="button"
-        onclick={() => (filters = { ...filters, monthKey: 'all' })}
-        class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === 'all'
-          ? 'border-primary bg-secondary-container text-secondary-on-container'
-          : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
-      >
-        All <span class="telemetry">({races.length})</span>
-      </button>
-
-      {#each monthBuckets as bucket (bucket.monthKey)}
+    <!-- Row 4: Scoped Month Scrubber -->
+    {#if monthBuckets.length > 0}
+      <div class="flex items-center gap-1.5 overflow-x-auto border-t border-outline-variant/60 pt-2.5">
         <button
           type="button"
-          onclick={() => (filters = { ...filters, monthKey: bucket.monthKey })}
-          class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === bucket.monthKey
+          onclick={() => (filters = { ...filters, monthKey: 'all' })}
+          class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === 'all'
             ? 'border-primary bg-secondary-container text-secondary-on-container'
             : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
         >
-          {bucket.shortLabel} <span class="telemetry">({bucket.raceCount})</span>
+          All <span class="telemetry">({scopedRacesForMonths.length})</span>
         </button>
-      {/each}
-    </div>
+
+        {#each monthBuckets as bucket (bucket.monthKey)}
+          <button
+            type="button"
+            onclick={() => (filters = { ...filters, monthKey: bucket.monthKey })}
+            class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === bucket.monthKey
+              ? 'border-primary bg-secondary-container text-secondary-on-container'
+              : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+          >
+            {bucket.shortLabel} <span class="telemetry">({bucket.raceCount})</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
   </section>
 
-  <!-- Main Calendar Body (Chronological Card Feed) -->
+  <!-- Main Calendar Body (Chronological Card Feed with Sticky Month Headers) -->
   {#if isLoading}
     <div
       class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 text-center text-body-md text-on-surface-variant"
@@ -396,13 +577,13 @@
 <ReadinessModal
   open={readinessModalOpen}
   initialProfile={profile}
+  initialTab="road-estimate"
   onSave={(next) => {
     onUpdateProfile(next);
     readinessModalOpen = false;
   }}
   onClear={() => {
-    onUpdateProfile(null);
-    filters = { ...filters, readiness: 'all' };
+    clearProfile();
     readinessModalOpen = false;
   }}
   onClose={() => (readinessModalOpen = false)}
