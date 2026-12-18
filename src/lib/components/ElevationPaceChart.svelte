@@ -44,6 +44,7 @@
     startTimeISO: string | null;
     isDark: boolean;
     hoveredKm: number | null;
+    isVisible?: boolean;
     onHoverKm: (km: number | null) => void;
     onAddWaypointAtKm: (km: number) => void;
     onEditWaypoint: (waypointId: string) => void;
@@ -56,6 +57,7 @@
     startTimeISO,
     isDark,
     hoveredKm,
+    isVisible = true,
     onHoverKm,
     onAddWaypointAtKm,
     onEditWaypoint,
@@ -76,23 +78,6 @@
     return computeNightBands(startTimeISO, paceResult.intervals);
   });
 
-  function cotColor(status: CotStatus, dark: boolean): string {
-    switch (status) {
-      case 'safe':
-        return dark ? '#79DB8D' : '#15803D';
-      case 'tight':
-        return dark ? '#FFB77D' : '#D97706';
-      case 'missed':
-        return dark ? '#FFB4AB' : '#BF0715';
-      default:
-        return dark ? '#889487' : '#6F7A6E';
-    }
-  }
-
-  /**
-   * Builds COROS-style stepped pace series aggregated into clean ~0.5 km steps
-   * (respecting leg/override changes) so the stepped pace curve is legible on 20–100 km courses.
-   */
   function buildSteppedPaceData(result: PaceStrategyResult | null): [number, number][] {
     if (!result?.feasible || result.intervals.length === 0) return [];
     const targetStepMeters = result.totalDistKm > 40 ? 600 : 400;
@@ -163,15 +148,16 @@
 
   function buildOption(): echarts.EChartsCoreOption {
     const dark = isDark;
-    const textMuted = dark ? '#BECABC' : '#3F493F';
-    const gridLine = dark ? 'rgba(63, 73, 63, 0.45)' : 'rgba(190, 202, 188, 0.55)';
-    const primaryLine = dark ? '#79DB8D' : '#15803D';
-    const primaryFillTop = dark ? 'rgba(121, 219, 141, 0.24)' : 'rgba(21, 128, 61, 0.18)';
-    const primaryFillBottom = dark ? 'rgba(121, 219, 141, 0.02)' : 'rgba(21, 128, 61, 0.02)';
-    const paceLineColor = dark ? '#FFB77D' : '#D97706';
-    const tooltipBg = dark ? '#060E20' : '#283044';
-    const tooltipText = '#EEF0FF';
-    const tooltipBorder = dark ? '#3F493F' : '#131B2E';
+    const textMuted = dark ? '#94A3B8' : '#475569';
+    const gridLine = dark ? '#263244' : '#E2E8F0';
+    const primaryLine = dark ? '#22C55E' : '#15803D';
+    const primaryFillTop = dark ? 'rgba(34, 197, 94, 0.22)' : 'rgba(21, 128, 61, 0.14)';
+    const primaryFillBottom = dark ? 'rgba(34, 197, 94, 0.01)' : 'rgba(21, 128, 61, 0.01)';
+    const paceLineColor = dark ? '#94A3B8' : '#475569';
+    const pinColor = '#F97316';
+    const tooltipBg = '#0F172A';
+    const tooltipText = '#F8FAFC';
+    const tooltipBorder = '#334155';
 
     const eleData: [number, number][] = points.map((pt) => [
       Number((pt.cumDistMeters / 1000).toFixed(3)),
@@ -180,7 +166,6 @@
 
     const paceData = buildSteppedPaceData(paceResult);
 
-    // Compute clean Y-axis ranges
     const validEles = points
       .map((p) => p.ele)
       .filter((v): v is number => v !== null && Number.isFinite(v));
@@ -197,7 +182,6 @@
       sortedPaces.length > 0 ? Math.max(180, Math.floor((sortedPaces[0]! - 60) / 60) * 60) : 240;
     const maxPace = Math.max(minPace + 240, Math.ceil((p95Pace + 90) / 60) * 60);
 
-    // Waypoint status lookup
     const statusById = new Map<string, CotStatus>();
     if (paceResult) {
       for (const wp of paceResult.waypoints) {
@@ -206,15 +190,16 @@
     }
 
     const markLineData = waypoints.map((wp) => {
-      const color = cotColor(statusById.get(wp.id) ?? 'none', dark);
+      const status = statusById.get(wp.id) ?? 'none';
+      const color = status === 'missed' ? '#DC2626' : pinColor;
       return {
         xAxis: Number(wp.km.toFixed(2)),
         name: wp.name,
         lineStyle: {
           color,
           type: 'dashed' as const,
-          width: 1.2,
-          opacity: 0.85,
+          width: 1,
+          opacity: 0.7,
         },
         label: {
           show: false,
@@ -222,35 +207,35 @@
       };
     });
 
-    const markPointData = waypoints.map((wp) => {
+    const markPointData = waypoints.map((wp, idx) => {
       const sample = interpolatePointAtKm(points, wp.km);
-      const color = cotColor(statusById.get(wp.id) ?? 'none', dark);
-      const shortName = wp.name.replace(/\s*\(KM\s*[\d.]+\)/i, '').slice(0, 14);
+      const status = statusById.get(wp.id) ?? 'none';
+      const color = status === 'missed' ? '#DC2626' : pinColor;
       return {
         name: wp.name,
         waypointId: wp.id,
         coord: [Number(wp.km.toFixed(2)), sample?.ele ?? minEle],
         symbol: 'circle',
-        symbolSize: 9,
+        symbolSize: 8,
         itemStyle: {
           color,
-          borderColor: dark ? '#060E20' : '#FFFFFF',
-          borderWidth: 2,
+          borderColor: dark ? '#0F172A' : '#FFFFFF',
+          borderWidth: 1.75,
         },
         label: {
           show: true,
           position: 'top' as const,
-          distance: 6,
-          formatter: shortName,
-          fontFamily: '"IBM Plex Sans", sans-serif',
+          distance: 5,
+          formatter: `${idx + 1}`,
+          fontFamily: '"IBM Plex Mono", monospace',
           fontSize: 10,
           fontWeight: 600,
-          color: dark ? '#DAE2FD' : '#131B2E',
-          backgroundColor: dark ? 'rgba(6, 14, 32, 0.88)' : 'rgba(255, 255, 255, 0.92)',
+          color: dark ? '#F8FAFC' : '#0F172A',
+          backgroundColor: dark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.92)',
           borderColor: color,
           borderWidth: 1,
-          borderRadius: 3,
-          padding: [2, 4],
+          borderRadius: 2,
+          padding: [1, 4],
         },
       };
     });
@@ -260,15 +245,15 @@
         xAxis: Number(band.fromKm.toFixed(2)),
         name: 'NIGHT',
         itemStyle: {
-          color: dark ? 'rgba(99, 102, 241, 0.16)' : 'rgba(30, 41, 90, 0.09)',
+          color: dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)',
         },
         label: {
           show: true,
           position: 'insideTop' as const,
-          distance: 6,
-          color: dark ? '#A5B4FC' : '#312E81',
-          fontFamily: '"IBM Plex Sans", sans-serif',
-          fontSize: 10,
+          distance: 4,
+          color: textMuted,
+          fontFamily: '"IBM Plex Mono", monospace',
+          fontSize: 9,
           fontWeight: 600,
         },
       },
@@ -280,10 +265,10 @@
     return {
       animation: false,
       grid: {
-        left: 54,
-        right: 54,
-        top: 34,
-        bottom: 32,
+        left: 46,
+        right: 44,
+        top: 26,
+        bottom: 26,
       },
       tooltip: {
         trigger: 'axis',
@@ -293,12 +278,12 @@
         textStyle: {
           color: tooltipText,
           fontFamily: '"IBM Plex Sans", sans-serif',
-          fontSize: 12,
+          fontSize: 11,
         },
         axisPointer: {
           type: 'line',
           lineStyle: {
-            color: primaryLine,
+            color: pinColor,
             width: 1.5,
             type: 'solid',
           },
@@ -314,13 +299,12 @@
           const clock = formatClockTime(startTimeISO, elapsedSec);
 
           return [
-            `<div style="font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;margin-bottom:4px;">${km.toFixed(2)} km · ${clock}</div>`,
-            `<div style="display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:12px;">`,
-            `<span style="opacity:0.75;">Altitude</span><span style="font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;">${formatElevation(sample?.ele)}</span>`,
-            `<span style="opacity:0.75;">Grade</span><span style="font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;">${formatGrade(sample?.grade)}</span>`,
-            `<span style="opacity:0.75;">Target Pace</span><span style="font-family:'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;color:${paceLineColor};">${formatPace(paceSec)}</span>`,
+            `<div style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;margin-bottom:4px;">${km.toFixed(2)} km · ${clock}</div>`,
+            `<div style="display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:11px;">`,
+            `<span style="opacity:0.75;">Altitude</span><span style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;">${formatElevation(sample?.ele)}</span>`,
+            `<span style="opacity:0.75;">Grade</span><span style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;">${formatGrade(sample?.grade)}</span>`,
+            `<span style="opacity:0.75;">Pace</span><span style="font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-weight:600;text-align:right;color:#FB923C;">${formatPace(paceSec)}</span>`,
             `</div>`,
-            `<div style="margin-top:4px;font-size:10px;opacity:0.65;">Click chart to add aid station here</div>`,
           ].join('');
         },
       },
@@ -333,9 +317,9 @@
         splitLine: { show: false },
         axisLabel: {
           color: textMuted,
-          fontFamily: '"Barlow Condensed", sans-serif',
-          fontSize: 12,
-          formatter: (val: number) => `${val} km`,
+          fontFamily: '"IBM Plex Mono", monospace',
+          fontSize: 10,
+          formatter: (val: number) => `${val}k`,
         },
       },
       yAxis: [
@@ -344,10 +328,10 @@
           name: 'ALT (m)',
           nameTextStyle: {
             color: textMuted,
-            fontFamily: '"IBM Plex Sans", sans-serif',
-            fontSize: 10,
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: 9,
             fontWeight: 600,
-            padding: [0, 0, 0, -10],
+            padding: [0, 0, 0, -6],
           },
           min: minEle,
           max: maxEle,
@@ -356,20 +340,20 @@
           splitLine: { lineStyle: { color: gridLine, type: 'dashed' } },
           axisLabel: {
             color: textMuted,
-            fontFamily: '"Barlow Condensed", sans-serif',
-            fontSize: 12,
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: 10,
             formatter: (v: number) => `${Math.round(v)}`,
           },
         },
         {
           type: 'value',
-          name: 'PACE (/km)',
+          name: 'PACE',
           nameTextStyle: {
-            color: paceLineColor,
-            fontFamily: '"IBM Plex Sans", sans-serif',
-            fontSize: 10,
+            color: textMuted,
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: 9,
             fontWeight: 600,
-            padding: [0, -10, 0, 0],
+            padding: [0, -6, 0, 0],
           },
           min: minPace,
           max: maxPace,
@@ -378,9 +362,9 @@
           axisTick: { show: false },
           splitLine: { show: false },
           axisLabel: {
-            color: paceLineColor,
-            fontFamily: '"Barlow Condensed", sans-serif',
-            fontSize: 12,
+            color: textMuted,
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: 10,
             formatter: (sec: number) => {
               const m = Math.floor(sec / 60);
               const s = Math.round(sec % 60);
@@ -430,7 +414,9 @@
           data: paceData,
           lineStyle: {
             color: paceLineColor,
-            width: 1.75,
+            width: 1.25,
+            type: 'dashed',
+            opacity: 0.75,
           },
         },
       ],
@@ -469,7 +455,6 @@
       pointerInsideChart = true;
     });
     zr.on('click', (params: { offsetX: number; offsetY: number }) => {
-      // Ignore if a waypoint markPoint was just clicked
       if (Date.now() - markPointClickedAt < 150) return;
       if (totalDistKm <= 0) return;
 
@@ -489,7 +474,9 @@
     });
 
     resizeObserver = new ResizeObserver(() => {
-      chart?.resize();
+      if (chartEl && chartEl.clientWidth > 0 && chartEl.clientHeight > 0) {
+        chart?.resize();
+      }
     });
     resizeObserver.observe(chartEl);
   });
@@ -498,6 +485,22 @@
     resizeObserver?.disconnect();
     chart?.dispose();
     chart = null;
+  });
+
+  // Trigger ECharts resize cleanly whenever mobile tab becomes visible
+  $effect(() => {
+    if (!isVisible || !chart) return;
+    const instance = chart;
+    const raf = requestAnimationFrame(() => {
+      instance.resize();
+    });
+    const timer = setTimeout(() => {
+      instance.resize();
+    }, 80);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   });
 
   // Re-render ECharts option reactively when course, pace result, waypoints, or theme changes
@@ -521,7 +524,6 @@
       return;
     }
 
-    // Find nearest point index for showTip
     const targetM = km * 1000;
     let lo = 0;
     let hi = points.length - 1;
@@ -539,39 +541,39 @@
 </script>
 
 <section
-  class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+  class="w-full overflow-hidden border-b border-ink bg-sheet px-1 lg:rounded-[2px] lg:border lg:px-0"
 >
   <div
-    class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-4 py-3"
+    class="hidden lg:flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-4 py-2.5"
   >
-    <div>
-      <h2 class="text-title-md text-on-surface">Elevation Profile &amp; Stepped Target Pace</h2>
-      <p class="text-body-sm text-on-surface-variant">
-        Scrub to sync cursor on map · Click anywhere on profile to add an aid station · Click pin to edit
-      </p>
+    <div class="flex items-baseline gap-2.5">
+      <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
+        Elevation Profile &amp; Stepped Pace
+      </h2>
+      <span class="font-sans text-xs text-ink-muted">
+        Click profile to add CP · Click pin to edit
+      </span>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 text-body-sm text-on-surface-variant">
+    <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-muted">
       <span class="inline-flex items-center gap-1.5">
-        <span class="h-2.5 w-2.5 rounded-full bg-primary"></span>
-        <span>Elevation (m)</span>
+        <span class="h-2 w-2 rounded-full bg-trail-emerald"></span>
+        <span>ELEV (m)</span>
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <span class="h-0.5 w-4 bg-brand-amber"></span>
-        <span>Stepped Pace (/km)</span>
+        <span class="h-2 w-2 rounded-full bg-summit-orange"></span>
+        <span>CHECKPOINT</span>
       </span>
-      {#if nightBands.length > 0}
-        <span class="inline-flex items-center gap-1.5">
-          <span class="h-2.5 w-3 rounded-sm bg-indigo-500/25 border border-indigo-400/50"></span>
-          <span>Night / Headlamp</span>
-        </span>
-      {/if}
+      <span class="inline-flex items-center gap-1.5">
+        <span class="h-0.5 w-3.5 border-t border-dashed border-ink-muted"></span>
+        <span>PACE</span>
+      </span>
     </div>
   </div>
 
   <div
     bind:this={chartEl}
-    class="h-[270px] w-full cursor-crosshair sm:h-[300px]"
+    class="h-[180px] w-full cursor-crosshair lg:h-[250px]"
     aria-label="Interactive elevation and stepped target pace chart"
   ></div>
 </section>

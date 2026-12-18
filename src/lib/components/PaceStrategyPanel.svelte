@@ -113,22 +113,22 @@
   }
 </script>
 
-<aside class="space-y-gutter-lg lg:sticky lg:top-20">
-  <div
-    class="space-y-gutter-lg rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-5"
-  >
+<aside class="space-y-4">
+  <div class="space-y-4 rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
     <!-- Target Finish Time & Flag-Off -->
-    <div class="border-b border-outline-variant pb-4">
+    <div class="border-b border-dashed border-ink/25 pb-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <div class="text-label-sm uppercase text-on-surface-variant">Target Finish Time</div>
-          <div class="mt-0.5 telemetry text-display-md text-telemetry-ink">
+          <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Strategy &amp; Target Finish
+          </div>
+          <div class="mt-0.5 font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
             {formatDuration(targetTotalSec)}
           </div>
         </div>
 
         <div class="text-right">
-          <label for="flag-off-input" class="block text-label-sm uppercase text-on-surface-variant">
+          <label for="flag-off-input" class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
             Flag-Off
           </label>
           <input
@@ -136,7 +136,7 @@
             type="time"
             value={flagOffTime}
             oninput={(e) => onUpdateFlagOffTime((e.currentTarget as HTMLInputElement).value)}
-            class="mt-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            class="mt-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
           />
         </div>
       </div>

@@ -180,25 +180,27 @@
     <div>
       <div class="flex items-center gap-2">
         <span
-          class="rounded-sm bg-secondary-container px-2 py-0.5 text-label-sm uppercase text-secondary-on-container"
+          class="rounded-[2px] border border-ink bg-sheet px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink"
         >
           12-Month Season Arc
         </span>
-        <span class="telemetry text-metric-sm text-on-surface-variant">
+        <span class="font-mono text-xs tabular-nums text-ink-muted">
           A:{summary.priorityCounts.A} · B:{summary.priorityCounts.B} · C:{summary.priorityCounts.C}
         </span>
       </div>
-      <h1 class="mt-1 text-headline-lg text-on-surface">Personal Yearly Trail Season</h1>
-      <p class="text-body-sm text-on-surface-variant">
-        Plot A/B/C target races, monitor recovery gaps, track cumulative Effort-KM &amp; budget, and back up locally as <code class="text-on-surface">.trailarc.json</code>.
+      <h1 class="mt-1 font-display text-3xl font-extrabold uppercase tracking-tight text-ink">
+        Personal Yearly Trail Season
+      </h1>
+      <p class="font-sans text-xs text-ink-muted">
+        Plot A/B/C target races, monitor recovery gaps, track cumulative Effort-KM &amp; budget, and back up locally as <code class="font-mono text-ink">.trailarc.json</code>.
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-gutter-sm">
+    <div class="flex flex-wrap items-center gap-2">
       <label
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3.5 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
         <span>Load Plan</span>
         <input type="file" accept=".json,.trailarc.json,application/json" onchange={importTrailArcJson} class="hidden" />
       </label>
@@ -206,9 +208,9 @@
       <button
         type="button"
         onclick={exportTrailArcJson}
-        class="inline-flex items-center gap-1.5 rounded bg-primary px-4 py-2 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+        class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
         <span>Save .trailarc.json</span>
       </button>
     </div>
@@ -217,7 +219,7 @@
   {#if backupMessage}
     <div
       role="status"
-      class="flex items-center justify-between rounded-md border px-4 py-2.5 text-body-sm {backupMessage.kind === 'ok'
+      class="flex items-center justify-between rounded-[2px] border px-4 py-2.5 text-xs {backupMessage.kind === 'ok'
         ? 'border-status-safe bg-status-safe-bg text-status-safe'
         : 'border-status-danger bg-status-danger-bg text-status-danger'}"
     >
@@ -227,33 +229,33 @@
   {/if}
 
   <!-- Yearly KPI Summary Strip -->
-  <section class="grid grid-cols-2 gap-gutter-md lg:grid-cols-5">
-    <div class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4">
-      <div class="text-label-sm uppercase text-on-surface-variant">Yearly Effort-KM</div>
-      <div class="mt-1 telemetry text-metric-lg text-primary">
+  <section class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div class="rounded-[2px] border border-ink bg-sheet p-4">
+      <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Yearly Effort-KM</div>
+      <div class="mt-1 font-mono text-2xl font-semibold tabular-nums text-trail-emerald">
         {formatMetric(summary.totalEffortKm, 1)}
       </div>
-      <div class="mt-0.5 telemetry text-body-sm text-on-surface-variant">
+      <div class="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
         {formatMetric(summary.totalDistanceKm, 0, ' km')} · {formatElevation(summary.totalElevationGainM, { signed: true })}
       </div>
     </div>
 
-    <div class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4">
-      <div class="text-label-sm uppercase text-on-surface-variant">Target Races</div>
-      <div class="mt-1 telemetry text-metric-lg text-telemetry-ink">
+    <div class="rounded-[2px] border border-ink bg-sheet p-4">
+      <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Target Races</div>
+      <div class="mt-1 font-mono text-2xl font-semibold tabular-nums text-ink">
         {summary.raceCount}
       </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
+      <div class="mt-0.5 font-sans text-xs text-ink-muted">
         {summary.priorityCounts.A} A-Goal · {summary.priorityCounts.B} B-Build · {summary.priorityCounts.C} C-Fun
       </div>
     </div>
 
-    <div class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4">
-      <div class="text-label-sm uppercase text-on-surface-variant">Recovery Spacing</div>
+    <div class="rounded-[2px] border border-ink bg-sheet p-4">
+      <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Recovery Spacing</div>
       <div
-        class="mt-1 telemetry text-metric-lg {summary.tightRecoveryCount > 0
-          ? 'text-status-caution'
-          : 'text-status-safe'}"
+        class="mt-1 font-mono text-2xl font-semibold tabular-nums {summary.tightRecoveryCount > 0
+          ? 'text-summit-orange'
+          : 'text-trail-emerald'}"
       >
         {summary.raceCount < 2
           ? '—'
@@ -261,25 +263,25 @@
             ? `${summary.tightRecoveryCount} Tight`
             : 'Balanced'}
       </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
+      <div class="mt-0.5 font-sans text-xs text-ink-muted">
         Checks 2–4 wk ultra recovery windows
       </div>
     </div>
 
-    <div class="col-span-2 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4">
-      <div class="text-label-sm uppercase text-on-surface-variant">Estimated Registration Budget</div>
+    <div class="col-span-2 rounded-[2px] border border-ink bg-sheet p-4">
+      <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Estimated Registration Budget</div>
       <div class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         {#if summary.budgetsByCurrency.length > 0}
           {#each summary.budgetsByCurrency as b (b.currency)}
-            <span class="telemetry text-metric-lg text-telemetry-ink">
+            <span class="font-mono text-2xl font-semibold tabular-nums text-ink">
               {formatCurrency(b.amount, b.currency, true)}
             </span>
           {/each}
         {:else}
-          <span class="telemetry text-metric-lg text-on-surface-variant">—</span>
+          <span class="font-mono text-2xl font-semibold tabular-nums text-ink-muted">—</span>
         {/if}
       </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
+      <div class="mt-0.5 font-sans text-xs text-ink-muted">
         Multi-currency sum from bookmarked categories
       </div>
     </div>
@@ -287,11 +289,11 @@
 
   <!-- Horizontal 12-Month Timeline Grid -->
   <section
-    class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+    class="overflow-hidden rounded-[2px] border border-ink bg-sheet"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-4 py-3">
       <div>
-        <h2 class="text-title-md text-on-surface">12-Month Race Timeline</h2>
+        <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">12-Month Race Timeline</h2>
         <p class="text-body-sm text-on-surface-variant">
           Visual distribution of A-priority peaks, B-races, and C-tuneups across the calendar year
         </p>

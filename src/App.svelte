@@ -17,6 +17,7 @@
   import PaceStudio from './lib/components/PaceStudio.svelte';
   import SeasonArc from './lib/components/season/SeasonArc.svelte';
   import CrewShareView from './lib/components/exports/CrewShareView.svelte';
+  import ReadinessModal from './lib/components/ReadinessModal.svelte';
   import SupportModal from './lib/components/support/SupportModal.svelte';
   import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
 
@@ -31,6 +32,7 @@
   let preloadedRace = $state<RacePreloadPayload | null>(null);
   let sharedCrewPlan = $state<CrewSharePayload | null>(null);
   let exportRequestSeq = $state(0);
+  let readinessModalOpen = $state(false);
 
   function openPrintStudio() {
     activeTab = 'studio';
@@ -127,15 +129,17 @@
   });
 </script>
 
-<!-- Sticky 56px Top Navigation Bar (DESIGN.md Section 4) -->
+<!-- Sticky Top Navbar — Cartographic Field Guide (hidden on mobile Pace Studio where studio owns compact header) -->
 <header
-  class="ta-no-print sticky top-0 z-30 h-14 border-b border-outline-variant bg-surface-container-lowest"
+  class="ta-no-print sticky top-0 z-30 h-14 border-b border-ink bg-sheet-alt {activeTab === 'studio'
+    ? 'hidden lg:block'
+    : ''}"
 >
-  <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 md:px-page-margin">
+  <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
     <button
       type="button"
       onclick={() => (activeTab = 'calendar')}
-      class="flex items-center gap-gutter-sm text-left"
+      class="flex items-center gap-2.5 text-left"
     >
       <img
         src="./brand/trailarc-logo.png"
@@ -144,79 +148,96 @@
         height="32"
         class="h-8 w-8 shrink-0 rounded-full"
       />
-      <div class="flex items-baseline gap-gutter-sm">
-        <span class="font-body text-title-md tracking-tight text-on-surface">TrailArc</span>
-        <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">
+      <div class="flex items-baseline gap-2">
+        <span class="font-display text-[22px] font-extrabold uppercase tracking-tight text-ink whitespace-nowrap">
+          TRAILARC
+        </span>
+        <span class="hidden lg:inline font-mono text-[11px] tabular-nums text-ink-muted whitespace-nowrap">
           trailarc.run
         </span>
       </div>
     </button>
 
-    <nav class="hidden md:flex h-full items-center gap-gutter-sm" aria-label="Primary">
+    <nav class="hidden md:flex h-full items-center gap-0.5 lg:gap-1" aria-label="Primary">
       {#each [
-        { id: 'calendar', label: 'Race Calendar', icon: 'calendar_month', count: null },
-        { id: 'studio', label: 'GPX Pace Studio', icon: 'route', count: null },
+        { id: 'calendar', label: 'CALENDAR', count: null },
+        { id: 'studio', label: 'PACE STUDIO', count: null },
         {
           id: 'season',
-          label: 'Season Arc',
-          icon: 'timeline',
+          label: 'SEASON ARC',
           count: seasonRaces.length > 0 ? seasonRaces.length : null,
         },
       ] as tab (tab.id)}
         <button
           type="button"
           onclick={() => (activeTab = tab.id as NavTab)}
-          class="relative flex h-full items-center gap-1.5 px-3 text-label-lg transition-colors duration-state-change {activeTab === tab.id
-            ? 'text-primary font-semibold'
-            : 'text-on-surface-variant hover:text-on-surface'}"
+          class="relative flex h-full items-center gap-1.5 whitespace-nowrap px-2.5 lg:px-3.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === tab.id
+            ? 'text-ink border-b-2 border-ink'
+            : 'text-ink-muted hover:text-ink border-b-2 border-transparent'}"
         >
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{tab.icon}</span>
           <span>{tab.label}</span>
           {#if tab.count !== null}
             <span
-              class="rounded-sm bg-secondary-container px-1.5 py-0.5 telemetry text-[11px] font-bold text-secondary-on-container"
+              class="rounded-[2px] border border-ink bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink"
             >
               {tab.count}
             </span>
-          {/if}
-          {#if activeTab === tab.id}
-            <span class="absolute bottom-0 left-2 right-2 h-[2px] bg-primary"></span>
           {/if}
         </button>
       {/each}
     </nav>
 
-    <div class="flex items-center gap-gutter-sm">
+    <div class="flex shrink-0 items-center gap-2">
       {#if pwaStore.canInstall}
         <button
           type="button"
           onclick={() => pwaStore.promptInstall()}
-          class="flex h-9 items-center gap-1.5 rounded bg-primary px-3 text-label-md text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+          class="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[2px] bg-trail-emerald px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">install_mobile</span>
-          <span class="hidden sm:inline">Install App</span>
-          <span class="sm:hidden">Install</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">install_mobile</span>
+          <span class="hidden sm:inline">Install</span>
         </button>
       {/if}
 
       <button
         type="button"
+        onclick={() => (readinessModalOpen = true)}
+        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-ink bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      >
+        <span>REALITY CHECK</span>
+        {#if runnerProfileStore.profile}
+          <span
+            class="rounded-[2px] bg-trail-emerald px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white"
+          >
+            {runnerProfileStore.profile.itraIndex}
+          </span>
+        {/if}
+      </button>
+
+      <button
+        type="button"
         onclick={toggleTheme}
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        class="flex h-9 items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 text-label-md text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+        title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
           {isDark ? 'light_mode' : 'dark_mode'}
         </span>
-        <span class="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
       </button>
     </div>
   </div>
 </header>
 
-<main class="mx-auto max-w-[1440px] px-4 pt-5 pb-24 md:px-page-margin md:py-6">
+<main
+  class={activeTab === 'studio'
+    ? 'w-full p-0 lg:mx-auto lg:max-w-[1440px]'
+    : 'mx-auto max-w-[1440px] px-4 pt-5 pb-24 md:px-6 md:py-6'}
+>
   {#if sharedCrewPlan}
-    <CrewShareView payload={sharedCrewPlan} onDismiss={dismissCrewView} />
+    <div class={activeTab === 'studio' ? 'p-4' : ''}>
+      <CrewShareView payload={sharedCrewPlan} onDismiss={dismissCrewView} />
+    </div>
   {/if}
 
   {#if activeTab === 'calendar'}
@@ -231,7 +252,9 @@
     <PaceStudio
       {isDark}
       {preloadedRace}
+      profile={runnerProfileStore.profile}
       openExportSignal={exportRequestSeq}
+      onBackToCalendar={() => (activeTab = 'calendar')}
       onConsumeExportSignal={() => (exportRequestSeq = 0)}
       onClearPreload={() => (preloadedRace = null)}
       onSyncActivePlan={(plan) => (activePlanSnapshot = plan)}
@@ -249,102 +272,119 @@
   {/if}
 </main>
 
-<footer class="mt-4 border-t border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low pb-20 md:mt-8 md:pb-0">
+<footer
+  class="border-t border-ink bg-sheet-alt pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
+    ? 'hidden lg:block'
+    : 'mt-6'}"
+>
   <div
-    class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-5 text-body-sm text-on-surface-variant sm:flex-row sm:items-center sm:justify-between md:px-page-margin"
+    class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6"
   >
-    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-      <span class="font-medium text-on-surface">TrailArc</span>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span class="font-mono font-medium text-ink">trailarc.run</span>
       <span aria-hidden="true">·</span>
-      <span>100% Free &amp; Open-Source (MIT)</span>
+      <span>MIT Open Source</span>
       <span aria-hidden="true">·</span>
-      <span>Maps: OpenTopoMap &amp; AWS Terrarium · Weather: Open-Meteo</span>
+      <span>Free &amp; ad-free</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <a
-        href="https://github.com/rizafu/TrailArc"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1 text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
-      >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">code</span>
-        <span>GitHub</span>
-      </a>
-
       <button
         type="button"
         onclick={() => supportPromptStore.openModal()}
-        class="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-3 py-1.5 text-label-md font-medium text-primary hover:border-primary hover:bg-secondary-container/40 transition-colors duration-state-change"
+        class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
           volunteer_activism
         </span>
         <span>Support TrailArc</span>
       </button>
+
+      <a
+        href="https://github.com/rizafu/TrailArc"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">code</span>
+        <span>GitHub</span>
+      </a>
     </div>
   </div>
 </footer>
 
-<!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md) -->
-<nav
-  aria-label="Mobile navigation"
-  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-outline-variant bg-surface-container-lowest/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
->
-  <button
-    type="button"
-    onclick={() => (activeTab = 'calendar')}
-    aria-current={activeTab === 'calendar' ? 'page' : undefined}
-    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'calendar'
-      ? 'text-primary font-semibold'
-      : 'text-on-surface-variant'}"
+<!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md, hidden inside mobile Pace Studio which docks its own export bar) -->
+{#if activeTab !== 'studio'}
+  <nav
+    aria-label="Mobile navigation"
+    class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-ink bg-sheet-alt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
   >
-    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
-    <span class="text-[11px] leading-tight">Calendar</span>
-  </button>
+    <button
+      type="button"
+      onclick={() => (activeTab = 'calendar')}
+      aria-current={activeTab === 'calendar' ? 'page' : undefined}
+      class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'calendar'
+        ? 'text-ink font-semibold'
+        : 'text-ink-muted'}"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Calendar</span>
+    </button>
 
-  <button
-    type="button"
-    onclick={() => (activeTab = 'studio')}
-    aria-current={activeTab === 'studio' ? 'page' : undefined}
-    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'studio'
-      ? 'text-primary font-semibold'
-      : 'text-on-surface-variant'}"
-  >
-    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
-    <span class="text-[11px] leading-tight">Studio</span>
-  </button>
+    <button
+      type="button"
+      onclick={() => (activeTab = 'studio')}
+      class="flex flex-col items-center justify-center gap-0.5 text-ink-muted transition-colors duration-100 hover:text-ink"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Studio</span>
+    </button>
 
-  <button
-    type="button"
-    onclick={() => (activeTab = 'season')}
-    aria-current={activeTab === 'season' ? 'page' : undefined}
-    class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change {activeTab === 'season'
-      ? 'text-primary font-semibold'
-      : 'text-on-surface-variant'}"
-  >
-    <span class="relative inline-flex">
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_note</span>
-      {#if seasonRaces.length > 0}
-        <span
-          class="absolute -right-2.5 -top-1 rounded-full bg-primary px-1 telemetry text-[9px] font-bold text-primary-on"
-        >
-          {seasonRaces.length}
-        </span>
-      {/if}
-    </span>
-    <span class="text-[11px] leading-tight">Season</span>
-  </button>
+    <button
+      type="button"
+      onclick={() => (activeTab = 'season')}
+      aria-current={activeTab === 'season' ? 'page' : undefined}
+      class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'season'
+        ? 'text-ink font-semibold'
+        : 'text-ink-muted'}"
+    >
+      <span class="relative inline-flex">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_note</span>
+        {#if seasonRaces.length > 0}
+          <span
+            class="absolute -right-2.5 -top-1 rounded-full bg-summit-orange px-1 font-mono text-[9px] font-semibold tabular-nums text-white"
+          >
+            {seasonRaces.length}
+          </span>
+        {/if}
+      </span>
+      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Season</span>
+    </button>
 
-  <button
-    type="button"
-    onclick={openPrintStudio}
-    class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary transition-colors duration-state-change"
-  >
-    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
-    <span class="text-[11px] leading-tight">Print</span>
-  </button>
-</nav>
+    <button
+      type="button"
+      onclick={openPrintStudio}
+      class="flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink transition-colors duration-100"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Print</span>
+    </button>
+  </nav>
+{/if}
+
+<ReadinessModal
+  open={readinessModalOpen}
+  initialProfile={runnerProfileStore.profile}
+  onSave={(next) => {
+    runnerProfileStore.setProfile(next);
+    readinessModalOpen = false;
+  }}
+  onClear={() => {
+    runnerProfileStore.setProfile(null);
+    readinessModalOpen = false;
+  }}
+  onClose={() => (readinessModalOpen = false)}
+/>
 
 <SupportModal
   open={supportPromptStore.modalOpen}

@@ -43,11 +43,15 @@
     onPlanRace,
   }: Props = $props();
 
+  type QuickFilterId = 'all' | '20K' | '50K' | '100K' | '100M' | 'open';
+  type CardSortKey = 'date' | 'distanceKm' | 'elevationGainM' | 'effortKm' | 'effortPerHr';
+
   let races = $state<Race[]>([]);
   let isLoading = $state(true);
   let loadError = $state<string | null>(null);
 
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
+  let sortKey = $state<CardSortKey>('date');
   let mobileFiltersOpen = $state(false);
 
   // Inline ITRA PI input (synced when profile changes externally)
@@ -115,8 +119,26 @@
       activeCollapsibleFilterCount > 0 ||
       filters.relativeTime !== DEFAULT_CALENDAR_FILTERS.relativeTime ||
       filters.monthKey !== 'all' ||
-      filters.readiness !== 'all',
+      filters.readiness !== 'all' ||
+      sortKey !== 'date',
   );
+
+  const activeQuickTab = $derived.by<QuickFilterId>(() => {
+    if (filters.status === 'open' && filters.utmbBucket === 'all') return 'open';
+    if (filters.utmbBucket !== 'all' && filters.status === 'all') return filters.utmbBucket;
+    if (filters.utmbBucket === 'all' && filters.status === 'all') return 'all';
+    return 'all';
+  });
+
+  function selectQuickTab(id: QuickFilterId) {
+    if (id === 'all') {
+      filters = { ...filters, utmbBucket: 'all', status: 'all' };
+    } else if (id === 'open') {
+      filters = { ...filters, status: 'open', utmbBucket: 'all' };
+    } else {
+      filters = { ...filters, utmbBucket: id, status: 'all' };
+    }
+  }
 
   function handleItraInput(e: Event) {
     const raw = (e.currentTarget as HTMLInputElement).value.replace(/[^\d]/g, '').slice(0, 3);
@@ -154,7 +176,6 @@
   function selectYear(year: string) {
     const currentYear = new Date().getFullYear();
     const numericYear = Number(year);
-    // Picking current/past year while on Upcoming switches to All so full-year races are visible
     const nextRelativeTime: RelativeTimeFilter =
       year !== 'all' && Number.isFinite(numericYear) && numericYear <= currentYear && filters.relativeTime === 'upcoming'
         ? 'all'
@@ -177,6 +198,7 @@
 
   function resetFilters() {
     filters = { ...DEFAULT_CALENDAR_FILTERS };
+    sortKey = 'date';
   }
 
   function openDetail(race: Race, category: RaceCategory) {
@@ -210,23 +232,23 @@
 </script>
 
 <div class="space-y-4">
-  <!-- Clean Minimal Header -->
+  <!-- Clean Cartographic Field Guide Header -->
   <div class="flex items-baseline justify-between gap-3">
-    <h1 class="text-headline-md md:text-headline-lg text-on-surface">Trail Race Calendar</h1>
-    <span class="shrink-0 telemetry text-metric-sm text-on-surface-variant">
+    <h1 class="font-display text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-ink">
+      Trail Race Calendar
+    </h1>
+    <span class="shrink-0 font-mono text-xs font-medium tabular-nums text-ink-muted">
       {uniqueRaceCount} {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} cats
     </span>
   </div>
 
-  <!-- Unified Readiness, Search, Collapsible Filters, Date Window & Month Scrubber Card -->
-  <section
-    class="space-y-3 rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5 md:p-4"
-  >
+  <!-- Unified Readiness, Quick Tabs, Search/Sort, Collapsible Filters & Month Scrubber Sheet -->
+  <section class="space-y-3 rounded-[2px] border border-ink bg-sheet p-3.5 md:p-4">
     <!-- Section 1 (Top): Readiness — Inline ITRA PI + Aligned Road PR Button -->
     <div class="space-y-2">
       <div class="flex w-full items-center justify-between gap-2">
-        <label class="inline-flex items-center gap-1.5 text-label-sm uppercase text-on-surface-variant">
-          <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">
+        <label class="inline-flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <span class="material-symbols-outlined text-[16px] text-trail-emerald" aria-hidden="true">
             verified_user
           </span>
           <span class="shrink-0">ITRA PI</span>
@@ -238,7 +260,7 @@
             onblur={handleItraBlur}
             placeholder={profile?.source === 'road-estimate' ? `~${profile.itraIndex}` : '420'}
             aria-label="ITRA Performance Index"
-            class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            class="w-16 rounded-[2px] border border-ink bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
           />
         </label>
 
@@ -246,14 +268,14 @@
           <button
             type="button"
             onclick={() => (readinessModalOpen = true)}
-            class="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-label-md transition-colors duration-state-change {profile?.source === 'road-estimate'
-              ? 'border-primary bg-secondary-container text-secondary-on-container font-medium'
-              : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface hover:border-primary hover:text-primary'}"
+            class="inline-flex items-center gap-1 rounded-[2px] border px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {profile?.source === 'road-estimate'
+              ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+              : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
             <span>Road PR</span>
             {#if profile?.source === 'road-estimate'}
-              <span class="telemetry text-label-sm">({profile.itraIndex})</span>
+              <span class="font-mono text-[11px] tabular-nums">({profile.itraIndex})</span>
             {/if}
           </button>
 
@@ -263,7 +285,7 @@
               onclick={clearProfile}
               aria-label="Clear readiness profile"
               title="Clear ITRA / Road PR"
-              class="inline-flex h-7 w-7 items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:text-on-surface"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-ink/40 text-ink-muted hover:border-ink hover:text-ink"
             >
               <span class="material-symbols-outlined text-[15px]">close</span>
             </button>
@@ -273,21 +295,21 @@
 
       {#if profile}
         <div
-          class="grid w-full grid-cols-3 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+          class="grid w-full grid-cols-3 gap-1"
           role="group"
           aria-label="Filter by personal readiness"
         >
           {#each [
-            { id: 'all', label: 'All Races' },
-            { id: 'ready', label: 'Ready' },
-            { id: 'ready_or_stretch', label: 'Ready + Stretch' },
+            { id: 'all', label: 'ALL RACES' },
+            { id: 'ready', label: 'READY' },
+            { id: 'ready_or_stretch', label: 'READY + STRETCH' },
           ] as opt (opt.id)}
             <button
               type="button"
               onclick={() => (filters = { ...filters, readiness: opt.id as ReadinessFilter })}
-              class="w-full rounded-sm px-2 py-1 text-center text-label-sm transition-colors duration-state-change {filters.readiness === opt.id
-                ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                : 'text-on-surface-variant hover:text-on-surface'}"
+              class="w-full rounded-[2px] border border-ink px-2 py-1 text-center font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.readiness === opt.id
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink hover:bg-sheet-alt'}"
             >
               {opt.label}
             </button>
@@ -296,13 +318,40 @@
       {/if}
     </div>
 
-    <!-- Section 2: Search + Mobile Filters Toggle + Collapsible Dropdowns (incl. Year) -->
-    <div class="space-y-2 border-t border-outline-variant/60 pt-3">
-      <div class="flex w-full items-center gap-2">
+    <!-- Section 2: Sharp Rectangular Quick Filter Tabs + Search + Sort + Mobile Filters Toggle -->
+    <div class="space-y-2.5 border-t border-dashed border-ink/25 pt-3">
+      <!-- Quick Filter Tabs (ALL, 20K, 50K, 100K, 100M, OPEN) -->
+      <div
+        class="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="Quick race filters"
+      >
+        {#each [
+          { id: 'all', label: 'ALL' },
+          { id: '20K', label: '20K' },
+          { id: '50K', label: '50K' },
+          { id: '100K', label: '100K' },
+          { id: '100M', label: '100M' },
+          { id: 'open', label: 'OPEN' },
+        ] as tab (tab.id)}
+          <button
+            type="button"
+            onclick={() => selectQuickTab(tab.id as QuickFilterId)}
+            class="rounded-[2px] border border-ink px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {activeQuickTab === tab.id
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+          >
+            {tab.label}
+          </button>
+        {/each}
+      </div>
+
+      <!-- Search Input + Sort Selector + Mobile Filters Button -->
+      <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
         <label for="cal-search" class="sr-only">Search races</label>
-        <div class="relative flex-1">
+        <div class="relative w-full min-w-0 sm:flex-1">
           <span
-            class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant"
+            class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-ink-muted"
             aria-hidden="true"
           >
             search
@@ -312,37 +361,51 @@
             type="search"
             placeholder="Search race, mountain, city…"
             bind:value={filters.query}
-            class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high py-1.5 pl-9 pr-3 text-body-md text-on-surface focus:border-primary focus:outline-none"
+            class="w-full rounded-[2px] border border-ink bg-sheet py-1.5 pl-9 pr-3 font-sans text-sm text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
           />
         </div>
 
-        <button
-          id="mobile-filters-toggle"
-          type="button"
-          aria-expanded={mobileFiltersOpen}
-          onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
-          class="sm:hidden inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-1.5 text-label-md transition-colors duration-state-change {mobileFiltersOpen || activeCollapsibleFilterCount > 0
-            ? 'border-primary bg-secondary-container text-secondary-on-container'
-            : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface'}"
-        >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
-          <span>Filters</span>
-          {#if activeCollapsibleFilterCount > 0}
-            <span class="telemetry text-label-sm font-bold">({activeCollapsibleFilterCount})</span>
-          {/if}
-        </button>
+        <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
+          <select
+            aria-label="Sort races"
+            bind:value={sortKey}
+            class="w-full sm:w-auto rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink focus:border-trail-emerald focus:outline-none"
+          >
+            <option value="date">Sort: Date</option>
+            <option value="distanceKm">Sort: Distance</option>
+            <option value="elevationGainM">Sort: Elevation</option>
+            <option value="effortKm">Sort: Effort-KM</option>
+            <option value="effortPerHr">Sort: COT Rate</option>
+          </select>
+
+          <button
+            id="mobile-filters-toggle"
+            type="button"
+            aria-expanded={mobileFiltersOpen}
+            onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
+            class="sm:hidden inline-flex w-full items-center justify-center gap-1 rounded-[2px] border border-ink px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {mobileFiltersOpen || activeCollapsibleFilterCount > 0
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink'}"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
+            <span>Filters</span>
+            {#if activeCollapsibleFilterCount > 0}
+              <span class="font-mono text-[11px] tabular-nums">({activeCollapsibleFilterCount})</span>
+            {/if}
+          </button>
+        </div>
       </div>
 
       <!-- Collapsible Popup Selectors (Justified Full-Width Grid) -->
       <div
-        class="{mobileFiltersOpen ? 'grid' : 'hidden sm:grid'} w-full grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-7"
+        class="{mobileFiltersOpen ? 'grid' : 'hidden sm:grid'} w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-7"
       >
         <!-- Year -->
         <select
           aria-label="Filter by year"
           value={filters.year}
           onchange={(e) => selectYear((e.currentTarget as HTMLSelectElement).value)}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="all">All Years</option>
           {#each yearBuckets as yb (yb.year)}
@@ -360,18 +423,18 @@
               region: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceRegion,
               province: 'all',
             })}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="all">All Regions</option>
           <option value="indonesia">Indonesia</option>
           <option value="asia_utmb">Asia UTMB</option>
         </select>
 
-        <!-- Province / Country (full-width row on mobile so 7 items align cleanly in 2-col grid) -->
+        <!-- Province / Country -->
         <select
           aria-label="Filter by province or country"
           bind:value={filters.province}
-          class="col-span-2 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none sm:col-span-1"
+          class="col-span-2 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none sm:col-span-1"
         >
           <option value="all">All Provinces / Countries</option>
           {#each provinces as prov (prov)}
@@ -388,7 +451,7 @@
               ...filters,
               utmbBucket: (e.currentTarget as HTMLSelectElement).value as 'all' | UtmbIndexBucket,
             })}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="all">All Distances</option>
           <option value="20K">20K Bucket</option>
@@ -406,7 +469,7 @@
               ...filters,
               status: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceStatus,
             })}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="all">All Statuses</option>
           <option value="open">Open</option>
@@ -425,7 +488,7 @@
             const val = (e.currentTarget as HTMLSelectElement).value;
             filters = { ...filters, minItra: val === '' ? null : Number(val) };
           }}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="">ITRA Pts: Any</option>
           <option value="1">ITRA 1+</option>
@@ -443,7 +506,7 @@
             const val = (e.currentTarget as HTMLSelectElement).value;
             filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
           }}
-          class="w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
         >
           <option value="">MT Level: Any</option>
           <option value="5">MT 5+</option>
@@ -455,23 +518,23 @@
     </div>
 
     <!-- Section 3: Full-Width Justified Date Window (Upcoming | Done | All) -->
-    <div class="border-t border-outline-variant/60 pt-3">
+    <div class="border-t border-dashed border-ink/25 pt-3">
       <div
-        class="grid w-full grid-cols-3 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+        class="grid w-full grid-cols-3 border border-ink rounded-[2px] divide-x divide-ink"
         role="group"
         aria-label="Date window"
       >
         {#each [
-          { id: 'upcoming', label: 'Upcoming' },
-          { id: 'done', label: 'Done' },
-          { id: 'all', label: 'All' },
+          { id: 'upcoming', label: 'UPCOMING' },
+          { id: 'done', label: 'DONE' },
+          { id: 'all', label: 'ALL' },
         ] as win (win.id)}
           <button
             type="button"
             onclick={() => selectRelativeTime(win.id as RelativeTimeFilter)}
-            class="w-full rounded-sm px-2.5 py-1 text-center text-label-md transition-colors duration-state-change {filters.relativeTime === win.id
-              ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'}"
+            class="w-full px-2.5 py-1.5 text-center font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {filters.relativeTime === win.id
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink-muted hover:text-ink'}"
           >
             {win.label}
           </button>
@@ -481,26 +544,26 @@
 
     <!-- Section 4: Scrollable Scoped Month Scrubber -->
     {#if monthBuckets.length > 0}
-      <div class="flex items-center gap-1.5 overflow-x-auto border-t border-outline-variant/60 pt-2.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto border-t border-dashed border-ink/25 pt-2.5">
         <button
           type="button"
           onclick={() => (filters = { ...filters, monthKey: 'all' })}
-          class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === 'all'
-            ? 'border-primary bg-secondary-container text-secondary-on-container'
-            : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+          class="shrink-0 rounded-[2px] border px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.monthKey === 'all'
+            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+            : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
         >
-          All <span class="telemetry">({scopedRacesForMonths.length})</span>
+          All <span class="font-mono tabular-nums">({scopedRacesForMonths.length})</span>
         </button>
 
         {#each monthBuckets as bucket (bucket.monthKey)}
           <button
             type="button"
             onclick={() => (filters = { ...filters, monthKey: bucket.monthKey })}
-            class="shrink-0 rounded-sm border px-2.5 py-1 text-label-sm transition-colors duration-state-change {filters.monthKey === bucket.monthKey
-              ? 'border-primary bg-secondary-container text-secondary-on-container'
-              : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+            class="shrink-0 rounded-[2px] border px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.monthKey === bucket.monthKey
+              ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+              : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
           >
-            {bucket.shortLabel} <span class="telemetry">({bucket.raceCount})</span>
+            {bucket.shortLabel} <span class="font-mono tabular-nums">({bucket.raceCount})</span>
           </button>
         {/each}
       </div>
@@ -508,35 +571,40 @@
 
     <!-- Section 5 (Bottom-Right): Reset Filters -->
     {#if hasActiveFilters}
-      <div class="flex w-full justify-end border-t border-outline-variant/60 pt-2.5">
+      <div class="flex w-full justify-end border-t border-dashed border-ink/25 pt-2.5">
         <button
           type="button"
           onclick={resetFilters}
-          class="inline-flex items-center gap-1 text-label-md text-primary hover:underline"
+          class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-danger-red transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_alt_off</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
           <span>Reset</span>
         </button>
       </div>
     {/if}
   </section>
 
-  <!-- Main Calendar Body (Chronological Card Feed with Sticky Month Headers) -->
+  <!-- Main Calendar Body (Chronological Roadbook Card Feed with Sticky Month Headers) -->
   {#if isLoading}
     <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-10 text-center text-body-md text-on-surface-variant"
+      class="rounded-[2px] border border-ink bg-sheet p-10 text-center font-sans text-sm text-ink-muted"
     >
       Loading trail race directory…
     </div>
   {:else if loadError}
     <div
       role="alert"
-      class="rounded-md border border-status-danger bg-status-danger-bg px-4 py-3 text-body-md text-status-danger"
+      class="rounded-[2px] border border-danger-red bg-status-danger-bg px-4 py-3 font-sans text-sm text-danger-red"
     >
       Failed to load race directory: {loadError}
     </div>
   {:else}
-    <RaceCardFeed rows={filteredRows} onInspectRace={openDetail} onPlanRace={triggerPlanRace} />
+    <RaceCardFeed
+      rows={filteredRows}
+      {sortKey}
+      onInspectRace={openDetail}
+      onPlanRace={triggerPlanRace}
+    />
   {/if}
 </div>
 

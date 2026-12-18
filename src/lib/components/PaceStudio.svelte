@@ -10,16 +10,21 @@
     SegmentOverride,
   } from '../types/domain.ts';
   import {
+    buildEnrichedGpx,
     computeTrailMetrics,
     DEFAULT_NUTRITION_TARGETS,
     defaultRestSecondsForType,
+    downloadTextFile,
     formatCotMargin,
     formatDuration,
     formatElevation,
     formatMetric,
     formatPace,
+    interpolatePointAtKm,
     type RacePreloadPayload,
+    type RunnerReadinessProfile,
   } from '../engine/index.ts';
+  import { supportPromptStore } from '../stores/supportPromptStore.svelte.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { DEMO_ROUTES, type DemoRouteMeta } from '../demo/demoRoute.ts';
   import RouteMap from './RouteMap.svelte';
@@ -32,10 +37,14 @@
   import NutritionGearCard from './NutritionGearCard.svelte';
   import ExportStudioModal from './exports/ExportStudioModal.svelte';
 
+  type ExportTab = 'lockscreen' | 'credit_card' | 'a4_sheet' | 'gpx_crew';
+
   interface Props {
     isDark: boolean;
     preloadedRace?: RacePreloadPayload | null;
+    profile?: RunnerReadinessProfile | null;
     openExportSignal?: number;
+    onBackToCalendar?: () => void;
     onConsumeExportSignal?: () => void;
     onClearPreload?: () => void;
     onSyncActivePlan?: (plan: PacePlan | null) => void;
@@ -44,7 +53,9 @@
   let {
     isDark,
     preloadedRace = null,
+    profile = null,
     openExportSignal = 0,
+    onBackToCalendar,
     onConsumeExportSignal,
     onClearPreload,
     onSyncActivePlan,
@@ -58,6 +69,13 @@
   let solveMs = $state<number | null>(null);
   let isDraggingFile = $state(false);
   let exportModalOpen = $state(false);
+  let exportInitialTab = $state<ExportTab>('lockscreen');
+
+  // Mobile (< 1024px) tab & utility state
+  let mobileTab = $state<'map' | 'splits'>('map');
+  let mobileToolsOpen = $state(false);
+  let selectedLegIndex = $state<number | null>(null);
+  let isDesktop = $state(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
 
   let course = $state<PreprocessedCourse | null>(null);
   let waypoints = $state<PlanWaypoint[]>([]);
@@ -70,6 +88,7 @@
 
   $effect(() => {
     if (openExportSignal > 0 && result && result.feasible) {
+      exportInitialTab = 'a4_sheet';
       exportModalOpen = true;
       onConsumeExportSignal?.();
     }
@@ -92,6 +111,24 @@
 
   const startTimeISO = $derived(
     `${activeRaceContext?.race.startDate ?? '2026-05-02'}T${flagOffTime || '06:00'}:00+08:00`,
+  );
+
+  const courseDisplayTitle = $derived(
+    activeRaceContext
+      ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
+      : (course?.name ?? 'GPX Pace Studio'),
+  );
+
+  const courseShortTitle = $derived(
+    activeRaceContext
+      ? `${activeRaceContext.race.name} · ${activeRaceContext.category.label}`
+      : (course?.name ?? 'GPX Pace Studio'),
+  );
+
+  const maxCourseKm = $derived(course?.distanceKm ?? 36);
+  const minSliderSec = $derived(Math.max(1800, Math.floor((maxCourseKm * 210) / 300) * 300));
+  const maxSliderSec = $derived(
+    Math.max(minSliderSec + 3600, Math.ceil((maxCourseKm * 1500) / 300) * 300),
   );
 
   const finishWaypoint = $derived.by(() => {
@@ -120,43 +157,151 @@
     });
   });
 
-  function cotBadgeClasses(status: CotStatus): string {
-    switch (status) {
-      case 'safe':
-        return 'bg-status-safe-bg text-status-safe';
-      case 'tight':
-        return 'bg-status-caution-bg text-status-caution';
-      case 'missed':
-        return 'bg-status-danger-bg text-status-danger';
-      default:
-        return 'bg-surface-container text-on-surface-variant';
+  // Identify highest-elevation checkpoint leg for Summit highlight (#F97316 left accent)
+  const summitLegIndex = $derived.by<number | null>(() => {
+    if (!course || !result?.feasible || result.legs.length === 0) return null;
+    let bestIdx: number | null = null;
+    let bestEle = -Infinity;
+    for (const leg of result.legs) {
+      const sample = interpolatePointAtKm(course.points, leg.toKm);
+      const ele = sample?.ele;
+      if (ele !== null && ele !== undefined && Number.isFinite(ele) && ele > bestEle) {
+        bestEle = ele;
+        bestIdx = leg.index;
+      }
     }
+    return bestIdx;
+  });
+
+  // Mini elevation profile geometry for Mobile SPLITS sticky strip
+  const miniProfile = $derived.by(() => {
+    const W = 340;
+    const H = 44;
+    const padX = 8;
+    const padTop = 7;
+    const padBottom = 4;
+    const innerW = W - padX * 2;
+    const innerH = H - padTop - padBottom;
+
+    if (!course || course.points.length < 2) {
+      return {
+        linePath: '',
+        areaPath: '',
+        dots: [] as Array<{ legIndex: number; x: number; y: number; name: string; km: number; isSummit: boolean }>,
+      };
+    }
+
+    const pts = course.points;
+    const totalM = Math.max(1, pts[pts.length - 1]!.cumDistMeters);
+    const eles = pts
+      .map((p) => p.ele)
+      .filter((e): e is number => e !== null && Number.isFinite(e));
+    const minEle = eles.length > 0 ? Math.min(...eles) : 0;
+    const maxEle = eles.length > 0 ? Math.max(...eles) : 100;
+    const spanEle = Math.max(1, maxEle - minEle);
+
+    const step = Math.max(1, Math.floor(pts.length / 72));
+    const sampled: Array<[number, number]> = [];
+    for (let i = 0; i < pts.length; i += step) {
+      const p = pts[i]!;
+      const x = padX + (p.cumDistMeters / totalM) * innerW;
+      const e = p.ele ?? minEle;
+      const y = H - padBottom - ((e - minEle) / spanEle) * innerH;
+      sampled.push([Number(x.toFixed(1)), Number(y.toFixed(1))]);
+    }
+    const lastP = pts[pts.length - 1]!;
+    const lastX = Number((padX + innerW).toFixed(1));
+    const lastY = Number((H - padBottom - (((lastP.ele ?? minEle) - minEle) / spanEle) * innerH).toFixed(1));
+    if (sampled.length === 0 || sampled[sampled.length - 1]![0] < lastX - 1) {
+      sampled.push([lastX, lastY]);
+    }
+
+    const linePath = sampled.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+    const areaPath = `${linePath} L ${lastX} ${H} L ${padX} ${H} Z`;
+
+    const dots = (result?.legs ?? []).map((leg) => {
+      const sample = interpolatePointAtKm(pts, leg.toKm);
+      const kmRatio = Math.max(0, Math.min(1, (leg.toKm * 1000) / totalM));
+      const x = Number((padX + kmRatio * innerW).toFixed(1));
+      const e = sample?.ele ?? minEle;
+      const y = Number((H - padBottom - ((e - minEle) / spanEle) * innerH).toFixed(1));
+      return {
+        legIndex: leg.index,
+        x,
+        y,
+        name: leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, ''),
+        km: leg.toKm,
+        isSummit: summitLegIndex === leg.index,
+      };
+    });
+
+    return { linePath, areaPath, dots };
+  });
+
+  const readinessStamp = $derived.by<{
+    short: string;
+    full: string;
+    classes: string;
+  }>(() => {
+    if (!result || !result.feasible) {
+      return {
+        short: 'CHECK',
+        full: 'ADJUST TARGET',
+        classes: 'border-danger-red bg-status-danger-bg text-danger-red',
+      };
+    }
+    const status: CotStatus = result.worstCotStatus;
+    const marginText = formatCotMargin(result.worstCotMarginSec);
+    if (status === 'safe') {
+      return {
+        short: 'READY',
+        full: `READY · ${marginText} vs COT`,
+        classes: 'border-trail-emerald bg-status-safe-bg text-trail-emerald',
+      };
+    }
+    if (status === 'tight') {
+      return {
+        short: 'STRETCH',
+        full: `STRETCH · ${marginText} vs COT`,
+        classes: 'border-summit-orange bg-status-caution-bg text-status-caution',
+      };
+    }
+    if (status === 'missed') {
+      return {
+        short: 'RISK',
+        full: `RISK · ${marginText} vs COT`,
+        classes: 'border-danger-red bg-status-danger-bg text-danger-red',
+      };
+    }
+    return {
+      short: profile ? `PI ${profile.itraIndex}` : 'NO COT',
+      full: profile ? `ITRA ${profile.itraIndex} · NO COT SET` : 'NO COT SET',
+      classes: 'border-ink/40 bg-sheet text-ink-muted',
+    };
+  });
+
+  function openExportStudio(tab: ExportTab) {
+    if (!result || !result.feasible) return;
+    exportInitialTab = tab;
+    exportModalOpen = true;
   }
 
-  function cotDotClasses(status: CotStatus): string {
-    switch (status) {
-      case 'safe':
-        return 'bg-status-safe';
-      case 'tight':
-        return 'bg-status-caution';
-      case 'missed':
-        return 'bg-status-danger';
-      default:
-        return 'bg-outline';
-    }
-  }
-
-  function cotStatusLabel(status: CotStatus): string {
-    switch (status) {
-      case 'safe':
-        return 'SAFE';
-      case 'tight':
-        return 'TIGHT';
-      case 'missed':
-        return 'MISSED';
-      default:
-        return 'NO COT';
-    }
+  function directExportGpx() {
+    if (!course) return;
+    const xml = buildEnrichedGpx({
+      planName: courseDisplayTitle,
+      course,
+      waypoints,
+      result,
+      startTimeISO,
+    });
+    const slug =
+      courseDisplayTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'trailarc-plan';
+    downloadTextFile(`${slug}-trailarc.gpx`, xml, 'application/gpx+xml;charset=utf-8');
+    supportPromptStore.notifyExport('Waypoint GPX');
   }
 
   function buildOfficialWaypointsForDistance(
@@ -179,7 +324,6 @@
         };
       });
 
-    // Ensure Finish overall COT is present even if officialWaypoints omitted Finish
     const hasFinish = mapped.some((wp) => wp.km >= courseDistanceKm - 0.1);
     if (!hasFinish && payload.category.overallCotMinutes) {
       mapped.push({
@@ -208,6 +352,7 @@
     isParsing = true;
     parseError = null;
     hoveredKm = null;
+    selectedLegIndex = null;
     try {
       const parsed = await workerClient.parseGpx(xml);
       course = parsed;
@@ -226,7 +371,6 @@
         note: wp.desc,
       }));
 
-      // If a race context is active and the uploaded GPX lacks embedded COTs, overlay official COP/COTs
       const gpxHasCots = parsedWaypoints.some((wp) => wp.cotMin !== null);
       if (ctx && !gpxHasCots && (ctx.category.officialWaypoints?.length || ctx.category.overallCotMinutes)) {
         waypoints = buildOfficialWaypointsForDistance(ctx, parsed.distanceKm);
@@ -284,7 +428,6 @@
       }
     }
 
-    // No hosted GPX: load the closest matching synthetic demo shape for exploration while preserving official race banner & COPs
     const dist = payload.category.distanceKm ?? 36;
     const fallbackDemo =
       dist <= 28
@@ -506,9 +649,7 @@
     onSyncActivePlan({
       raceId: activeRaceContext?.race.id ?? null,
       categoryId: activeRaceContext?.category.id ?? null,
-      planName: activeRaceContext
-        ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
-        : course.name,
+      planName: courseDisplayTitle,
       startTimeISO,
       targetTotalSec,
       fatigueDrift,
@@ -519,12 +660,23 @@
   });
 
   onMount(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const syncViewport = () => {
+      isDesktop = mq.matches;
+    };
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
+
     workerClient = new GpxEngineWorkerClient();
     workerReady = true;
     if (!preloadedRace) {
       const initial = DEMO_ROUTES.find((r) => r.id === 'mountain-36k') ?? DEMO_ROUTES[0]!;
       loadDemoRoute(initial);
     }
+
+    return () => {
+      mq.removeEventListener('change', syncViewport);
+    };
   });
 
   onDestroy(() => {
@@ -532,68 +684,295 @@
   });
 </script>
 
-<!-- Drag-and-drop GPX wrapper -->
+<!-- Drag-and-drop GPX Workspace -->
 <div
   role="region"
   aria-label="GPX Pace Studio workspace"
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
   ondrop={handleDrop}
-  class="relative"
+  class="relative flex min-h-[100dvh] flex-col bg-sheet lg:block lg:min-h-0 lg:bg-transparent"
 >
   {#if isDraggingFile}
     <div
-      class="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-surface-container-lowest/90 dark:bg-surface-container-lowest/90 p-6"
+      class="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-sheet/95 p-6"
     >
       <div
-        class="flex flex-col items-center gap-3 rounded-md border-2 border-dashed border-primary bg-surface-container-lowest dark:bg-surface-container-low px-10 py-8 text-center"
+        class="bg-topo-contours flex flex-col items-center gap-3 rounded-[2px] border-2 border-dashed border-ink px-10 py-8 text-center"
       >
-        <span class="material-symbols-outlined text-[40px] text-primary">upload_file</span>
-        <div class="text-headline-md text-on-surface">Drop your .GPX track anywhere</div>
-        <div class="text-body-md text-on-surface-variant">
+        <span class="material-symbols-outlined text-[40px] text-trail-emerald">upload_file</span>
+        <div class="font-display text-2xl font-extrabold uppercase text-ink">
+          Drop your .GPX track anywhere
+        </div>
+        <div class="font-sans text-sm text-ink-muted">
           Resamples to 100 m, smooths elevation, and extracts embedded &lt;wpt&gt; aid stations locally
         </div>
       </div>
     </div>
   {/if}
 
-  <!-- Active Race Context Banner (when launched from Calendar "Plan This Race") -->
-  {#if activeRaceContext}
-    <div
-      class="mb-4 flex flex-col gap-3 rounded-md border border-primary/50 bg-secondary-container/40 px-4 py-3 md:flex-row md:items-center md:justify-between"
-    >
-      <div class="flex items-start gap-2.5">
-        <span class="material-symbols-outlined mt-0.5 text-[20px] text-primary" aria-hidden="true">
-          flag
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       MOBILE (< 1024px) STICKY COMPACT TOP HEADER + FULL-WIDTH MAP | SPLITS
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <header
+    class="ta-no-print lg:hidden sticky top-0 z-30 flex h-12 w-full items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3"
+  >
+    <div class="flex min-w-0 items-center gap-2">
+      <button
+        type="button"
+        onclick={() => onBackToCalendar?.()}
+        aria-label="Back to race calendar"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] text-ink hover:bg-sheet"
+      >
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </button>
+      <h1 class="truncate font-display text-lg font-extrabold uppercase tracking-tight text-ink">
+        {courseShortTitle}
+      </h1>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      <span
+        class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums {readinessStamp.classes}"
+      >
+        {readinessStamp.short}
+      </span>
+
+      <button
+        type="button"
+        onclick={() => (mobileToolsOpen = !mobileToolsOpen)}
+        aria-label="Toggle route and strategy options"
+        aria-expanded={mobileToolsOpen}
+        class="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-ink text-ink {mobileToolsOpen
+          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'bg-sheet'}"
+      >
+        <span class="material-symbols-outlined text-[16px]">tune</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Edge-to-Edge Route Switcher / Upload Strip (when toggled via tune icon) -->
+  {#if mobileToolsOpen}
+    <div class="lg:hidden border-b border-ink bg-sheet-alt px-3 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          Route &amp; GPX Track
         </span>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-title-md text-on-surface">
-              {activeRaceContext.race.name} — {activeRaceContext.category.label}
-            </span>
-            <span class="telemetry text-body-sm text-on-surface-variant">
-              {activeRaceContext.race.startDate} · {activeRaceContext.race.location}
-            </span>
-          </div>
-          <p class="text-body-sm text-on-surface-variant">
-            {#if activeRaceContext.category.gpxUrl}
-              Pre-loaded with official COP schedule, flag-off ({activeRaceContext.category.flagOffTime ?? '06:00'}), and seeded finish target.
-            {:else}
-              Official flag-off ({activeRaceContext.category.flagOffTime ?? '06:00'}) &amp; COP/COT schedule are active. Upload the official .GPX below to overlay them onto the real course (currently previewing on a similar synthetic profile).
-            {/if}
-          </p>
-        </div>
+        <label
+          class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink"
+        >
+          <span class="material-symbols-outlined text-[14px]">upload_file</span>
+          <span>Upload .GPX</span>
+          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+        </label>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="grid grid-cols-3 gap-1">
+        {#each DEMO_ROUTES as demo (demo.id)}
+          <button
+            type="button"
+            onclick={() => {
+              loadDemoRoute(demo);
+              mobileToolsOpen = false;
+            }}
+            class="rounded-[2px] border border-ink px-2 py-1.5 font-mono text-[11px] font-semibold transition-colors duration-100 {activeDemoId === demo.id
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink'}"
+          >
+            {demo.label}
+          </button>
+        {/each}
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-dashed border-ink/20 pt-2">
+        <label class="flex items-center gap-1.5 font-sans text-xs text-ink-muted">
+          <span>Flag-Off</span>
+          <input
+            type="time"
+            value={flagOffTime}
+            oninput={(e) => (flagOffTime = (e.currentTarget as HTMLInputElement).value)}
+            class="rounded-[2px] border border-ink bg-sheet px-1.5 py-0.5 font-mono text-xs tabular-nums text-ink"
+          />
+        </label>
+        <div class="flex items-center gap-1">
+          {#each [
+            { label: 'Even', val: 0 },
+            { label: '+8%', val: 0.08 },
+            { label: '+15%', val: 0.15 },
+          ] as p (p.label)}
+            <button
+              type="button"
+              onclick={() => (fatigueDrift = p.val)}
+              class="rounded-[2px] border border-ink px-2 py-0.5 font-mono text-[10px] font-semibold {Math.abs(fatigueDrift - p.val) < 0.01
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink'}"
+            >
+              {p.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  <!-- Mobile Full-Width Segmented View Switcher: MAP | SPLITS -->
+  <div
+    class="ta-no-print lg:hidden sticky top-12 z-20 grid w-full grid-cols-2 border-b border-ink bg-sheet-alt"
+    role="tablist"
+    aria-label="Mobile Pace Studio view"
+  >
+    <button
+      type="button"
+      role="tab"
+      aria-selected={mobileTab === 'map'}
+      onclick={() => (mobileTab = 'map')}
+      class="py-2.5 text-center font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {mobileTab === 'map'
+        ? 'border-b-2 border-ink text-ink'
+        : 'border-b-2 border-transparent text-ink-muted'}"
+    >
+      MAP
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-selected={mobileTab === 'splits'}
+      onclick={() => (mobileTab = 'splits')}
+      class="py-2.5 text-center font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {mobileTab === 'splits'
+        ? 'border-b-2 border-ink text-ink'
+        : 'border-b-2 border-transparent text-ink-muted'}"
+    >
+      SPLITS
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DESKTOP (lg+) SUBHEADER CONTROL STRIP
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <section
+    class="ta-no-print hidden lg:flex flex-wrap items-center justify-between gap-4 border-b border-ink bg-sheet-alt px-4 py-3"
+  >
+    <!-- Left: Course Title + Sharp Readiness Badge -->
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-ink">
+          {courseDisplayTitle}
+        </h1>
+        <span
+          class="rounded-[2px] border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tabular-nums {readinessStamp.classes}"
+        >
+          {readinessStamp.full}
+        </span>
+      </div>
+      <div class="mt-0.5 flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums text-ink-muted">
+        <span>{formatMetric(course?.distanceKm, 1, ' km')}</span>
+        <span>{formatElevation(course?.elevationGainM, { signed: true })}</span>
+        <span>E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
+        <span>BASE {formatPace(result?.baseFlatPaceSecPerKm)}</span>
+        {#if solveMs !== null}
+          <span>· {solveMs.toFixed(1)} ms</span>
+        {/if}
+      </div>
+    </div>
+
+    <!-- Center: Target Finish HH:MM:SS + Custom Slider (#0F172A track, #F97316 thumb) -->
+    <div class="flex min-w-[280px] max-w-[380px] flex-1 flex-col gap-1">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          TARGET FINISH
+        </span>
+        <span class="font-mono text-base font-semibold tabular-nums text-ink">
+          {formatDuration(targetTotalSec)}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={minSliderSec}
+        max={maxSliderSec}
+        step={300}
+        value={Math.max(minSliderSec, Math.min(maxSliderSec, targetTotalSec))}
+        oninput={(e) => (targetTotalSec = Number((e.currentTarget as HTMLInputElement).value))}
+        aria-label="Target finish time"
+        class="ta-slider w-full"
+      />
+    </div>
+
+    <!-- Right: Demo Switcher / Upload + Outlined SHARE STORY + Filled #0F172A EXPORT GPX -->
+    <div class="flex flex-wrap items-center gap-2">
+      <select
+        aria-label="Demo trail route"
+        value={activeDemoId}
+        onchange={(e) => {
+          const id = (e.currentTarget as HTMLSelectElement).value;
+          const found = DEMO_ROUTES.find((d) => d.id === id);
+          if (found) loadDemoRoute(found);
+        }}
+        class="h-8 rounded-[2px] border border-ink/40 bg-sheet px-2 font-mono text-[11px] font-medium text-ink focus:border-ink focus:outline-none"
+      >
+        {#each DEMO_ROUTES as demo (demo.id)}
+          <option value={demo.id}>{demo.label}</option>
+        {/each}
+        {#if activeDemoId === 'custom'}
+          <option value="custom">Custom GPX</option>
+        {/if}
+      </select>
+
+      <label
+        class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
+        title="Upload .GPX file"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
+        <span>.GPX</span>
+        <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+      </label>
+
+      <button
+        type="button"
+        disabled={!result || !result.feasible}
+        onclick={() => openExportStudio('gpx_crew')}
+        class="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-3 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
+        <span>SHARE STORY</span>
+      </button>
+
+      <button
+        type="button"
+        disabled={!course}
+        onclick={directExportGpx}
+        class="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+        <span>EXPORT GPX</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Active Race Context Banner (Desktop & Mobile compact strip) -->
+  {#if activeRaceContext}
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-status-safe-bg px-3 py-2 text-xs lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined shrink-0 text-[16px] text-trail-emerald" aria-hidden="true">
+          flag
+        </span>
+        <span class="truncate font-sans text-ink">
+          <strong class="font-semibold">{activeRaceContext.race.name} ({activeRaceContext.category.label})</strong>
+          · Flag-off <span class="font-mono tabular-nums">{activeRaceContext.category.flagOffTime ?? '06:00'}</span>
+          {#if !activeRaceContext.category.gpxUrl}
+            · Upload official .GPX to replace demo silhouette
+          {/if}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
         {#if activeRaceContext.category.gpxSourceUrl && !activeRaceContext.category.gpxUrl}
           <a
             href={activeRaceContext.category.gpxSourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-2.5 py-1.5 text-label-md text-on-surface hover:border-primary hover:text-primary"
+            class="rounded-[2px] border border-ink bg-sheet px-2 py-0.5 font-sans text-[11px] font-semibold uppercase text-ink"
           >
-            <span class="material-symbols-outlined text-[16px]">download</span>
             Official GPX
           </a>
         {/if}
@@ -603,201 +982,83 @@
             activeRaceContext = null;
             onClearPreload?.();
           }}
-          class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-2.5 py-1.5 text-label-md text-on-surface-variant hover:text-on-surface"
+          class="font-sans text-[11px] font-semibold uppercase text-ink-muted hover:text-ink"
         >
-          Clear Race Context
+          Clear
         </button>
       </div>
     </div>
   {/if}
 
-  <!-- Workspace Header + Curated Demo Switcher & GPX Upload -->
-  <div class="mb-5 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-    <div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span
-          class="inline-flex items-center rounded-sm bg-secondary-container px-2 py-0.5 text-label-sm uppercase text-secondary-on-container"
-        >
-          GPX Pace Studio
-        </span>
-        {#if solveMs !== null}
-          <span class="telemetry text-metric-sm text-on-surface-variant">
-            Solver {solveMs.toFixed(1)} ms
-          </span>
-        {/if}
-        {#if course}
-          <span class="telemetry text-body-sm text-on-surface-variant">
-            · {course.points.length} pts @ 100 m
-          </span>
-        {/if}
-      </div>
-      <h1 class="mt-1 text-headline-lg text-on-surface">
-        {course ? course.name : 'GPX Pace Studio'}
-      </h1>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-gutter-sm">
-      <!-- Curated Demo Mode Switcher (Steep Skyrace + 36K + Mountain 50K+ Ultra) -->
-      <div
-        class="flex flex-wrap items-center gap-1 rounded border border-outline-variant bg-surface-container p-1"
-        role="group"
-        aria-label="Built-in demo routes"
-      >
-        {#each DEMO_ROUTES as demo (demo.id)}
-          <button
-            type="button"
-            onclick={() => loadDemoRoute(demo)}
-            title={demo.subtitle}
-            class="rounded-sm px-2.5 py-1 text-label-md transition-colors duration-state-change {activeDemoId === demo.id
-              ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'}"
-          >
-            {demo.label}
-          </button>
-        {/each}
-      </div>
-
-      <label
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3.5 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
-      >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
-        <span>Upload .GPX</span>
-        <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
-      </label>
-
-      <button
-        type="button"
-        disabled={!result || !result.feasible}
-        onclick={() => (exportModalOpen = true)}
-        class="inline-flex items-center gap-1.5 rounded bg-primary px-3.5 py-2 text-label-lg text-primary-on hover:bg-primary-hover disabled:opacity-45 transition-colors duration-state-change"
-      >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
-        <span>Export &amp; Crew</span>
-      </button>
-    </div>
-  </div>
-
   {#if parseError}
     <div
       role="alert"
-      class="mb-5 flex items-center justify-between gap-2 rounded-md border border-status-danger bg-status-danger-bg px-4 py-3 text-body-md text-status-danger"
+      class="flex items-center justify-between gap-2 border-b border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
     >
       <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[20px]">error</span>
+        <span class="material-symbols-outlined text-[18px]">error</span>
         <span>{parseError}</span>
       </div>
-      <button
-        type="button"
-        onclick={() => (parseError = null)}
-        class="text-label-md underline"
-      >
+      <button type="button" onclick={() => (parseError = null)} class="underline font-semibold">
         Dismiss
       </button>
     </div>
   {/if}
 
-  <!-- Top Telemetry KPI Strip -->
-  <section class="mb-5 grid grid-cols-2 gap-gutter-md sm:grid-cols-3 lg:grid-cols-6">
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       MAIN WORKSPACE
+       Desktop (lg+): 2-Column Split (1.65fr Map+Elevation | 1fr Checkpoint Roadbook)
+       Mobile (< lg): Edge-to-Edge Cardless Tab 1 (MAP) or Tab 2 (SPLITS)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="flex-1 lg:grid lg:grid-cols-[1.65fr_1fr] lg:items-start lg:gap-4 lg:p-4">
+    <!-- LEFT COLUMN / MOBILE TAB 1 (MAP) -->
     <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
+      class="min-w-0 lg:block lg:space-y-4 {mobileTab === 'map' ? 'block' : 'hidden'}"
     >
-      <div class="text-label-sm uppercase text-on-surface-variant">Distance</div>
-      <div class="mt-1 telemetry text-metric-lg text-telemetry-ink">
-        {formatMetric(course?.distanceKm, 1, ' km')}
-      </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
-        {waypoints.length} checkpoints
-      </div>
-    </div>
-
-    <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
-    >
-      <div class="text-label-sm uppercase text-on-surface-variant">Elevation (+D)</div>
-      <div class="mt-1 telemetry text-metric-lg text-telemetry-ink">
-        {formatElevation(course?.elevationGainM, { signed: true })}
-      </div>
-      <div class="mt-0.5 telemetry text-body-sm text-on-surface-variant">
-        −{formatElevation(course?.elevationLossM)}
-      </div>
-    </div>
-
-    <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
-    >
-      <div class="text-label-sm uppercase text-on-surface-variant">Effort-KM</div>
-      <div class="mt-1 telemetry text-metric-lg text-telemetry-ink">
-        {formatMetric(derivedMetrics?.effortKm, 1)}
-      </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
-        {formatMetric(derivedMetrics?.verticalDensity, 0, ' m/km')} density
-      </div>
-    </div>
-
-    <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
-    >
-      <div class="text-label-sm uppercase text-on-surface-variant">COT Tightness</div>
-      <div class="mt-1 telemetry text-metric-lg text-telemetry-ink">
-        {formatMetric(derivedMetrics?.effortPerHr, 2, ' e-km/h')}
-      </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
-        COT {overallCotMinutes ? formatDuration(overallCotMinutes * 60, { compact: true }) : '—'}
-      </div>
-    </div>
-
-    <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
-    >
-      <div class="text-label-sm uppercase text-on-surface-variant">Base Flat Pace</div>
-      <div class="mt-1 telemetry text-metric-lg text-primary">
-        {formatPace(result?.baseFlatPaceSecPerKm)}
-      </div>
-      <div class="mt-0.5 telemetry text-body-sm text-on-surface-variant">
-        Move {formatPace(result?.avgMovingPaceSecPerKm)}
-      </div>
-    </div>
-
-    <div
-      class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-3.5"
-    >
-      <div class="text-label-sm uppercase text-on-surface-variant">Tightest COT</div>
-      <div class="mt-1 flex items-center gap-2">
-        <span class="telemetry text-metric-lg text-telemetry-ink">
-          {formatCotMargin(result?.worstCotMarginSec)}
-        </span>
-        {#if result && result.worstCotStatus !== 'none'}
-          <span
-            class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm {cotBadgeClasses(result.worstCotStatus)}"
-          >
-            <span class="h-1.5 w-1.5 rounded-full {cotDotClasses(result.worstCotStatus)}"></span>
-            {cotStatusLabel(result.worstCotStatus)}
-          </span>
-        {/if}
-      </div>
-      <div class="mt-0.5 text-body-sm text-on-surface-variant">
-        Rest {formatDuration(result?.totalRestSec, { compact: true })}
-      </div>
-    </div>
-  </section>
-
-  <!-- Responsive 12-Column Grid (DESIGN.md Section 5):
-       Desktop (lg+): Left 7/12 stacks Map+Chart on top and Splits/Nutrition/Weather below; Right 5/12 spans both rows for Pace Strategy Panel.
-       Mobile (< lg): Natural DOM order puts Map+Chart -> Pace Strategy Panel -> Aid Splits -> Nutrition & Weather. -->
-  <div class="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-    <!-- Block 1 (Desktop Top-Left 7/12): 2D/3D Map + Synced Elevation/Pace Chart -->
-    <div class="min-w-0 space-y-gutter-lg lg:col-span-7">
+      <!-- Full-Bleed MapLibre Canvas (mobile) / Bordered Top Sheet (desktop) -->
       <RouteMap
         points={course?.points ?? []}
         {waypoints}
         paceResult={result}
         {isDark}
         {hoveredKm}
+        isVisible={isDesktop || mobileTab === 'map'}
         onHoverKm={(km) => (hoveredKm = km)}
         onAddWaypointAtKm={openAddWaypointAtKm}
         onEditWaypoint={openEditWaypoint}
       />
 
+      <!-- Mobile-Only Full-Width 4-Column KPI Strip -->
+      <div
+        class="lg:hidden grid w-full grid-cols-4 divide-x divide-grid-line border-b border-ink bg-sheet"
+      >
+        <div class="px-2 py-2 text-center">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
+          <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
+            {formatMetric(course?.distanceKm, 1, 'k')}
+          </div>
+        </div>
+        <div class="px-2 py-2 text-center">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">GAIN</div>
+          <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
+            {formatElevation(course?.elevationGainM, { signed: true })}
+          </div>
+        </div>
+        <div class="px-2 py-2 text-center">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">EFFORT</div>
+          <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
+            {formatMetric(derivedMetrics?.effortKm, 1)}
+          </div>
+        </div>
+        <div class="px-2 py-2 text-center">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">TARGET</div>
+          <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-trail-emerald">
+            {formatDuration(targetTotalSec, { compact: true })}
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Bleed Elevation Profile (mobile h-[180px]) / Bordered Bottom Sheet (desktop) -->
       <ElevationPaceChart
         points={course?.points ?? []}
         {waypoints}
@@ -805,48 +1066,123 @@
         {startTimeISO}
         {isDark}
         {hoveredKm}
+        isVisible={isDesktop || mobileTab === 'map'}
         onHoverKm={(km) => (hoveredKm = km)}
         onAddWaypointAtKm={openAddWaypointAtKm}
         onEditWaypoint={openEditWaypoint}
       />
+
+      <!-- Mobile-Only Full-Width Target Pace Slider Band -->
+      <div class="lg:hidden w-full border-b border-ink bg-sheet-alt px-3 py-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            TARGET
+          </span>
+          <span class="font-mono text-sm font-semibold tabular-nums text-ink">
+            {formatDuration(targetTotalSec)}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={minSliderSec}
+          max={maxSliderSec}
+          step={300}
+          value={Math.max(minSliderSec, Math.min(maxSliderSec, targetTotalSec))}
+          oninput={(e) => (targetTotalSec = Number((e.currentTarget as HTMLInputElement).value))}
+          aria-label="Target finish time slider"
+          class="ta-slider mt-2 w-full"
+        />
+        <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
+          <span>BASE {formatPace(result?.baseFlatPaceSecPerKm)}</span>
+          <span>COT {formatCotMargin(result?.worstCotMarginSec)}</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Block 2 (Desktop Right 5/12 spanning 2 rows; Mobile right below Chart): Pace Strategy Panel -->
-    <div class="min-w-0 lg:col-span-5 lg:row-span-2 lg:sticky lg:top-20">
-      <PaceStrategyPanel
-        maxKm={course?.distanceKm ?? 36}
-        {targetTotalSec}
-        overallCotMin={finishWaypoint?.cotMin ?? overallCotMinutes}
-        {fatigueDrift}
-        {flagOffTime}
-        {startTimeISO}
-        {segmentOverrides}
-        {draftOverrideSpan}
-        {result}
-        onUpdateTargetSec={(sec) => (targetTotalSec = sec)}
-        onUpdateOverallCotMin={updateOverallCotMin}
-        onUpdateFatigueDrift={(drift) => (fatigueDrift = drift)}
-        onUpdateFlagOffTime={(hhmm) => (flagOffTime = hhmm)}
-        onAddOverride={addSegmentOverride}
-        onRemoveOverride={removeSegmentOverride}
-        onClearDraftOverride={() => (draftOverrideSpan = null)}
-      />
-    </div>
+    <!-- RIGHT COLUMN / MOBILE TAB 2 (SPLITS) -->
+    <div
+      class="min-w-0 lg:flex lg:flex-col {mobileTab === 'splits' ? 'flex flex-col' : 'hidden'}"
+    >
+      <!-- Mobile-Only Sticky Mini Elevation Strip (h-14) with Interactive #F97316 Checkpoint Dots -->
+      <div
+        class="lg:hidden sticky top-[85px] z-10 flex h-14 w-full items-center border-b border-ink bg-sheet px-2"
+      >
+        {#if miniProfile.linePath}
+          <svg
+            viewBox="0 0 340 44"
+            preserveAspectRatio="none"
+            class="block h-full w-full"
+            aria-label="Mini elevation course profile with checkpoints"
+          >
+            <defs>
+              <linearGradient id="mobile-mini-ele-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#15803D" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#15803D" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={miniProfile.areaPath} fill="url(#mobile-mini-ele-grad)" />
+            <path
+              d={miniProfile.linePath}
+              fill="none"
+              stroke="#15803D"
+              stroke-width="1.75"
+              vector-effect="non-scaling-stroke"
+            />
+            {#each miniProfile.dots as dot (dot.legIndex)}
+              {@const isActive = selectedLegIndex === dot.legIndex}
+              {#if isActive}
+                <circle
+                  cx={dot.x}
+                  cy={dot.y}
+                  r="6.5"
+                  fill="rgba(249, 115, 22, 0.25)"
+                  stroke="#0F172A"
+                  stroke-width="1"
+                />
+              {/if}
+              <circle
+                cx={dot.x}
+                cy={dot.y}
+                r={isActive || dot.isSummit ? '4' : '3'}
+                fill="#F97316"
+                stroke="#FFFFFF"
+                stroke-width="1.25"
+              />
+            {/each}
+          </svg>
+        {:else}
+          <span class="font-mono text-[11px] text-ink-muted">Elevation profile loading…</span>
+        {/if}
+      </div>
 
-    <!-- Block 3 (Desktop Bottom-Left 7/12): Aid-Station Splits, Nutrition/Gear, Weather & Course Segments -->
-    <div class="min-w-0 space-y-gutter-lg lg:col-span-7">
+      <!-- Checkpoint Roadbook (Desktop full-height sheet + Mobile 5-column zero-scroll table) -->
       <SplitsTable
         {result}
         {startTimeISO}
         {isParsing}
+        {summitLegIndex}
+        {selectedLegIndex}
+        onSelectLeg={(legIndex, km) => {
+          selectedLegIndex = legIndex;
+          hoveredKm = km;
+        }}
         onUpdateRest={updateWaypointRest}
         onAddCheckpoint={() =>
           openAddWaypointAtKm(course ? Number((course.distanceKm / 2).toFixed(1)) : 10)}
         onEditCheckpoint={openEditWaypoint}
         onEditFinishCot={openEditFinishCot}
         onHoverKm={(km) => (hoveredKm = km)}
+        onExportLockScreen={() => openExportStudio('lockscreen')}
+        onPrintRoadbook={() => openExportStudio('a4_sheet')}
       />
+    </div>
+  </div>
 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DESKTOP SECONDARY ROADBOOK MODULES (Strategy, Fueling, Weather, Segments)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="hidden lg:grid lg:grid-cols-[1.65fr_1fr] lg:items-start lg:gap-4 lg:px-4 lg:pb-8">
+    <div class="min-w-0 space-y-4">
       <NutritionGearCard
         legs={result?.legs ?? []}
         {waypoints}
@@ -867,6 +1203,54 @@
         onOverrideSegment={(fromKm, toKm) => (draftOverrideSpan = { fromKm, toKm })}
       />
     </div>
+
+    <div class="min-w-0">
+      <PaceStrategyPanel
+        maxKm={maxCourseKm}
+        {targetTotalSec}
+        overallCotMin={finishWaypoint?.cotMin ?? overallCotMinutes}
+        {fatigueDrift}
+        {flagOffTime}
+        {startTimeISO}
+        {segmentOverrides}
+        {draftOverrideSpan}
+        {result}
+        onUpdateTargetSec={(sec) => (targetTotalSec = sec)}
+        onUpdateOverallCotMin={updateOverallCotMin}
+        onUpdateFatigueDrift={(drift) => (fatigueDrift = drift)}
+        onUpdateFlagOffTime={(hhmm) => (flagOffTime = hhmm)}
+        onAddOverride={addSegmentOverride}
+        onRemoveOverride={removeSegmentOverride}
+        onClearDraftOverride={() => (draftOverrideSpan = null)}
+      />
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       MOBILE (< 1024px) DOCKED EDGE-TO-EDGE EXPORT BAR
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div
+    class="ta-no-print lg:hidden sticky bottom-0 z-30 mt-auto grid w-full grid-cols-2 gap-2 border-t border-ink bg-sheet px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+  >
+    <button
+      type="button"
+      disabled={!result || !result.feasible}
+      onclick={() => openExportStudio('lockscreen')}
+      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+    >
+      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
+      <span>LOCK-SCREEN PNG</span>
+    </button>
+
+    <button
+      type="button"
+      disabled={!result || !result.feasible}
+      onclick={() => openExportStudio('gpx_crew')}
+      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+    >
+      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
+      <span>SHARE STORY</span>
+    </button>
   </div>
 </div>
 
@@ -875,7 +1259,7 @@
   mode={modalMode}
   initialWaypoint={editingWaypoint}
   autoEnableCot={modalAutoEnableCot}
-  maxKm={course?.distanceKm ?? 36}
+  maxKm={maxCourseKm}
   {startTimeISO}
   onSave={saveWaypoint}
   onDelete={deleteWaypoint}
@@ -888,9 +1272,8 @@
 
 <ExportStudioModal
   open={exportModalOpen}
-  planName={activeRaceContext
-    ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
-    : (course?.name ?? 'TrailArc Pace Plan')}
+  initialTab={exportInitialTab}
+  planName={courseDisplayTitle}
   subtitle={activeRaceContext
     ? `${activeRaceContext.race.startDate} · ${activeRaceContext.race.location}`
     : `${startTimeISO.slice(0, 10)} · Flag-Off ${flagOffTime}`}

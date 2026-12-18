@@ -126,28 +126,28 @@
       aria-labelledby="support-modal-title"
       class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low focus:outline-none"
     >
-      <!-- High-Contrast Telemetry Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-outline-variant bg-[#0F172A] px-4 py-4 text-white sm:px-5">
+      <!-- High-Contrast Cartographic Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-ink bg-[#0F172A] px-4 py-4 text-white sm:px-5">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="inline-flex items-center gap-1 rounded-sm bg-[#15803D] px-2 py-0.5 text-label-sm uppercase text-white"
+              class="inline-flex items-center gap-1 rounded-[2px] bg-[#15803D] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-white"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true"></span>
               100% Free &amp; Open-Source
             </span>
-            <span class="telemetry text-label-sm uppercase text-[#BECABC]">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
               Zero Paywalls · Zero Ads
             </span>
           </div>
           <h2
             id="support-modal-title"
-            class="mt-1.5 telemetry text-[24px] font-bold leading-tight tracking-wide text-white"
+            class="mt-1.5 font-display text-[26px] font-extrabold uppercase leading-tight tracking-tight text-white"
           >
-            Support TrailArc <span class="font-normal text-[#79DB8D]">· trailarc.run</span>
+            Support TrailArc <span class="font-normal text-[#4ADE80]">· trailarc.run</span>
           </h2>
-          <p class="mt-0.5 text-body-sm text-[#DAE2FD]">
-            Client-side trail planning with <span class="telemetry font-semibold text-[#79DB8D]">Rp 0</span> server bills — tips go straight to annual domain renewal.
+          <p class="mt-0.5 font-sans text-xs text-[#E2E8F0]">
+            Client-side trail planning with <span class="font-mono font-semibold text-[#4ADE80]">Rp 0</span> server bills — tips go straight to annual domain renewal.
           </p>
         </div>
 
@@ -155,7 +155,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close support dialog"
-          class="shrink-0 rounded border border-white/20 p-1 text-[#DAE2FD] hover:bg-white/10 hover:text-white transition-colors duration-state-change"
+          class="shrink-0 rounded-[2px] border border-white/25 p-1 text-[#E2E8F0] hover:bg-white/10 hover:text-white transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
@@ -166,19 +166,19 @@
         <!-- Annual Domain Fund Progress -->
         <section
           aria-label="Annual domain renewal fund progress"
-          class="rounded-md border border-outline-variant bg-surface-container-low dark:bg-surface-container p-3.5"
+          class="rounded-[2px] border border-ink bg-sheet-alt p-3.5"
         >
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <span class="text-label-md font-semibold text-on-surface">
+            <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
               {funding.label}
             </span>
-            <span class="telemetry text-metric-sm font-bold text-primary">
+            <span class="font-mono text-xs font-semibold tabular-nums text-trail-emerald">
               {progress.percent}% funded
             </span>
           </div>
 
           <div
-            class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-container-highest"
+            class="mt-2 h-2 w-full overflow-hidden rounded-[2px] border border-ink/20 bg-grid-line"
             role="progressbar"
             aria-valuenow={progress.clampedPercent}
             aria-valuemin={0}
@@ -186,19 +186,19 @@
             aria-label={funding.label}
           >
             <div
-              class="h-full rounded-full bg-primary transition-all duration-300"
+              class="h-full bg-trail-emerald transition-all duration-300"
               style="width: {progress.clampedPercent}%"
             ></div>
           </div>
 
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-body-sm">
-            <span class="telemetry font-semibold text-telemetry-ink">
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-mono font-semibold tabular-nums text-ink">
               {formatIdr(funding.raisedIdr)}
-              <span class="font-normal text-on-surface-variant">
+              <span class="font-normal text-ink-muted">
                 / {formatIdr(funding.targetIdr)} goal
               </span>
             </span>
-            <span class="telemetry text-on-surface-variant">
+            <span class="font-mono tabular-nums text-ink-muted">
               {#if progress.isFunded}
                 {funding.year} goal reached — thank you!
               {:else}

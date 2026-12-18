@@ -1,11 +1,9 @@
 <script lang="ts">
-  import type { CotStatus, PaceStrategyResult, WaypointType } from '../types/domain.ts';
+  import type { CotStatus, PaceStrategyResult } from '../types/domain.ts';
   import {
     formatClockTime,
     formatCotMargin,
-    formatDuration,
     formatElevation,
-    formatGrade,
     formatMetric,
     formatPace,
   } from '../engine/index.ts';
@@ -14,229 +12,262 @@
     result: PaceStrategyResult | null;
     startTimeISO: string;
     isParsing: boolean;
+    summitLegIndex?: number | null;
+    selectedLegIndex?: number | null;
+    onSelectLeg?: (legIndex: number, km: number) => void;
     onUpdateRest: (waypointId: string, restMinutes: number) => void;
     onAddCheckpoint: () => void;
     onEditCheckpoint: (waypointId: string, focusCot?: boolean) => void;
     onEditFinishCot: () => void;
     onHoverKm: (km: number | null) => void;
+    onExportLockScreen?: () => void;
+    onPrintRoadbook?: () => void;
   }
 
   let {
     result,
     startTimeISO,
     isParsing,
+    summitLegIndex = null,
+    selectedLegIndex = null,
+    onSelectLeg,
     onUpdateRest,
     onAddCheckpoint,
     onEditCheckpoint,
     onEditFinishCot,
     onHoverKm,
+    onExportLockScreen,
+    onPrintRoadbook,
   }: Props = $props();
 
-  function cotBadgeClasses(status: CotStatus): string {
+  function cotTextClass(status: CotStatus): string {
     switch (status) {
       case 'safe':
-        return 'bg-status-safe-bg text-status-safe';
+        return 'text-trail-emerald';
       case 'tight':
-        return 'bg-status-caution-bg text-status-caution';
+        return 'text-summit-orange';
       case 'missed':
-        return 'bg-status-danger-bg text-status-danger';
+        return 'text-danger-red';
       default:
-        return 'bg-surface-container text-on-surface-variant';
+        return 'text-ink-muted';
     }
   }
 
-  function cotDotClasses(status: CotStatus): string {
-    switch (status) {
-      case 'safe':
-        return 'bg-status-safe';
-      case 'tight':
-        return 'bg-status-caution';
-      case 'missed':
-        return 'bg-status-danger';
-      default:
-        return 'bg-outline';
-    }
-  }
-
-  function typeTag(type: WaypointType | 'finish'): string {
-    switch (type) {
-      case 'water':
-        return 'WS';
-      case 'aid':
-        return 'AS';
-      case 'drop_bag':
-        return 'DB';
-      case 'crew':
-        return 'CREW';
-      case 'checkpoint':
-        return 'CP';
-      case 'finish':
-        return 'FIN';
-    }
+  function shortCpName(name: string): string {
+    return name.replace(/\s*\(KM\s*[\d.]+\)/i, '').trim();
   }
 </script>
 
 <section
-  class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[678px] lg:rounded-[2px] lg:border lg:border-ink"
 >
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-4 py-3">
-    <div>
-      <h2 class="text-title-md text-on-surface">Aid-Station Splits &amp; COP / COT Margins</h2>
-      <p class="text-body-sm text-on-surface-variant">
-        Click any <strong>+ Set COP</strong> or margin badge to set Elapsed or Clock cut-off · COT margin = COT − ETD
-      </p>
+  <!-- Desktop Roadbook Header (hidden on mobile where sticky header + mini profile own the top) -->
+  <div
+    class="hidden lg:flex items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 shrink-0"
+  >
+    <div class="flex items-center gap-2">
+      <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
+        CHECKPOINT ROADBOOK
+      </h2>
+      {#if result && result.feasible}
+        <span class="font-mono text-[11px] tabular-nums text-ink-muted">
+          {result.legs.length} legs
+        </span>
+      {/if}
     </div>
 
     <button
       type="button"
       onclick={onAddCheckpoint}
-      class="inline-flex items-center gap-1 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-2.5 py-1.5 text-label-md text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors duration-state-change"
+      class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
     >
-      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_location_alt</span>
-      <span>Add Checkpoint</span>
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+      <span>Add CP</span>
     </button>
   </div>
 
-  <div class="overflow-x-auto">
-    <table class="w-full border-collapse text-left">
-      <thead>
-        <tr
-          class="border-b border-outline-variant bg-surface-container-low dark:bg-surface-container text-label-sm uppercase text-on-surface-variant"
-        >
-          <th class="px-4 py-2.5">Checkpoint</th>
-          <th class="px-3 py-2.5 text-right">KM</th>
-          <th class="px-3 py-2.5 text-right">+D</th>
-          <th class="px-3 py-2.5 text-right">Pace</th>
-          <th class="px-3 py-2.5 text-right">ETA</th>
-          <th class="px-3 py-2.5 text-right">Rest (m)</th>
-          <th class="px-3 py-2.5 text-right">ETD</th>
-          <th class="px-3 py-2.5 text-right">COP / COT</th>
-          <th class="px-3 py-2.5 text-right"><span class="sr-only">Actions</span></th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-outline-variant/60 text-body-md">
-        {#if result && result.feasible}
-          {#each result.legs as leg (leg.index)}
-            {@const isFinishRow = leg.index === result.legs.length - 1}
-            <tr
-              onmouseenter={() => onHoverKm(leg.toKm)}
-              onmouseleave={() => onHoverKm(null)}
-              class="hover:bg-surface-container-low/60 dark:hover:bg-surface-container-high/50"
-            >
-              <td class="px-4 py-2.5">
-                <div class="flex items-center gap-1.5">
-                  <span
-                    class="inline-flex rounded-sm bg-secondary-container px-1.5 py-0.5 text-label-sm text-secondary-on-container"
-                  >
-                    {isFinishRow ? 'FIN' : typeTag(leg.waypointType)}
-                  </span>
-                  <span class="font-medium text-on-surface">{leg.toName}</span>
-                </div>
-                <div class="mt-0.5 text-body-sm text-on-surface-variant">
-                  Leg {leg.index + 1} · {formatMetric(leg.distKm, 1, ' km')} · {formatGrade(leg.avgGrade)}
-                  {#if leg.hasLockedOverride}
-                    · <span class="text-status-caution font-medium">Locked</span>
-                  {:else if leg.avgTerrainMult > 1.01}
-                    · Terrain ×{leg.avgTerrainMult.toFixed(2)}
-                  {/if}
-                </div>
-              </td>
-              <td class="px-3 py-2.5 text-right telemetry text-metric-sm text-telemetry-ink">
-                {formatMetric(leg.toKm, 1)}
-              </td>
-              <td class="px-3 py-2.5 text-right telemetry text-metric-sm text-telemetry-ink">
-                {formatElevation(leg.gainM, { signed: true, unit: false })}
-              </td>
-              <td class="px-3 py-2.5 text-right telemetry text-metric-md text-telemetry-ink">
-                {formatPace(leg.avgPaceSecPerKm, false)}
-              </td>
-              <td class="px-3 py-2.5 text-right telemetry text-metric-sm text-telemetry-ink">
-                <div>{formatClockTime(startTimeISO, leg.arrivalSec)}</div>
-                <div class="text-body-sm text-on-surface-variant">
-                  {formatDuration(leg.arrivalSec, { compact: true })}
-                </div>
-              </td>
-              <td class="px-3 py-2.5 text-right">
-                {#if leg.waypointId && !isFinishRow}
-                  <input
-                    type="number"
-                    min="0"
-                    max="180"
-                    step="1"
-                    value={Math.round(leg.restSec / 60)}
-                    oninput={(e) =>
-                      onUpdateRest(
-                        leg.waypointId!,
-                        Number((e.currentTarget as HTMLInputElement).value),
-                      )}
-                    aria-label={`Rest minutes at ${leg.toName}`}
-                    class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
-                  />
-                {:else}
-                  <span class="telemetry text-metric-sm text-on-surface-variant">—</span>
-                {/if}
-              </td>
-              <td class="px-3 py-2.5 text-right telemetry text-metric-sm text-telemetry-ink">
-                {formatClockTime(startTimeISO, leg.departureSec)}
-              </td>
-              <td class="px-3 py-2.5 text-right">
-                {#if leg.cotStatus !== 'none' && leg.cotSec !== null}
-                  <button
-                    type="button"
-                    onclick={() =>
-                      leg.waypointId ? onEditCheckpoint(leg.waypointId, true) : onEditFinishCot()}
-                    title="Click to edit COP / COT time"
-                    class="inline-flex flex-col items-end gap-0.5 hover:opacity-85 transition-opacity duration-state-change"
-                  >
-                    <span
-                      class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 telemetry text-metric-sm {cotBadgeClasses(leg.cotStatus)}"
-                    >
-                      <span class="h-1.5 w-1.5 rounded-full {cotDotClasses(leg.cotStatus)}"></span>
-                      {formatCotMargin(leg.cotMarginSec)}
-                    </span>
-                    <span class="telemetry text-[11px] text-on-surface-variant">
-                      {formatClockTime(startTimeISO, leg.cotSec)} · {formatDuration(leg.cotSec, { compact: true })}
-                    </span>
-                  </button>
-                {:else}
-                  <button
-                    type="button"
-                    onclick={() =>
-                      leg.waypointId ? onEditCheckpoint(leg.waypointId, true) : onEditFinishCot()}
-                    class="inline-flex items-center gap-1 rounded border border-dashed border-outline-variant px-2 py-1 text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors duration-state-change"
-                  >
-                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">timer</span>
-                    <span>{isFinishRow ? '+ Set COT' : '+ Set COP'}</span>
-                  </button>
-                {/if}
-              </td>
-              <td class="px-3 py-2.5 text-right">
+  <!-- Sticky 5-Column Header: CP | KM | ETA | REST | COT MARGIN -->
+  <div
+    class="sticky top-[141px] z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
+  >
+    <div>CP</div>
+    <div class="text-right">KM</div>
+    <div class="text-right">ETA</div>
+    <div class="text-right">REST</div>
+    <div class="text-right">
+      <span class="lg:hidden">COT</span>
+      <span class="hidden lg:inline">COT MARGIN</span>
+    </div>
+  </div>
+
+  <!-- Scrollable Dashed Checkpoint Rows -->
+  <div class="flex-1 lg:overflow-y-auto">
+    {#if result && result.feasible}
+      <div class="divide-y divide-dashed divide-ink/20">
+        {#each result.legs as leg (leg.index)}
+          {@const isFinishRow = leg.index === result.legs.length - 1}
+          {@const isSummit = summitLegIndex !== null && leg.index === summitLegIndex}
+          {@const isSelected = selectedLegIndex !== null && leg.index === selectedLegIndex}
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            onclick={() => onSelectLeg?.(leg.index, leg.toKm)}
+            onmouseenter={() => onHoverKm(leg.toKm)}
+            onmouseleave={() => onHoverKm(null)}
+            class="grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 px-2.5 py-2.5 lg:px-3 transition-colors duration-100 cursor-pointer {isSummit
+              ? 'border-l-[3px] border-l-summit-orange bg-summit-orange/5 pl-[7px] lg:pl-[9px]'
+              : isSelected
+                ? 'bg-sheet-alt'
+                : 'hover:bg-sheet-alt/70'}"
+          >
+            <!-- CP Name + compact sub-telemetry -->
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span
+                  class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold text-white {isFinishRow
+                    ? 'bg-ink dark:bg-white dark:text-slate-950'
+                    : isSummit
+                      ? 'bg-summit-orange'
+                      : 'bg-summit-orange/85'}"
+                >
+                  {isFinishRow ? 'F' : leg.index + 1}
+                </span>
                 <button
                   type="button"
-                  onclick={() =>
-                    leg.waypointId ? onEditCheckpoint(leg.waypointId, false) : onEditFinishCot()}
-                  aria-label={isFinishRow ? 'Edit Finish COT' : `Edit ${leg.toName}`}
-                  class="rounded p-1 text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, false);
+                    else onEditFinishCot();
+                  }}
+                  class="truncate text-left font-sans text-xs font-semibold text-ink hover:text-trail-emerald"
+                  title={`${leg.toName} · Click to edit`}
                 >
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                  {shortCpName(leg.toName)}
                 </button>
-              </td>
-            </tr>
-          {/each}
-        {:else}
-          <tr>
-            <td colspan="9" class="px-4 py-8 text-center text-body-md text-on-surface-variant">
-              {#if isParsing}
-                Preprocessing GPX track in Web Worker…
-              {:else if result && !result.feasible}
-                {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
+              </div>
+              <div class="mt-0.5 flex items-center gap-1 font-mono text-[10px] tabular-nums text-ink-muted pl-5 min-w-0">
+                <span class="truncate">{formatElevation(leg.gainM, { signed: true, unit: false })}m</span>
+                <span class="hidden sm:inline" aria-hidden="true">·</span>
+                <span class="hidden sm:inline">{formatPace(leg.avgPaceSecPerKm, false)}</span>
+                {#if isSummit}
+                  <span class="shrink-0 font-semibold uppercase text-summit-orange">· PEAK</span>
+                {/if}
+              </div>
+            </div>
+
+            <!-- KM -->
+            <div class="text-right font-mono text-[11px] sm:text-xs font-medium tabular-nums text-ink">
+              {formatMetric(leg.toKm, 1)}
+            </div>
+
+            <!-- ETA -->
+            <div class="text-right font-mono text-[11px] sm:text-xs font-semibold tabular-nums text-ink">
+              {formatClockTime(startTimeISO, leg.arrivalSec)}
+            </div>
+
+            <!-- REST -->
+            <div class="text-right font-mono text-[11px] sm:text-xs tabular-nums text-ink-muted">
+              {#if leg.waypointId && !isFinishRow}
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="180"
+                  step="1"
+                  value={Math.round(leg.restSec / 60)}
+                  onclick={(e) => e.stopPropagation()}
+                  oninput={(e) =>
+                    onUpdateRest(
+                      leg.waypointId!,
+                      Number((e.currentTarget as HTMLInputElement).value),
+                    )}
+                  aria-label={`Rest minutes at ${leg.toName}`}
+                  class="w-9 sm:w-11 rounded-[2px] border border-ink/30 bg-sheet px-1 py-0.5 text-center font-mono text-[11px] sm:text-xs tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-ink focus:outline-none"
+                />
               {:else}
-                Drop a .gpx file or choose a demo route above to compute pace splits.
+                <span>—</span>
               {/if}
-            </td>
-          </tr>
+            </div>
+
+            <!-- COT MARGIN -->
+            <div class="text-right">
+              {#if leg.cotStatus !== 'none' && leg.cotSec !== null}
+                <button
+                  type="button"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
+                    else onEditFinishCot();
+                  }}
+                  title={`Cut-off ${formatClockTime(startTimeISO, leg.cotSec)} · Click to edit`}
+                  class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums hover:underline {cotTextClass(leg.cotStatus)}"
+                >
+                  {formatCotMargin(leg.cotMarginSec)}
+                </button>
+              {:else}
+                <button
+                  type="button"
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
+                    else onEditFinishCot();
+                  }}
+                  class="rounded-[2px] border border-dashed border-ink/30 px-1 py-0.5 font-mono text-[10px] text-ink-muted hover:border-ink hover:text-ink"
+                >
+                  +COT
+                </button>
+              {/if}
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      <!-- Mobile-only inline + Add Checkpoint strip at bottom of split sheet -->
+      <div class="lg:hidden border-t border-dashed border-ink/20 px-2.5 py-2.5">
+        <button
+          type="button"
+          onclick={onAddCheckpoint}
+          class="flex w-full items-center justify-center gap-1 rounded-[2px] border border-dashed border-ink/50 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_location_alt</span>
+          <span>Add Checkpoint</span>
+        </button>
+      </div>
+    {:else}
+      <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
+        {#if isParsing}
+          Preprocessing GPX track in Web Worker…
+        {:else if result && !result.feasible}
+          {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
+        {:else}
+          Drop a .gpx file or choose a demo route to compute pace splits.
         {/if}
-      </tbody>
-    </table>
+      </div>
+    {/if}
+  </div>
+
+  <!-- Desktop Bottom Export Footer Bar -->
+  <div
+    class="hidden lg:grid shrink-0 grid-cols-2 gap-2 border-t border-ink bg-sheet-alt p-3"
+  >
+    <button
+      type="button"
+      disabled={!result || !result.feasible}
+      onclick={() => onExportLockScreen?.()}
+      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+    >
+      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
+      <span>EXPORT LOCK-SCREEN PNG</span>
+    </button>
+
+    <button
+      type="button"
+      disabled={!result || !result.feasible}
+      onclick={() => onPrintRoadbook?.()}
+      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+    >
+      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+      <span>PRINT ROADBOOK</span>
+    </button>
   </div>
 </section>

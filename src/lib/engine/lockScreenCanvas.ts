@@ -93,56 +93,56 @@ export function renderLockScreenCanvas(
 
   y += 72;
 
-  // Hero Race Title (Barlow Condensed Bold)
+  // Hero Race Title (Barlow Condensed ExtraBold)
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#DAE2FD';
-  ctx.font = '700 72px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '800 72px "Barlow Condensed", sans-serif';
   const titleText = data.planName.toUpperCase().slice(0, 32);
   ctx.fillText(titleText, padX, y);
 
   y += 54;
 
   // Distance + Elevation + Target strip
-  ctx.fillStyle = '#BECABC';
-  ctx.font = '600 36px "Barlow Condensed", sans-serif';
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '500 30px "IBM Plex Mono", monospace';
   ctx.fillText(
-    `${formatMetric(data.result.totalDistKm, 1, ' KM')}   ·   ${formatElevation(data.result.totalGainM, { signed: true })}   ·   FLAG-OFF ${formatClockTime(data.startTimeISO, 0)}`,
+    `${formatMetric(data.result.totalDistKm, 1, ' KM')} · ${formatElevation(data.result.totalGainM, { signed: true })} · FLAG-OFF ${formatClockTime(data.startTimeISO, 0)}`,
     padX,
     y,
   );
 
   y += 44;
 
-  // Goal Time & Fueling Summary Box (#131B2E with 1px #3F493F hairline)
+  // Goal Time & Fueling Summary Box (#0F172A with 2px #334155 hairline)
   const summaryH = 176;
-  drawRoundedRect(ctx, padX, y, innerW, summaryH, 20);
-  ctx.fillStyle = '#131B2E';
+  drawRoundedRect(ctx, padX, y, innerW, summaryH, 8);
+  ctx.fillStyle = '#0F172A';
   ctx.fill();
-  ctx.strokeStyle = '#3F493F';
+  ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   const cols = [
-    { label: 'GOAL FINISH', val: formatDuration(data.result.projectedTotalSec), color: '#79DB8D' },
-    { label: 'FINISH CLOCK', val: formatClockTime(data.startTimeISO, data.result.projectedTotalSec), color: '#DAE2FD' },
-    { label: 'BASE FLAT', val: formatPace(data.result.baseFlatPaceSecPerKm, false), color: '#DAE2FD' },
+    { label: 'GOAL FINISH', val: formatDuration(data.result.projectedTotalSec), color: '#4ADE80' },
+    { label: 'FINISH CLOCK', val: formatClockTime(data.startTimeISO, data.result.projectedTotalSec), color: '#F8FAFC' },
+    { label: 'BASE FLAT', val: formatPace(data.result.baseFlatPaceSecPerKm, false), color: '#F8FAFC' },
     {
       label: 'FUEL / FLUID',
       val: `${data.nutritionTargets.carbsPerHr}g · ${data.nutritionTargets.fluidsMlPerHr}ml`,
-      color: '#FFB77D',
+      color: '#FB923C',
     },
   ];
 
   const colW = innerW / cols.length;
   cols.forEach((col, i) => {
-    const cx = padX + i * colW + 28;
+    const cx = padX + i * colW + 24;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#BECABC';
+    ctx.fillStyle = '#94A3B8';
     ctx.font = '600 22px "IBM Plex Sans", sans-serif';
     ctx.fillText(col.label, cx, y + 54);
 
     ctx.fillStyle = col.color;
-    ctx.font = '700 48px "Barlow Condensed", sans-serif';
+    ctx.font = '600 40px "IBM Plex Mono", monospace';
     ctx.fillText(col.val, cx, y + 124);
   });
 
@@ -154,16 +154,16 @@ export function renderLockScreenCanvas(
   const rowH = maxRows > 9 ? 96 : 114;
   const tableH = headerH + maxRows * rowH + 16;
 
-  drawRoundedRect(ctx, padX, y, innerW, tableH, 20);
-  ctx.fillStyle = '#131B2E';
+  drawRoundedRect(ctx, padX, y, innerW, tableH, 8);
+  ctx.fillStyle = '#0F172A';
   ctx.fill();
-  ctx.strokeStyle = '#3F493F';
+  ctx.strokeStyle = '#334155';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Table header strip
-  drawRoundedRect(ctx, padX + 2, y + 2, innerW - 4, headerH, 18);
-  ctx.fillStyle = '#171F33';
+  drawRoundedRect(ctx, padX + 2, y + 2, innerW - 4, headerH, 6);
+  ctx.fillStyle = '#1E293B';
   ctx.fill();
 
   const colX = {
@@ -174,22 +174,22 @@ export function renderLockScreenCanvas(
     cot: W - padX - 28,
   };
 
-  ctx.fillStyle = '#BECABC';
-  ctx.font = '600 24px "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 22px "IBM Plex Mono", monospace';
   ctx.textAlign = 'left';
   ctx.fillText('CHECKPOINT', colX.wp, y + 48);
   ctx.textAlign = 'right';
   ctx.fillText('KM', colX.km, y + 48);
   ctx.fillText('ETA', colX.eta, y + 48);
   ctx.fillText('REST', colX.rest, y + 48);
-  ctx.fillText('COT MARGIN', colX.cot, y + 48);
+  ctx.fillText('COT', colX.cot, y + 48);
 
   const legsToShow = data.result.legs.slice(0, maxRows);
   legsToShow.forEach((leg, idx) => {
     const ry = y + headerH + idx * rowH;
 
     if (idx > 0) {
-      ctx.strokeStyle = '#222A3D';
+      ctx.strokeStyle = '#1E293B';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(padX + 20, ry);
@@ -201,44 +201,44 @@ export function renderLockScreenCanvas(
     const cleanName = leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').slice(0, 20);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#DAE2FD';
-    ctx.font = '600 32px "IBM Plex Sans", sans-serif';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '600 30px "IBM Plex Sans", sans-serif';
     ctx.fillText(cleanName, colX.wp, midY);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#BECABC';
-    ctx.font = '600 36px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 30px "IBM Plex Mono", monospace';
     ctx.fillText(formatMetric(leg.toKm, 1), colX.km, midY);
 
-    ctx.fillStyle = '#DAE2FD';
-    ctx.font = '700 38px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '600 32px "IBM Plex Mono", monospace';
     ctx.fillText(formatClockTime(data.startTimeISO, leg.arrivalSec), colX.eta, midY);
 
-    ctx.fillStyle = '#BECABC';
-    ctx.font = '600 34px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '500 28px "IBM Plex Mono", monospace';
     ctx.fillText(leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—', colX.rest, midY);
 
-    // COT margin pill
+    // COT margin badge
     const pillText = formatCotMargin(leg.cotMarginSec);
     const { fg, bg } = cotColorsDark(leg.cotStatus);
-    const pillW = 154;
+    const pillW = 160;
     const pillH = 52;
     const pillX = colX.cot - pillW;
     const pillY = ry + (rowH - pillH) / 2;
 
-    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 26);
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
     ctx.fillStyle = bg;
     ctx.fill();
 
     ctx.textAlign = 'center';
     ctx.fillStyle = fg;
-    ctx.font = '700 34px "Barlow Condensed", sans-serif';
-    ctx.fillText(pillText, pillX + pillW / 2, pillY + 37);
+    ctx.font = '600 28px "IBM Plex Mono", monospace';
+    ctx.fillText(pillText, pillX + pillW / 2, pillY + 36);
   });
 
   // Footer subtle trailarc.run wordmark (clearing bottom swipe bar)
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(190, 202, 188, 0.6)';
-  ctx.font = '500 28px "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+  ctx.font = '500 26px "IBM Plex Mono", monospace';
   ctx.fillText('trailarc.run  ·  ULTRAMARATHON PACE TELEMETRY', W / 2, H - 110);
 }

@@ -30,6 +30,7 @@
     paceResult: PaceStrategyResult | null;
     isDark: boolean;
     hoveredKm: number | null;
+    isVisible?: boolean;
     onHoverKm: (km: number | null) => void;
     onAddWaypointAtKm: (km: number) => void;
     onEditWaypoint: (waypointId: string) => void;
@@ -41,6 +42,7 @@
     paceResult,
     isDark,
     hoveredKm,
+    isVisible = true,
     onHoverKm,
     onAddWaypointAtKm,
     onEditWaypoint,
@@ -48,6 +50,8 @@
 
   let containerEl: HTMLDivElement | null = null;
   let map: maplibregl.Map | null = null;
+  let resizeObserver: ResizeObserver | null = null;
+  let checkpointMarkers: maplibregl.Marker[] = [];
   let mapReady = $state(false);
   let viewMode = $state<'2d' | '3d'>('2d');
   let addPinMode = $state(false);
@@ -74,20 +78,17 @@
     return intervals[lo]?.paceSecPerKm ?? null;
   });
 
-  function statusColor(status: CotStatus, dark: boolean): string {
-    switch (status) {
-      case 'safe':
-        return dark ? '#79DB8D' : '#15803D';
-      case 'tight':
-        return dark ? '#FFB77D' : '#D97706';
-      case 'missed':
-        return dark ? '#FFB4AB' : '#BF0715';
-      default:
-        return dark ? '#DAE2FD' : '#131B2E';
+  function clearCheckpointMarkers() {
+    for (const marker of checkpointMarkers) {
+      marker.remove();
     }
+    checkpointMarkers = [];
   }
 
-  function buildWaypointGeoJson() {
+  function syncCheckpointMarkers(instance: maplibregl.Map) {
+    clearCheckpointMarkers();
+    if (points.length < 2) return;
+
     const statusById = new Map<string, CotStatus>();
     if (paceResult) {
       for (const wp of paceResult.waypoints) {
@@ -95,29 +96,32 @@
       }
     }
 
-    const features = waypoints
-      .map((wp) => {
-        const sample = interpolatePointAtKm(points, wp.km);
-        if (!sample) return null;
-        const status = statusById.get(wp.id) ?? 'none';
-        return {
-          type: 'Feature' as const,
-          properties: {
-            id: wp.id,
-            name: wp.name,
-            km: wp.km,
-            shortLabel: `${wp.km.toFixed(1)}k`,
-            color: statusColor(status, false),
-          },
-          geometry: {
-            type: 'Point' as const,
-            coordinates: [sample.lon, sample.lat],
-          },
-        };
-      })
-      .filter((f): f is NonNullable<typeof f> => f !== null);
+    waypoints.forEach((wp, idx) => {
+      const sample = interpolatePointAtKm(points, wp.km);
+      if (!sample) return;
 
-    return { type: 'FeatureCollection' as const, features };
+      const status = statusById.get(wp.id) ?? 'none';
+      const bg = status === 'missed' ? '#DC2626' : '#F97316';
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.title = `${idx + 1}. ${wp.name} (${wp.km.toFixed(1)} km)`;
+      el.setAttribute('aria-label', `Edit checkpoint ${idx + 1}: ${wp.name}`);
+      el.className =
+        'flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-white font-mono text-[10px] font-semibold leading-none text-white cursor-pointer';
+      el.style.backgroundColor = bg;
+      el.style.boxShadow = '0 0 0 1px #0F172A';
+      el.textContent = String(idx + 1);
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        onEditWaypoint(wp.id);
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([sample.lon, sample.lat])
+        .addTo(instance);
+      checkpointMarkers.push(marker);
+    });
   }
 
   function buildEndpointsGeoJson() {
@@ -216,7 +220,7 @@
     };
   }
 
-  function ensureRouteLayers(instance: maplibregl.Map, dark: boolean) {
+  function ensureRouteLayers(instance: maplibregl.Map) {
     if (!instance.getSource('route-grade')) {
       instance.addSource('route-grade', {
         type: 'geojson',
@@ -227,12 +231,6 @@
       instance.addSource('route-endpoints', {
         type: 'geojson',
         data: buildEndpointsGeoJson(),
-      });
-    }
-    if (!instance.getSource('route-waypoints')) {
-      instance.addSource('route-waypoints', {
-        type: 'geojson',
-        data: buildWaypointGeoJson(),
       });
     }
     if (!instance.getSource('hover-cursor')) {
@@ -249,13 +247,14 @@
         source: 'route-grade',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': dark ? '#060E20' : '#FFFFFF',
+          'line-color': '#FFFFFF',
           'line-width': 6.5,
-          'line-opacity': 0.9,
+          'line-opacity': 0.92,
         },
       });
     }
 
+    // Cartographic Field Guide Trail Emerald (#15803D) route line
     if (!instance.getLayer('route-line')) {
       instance.addLayer({
         id: 'route-line',
@@ -263,15 +262,7 @@
         source: 'route-grade',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': [
-            'match',
-            ['get', 'band'],
-            'steep',
-            '#D97706',
-            'extreme',
-            dark ? '#FFB4AB' : '#BF0715',
-            dark ? '#79DB8D' : '#15803D',
-          ],
+          'line-color': '#15803D',
           'line-width': 3.5,
         },
       });
@@ -283,30 +274,16 @@
         type: 'circle',
         source: 'route-endpoints',
         paint: {
-          'circle-radius': 8,
+          'circle-radius': 7,
           'circle-color': [
             'match',
             ['get', 'kind'],
             'start',
-            dark ? '#79DB8D' : '#15803D',
+            '#15803D',
             '#0F172A',
           ],
           'circle-stroke-width': 2,
           'circle-stroke-color': '#FFFFFF',
-        },
-      });
-    }
-
-    if (!instance.getLayer('route-waypoints-circle')) {
-      instance.addLayer({
-        id: 'route-waypoints-circle',
-        type: 'circle',
-        source: 'route-waypoints',
-        paint: {
-          'circle-radius': 6.5,
-          'circle-color': ['get', 'color'],
-          'circle-stroke-width': 2,
-          'circle-stroke-color': dark ? '#060E20' : '#FFFFFF',
         },
       });
     }
@@ -318,9 +295,9 @@
         source: 'hover-cursor',
         paint: {
           'circle-radius': 10,
-          'circle-color': dark ? 'rgba(121, 219, 141, 0.28)' : 'rgba(21, 128, 61, 0.22)',
+          'circle-color': 'rgba(249, 115, 22, 0.24)',
           'circle-stroke-width': 2,
-          'circle-stroke-color': dark ? '#79DB8D' : '#15803D',
+          'circle-stroke-color': '#F97316',
         },
       });
     }
@@ -332,7 +309,7 @@
         source: 'hover-cursor',
         paint: {
           'circle-radius': 4,
-          'circle-color': dark ? '#FFFFFF' : '#0F172A',
+          'circle-color': '#0F172A',
         },
       });
     }
@@ -359,24 +336,17 @@
     const bounds = computeBounds(points);
     if (!bounds) return;
     map.fitBounds(bounds, {
-      padding: { top: 64, bottom: 56, left: 48, right: 48 },
+      padding: { top: 48, bottom: 40, left: 36, right: 36 },
       maxZoom: 14,
       pitch: viewMode === '3d' ? 60 : 0,
       bearing: viewMode === '3d' ? -25 : 0,
-      duration: animate ? 450 : 0,
+      duration: animate ? 400 : 0,
     });
   }
 
   function setupInteractions(instance: maplibregl.Map) {
     instance.on('mousemove', (e) => {
       if (points.length < 2) return;
-      const nearbyWaypoints = instance.queryRenderedFeatures(e.point, {
-        layers: ['route-waypoints-circle'],
-      });
-      if (nearbyWaypoints.length > 0) {
-        instance.getCanvas().style.cursor = 'pointer';
-        return;
-      }
 
       const routeFeatures = instance.queryRenderedFeatures(
         [
@@ -404,23 +374,6 @@
     instance.on('click', (e) => {
       if (points.length < 2) return;
 
-      // Priority 1: clicking an existing waypoint opens its editor
-      const hitWaypoints = instance.queryRenderedFeatures(
-        [
-          [e.point.x - 6, e.point.y - 6],
-          [e.point.x + 6, e.point.y + 6],
-        ],
-        { layers: ['route-waypoints-circle'] },
-      );
-      if (hitWaypoints.length > 0 && !addPinMode) {
-        const wpId = hitWaypoints[0]?.properties?.id;
-        if (typeof wpId === 'string') {
-          onEditWaypoint(wpId);
-          return;
-        }
-      }
-
-      // Priority 2: clicking near the track (or anywhere while addPinMode is active) adds an aid station
       const routeFeatures = instance.queryRenderedFeatures(
         [
           [e.point.x - 12, e.point.y - 12],
@@ -464,19 +417,45 @@
     instance.on('load', () => {
       map = instance;
       mapReady = true;
-      ensureRouteLayers(instance, false);
+      ensureRouteLayers(instance);
+      syncCheckpointMarkers(instance);
       setupInteractions(instance);
       applyTerrainMode(viewMode, false);
       fitRouteBounds(false);
     });
 
+    resizeObserver = new ResizeObserver(() => {
+      if (containerEl && containerEl.clientWidth > 0 && containerEl.clientHeight > 0) {
+        instance.resize();
+      }
+    });
+    resizeObserver.observe(containerEl);
+
     map = instance;
   });
 
   onDestroy(() => {
+    resizeObserver?.disconnect();
+    clearCheckpointMarkers();
     map?.remove();
     map = null;
     mapReady = false;
+  });
+
+  // Trigger MapLibre resize cleanly whenever mobile tab becomes visible
+  $effect(() => {
+    if (!isVisible || !map) return;
+    const instance = map;
+    const raf = requestAnimationFrame(() => {
+      instance.resize();
+    });
+    const timer = setTimeout(() => {
+      instance.resize();
+    }, 80);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   });
 
   // Update route geometry & fit bounds when a new GPX track loads
@@ -487,6 +466,7 @@
     const endSrc = map.getSource('route-endpoints') as maplibregl.GeoJSONSource | undefined;
     gradeSrc?.setData(buildGradeGeoJson(pts));
     endSrc?.setData(buildEndpointsGeoJson());
+    syncCheckpointMarkers(map);
 
     const sig =
       pts.length > 0
@@ -498,14 +478,13 @@
     }
   });
 
-  // Update waypoint markers whenever waypoints or COT statuses change
+  // Update numbered checkpoint markers whenever waypoints or COT statuses change
   $effect(() => {
     void waypoints;
     void paceResult;
     void isDark;
     if (!map || !mapReady) return;
-    const wpSrc = map.getSource('route-waypoints') as maplibregl.GeoJSONSource | undefined;
-    wpSrc?.setData(buildWaypointGeoJson());
+    syncCheckpointMarkers(map);
   });
 
   // 60fps synced hover cursor marker update
@@ -518,112 +497,91 @@
 </script>
 
 <section
-  class="relative overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+  class="relative overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border"
 >
   <div
     bind:this={containerEl}
-    class="h-[360px] w-full sm:h-[420px] lg:h-[450px]"
+    class="h-[38vh] min-h-[240px] w-full lg:h-[400px]"
     aria-label="Interactive 2D and 3D GPX topographic map"
   ></div>
 
-  <!-- Top-Left Floating Segmented 2D / 3D Switcher (DESIGN.md Section 4: opaque, zero blur) -->
-  <div
-    class="pointer-events-auto absolute left-3 top-3 z-10 flex items-center gap-1 rounded border border-outline-variant bg-surface-container p-1"
-  >
-    <button
-      type="button"
-      onclick={() => setMode('2d')}
-      class="flex items-center gap-1 rounded-sm px-2.5 py-1 text-label-md transition-colors duration-state-change {viewMode === '2d'
-        ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-        : 'text-on-surface-variant hover:text-on-surface'}"
-    >
-      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
-      <span>2D Topo</span>
-    </button>
-    <button
-      type="button"
-      onclick={() => setMode('3d')}
-      class="flex items-center gap-1 rounded-sm px-2.5 py-1 text-label-md transition-colors duration-state-change {viewMode === '3d'
-        ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-        : 'text-on-surface-variant hover:text-on-surface'}"
-    >
-      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">landscape</span>
-      <span>3D Terrain</span>
-    </button>
-  </div>
-
-  <!-- Top-Right Utility Controls -->
-  <div class="pointer-events-auto absolute right-3 top-3 z-10 flex items-center gap-gutter-sm">
+  <!-- Top-Left Compact Utility Controls (Add Pin + Recenter) -->
+  <div class="pointer-events-auto absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
     <button
       type="button"
       onclick={() => (addPinMode = !addPinMode)}
-      class="flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-label-md transition-colors duration-state-change {addPinMode
-        ? 'border-primary bg-primary text-primary-on'
-        : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container'}"
+      class="flex items-center gap-1 rounded-[2px] border border-ink px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {addPinMode
+        ? 'bg-summit-orange text-white border-summit-orange'
+        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
       title="Click anywhere on the map to snap a new aid station onto the route"
     >
-      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_location_alt</span>
-      <span>{addPinMode ? 'Click Track to Place' : 'Add Pin'}</span>
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_location_alt</span>
+      <span class="hidden sm:inline">{addPinMode ? 'Click Track' : 'Add CP'}</span>
     </button>
 
     <button
       type="button"
       onclick={() => fitRouteBounds(true)}
-      class="flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-1.5 text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+      class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
       aria-label="Recenter map to route"
       title="Recenter route"
     >
-      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
     </button>
   </div>
 
-  <!-- Bottom-Left Grade Legend & Click Hint -->
+  <!-- Top-Right Sharp Floating 2D | 3D Switcher -->
   <div
-    class="pointer-events-none absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-180px)] flex-wrap items-center gap-3 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-1.5 text-body-sm text-on-surface-variant"
+    class="pointer-events-auto absolute right-2.5 top-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+    role="group"
+    aria-label="Map projection mode"
   >
-    <span class="inline-flex items-center gap-1.5">
-      <span class="h-2 w-4 rounded-sm bg-status-safe"></span>
-      <span>Runnable</span>
-    </span>
-    <span class="inline-flex items-center gap-1.5">
-      <span class="h-2 w-4 rounded-sm bg-brand-amber"></span>
-      <span>8–15% Climb</span>
-    </span>
-    <span class="inline-flex items-center gap-1.5">
-      <span class="h-2 w-4 rounded-sm bg-status-danger"></span>
-      <span>&ge;15% / Steep</span>
-    </span>
-    <span class="hidden md:inline border-l border-outline-variant pl-3">
-      Click route to add aid station
-    </span>
+    <button
+      type="button"
+      onclick={() => setMode('2d')}
+      class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '2d'
+        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+    >
+      2D
+    </button>
+    <button
+      type="button"
+      onclick={() => setMode('3d')}
+      class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '3d'
+        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+    >
+      3D
+    </button>
   </div>
 
-  <!-- Synced Live Hover Telemetry Readout (DESIGN.md Section 4: opaque high-contrast) -->
+  <!-- Synced Live Hover Telemetry Readout (Desktop) -->
   {#if hoveredSample}
     <div
-      class="pointer-events-none absolute left-3 top-14 z-10 flex items-center gap-4 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-3 py-2"
+      class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-2.5 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
     >
       <div>
-        <div class="text-label-sm uppercase text-on-surface-variant">Dist</div>
-        <div class="telemetry text-metric-sm text-telemetry-ink">
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
+        <div class="font-mono text-xs font-semibold tabular-nums text-ink">
           {formatMetric(hoveredSample.km, 2, ' km')}
         </div>
       </div>
       <div>
-        <div class="text-label-sm uppercase text-on-surface-variant">Alt</div>
-        <div class="telemetry text-metric-sm text-telemetry-ink">
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">ALT</div>
+        <div class="font-mono text-xs font-semibold tabular-nums text-ink">
           {formatElevation(hoveredSample.ele)}
         </div>
       </div>
       <div>
-        <div class="text-label-sm uppercase text-on-surface-variant">Grade</div>
-        <div class="telemetry text-metric-sm text-telemetry-ink">
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">GRADE</div>
+        <div class="font-mono text-xs font-semibold tabular-nums text-ink">
           {formatGrade(hoveredSample.grade)}
         </div>
       </div>
       <div>
-        <div class="text-label-sm uppercase text-on-surface-variant">Target Pace</div>
-        <div class="telemetry text-metric-sm text-primary">
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">PACE</div>
+        <div class="font-mono text-xs font-semibold tabular-nums text-trail-emerald">
           {formatPace(hoveredPaceSecPerKm)}
         </div>
       </div>

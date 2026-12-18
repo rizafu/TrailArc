@@ -81,41 +81,46 @@
 
 {#if open && race && activeCategory && metrics}
   <div
-    class="fixed inset-0 z-50 flex justify-end bg-black/50"
+    class="fixed inset-0 z-50 flex justify-end bg-black/55"
     role="dialog"
     aria-modal="true"
     aria-labelledby="race-detail-title"
   >
     <div
-      class="flex h-full w-full max-w-2xl flex-col border-l border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+      class="flex h-full w-full max-w-2xl flex-col border-l border-ink bg-sheet"
     >
       <!-- Drawer Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-outline-variant px-6 py-4">
+      <div class="flex items-start justify-between gap-3 border-b border-ink bg-sheet-alt px-5 py-4 sm:px-6">
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
             <span
-              class="rounded-sm bg-secondary-container px-2 py-0.5 telemetry text-metric-sm text-secondary-on-container"
+              class="rounded-[2px] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {countdown >= 0 && countdown <= 21 && race.status !== 'done' && race.status !== 'canceled'
+                ? 'bg-summit-orange text-white'
+                : 'bg-ink text-white dark:bg-white dark:text-slate-950'}"
             >
               {formatCountdown(countdown, race.status)}
             </span>
             <span
-              class="rounded-sm px-2 py-0.5 text-label-sm uppercase {statusPillClasses(race.status)}"
+              class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(race.status)}"
             >
               {statusLabel(race.status)}
             </span>
             {#if readiness !== 'unknown'}
               <span
-                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm {readinessPillClasses(readiness)}"
+                class="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
               >
                 <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
                 {readinessLabel(readiness)}
               </span>
             {/if}
           </div>
-          <h2 id="race-detail-title" class="mt-2 text-headline-md text-on-surface">
+          <h2
+            id="race-detail-title"
+            class="mt-2 font-display text-2xl font-extrabold uppercase leading-tight text-ink"
+          >
             {race.name}
           </h2>
-          <p class="text-body-sm text-on-surface-variant">
+          <p class="mt-0.5 font-sans text-xs text-ink-muted">
             {race.startDate}{race.endDate !== race.startDate ? ` – ${race.endDate}` : ''} · {race.location} ({race.province})
           </p>
         </div>
@@ -124,23 +129,23 @@
           type="button"
           onclick={onClose}
           aria-label="Close event details"
-          class="rounded p-1 text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface"
+          class="rounded-[2px] border border-ink/40 p-1 text-ink hover:border-ink"
         >
-          <span class="material-symbols-outlined text-[22px]">close</span>
+          <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
 
       <!-- Scrollable Body -->
-      <div class="flex-1 space-y-5 overflow-y-auto p-6">
+      <div class="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
         <!-- Category Switcher -->
         <div class="flex flex-wrap items-center gap-1.5">
           {#each race.categories as cat (cat.id)}
             <button
               type="button"
               onclick={() => (activeCategoryId = cat.id)}
-              class="rounded-sm border px-3 py-1 telemetry text-metric-sm transition-colors duration-state-change {activeCategory.id === cat.id
-                ? 'border-primary bg-secondary-container text-secondary-on-container'
-                : 'border-outline-variant bg-surface-container-low dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+              class="rounded-[2px] border px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {activeCategory.id === cat.id
+                ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+                : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
             >
               {cat.label}
             </button>

@@ -161,19 +161,22 @@
     aria-labelledby="readiness-modal-title"
   >
     <div
-      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low"
+      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
     >
       <!-- Header -->
-      <div class="flex items-center justify-between border-b border-outline-variant px-5 py-4">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">
+      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-trail-emerald" aria-hidden="true">
             verified_user
           </span>
           <div>
-            <h2 id="readiness-modal-title" class="text-title-md text-on-surface">
-              “Am I Ready?” Trail Fitness Estimator
+            <h2
+              id="readiness-modal-title"
+              class="font-display text-xl font-extrabold uppercase tracking-tight text-ink"
+            >
+              Reality Check · Trail Fitness Estimator
             </h2>
-            <p class="text-body-sm text-on-surface-variant">
+            <p class="font-sans text-xs text-ink-muted">
               Score race COT risk and pre-seed Pace Studio from your ITRA PI or a Road PR
             </p>
           </div>
@@ -182,7 +185,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close readiness modal"
-          class="rounded p-1 text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface"
+          class="rounded-[2px] border border-ink/40 p-1 text-ink hover:border-ink"
         >
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
@@ -191,7 +194,7 @@
       <form onsubmit={handleSave} class="flex-1 space-y-5 overflow-y-auto p-5">
         <!-- Two-Tab Segmented Switcher -->
         <div
-          class="grid grid-cols-2 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+          class="grid grid-cols-2 gap-1 rounded-[2px] border border-ink bg-sheet-alt p-1"
           role="tablist"
           aria-label="Readiness input method"
         >
@@ -200,12 +203,12 @@
             role="tab"
             aria-selected={activeTab === 'itra'}
             onclick={() => (activeTab = 'itra')}
-            class="flex items-center justify-center gap-1.5 rounded-sm py-2 text-label-md transition-colors duration-state-change {activeTab === 'itra'
-              ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'}"
+            class="flex items-center justify-center gap-1.5 rounded-[2px] py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'itra'
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'text-ink-muted hover:text-ink'}"
           >
-            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">badge</span>
-            <span>I have an ITRA PI</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">badge</span>
+            <span>ITRA PI</span>
           </button>
 
           <button
@@ -213,11 +216,11 @@
             role="tab"
             aria-selected={activeTab === 'road-estimate'}
             onclick={() => (activeTab = 'road-estimate')}
-            class="flex items-center justify-center gap-1.5 rounded-sm py-2 text-label-md transition-colors duration-state-change {activeTab === 'road-estimate'
-              ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface'}"
+            class="flex items-center justify-center gap-1.5 rounded-[2px] py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'road-estimate'
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'text-ink-muted hover:text-ink'}"
           >
-            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">directions_run</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_run</span>
             <span>Estimate from Road PR</span>
           </button>
         </div>

@@ -24,26 +24,26 @@
   );
 </script>
 
-<div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
   <!-- Per-Leg Nutrition & Hydration Card -->
-  <section
-    class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4"
-  >
-    <div class="flex items-center justify-between gap-2">
+  <section class="rounded-[2px] border border-ink bg-sheet p-4">
+    <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
           water_drop
         </span>
-        <h2 class="text-title-md text-on-surface">Nutrition &amp; Hydration</h2>
+        <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
+          Nutrition &amp; Hydration
+        </h2>
       </div>
-      <span class="telemetry text-metric-sm text-primary">
+      <span class="font-mono text-xs font-semibold tabular-nums text-trail-emerald">
         {summary.totalGels} gels · {(summary.totalFluidsMl / 1000).toFixed(1)} L
       </span>
     </div>
 
-    <div class="mt-3 grid grid-cols-2 gap-gutter-sm">
-      <label class="rounded bg-surface-container-low dark:bg-surface-container p-2.5">
-        <span class="block text-label-sm uppercase text-on-surface-variant">Carbs (g/hr)</span>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Carbs (g/hr)</span>
         <input
           type="number"
           min="0"
@@ -55,12 +55,12 @@
               ...nutritionTargets,
               carbsPerHr: Math.max(0, Number((e.currentTarget as HTMLInputElement).value) || 0),
             })}
-          class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
         />
       </label>
 
-      <label class="rounded bg-surface-container-low dark:bg-surface-container p-2.5">
-        <span class="block text-label-sm uppercase text-on-surface-variant">Fluids (ml/hr)</span>
+      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Fluids (ml/hr)</span>
         <input
           type="number"
           min="0"
@@ -72,19 +72,19 @@
               ...nutritionTargets,
               fluidsMlPerHr: Math.max(0, Number((e.currentTarget as HTMLInputElement).value) || 0),
             })}
-          class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
         />
       </label>
     </div>
 
     {#if summary.legs.length > 0}
-      <div class="mt-3 max-h-[190px] overflow-y-auto divide-y divide-outline-variant/60">
+      <div class="mt-3 max-h-[190px] overflow-y-auto divide-y divide-dashed divide-ink/20">
         {#each summary.legs as leg (leg.legIndex)}
-          <div class="flex items-center justify-between py-1.5 text-body-sm">
-            <span class="truncate pr-2 text-on-surface">
+          <div class="flex items-center justify-between py-1.5 text-xs">
+            <span class="truncate pr-2 font-sans text-ink">
               Leg {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
             </span>
-            <span class="shrink-0 telemetry text-metric-sm text-telemetry-ink">
+            <span class="shrink-0 font-mono text-xs tabular-nums text-ink">
               {leg.gelsCount}× gel ({leg.carbsGrams}g) · {leg.flasksCount}×500ml
             </span>
           </div>
@@ -94,17 +94,17 @@
   </section>
 
   <!-- Drop-Bag & Mandatory Gear Notes Card -->
-  <section
-    class="rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low p-4"
-  >
-    <div class="flex items-center justify-between gap-2">
+  <section class="rounded-[2px] border border-ink bg-sheet p-4">
+    <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
+        <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">
           backpack
         </span>
-        <h2 class="text-title-md text-on-surface">Drop-Bag &amp; Gear Checklist</h2>
+        <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
+          Drop-Bag &amp; Gear Checklist
+        </h2>
       </div>
-      <span class="telemetry text-metric-sm text-on-surface-variant">
+      <span class="font-mono text-xs tabular-nums text-ink-muted">
         {gearNotes.length} notes
       </span>
     </div>
@@ -113,24 +113,24 @@
       <ul class="mt-3 max-h-[240px] space-y-2 overflow-y-auto">
         {#each gearNotes as wp (wp.id)}
           <li
-            class="flex items-start justify-between gap-2 rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2.5"
+            class="flex items-start justify-between gap-2 rounded-[2px] border border-ink/30 bg-sheet-alt p-2.5"
           >
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="rounded-sm bg-secondary-container px-1.5 py-0.5 telemetry text-label-sm text-secondary-on-container">
+                <span class="rounded-[2px] bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white dark:bg-white dark:text-slate-950">
                   KM {formatMetric(wp.km, 1)}
                 </span>
-                <span class="text-body-sm font-semibold text-on-surface">
+                <span class="font-sans text-xs font-semibold text-ink">
                   {wp.name.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
                 </span>
               </div>
-              <p class="mt-1 text-body-sm text-on-surface-variant">{wp.note}</p>
+              <p class="mt-1 font-sans text-xs text-ink-muted">{wp.note}</p>
             </div>
             <button
               type="button"
               onclick={() => onEditWaypoint(wp.id)}
               aria-label={`Edit note for ${wp.name}`}
-              class="shrink-0 rounded p-1 text-on-surface-variant hover:text-primary"
+              class="shrink-0 rounded-[2px] p-1 text-ink-muted hover:text-ink"
             >
               <span class="material-symbols-outlined text-[16px]">edit</span>
             </button>
@@ -139,9 +139,9 @@
       </ul>
     {:else}
       <div
-        class="mt-3 rounded border border-dashed border-outline-variant p-4 text-body-sm text-on-surface-variant"
+        class="mt-3 rounded-[2px] border border-dashed border-ink/30 p-4 font-sans text-xs text-ink-muted"
       >
-        No drop-bag or gear notes yet. Edit any checkpoint in the Splits table to add reminders (e.g. <em>pick up poles, headlamp &amp; dry socks</em>). They also print on the back of your 2-Sided Race Card.
+        No drop-bag or gear notes yet. Edit any checkpoint in the roadbook to add reminders (e.g. <em>pick up poles, headlamp &amp; dry socks</em>). They also print on the back of your 2-Sided Race Card.
       </div>
     {/if}
   </section>

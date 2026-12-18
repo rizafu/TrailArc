@@ -3,16 +3,16 @@ import type { RaceStatus, ReadinessLevel } from '../../types/domain.ts';
 export function statusPillClasses(status: RaceStatus): string {
   switch (status) {
     case 'open':
-      return 'bg-status-safe-bg text-status-safe';
+      return 'border border-trail-emerald bg-trail-emerald text-white';
     case 'rescheduled':
     case 'unclear':
-      return 'bg-status-caution-bg text-status-caution';
+      return 'border border-summit-orange bg-summit-orange text-white';
     case 'canceled':
-      return 'bg-status-danger-bg text-status-danger';
+      return 'border border-danger-red bg-danger-red text-white';
     case 'closed':
-      return 'bg-surface-container-highest text-on-surface';
+      return 'border border-ink/40 bg-sheet-alt text-ink';
     case 'done':
-      return 'bg-surface-container text-on-surface-variant';
+      return 'border border-ink/25 bg-sheet-alt text-ink-muted';
   }
 }
 
@@ -25,7 +25,7 @@ export function statusLabel(status: RaceStatus): string {
     case 'done':
       return 'DONE';
     case 'rescheduled':
-      return 'RESCHEDULED';
+      return 'RESCHED';
     case 'canceled':
       return 'CANCELED';
     case 'unclear':
@@ -36,26 +36,26 @@ export function statusLabel(status: RaceStatus): string {
 export function readinessPillClasses(level: ReadinessLevel): string {
   switch (level) {
     case 'ready':
-      return 'bg-status-safe-bg text-status-safe';
+      return 'border border-trail-emerald bg-status-safe-bg text-trail-emerald';
     case 'stretch':
-      return 'bg-status-caution-bg text-status-caution';
+      return 'border border-summit-orange bg-status-caution-bg text-status-caution';
     case 'risk':
-      return 'bg-status-danger-bg text-status-danger';
+      return 'border border-danger-red bg-status-danger-bg text-danger-red';
     default:
-      return 'bg-surface-container text-on-surface-variant';
+      return 'border border-ink/30 bg-sheet-alt text-ink-muted';
   }
 }
 
 export function readinessDotClasses(level: ReadinessLevel): string {
   switch (level) {
     case 'ready':
-      return 'bg-status-safe';
+      return 'bg-trail-emerald';
     case 'stretch':
-      return 'bg-status-caution';
+      return 'bg-summit-orange';
     case 'risk':
-      return 'bg-status-danger';
+      return 'bg-danger-red';
     default:
-      return 'bg-outline';
+      return 'bg-ink-muted';
   }
 }
 

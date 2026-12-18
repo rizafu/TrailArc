@@ -3,101 +3,111 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light Mode Default — TrailArc Telemetry (DESIGN.md) */
+  /* Light Mode Default — Cartographic Field Guide */
   :root {
-    --ta-background: 250 248 255;              /* #FAF8FF Cool Alabaster Mist */
-    --ta-surface: 250 248 255;                 /* #FAF8FF */
-    --ta-surface-container-lowest: 255 255 255;/* #FFFFFF Pure Chalk White */
-    --ta-surface-container-low: 242 243 255;   /* #F2F3FF Pale Glacier Slate */
-    --ta-surface-container: 234 237 255;       /* #EAEDFF Soft Periwinkle Slate */
-    --ta-surface-container-high: 226 231 255;  /* #E2E7FF Cool Slate Wash */
-    --ta-surface-container-highest: 218 226 253; /* #DAE2FD Muted Ice Indigo */
-    --ta-surface-variant: 218 230 215;         /* #DAE6D7 Pale Sage Tint */
+    --font-display: "Barlow Condensed", sans-serif;
+    --font-sans: "IBM Plex Sans", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
 
-    --ta-on-surface: 19 27 46;                 /* #131B2E Deep Midnight Ink */
-    --ta-on-surface-variant: 63 73 63;         /* #3F493F Muted Pine Slate */
-    --ta-telemetry-ink: 15 23 42;              /* #0F172A Charcoal Telemetry Ink */
+    --ta-topo-canvas: 245 243 238;          /* #F5F3EE Warm unbleached paper-stone */
+    --ta-sheet: 255 255 255;                /* #FFFFFF Flat roadbook sheet */
+    --ta-sheet-alt: 248 250 252;            /* #F8FAFC Sticky chrome & subtle header strip */
+    --ta-surface-container: 241 245 249;    /* #F1F5F9 Recessed input/tab strip */
+    --ta-contour: 229 225 216;              /* #E5E1D8 Topographic contour hairline */
+    --ta-grid-line: 226 232 240;            /* #E2E8F0 Chart gridlines & input dividers */
 
-    --ta-outline: 111 122 110;                 /* #6F7A6E Lichen Gray */
-    --ta-outline-variant: 190 202 188;         /* #BECABC Hairline Sage Border */
+    --ta-ink: 15 23 42;                     /* #0F172A Alpine Slate primary ink & 1px borders */
+    --ta-ink-muted: 71 85 105;              /* #475569 Secondary metadata & axis ticks */
 
-    --ta-primary: 21 128 61;                   /* #15803D Forest Emerald */
-    --ta-primary-hover: 0 101 44;              /* #00652C Deep Pine Green */
-    --ta-on-primary: 255 255 255;              /* #FFFFFF */
+    --ta-trail-emerald: 21 128 61;          /* #15803D GPX route, OPEN/READY, positive COT */
+    --ta-primary-hover: 22 101 52;          /* #166534 Deep pine hover */
+    --ta-on-primary: 255 255 255;           /* #FFFFFF */
 
-    --ta-secondary: 67 102 72;                 /* #436648 Moss Slate */
-    --ta-secondary-container: 196 237 198;     /* #C4EDC6 Soft Meadow */
-    --ta-on-secondary-container: 73 109 77;    /* #496D4D */
+    --ta-summit-orange: 249 115 22;         /* #F97316 Summit peaks, checkpoints, slider thumb */
+    --ta-danger-red: 220 38 38;             /* #DC2626 Missed COT / high DNF risk */
 
-    --ta-tertiary: 151 52 74;                  /* #97344A Alpine Berry */
+    --ta-secondary-container: 240 253 244;  /* #F0FDF4 Crisp emerald wash */
+    --ta-on-secondary-container: 21 128 61; /* #15803D */
 
-    --ta-inverse-surface: 40 48 68;            /* #283044 Night Slate */
-    --ta-inverse-on-surface: 238 240 255;      /* #EEF0FF Pale Mist */
+    --ta-inverse-surface: 15 23 42;         /* #0F172A */
+    --ta-inverse-on-surface: 248 250 252;   /* #F8FAFC */
 
     /* Semantic Status (Strictly Functional) */
-    --ta-status-safe: 21 128 61;               /* #15803D Forest Emerald */
-    --ta-status-safe-bg: 196 237 198;          /* #C4EDC6 Soft Meadow Wash */
-    --ta-status-caution: 144 77 0;             /* #904D00 Burnished Ochre */
-    --ta-status-caution-bg: 255 220 195;       /* #FFDCC3 Warm Apricot Wash */
-    --ta-status-danger: 191 7 21;              /* #BF0715 Signal Crimson */
-    --ta-status-danger-bg: 255 218 214;        /* #FFDAD6 Pale Rose Wash */
+    --ta-status-safe: 21 128 61;            /* #15803D Trail Emerald */
+    --ta-status-safe-bg: 240 253 244;       /* #F0FDF4 */
+    --ta-status-caution: 194 65 12;         /* #C2410C Accessible Summit Orange text */
+    --ta-status-caution-bg: 255 247 237;    /* #FFF7ED */
+    --ta-status-danger: 220 38 38;          /* #DC2626 Danger Red */
+    --ta-status-danger-bg: 254 242 242;     /* #FEF2F2 */
 
     color-scheme: light;
   }
 
-  /* Dark Mode — Nocturnal & Race-Morning Clarity (DESIGN.md) */
+  /* Dark Mode — Nocturnal Field Guide */
   .dark {
-    --ta-background: 11 19 38;                 /* #0B1326 Deep Alpine Night */
-    --ta-surface: 11 19 38;                    /* #0B1326 */
-    --ta-surface-container-lowest: 6 14 32;    /* #060E20 Abyssal Midnight Navy */
-    --ta-surface-container-low: 19 27 46;      /* #131B2E Slate Shadow */
-    --ta-surface-container: 23 31 51;          /* #171F33 Midnight Steel */
-    --ta-surface-container-high: 34 42 61;     /* #222A3D Dusk Slate */
-    --ta-surface-container-highest: 45 52 73;  /* #2D3449 Stormy Slate */
-    --ta-surface-variant: 46 81 52;            /* #2E5134 Deep Moss */
+    --ta-topo-canvas: 11 19 38;             /* #0B1326 Deep Alpine Night */
+    --ta-sheet: 15 23 42;                   /* #0F172A Slate Sheet */
+    --ta-sheet-alt: 19 28 49;               /* #131C31 Chrome Strip */
+    --ta-surface-container: 30 41 59;       /* #1E293B Recessed Slate */
+    --ta-contour: 51 65 85;                 /* #334155 Dark Contour Hairline */
+    --ta-grid-line: 38 50 68;               /* #263244 Chart Gridline */
 
-    --ta-on-surface: 218 226 253;              /* #DAE2FD Pale Ice Ink */
-    --ta-on-surface-variant: 190 202 188;      /* #BECABC Soft Sage Mist */
-    --ta-telemetry-ink: 218 226 253;           /* #DAE2FD Pale Ice Ink */
+    --ta-ink: 241 245 249;                  /* #F1F5F9 Crisp Chalk Ink */
+    --ta-ink-muted: 148 163 184;            /* #94A3B8 Muted Slate Metadata */
 
-    --ta-outline: 136 148 135;                 /* #889487 Steel Lichen */
-    --ta-outline-variant: 63 73 63;            /* #3F493F Dark Pine Hairline */
+    --ta-trail-emerald: 34 197 94;          /* #22C55E Luminous Trail Emerald */
+    --ta-primary-hover: 74 222 128;         /* #4ADE80 */
+    --ta-on-primary: 5 46 22;               /* #052E16 */
 
-    --ta-primary: 121 219 141;                 /* #79DB8D Luminous Alpine Mint */
-    --ta-primary-hover: 148 229 164;           /* #94E5A4 Brighter Alpine Mint */
-    --ta-on-primary: 0 57 22;                  /* #003916 Deep Evergreen Ink */
+    --ta-summit-orange: 251 146 60;         /* #FB923C Luminous Summit Orange */
+    --ta-danger-red: 248 113 113;           /* #F87171 */
 
-    --ta-secondary: 169 208 171;               /* #A9D0AB Soft Sage */
-    --ta-secondary-container: 46 81 52;        /* #2E5134 Deep Moss */
-    --ta-on-secondary-container: 155 194 157;  /* #9BC29D */
+    --ta-secondary-container: 20 83 45;     /* #14532D */
+    --ta-on-secondary-container: 134 239 172; /* #86EFAC */
 
-    --ta-tertiary: 255 178 189;                /* #FFB2BD */
+    --ta-inverse-surface: 248 250 252;      /* #F8FAFC */
+    --ta-inverse-on-surface: 15 23 42;      /* #0F172A */
 
-    --ta-inverse-surface: 238 240 255;         /* #EEF0FF */
-    --ta-inverse-on-surface: 19 27 46;         /* #131B2E */
-
-    /* Semantic Status (Dark) */
-    --ta-status-safe: 121 219 141;             /* #79DB8D Luminous Alpine Mint */
-    --ta-status-safe-bg: 46 81 52;             /* #2E5134 Deep Moss */
-    --ta-status-caution: 255 183 125;          /* #FFB77D Warm Ochre */
-    --ta-status-caution-bg: 110 57 0;          /* #6E3900 Deep Amber */
-    --ta-status-danger: 255 180 171;           /* #FFB4AB Pale Crimson */
-    --ta-status-danger-bg: 147 0 11;           /* #93000B Deep Crimson */
+    --ta-status-safe: 74 222 128;           /* #4ADE80 */
+    --ta-status-safe-bg: 20 83 45;          /* #14532D */
+    --ta-status-caution: 251 146 60;        /* #FB923C */
+    --ta-status-caution-bg: 124 45 18;      /* #7C2D12 */
+    --ta-status-danger: 248 113 113;        /* #F87171 */
+    --ta-status-danger-bg: 127 29 29;       /* #7F1D1D */
 
     color-scheme: dark;
   }
 
   html,
   body {
-    @apply bg-background text-on-surface font-body antialiased;
+    @apply bg-topo-canvas text-ink font-sans antialiased;
   }
 }
 
 @layer utilities {
-  /* Mandatory rule from DESIGN.md: every Barlow Condensed element MUST use tabular-nums */
+  /* Seamless inline topographic contour background for page canvas and empty states */
+  .bg-topo-contours {
+    background-color: #f5f3ee;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg stroke='%23D6D1C4' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M-20 48C32 22 86 24 134 52C182 80 236 86 292 58C310 49 326 42 340 38'/%3E%3Cpath d='M-20 82C26 56 76 54 128 84C180 114 240 120 298 92C314 84 328 76 340 72'/%3E%3Cpath d='M-20 118C34 94 78 96 122 124C166 152 228 158 288 128C308 118 326 112 340 108'/%3E%3Cpath d='M-20 186C30 212 88 214 146 184C204 154 260 158 340 194'/%3E%3Cpath d='M-20 224C36 250 96 248 154 218C212 188 268 194 340 228'/%3E%3Cpath d='M-20 264C42 290 106 286 164 256C222 226 278 232 340 266'/%3E%3Cpath d='M48 260C82 238 128 242 152 268C176 294 150 318 104 314C58 310 22 276 48 260Z'/%3E%3Cpath d='M188 32C218 14 260 18 280 40C300 62 274 88 232 82C190 76 164 46 188 32Z'/%3E%3Cpath d='M210 42C228 32 252 34 262 46C272 58 256 70 234 66C212 62 198 49 210 42Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 320px 320px;
+  }
+
+  .dark .bg-topo-contours {
+    background-color: #0b1326;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg stroke='%23334155' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M-20 48C32 22 86 24 134 52C182 80 236 86 292 58C310 49 326 42 340 38'/%3E%3Cpath d='M-20 82C26 56 76 54 128 84C180 114 240 120 298 92C314 84 328 76 340 72'/%3E%3Cpath d='M-20 118C34 94 78 96 122 124C166 152 228 158 288 128C308 118 326 112 340 108'/%3E%3Cpath d='M-20 186C30 212 88 214 146 184C204 154 260 158 340 194'/%3E%3Cpath d='M-20 224C36 250 96 248 154 218C212 188 268 194 340 228'/%3E%3Cpath d='M-20 264C42 290 106 286 164 256C222 226 278 232 340 266'/%3E%3Cpath d='M48 260C82 238 128 242 152 268C176 294 150 318 104 314C58 310 22 276 48 260Z'/%3E%3Cpath d='M188 32C218 14 260 18 280 40C300 62 274 88 232 82C190 76 164 46 188 32Z'/%3E%3Cpath d='M210 42C228 32 252 34 262 46C272 58 256 70 234 66C212 62 198 49 210 42Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 320px 320px;
+  }
+
+  /* Strict Cartographic Field Guide telemetry numerals: IBM Plex Mono + tabular-nums */
   .telemetry {
-    font-family: "Barlow Condensed", sans-serif;
+    font-family: "IBM Plex Mono", monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  .display-heading {
+    font-family: "Barlow Condensed", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
   }
 
   .material-symbols-outlined {
@@ -107,13 +117,13 @@
   }
 }
 
-/* Custom crisp telemetry range slider matching DESIGN.md (4px track, 16px pill thumb) */
+/* Custom Cartographic range slider (#0F172A track, #F97316 Summit Orange thumb) */
 input[type='range'].ta-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  border-radius: 9999px;
-  background: rgb(var(--ta-surface-container-highest));
+  border-radius: 2px;
+  background: rgb(var(--ta-ink));
   outline: none;
 }
 
@@ -123,18 +133,24 @@ input[type='range'].ta-slider::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: rgb(var(--ta-primary));
-  border: 2px solid rgb(var(--ta-surface-container-lowest));
+  background: #f97316;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #0f172a;
   cursor: pointer;
   transition: transform 100ms ease-out;
+}
+
+input[type='range'].ta-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
 }
 
 input[type='range'].ta-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: rgb(var(--ta-primary));
-  border: 2px solid rgb(var(--ta-surface-container-lowest));
+  background: #f97316;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #0f172a;
   cursor: pointer;
   transition: transform 100ms ease-out;
 }
@@ -150,6 +166,7 @@ input[type='range'].ta-slider::-moz-range-thumb {
 
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
   }
 

@@ -167,20 +167,23 @@
 
 {#if open && initialWaypoint}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="waypoint-modal-title"
   >
     <div
-      class="w-full max-w-md rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low transition-opacity duration-surface-enter ease-surface-enter"
+      class="w-full max-w-md rounded-[2px] border border-ink bg-sheet transition-opacity duration-surface-enter ease-surface-enter"
     >
-      <div class="flex items-center justify-between border-b border-outline-variant px-5 py-3.5">
+      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-5 py-3.5">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">
+          <span class="material-symbols-outlined text-[20px] text-summit-orange" aria-hidden="true">
             {mode === 'add' ? 'add_location_alt' : 'edit_location_alt'}
           </span>
-          <h2 id="waypoint-modal-title" class="text-title-md text-on-surface">
+          <h2
+            id="waypoint-modal-title"
+            class="font-display text-xl font-extrabold uppercase tracking-tight text-ink"
+          >
             {#if isFinishWaypoint}
               Set Finish COT (Overall Cut-Off)
             {:else if mode === 'add'}
@@ -194,7 +197,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close modal"
-          class="rounded p-1 text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface"
+          class="rounded-[2px] border border-ink/40 p-1 text-ink hover:border-ink"
         >
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
