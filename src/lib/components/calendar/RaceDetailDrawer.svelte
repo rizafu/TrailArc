@@ -300,7 +300,7 @@
             onclick={copyRaceLink}
             aria-label="Copy shareable race link"
             title="Copy shareable race link"
-            class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {linkCopied
+            class="inline-flex h-8 items-center justify-center gap-1 rounded-[2px] border px-2.5 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {linkCopied
               ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
               : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
           >
@@ -314,9 +314,9 @@
             type="button"
             onclick={onClose}
             aria-label="Close event details"
-            class="rounded-[2px] border border-ink/40 bg-sheet p-1.5 text-ink hover:border-ink transition-colors duration-100"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
           >
-            <span class="material-symbols-outlined text-[18px]">close</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </div>
       </div>

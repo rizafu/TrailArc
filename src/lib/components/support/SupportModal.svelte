@@ -155,9 +155,9 @@
           type="button"
           onclick={onClose}
           aria-label="Close support dialog"
-          class="shrink-0 rounded-[2px] border border-white/25 p-1 text-[#E2E8F0] hover:bg-white/10 hover:text-white transition-colors duration-100"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/25 text-[#E2E8F0] hover:bg-white/10 hover:text-white transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[20px]">close</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
 

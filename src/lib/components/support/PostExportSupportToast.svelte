@@ -61,9 +61,9 @@
           type="button"
           onclick={() => supportPromptStore.dismissToast()}
           aria-label="Dismiss support message"
-          class="shrink-0 rounded-[2px] p-0.5 text-ink-muted hover:text-ink"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/25 text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[18px]">close</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
         </button>
       </div>
     </div>

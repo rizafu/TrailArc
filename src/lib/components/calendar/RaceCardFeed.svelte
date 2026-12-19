@@ -658,7 +658,7 @@
     {#each groupedMonths as group (group.monthKey)}
       <section>
         <div
-          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2"
+          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2"
         >
           <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-ink">
             {group.monthLabel}
@@ -687,7 +687,7 @@
     {#each groupedMonths as group (group.monthKey)}
       <section>
         <div
-          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
+          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
         >
           <h2 class="font-display text-xl md:text-2xl font-extrabold uppercase tracking-wide text-ink">
             {group.monthLabel}

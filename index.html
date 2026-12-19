@@ -48,8 +48,12 @@
       })();
     </script>
   </head>
-  <body class="min-h-screen bg-topo-canvas bg-topo-contours text-ink font-sans antialiased">
-    <div id="app"></div>
+  <body class="min-h-screen bg-topo-canvas text-ink font-sans antialiased">
+    <div
+      class="ta-no-print pointer-events-none fixed inset-0 z-0 bg-topo-contours"
+      aria-hidden="true"
+    ></div>
+    <div id="app" class="relative z-10"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

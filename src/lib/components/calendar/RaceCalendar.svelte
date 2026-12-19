@@ -271,13 +271,10 @@
 
 <div class="space-y-3 md:space-y-4">
   <!-- Clean Cartographic Field Guide Header -->
-  <div class="flex items-baseline justify-between gap-3">
+  <div>
     <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-ink">
       Trail Race Calendar
     </h1>
-    <span class="shrink-0 font-mono text-xs font-medium tabular-nums text-ink-muted">
-      {uniqueRaceCount} {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} {filteredRows.length === 1 ? 'category' : 'categories'}
-    </span>
   </div>
 
   <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
@@ -599,21 +596,30 @@
           </div>
         {/if}
       </div>
-
-      {#if hasActiveFilters}
-        <div class="flex w-full justify-end">
-          <button
-            type="button"
-            onclick={resetFilters}
-            class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-danger-red transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
-            <span>Reset</span>
-          </button>
-        </div>
-      {/if}
     </div>
   </section>
+
+  <!-- Sticky Race & Category Results Count Strip (docks flush beneath the 56px navbar) -->
+  {#if !isLoading && !loadError}
+    <div
+      class="sticky top-[55px] z-[25] -mx-4 flex h-9 items-center justify-between border-y border-ink bg-sheet px-4 md:-mx-6 md:px-6"
+    >
+      <span class="font-mono text-xs font-semibold tabular-nums text-ink">
+        {uniqueRaceCount} {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} {filteredRows.length === 1 ? 'category' : 'categories'}
+      </span>
+
+      {#if hasActiveFilters}
+        <button
+          type="button"
+          onclick={resetFilters}
+          class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-danger-red transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
+          <span>Reset</span>
+        </button>
+      {/if}
+    </div>
+  {/if}
 
   <!-- Main Calendar Body (Chronological Roadbook Card Feed or Desktop Comparison Table) -->
   {#if isLoading}

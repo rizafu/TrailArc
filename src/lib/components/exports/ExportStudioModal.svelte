@@ -254,9 +254,9 @@
             type="button"
             onclick={onClose}
             aria-label="Close export studio"
-            class="rounded-[2px] border border-ink/40 p-1 text-ink hover:border-ink"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
           >
-            <span class="material-symbols-outlined text-[20px]">close</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </div>
       </div>

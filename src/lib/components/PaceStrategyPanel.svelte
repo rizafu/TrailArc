@@ -240,9 +240,9 @@
                 onclick={() => onUpdateOverallCotMin(null)}
                 aria-label="Clear overall COT"
                 title="Clear overall COT"
-                class="rounded p-0.5 text-on-surface-variant hover:text-status-danger"
+                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] text-on-surface-variant hover:text-status-danger"
               >
-                <span class="material-symbols-outlined text-[15px]">close</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
               </button>
             {/if}
           </div>
@@ -438,9 +438,9 @@
                 type="button"
                 onclick={() => onRemoveOverride(i)}
                 aria-label={`Remove override KM ${ov.fromKm} to ${ov.toKm}`}
-                class="rounded p-1 text-on-surface-variant hover:bg-status-danger-bg hover:text-status-danger transition-colors duration-state-change"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-on-surface-variant hover:bg-status-danger-bg hover:text-status-danger transition-colors duration-state-change"
               >
-                <span class="material-symbols-outlined text-[18px]">close</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
               </button>
             </li>
           {/each}

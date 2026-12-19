@@ -121,12 +121,71 @@ export function estimateProfileFromItra(itraIndex: number): RunnerReadinessProfi
   const effortPerItra =
     (MARATHON_KM * 60 * BASELINE_DURATION_FACTOR) / ITRA_CALIBRATION_NUMERATOR;
   const baseEffortKmPerHr = Number((clampedItra * effortPerItra).toFixed(2));
+  const marathonEquivalentMinutes = Number(
+    ((ITRA_CALIBRATION_NUMERATOR * TRAIL_EXPERIENCE_MULTIPLIERS['occasional-trail']) / clampedItra).toFixed(1),
+  );
 
   return {
     source: 'itra',
     itraIndex: clampedItra,
+    marathonEquivalentMinutes,
     baseEffortKmPerHr,
   };
+}
+
+/**
+ * Maps an ITRA Performance Index into a human-readable trail runner tier label.
+ */
+export function getItraTierLabel(itraIndex: number): string {
+  if (!isFiniteNumber(itraIndex)) return '—';
+  if (itraIndex >= 680) return 'Elite';
+  if (itraIndex >= 560) return 'Front-Pack';
+  if (itraIndex >= 450) return 'Mid-Pack';
+  if (itraIndex >= 350) return 'Finisher';
+  return 'First Ultra';
+}
+
+export interface TrailBenchmarkProjection {
+  id: '50k' | '100k';
+  label: string;
+  spec: string;
+  effortKm: number;
+  finishSec: number | null;
+}
+
+/**
+ * Projects finish times on two canonical mountain benchmarks (50K +2,500m and 100K +5,000m)
+ * using the exact same ultra duration-decay model as Calendar readiness scoring.
+ */
+export function estimateTrailBenchmarks(
+  profile: RunnerReadinessProfile,
+): TrailBenchmarkProjection[] {
+  const specs: Array<{
+    id: '50k' | '100k';
+    label: string;
+    spec: string;
+    distanceKm: number;
+    elevationGainM: number;
+  }> = [
+    { id: '50k', label: '50K Mountain', spec: '50 km · +2,500 m', distanceKm: 50, elevationGainM: 2500 },
+    { id: '100k', label: '100K Ultra', spec: '100 km · +5,000 m', distanceKm: 100, elevationGainM: 5000 },
+  ];
+
+  return specs.map((b) => {
+    const assessment = assessRaceReadiness(profile, {
+      distanceKm: b.distanceKm,
+      elevationGainM: b.elevationGainM,
+      overallCotMinutes: null,
+      minItraScore: null,
+    });
+    return {
+      id: b.id,
+      label: b.label,
+      spec: b.spec,
+      effortKm: assessment.effortKm ?? b.distanceKm + b.elevationGainM / 100,
+      finishSec: assessment.predictedFinishSec,
+    };
+  });
 }
 
 /**

@@ -5,7 +5,9 @@ import {
   assessRaceReadiness,
   estimateProfileFromItra,
   estimateProfileFromRoadPr,
+  estimateTrailBenchmarks,
   getDurationDecayFactor,
+  getItraTierLabel,
   type TrailExperience,
 } from './readiness.ts';
 
@@ -95,9 +97,24 @@ describe('Road PR -> Trail Readiness Profile Estimator (readiness.ts)', () => {
     assert.equal(fromItra.source, 'itra');
     assert.equal(fromItra.itraIndex, fromRoad.itraIndex);
     assert.ok(Math.abs(fromItra.baseEffortKmPerHr - fromRoad.baseEffortKmPerHr) <= 0.02);
+    assert.ok(
+      fromItra.marathonEquivalentMinutes !== undefined &&
+        Math.abs(fromItra.marathonEquivalentMinutes - (fromRoad.marathonEquivalentMinutes ?? 0)) <= 1.0,
+    );
 
     assert.equal(estimateProfileFromItra(120).itraIndex, 200);
     assert.equal(estimateProfileFromItra(1100).itraIndex, 950);
+
+    assert.equal(getItraTierLabel(320), 'First Ultra');
+    assert.equal(getItraTierLabel(420), 'Finisher');
+    assert.equal(getItraTierLabel(520), 'Mid-Pack');
+    assert.equal(getItraTierLabel(650), 'Front-Pack');
+    assert.equal(getItraTierLabel(760), 'Elite');
+
+    const benchmarks = estimateTrailBenchmarks(fromItra);
+    assert.equal(benchmarks.length, 2);
+    assert.ok(benchmarks[0]!.finishSec !== null && benchmarks[0]!.finishSec > 0);
+    assert.ok(benchmarks[1]!.finishSec !== null && benchmarks[1]!.finishSec > benchmarks[0]!.finishSec!);
   });
 });
 

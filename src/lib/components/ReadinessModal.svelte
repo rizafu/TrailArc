@@ -2,7 +2,10 @@
   import {
     estimateProfileFromItra,
     estimateProfileFromRoadPr,
+    estimateTrailBenchmarks,
     formatDuration,
+    formatPace,
+    getItraTierLabel,
     ROAD_PR_PRESETS,
     type RunnerReadinessProfile,
     type TrailExperience,
@@ -28,6 +31,13 @@
     fm: 4 * 3600,
   };
 
+  const ITRA_QUICK_PRESETS: Array<{ pi: number; label: string }> = [
+    { pi: 350, label: 'First Ultra' },
+    { pi: 420, label: 'Finisher' },
+    { pi: 520, label: 'Mid-Pack' },
+    { pi: 650, label: 'Front-Pack' },
+  ];
+
   const EXPERIENCE_CARDS: Array<{
     value: TrailExperience;
     label: string;
@@ -38,7 +48,7 @@
       value: 'road-only',
       label: 'Road-Only',
       multiplier: '×0.90',
-      desc: 'Road runner transitioning to trails; conservative technical climb & downhill factor.',
+      desc: 'Road runner transitioning to trails; conservative climb & technical descent factor.',
     },
     {
       value: 'occasional-trail',
@@ -54,7 +64,7 @@
     },
   ];
 
-  let activeTab = $state<ModalTab>('road-estimate');
+  let activeTab = $state<ModalTab>('itra');
 
   // ITRA tab state (empty string when unset so 'e.g. 420' placeholder is unmistakable)
   let itraInput = $state<string>('');
@@ -101,6 +111,18 @@
     }
   });
 
+  // Lock background page scroll while modal is open
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (open) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  });
+
   function selectPreset(presetId: string) {
     selectedPresetId = presetId;
     const defSec = DEFAULT_SECONDS_BY_PRESET[presetId];
@@ -113,14 +135,22 @@
     ROAD_PR_PRESETS.find((p) => p.id === selectedPresetId) ?? ROAD_PR_PRESETS[1]!,
   );
 
+  const showHoursField = $derived(selectedPresetId !== '5k');
+
   const totalRoadSeconds = $derived(
     Math.max(
       0,
-      (Number(roadHours) || 0) * 3600 +
-        (Number(roadMinutes) || 0) * 60 +
-        (Number(roadSeconds) || 0),
+      (showHoursField ? Math.max(0, Number(roadHours) || 0) : 0) * 3600 +
+        Math.max(0, Number(roadMinutes) || 0) * 60 +
+        Math.max(0, Number(roadSeconds) || 0),
     ),
   );
+
+  const roadPaceSecPerKm = $derived(
+    totalRoadSeconds >= 600 ? totalRoadSeconds / selectedPreset.distanceKm : null,
+  );
+
+  const isBlankItraState = $derived(activeTab === 'itra' && String(itraInput).trim() === '');
 
   const livePreview = $derived.by<RunnerReadinessProfile | null>(() => {
     try {
@@ -142,6 +172,26 @@
     }
   });
 
+  const liveTierLabel = $derived(livePreview ? getItraTierLabel(livePreview.itraIndex) : null);
+  const liveBenchmarks = $derived(livePreview ? estimateTrailBenchmarks(livePreview) : []);
+
+  const clampNotice = $derived.by<string | null>(() => {
+    if (!livePreview) return null;
+    if (activeTab === 'road-estimate') {
+      if (livePreview.itraIndex >= 950) {
+        return 'Clamped to max ITRA PI (950) — double-check your PR time.';
+      }
+      if (livePreview.itraIndex <= 200) {
+        return 'Clamped to min ITRA PI (200) — check your hours & minutes.';
+      }
+    } else {
+      const raw = Number(String(itraInput).trim());
+      if (Number.isFinite(raw) && raw > 950) return 'Clamped to maximum supported ITRA PI (950).';
+      if (Number.isFinite(raw) && raw < 200) return 'Clamped to minimum supported ITRA PI (200).';
+    }
+    return null;
+  });
+
   function handleSave(e: Event) {
     e.preventDefault();
     if (!livePreview) return;
@@ -157,29 +207,38 @@
 
 {#if open}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="readiness-modal-title"
   >
+    <!-- Clickable Backdrop Overlay -->
+    <button
+      type="button"
+      tabindex="-1"
+      aria-label="Close readiness modal overlay"
+      onclick={onClose}
+      class="fixed inset-0 cursor-default bg-transparent focus:outline-none"
+    ></button>
+
     <div
-      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
+      class="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-none border-t border-ink bg-sheet sm:rounded-[2px] sm:border"
     >
-      <!-- Header -->
-      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-5 py-4">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[20px] text-trail-emerald" aria-hidden="true">
+      <!-- Sticky Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-ink bg-sheet-alt px-4 py-3.5 sm:px-5 sm:py-4">
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined mt-0.5 text-[20px] text-trail-emerald" aria-hidden="true">
             verified_user
           </span>
           <div>
             <h2
               id="readiness-modal-title"
-              class="font-display text-xl font-extrabold uppercase tracking-tight text-ink"
+              class="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight tracking-tight text-ink"
             >
-              Reality Check · Trail Fitness Estimator
+              Reality Check · Trail Fitness
             </h2>
-            <p class="font-sans text-xs text-ink-muted">
-              Score race COT risk and pre-seed Pace Studio from your ITRA PI or a Road PR
+            <p class="mt-0.5 font-sans text-xs text-ink-muted">
+              Score COT risk across the calendar &amp; pre-seed Pace Studio targets
             </p>
           </div>
         </div>
@@ -187,269 +246,360 @@
           type="button"
           onclick={onClose}
           aria-label="Close readiness modal"
-          class="rounded-[2px] border border-ink/40 p-1 text-ink hover:border-ink"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[20px]">close</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
 
-      <form onsubmit={handleSave} class="flex-1 space-y-5 overflow-y-auto p-5">
-        <!-- Two-Tab Segmented Switcher -->
-        <div
-          class="grid grid-cols-2 gap-1 rounded-[2px] border border-ink bg-sheet-alt p-1"
-          role="tablist"
-          aria-label="Readiness input method"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'itra'}
-            onclick={() => (activeTab = 'itra')}
-            class="flex items-center justify-center gap-1.5 rounded-[2px] py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'itra'
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'text-ink-muted hover:text-ink'}"
+      <form onsubmit={handleSave} class="flex min-h-0 flex-1 flex-col">
+        <!-- Scrollable Body -->
+        <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+          <!-- Two-Tab Segmented Switcher -->
+          <div
+            class="grid grid-cols-2 divide-x divide-ink rounded-[2px] border border-ink bg-sheet-alt"
+            role="tablist"
+            aria-label="Readiness input method"
           >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">badge</span>
-            <span>ITRA PI</span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'itra'}
+              onclick={() => (activeTab = 'itra')}
+              class="flex items-center justify-center gap-1.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'itra'
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink-muted hover:text-ink'}"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">badge</span>
+              <span>ITRA PI</span>
+            </button>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'road-estimate'}
-            onclick={() => (activeTab = 'road-estimate')}
-            class="flex items-center justify-center gap-1.5 rounded-[2px] py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'road-estimate'
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'text-ink-muted hover:text-ink'}"
-          >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_run</span>
-            <span>Estimate from Road PR</span>
-          </button>
-        </div>
-
-        {#if activeTab === 'itra'}
-          <!-- Tab 1: Direct ITRA PI Input + Slider (200-950) -->
-          <div class="space-y-4">
-            <div class="flex items-end justify-between gap-4">
-              <div>
-                <label for="itra-number-input" class="block text-label-md text-on-surface">
-                  Official ITRA Performance Index
-                </label>
-                <p class="text-body-sm text-on-surface-variant">
-                  Typical trail ranges: 300–450 (finisher), 450–600 (mid/front pack), 650+ (elite).
-                </p>
-              </div>
-              <input
-                id="itra-number-input"
-                type="number"
-                inputmode="numeric"
-                min="200"
-                max="950"
-                step="5"
-                placeholder="e.g. 420"
-                value={itraInput}
-                oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
-                class="w-32 rounded-[2px] border border-ink bg-sheet px-3 py-2 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:font-normal placeholder:text-sm placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <input
-                type="range"
-                min="200"
-                max="950"
-                step="5"
-                value={itraInput !== '' && Number.isFinite(Number(itraInput)) ? Number(itraInput) : 420}
-                oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
-                aria-label="ITRA Performance Index slider"
-                class="ta-slider w-full"
-              />
-              <div class="mt-1.5 flex justify-between font-mono text-xs tabular-nums text-ink-muted">
-                <span>200</span>
-                <span>400</span>
-                <span>600</span>
-                <span>800</span>
-                <span>950</span>
-              </div>
-            </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'road-estimate'}
+              onclick={() => (activeTab = 'road-estimate')}
+              class="flex items-center justify-center gap-1.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'road-estimate'
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink-muted hover:text-ink'}"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
+              <span class="sm:hidden">Road PR</span>
+              <span class="hidden sm:inline">Estimate from Road PR</span>
+            </button>
           </div>
-        {:else}
-          <!-- Tab 2: Estimate from Road PR -->
-          <div class="space-y-4">
-            <!-- Distance Selector Pills -->
-            <div>
-              <span class="block text-label-md text-on-surface">Recent Road Distance</span>
-              <div class="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {#each ROAD_PR_PRESETS as preset (preset.id)}
+
+          {#if activeTab === 'itra'}
+            <!-- Tab 1: Direct ITRA PI Input + Quick Presets + Slider (200-950) -->
+            <div class="space-y-4">
+              <div class="flex items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <label
+                    for="itra-number-input"
+                    class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink"
+                  >
+                    Official ITRA Performance Index
+                  </label>
+                  <p class="mt-0.5 font-sans text-xs text-ink-muted">
+                    Range 200–950. Enter your index or pick a benchmark tier below.
+                  </p>
+                </div>
+                <input
+                  id="itra-number-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="200"
+                  max="950"
+                  step="5"
+                  placeholder="e.g. 420"
+                  value={itraInput}
+                  oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
+                  class="w-28 shrink-0 rounded-[2px] border border-ink bg-sheet px-3 py-1.5 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:text-sm placeholder:font-normal placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
+                />
+              </div>
+
+              <!-- 1-Tap Quick ITRA Presets -->
+              <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {#each ITRA_QUICK_PRESETS as preset (preset.pi)}
+                  {@const active = Number(String(itraInput).trim()) === preset.pi}
                   <button
                     type="button"
-                    onclick={() => selectPreset(preset.id)}
-                    class="rounded border py-2 text-center text-label-md transition-colors duration-state-change {selectedPresetId === preset.id
-                      ? 'border-primary bg-secondary-container text-secondary-on-container font-semibold'
-                      : 'border-outline-variant bg-surface-container-low/60 dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+                    onclick={() => (itraInput = String(preset.pi))}
+                    class="rounded-[2px] border px-2.5 py-1.5 text-left transition-colors duration-100 {active
+                      ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+                      : 'border-ink/35 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
                   >
-                    {preset.label}
+                    <div class="font-mono text-xs font-semibold tabular-nums">PI {preset.pi}</div>
+                    <div
+                      class="font-sans text-[10px] {active
+                        ? 'text-white/80 dark:text-slate-700'
+                        : 'text-ink-muted'}"
+                    >
+                      {preset.label}
+                    </div>
                   </button>
                 {/each}
               </div>
-            </div>
-
-            <!-- HH : MM : SS Inputs -->
-            <div>
-              <span class="block text-label-md text-on-surface">
-                Personal Best Time ({selectedPreset.label})
-              </span>
-              <div class="mt-1.5 grid grid-cols-3 gap-gutter-md">
-                <label class="rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2.5">
-                  <span class="block text-label-sm uppercase text-on-surface-variant">Hours (HH)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="12"
-                    bind:value={roadHours}
-                    class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
-                  />
-                </label>
-
-                <label class="rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2.5">
-                  <span class="block text-label-sm uppercase text-on-surface-variant">Minutes (MM)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="59"
-                    bind:value={roadMinutes}
-                    class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
-                  />
-                </label>
-
-                <label class="rounded border border-outline-variant bg-surface-container-low/50 dark:bg-surface-container p-2.5">
-                  <span class="block text-label-sm uppercase text-on-surface-variant">Seconds (SS)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="59"
-                    bind:value={roadSeconds}
-                    class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <!-- Trail Experience Radio Cards -->
-            <div>
-              <span class="block text-label-md text-on-surface">Trail Technical Experience</span>
-              <div class="mt-1.5 space-y-2" role="radiogroup" aria-label="Trail experience level">
-                {#each EXPERIENCE_CARDS as card (card.value)}
-                  <label
-                    class="flex cursor-pointer items-start justify-between gap-3 rounded border p-3 transition-colors duration-state-change {trailExperience === card.value
-                      ? 'border-primary bg-secondary-container/40'
-                      : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container hover:border-outline'}"
-                  >
-                    <div class="flex items-start gap-2.5">
-                      <input
-                        type="radio"
-                        name="trail-experience"
-                        value={card.value}
-                        checked={trailExperience === card.value}
-                        onchange={() => (trailExperience = card.value)}
-                        class="mt-1 h-4 w-4 accent-primary"
-                      />
-                      <div>
-                        <div class="text-body-md font-semibold text-on-surface">{card.label}</div>
-                        <div class="text-body-sm text-on-surface-variant">{card.desc}</div>
-                      </div>
-                    </div>
-                    <span
-                      class="shrink-0 rounded-sm bg-surface-container px-2 py-0.5 telemetry text-metric-sm text-on-surface-variant"
-                    >
-                      {card.multiplier}
-                    </span>
-                  </label>
-                {/each}
-              </div>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Live Telemetry Preview Card -->
-        <div
-          class="rounded-md border border-primary/50 bg-surface-container-low dark:bg-surface-container p-4"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-label-sm uppercase text-primary">
-              {activeTab === 'itra' ? 'Active ITRA Profile Preview' : 'Estimated Trail Profile Preview'}
-            </span>
-            {#if activeTab === 'road-estimate'}
-              <span class="text-body-sm text-on-surface-variant">Riegel (1.06) + Trail Factor</span>
-            {/if}
-          </div>
-
-          {#if livePreview}
-            <div class="mt-3 grid grid-cols-3 gap-gutter-md">
-              <div>
-                <div class="text-label-sm uppercase text-on-surface-variant">
-                  {activeTab === 'itra' ? 'ITRA PI' : 'Est. ITRA PI'}
-                </div>
-                <div class="mt-0.5 telemetry text-metric-lg text-primary">
-                  {livePreview.itraIndex}
-                </div>
-              </div>
 
               <div>
-                <div class="text-label-sm uppercase text-on-surface-variant">
-                  Marathon Equiv.
-                </div>
-                <div class="mt-0.5 telemetry text-metric-lg text-telemetry-ink">
-                  {livePreview.marathonEquivalentMinutes
-                    ? formatDuration(livePreview.marathonEquivalentMinutes * 60)
-                    : '—'}
-                </div>
-              </div>
-
-              <div>
-                <div class="text-label-sm uppercase text-on-surface-variant">
-                  Base Effort/hr
-                </div>
-                <div class="mt-0.5 telemetry text-metric-lg text-telemetry-ink">
-                  {livePreview.baseEffortKmPerHr.toFixed(2)} <span class="text-metric-sm">e-km/h</span>
+                <input
+                  type="range"
+                  min="200"
+                  max="950"
+                  step="5"
+                  value={itraInput !== '' && Number.isFinite(Number(itraInput)) ? Number(itraInput) : 420}
+                  oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
+                  aria-label="ITRA Performance Index slider"
+                  class="ta-slider w-full"
+                />
+                <div class="mt-1.5 flex justify-between font-mono text-[11px] tabular-nums text-ink-muted">
+                  <span>200</span>
+                  <span>400</span>
+                  <span>600</span>
+                  <span>800</span>
+                  <span>950</span>
                 </div>
               </div>
             </div>
           {:else}
-            <p class="mt-2 text-body-sm text-status-caution">
-              Enter a valid time (at least 10:00) or ITRA PI (200–950) to preview your trail profile.
-            </p>
+            <!-- Tab 2: Estimate from Road PR -->
+            <div class="space-y-4">
+              <!-- Distance Selector Pills -->
+              <div>
+                <span class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink">
+                  Recent Road Distance
+                </span>
+                <div class="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {#each ROAD_PR_PRESETS as preset (preset.id)}
+                    <button
+                      type="button"
+                      onclick={() => selectPreset(preset.id)}
+                      class="rounded-[2px] border py-1.5 text-center font-sans text-xs font-semibold transition-colors duration-100 {selectedPresetId === preset.id
+                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+                        : 'border-ink/40 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
+                    >
+                      {preset.label}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+
+              <!-- Adaptive Time Inputs (MM:SS for 5K, HH:MM:SS for 10K/HM/FM) -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
+                    Personal Best ({selectedPreset.label})
+                  </span>
+                  {#if roadPaceSecPerKm}
+                    <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
+                      Pace <strong class="text-ink">{formatPace(roadPaceSecPerKm)}</strong>
+                    </span>
+                  {/if}
+                </div>
+                <div class="mt-1.5 grid gap-2 {showHoursField ? 'grid-cols-3' : 'grid-cols-2'}">
+                  {#if showHoursField}
+                    <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                      <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                        Hours (HH)
+                      </span>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        max="12"
+                        bind:value={roadHours}
+                        class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                      />
+                    </label>
+                  {/if}
+
+                  <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                    <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                      Minutes (MM)
+                    </span>
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="59"
+                      bind:value={roadMinutes}
+                      class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                    />
+                  </label>
+
+                  <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                    <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                      Seconds (SS)
+                    </span>
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="59"
+                      bind:value={roadSeconds}
+                      class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Trail Experience Radio Cards -->
+              <div>
+                <span class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink">
+                  Trail Technical Experience
+                </span>
+                <div class="mt-1.5 space-y-1.5" role="radiogroup" aria-label="Trail experience level">
+                  {#each EXPERIENCE_CARDS as card (card.value)}
+                    {@const selected = trailExperience === card.value}
+                    <label
+                      class="flex cursor-pointer items-start justify-between gap-3 rounded-[2px] border p-2.5 transition-colors duration-100 {selected
+                        ? 'border-ink border-l-[3px] border-l-trail-emerald bg-sheet-alt'
+                        : 'border-ink/30 bg-sheet hover:border-ink/70'}"
+                    >
+                      <div class="flex items-start gap-2.5">
+                        <input
+                          type="radio"
+                          name="trail-experience"
+                          value={card.value}
+                          checked={selected}
+                          onchange={() => (trailExperience = card.value)}
+                          class="mt-0.5 h-4 w-4 accent-[#15803D]"
+                        />
+                        <div>
+                          <div class="font-sans text-xs font-semibold text-ink">{card.label}</div>
+                          <div class="mt-0.5 font-sans text-[11px] leading-snug text-ink-muted">
+                            {card.desc}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        class="shrink-0 rounded-[2px] border border-ink/25 bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink"
+                      >
+                        {card.multiplier}
+                      </span>
+                    </label>
+                  {/each}
+                </div>
+              </div>
+            </div>
           {/if}
+
+          <!-- Live Telemetry Preview Card + Trail Benchmarks -->
+          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                {activeTab === 'itra' ? 'ACTIVE ITRA PROFILE' : 'ESTIMATED TRAIL PROFILE · RIEGEL (1.06)'}
+              </span>
+              {#if liveTierLabel}
+                <span
+                  class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-trail-emerald"
+                >
+                  {liveTierLabel}
+                </span>
+              {/if}
+            </div>
+
+            {#if livePreview}
+              <div class="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div>
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    {activeTab === 'itra' ? 'ITRA PI' : 'Est. ITRA PI'}
+                  </div>
+                  <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-trail-emerald">
+                    {livePreview.itraIndex}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Marathon Equiv.
+                  </div>
+                  <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
+                    {livePreview.marathonEquivalentMinutes
+                      ? formatDuration(livePreview.marathonEquivalentMinutes * 60, { compact: true })
+                      : '—'}
+                  </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1">
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Base Effort Rate
+                  </div>
+                  <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
+                    {livePreview.baseEffortKmPerHr.toFixed(2)}
+                    <span class="text-xs font-normal text-ink-muted">e-km/h</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Trail Benchmark Strip (50K +2,500m and 100K +5,000m) -->
+              {#if liveBenchmarks.length > 0}
+                <div class="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-ink/25 pt-2.5">
+                  {#each liveBenchmarks as bm (bm.id)}
+                    <div class="rounded-[2px] border border-ink/25 bg-sheet px-2.5 py-1.5">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                          {bm.label}
+                        </span>
+                        <span class="font-mono text-xs font-semibold tabular-nums text-ink">
+                          {bm.finishSec ? formatDuration(bm.finishSec, { compact: true }) : '—'}
+                        </span>
+                      </div>
+                      <div class="font-mono text-[10px] tabular-nums text-ink-muted">
+                        {bm.spec}
+                      </div>
+                    </div>
+                  {/each}
+                </div>
+              {/if}
+
+              {#if clampNotice}
+                <p class="mt-2 font-sans text-[11px] font-medium text-status-caution">
+                  {clampNotice}
+                </p>
+              {/if}
+            {:else if isBlankItraState}
+              <p class="mt-2 font-sans text-xs text-ink-muted">
+                Enter your ITRA Performance Index or pick a preset tier above to preview your projected trail pace and mountain benchmarks.
+              </p>
+            {:else}
+              <p class="mt-2 font-sans text-xs font-medium text-status-caution">
+                Enter a valid time (at least 10:00) or ITRA PI (100–950) to preview your trail profile.
+              </p>
+            {/if}
+          </div>
         </div>
 
-        <!-- Modal Footer Actions -->
-        <div class="flex items-center justify-between border-t border-outline-variant pt-4">
+        <!-- Sticky Modal Footer Actions (safe-area-inset-bottom aware on mobile) -->
+        <div
+          class="flex items-center justify-between gap-2 border-t border-ink bg-sheet-alt px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5"
+        >
           {#if initialProfile && onClear}
             <button
               type="button"
               onclick={onClear}
-              class="rounded border border-status-danger px-3 py-1.5 text-label-md text-status-danger hover:bg-status-danger-bg transition-colors duration-state-change"
+              class="rounded-[2px] border border-danger-red bg-sheet px-3 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
-              Clear Profile
+              Clear
             </button>
           {:else}
             <span></span>
           {/if}
 
-          <div class="flex items-center gap-gutter-sm">
+          <div class="flex items-center gap-2">
             <button
               type="button"
               onclick={onClose}
-              class="rounded border border-outline-variant px-3.5 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+              class="rounded-[2px] border border-ink/40 bg-sheet px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!livePreview}
-              class="rounded bg-primary px-4 py-2 text-label-lg text-primary-on hover:bg-primary-hover disabled:opacity-45 transition-colors duration-state-change"
+              class="rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
             >
-              Apply Readiness Profile
+              Apply Profile
             </button>
           </div>
         </div>
