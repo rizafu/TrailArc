@@ -56,8 +56,8 @@
 
   let activeTab = $state<ModalTab>('road-estimate');
 
-  // ITRA tab state
-  let itraInput = $state(450);
+  // ITRA tab state (empty string when unset so 'e.g. 420' placeholder is unmistakable)
+  let itraInput = $state<string>('');
 
   // Road PR tab state
   let selectedPresetId = $state<string>('10k');
@@ -85,19 +85,19 @@
       selectedPresetId = match.id;
       setTimeFieldsFromSeconds(rp.timeSeconds);
       trailExperience = rp.experience;
-      itraInput = initialProfile.itraIndex;
+      itraInput = String(initialProfile.itraIndex);
     } else if (initialProfile?.source === 'itra') {
       activeTab = initialTab ?? 'itra';
-      itraInput = initialProfile.itraIndex;
+      itraInput = String(initialProfile.itraIndex);
       selectedPresetId = '10k';
       setTimeFieldsFromSeconds(DEFAULT_SECONDS_BY_PRESET['10k']!);
       trailExperience = 'occasional-trail';
     } else {
-      activeTab = initialTab ?? 'road-estimate';
+      activeTab = initialTab ?? 'itra';
       selectedPresetId = '10k';
       setTimeFieldsFromSeconds(DEFAULT_SECONDS_BY_PRESET['10k']!);
       trailExperience = 'occasional-trail';
-      itraInput = 450;
+      itraInput = '';
     }
   });
 
@@ -125,7 +125,9 @@
   const livePreview = $derived.by<RunnerReadinessProfile | null>(() => {
     try {
       if (activeTab === 'itra') {
-        const val = Number(itraInput);
+        const trimmed = String(itraInput).trim();
+        if (!trimmed) return null;
+        const val = Number(trimmed);
         if (!Number.isFinite(val) || val < 100) return null;
         return estimateProfileFromItra(val);
       }
@@ -240,11 +242,14 @@
               <input
                 id="itra-number-input"
                 type="number"
+                inputmode="numeric"
                 min="200"
                 max="950"
                 step="5"
-                bind:value={itraInput}
-                class="w-28 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-3 py-2 text-right telemetry text-metric-lg text-telemetry-ink focus:border-primary focus:outline-none"
+                placeholder="e.g. 420"
+                value={itraInput}
+                oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
+                class="w-32 rounded-[2px] border border-ink bg-sheet px-3 py-2 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:font-normal placeholder:text-sm placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
               />
             </div>
 
@@ -254,11 +259,12 @@
                 min="200"
                 max="950"
                 step="5"
-                bind:value={itraInput}
+                value={itraInput !== '' && Number.isFinite(Number(itraInput)) ? Number(itraInput) : 420}
+                oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
                 aria-label="ITRA Performance Index slider"
                 class="ta-slider w-full"
               />
-              <div class="mt-1.5 flex justify-between telemetry text-body-sm text-on-surface-variant">
+              <div class="mt-1.5 flex justify-between font-mono text-xs tabular-nums text-ink-muted">
                 <span>200</span>
                 <span>400</span>
                 <span>600</span>

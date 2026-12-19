@@ -9,6 +9,7 @@
     formatElevation,
     formatMetric,
     groupRowsByMonthAndRace,
+    sortRaceRows,
   } from '../../engine/index.ts';
   import {
     readinessDotClasses,
@@ -19,15 +20,17 @@
   } from './calendarBadges.ts';
 
   type CardSortKey = 'date' | 'distanceKm' | 'elevationGainM' | 'effortKm' | 'effortPerHr';
+  type CalendarViewMode = 'cards' | 'table';
 
   interface Props {
     rows: EnrichedRaceCategoryRow[];
     sortKey?: CardSortKey;
+    viewMode?: CalendarViewMode;
     onInspectRace: (race: Race, category: RaceCategory) => void;
     onPlanRace: (race: Race, category: RaceCategory) => void;
   }
 
-  let { rows, sortKey = 'date', onInspectRace, onPlanRace }: Props = $props();
+  let { rows, sortKey = 'date', viewMode = 'cards', onInspectRace, onPlanRace }: Props = $props();
 
   const groupedMonths = $derived(groupRowsByMonthAndRace(rows));
 
@@ -73,6 +76,10 @@
     return [...byRace.values()].sort((a, b) => extractMetric(b) - extractMetric(a));
   });
 
+  const sortedTableRows = $derived(
+    sortRaceRows(rows, sortKey, sortKey === 'date' ? 'asc' : 'desc'),
+  );
+
   function formatDateRange(start: string, end: string): string {
     const fmt = (iso: string) => {
       const [y, m, d] = iso.split('-').map(Number);
@@ -87,12 +94,68 @@
     return start === end ? fmt(start) : `${fmt(start)} – ${fmt(end)}`;
   }
 
+  /**
+   * Extracts a concise single-row distance token (e.g. "55K", "100M") and optional category nickname
+   * (e.g. "The Muncak", "Luar Biasa", "SkyUltra") so category chips always fit cleanly on one row.
+   */
+  function parseCategoryChip(category: RaceCategory): { chip: string; nickname: string | null } {
+    const raw = category.label.trim();
+
+    // Pattern 1: Explicit distance + unit anywhere in label ("55K The Muncak", "Betong 100M", "SkyUltra (58K)", "FUJI100mi")
+    const unitMatch = raw.match(/(\d+(?:\.\d+)?)\s*(mi|M|K|k|km)\b/i);
+    if (unitMatch) {
+      const num = unitMatch[1]!;
+      const rawUnit = unitMatch[2]!.toLowerCase();
+      const unit = rawUnit === 'mi' || rawUnit === 'm' ? 'M' : 'K';
+      const chip = `${num}${unit}`;
+      const cleanedNickname = raw
+        .replace(unitMatch[0], '')
+        .replace(/[()[\]–—-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const nickname =
+        cleanedNickname && cleanedNickname.toUpperCase() !== chip.toUpperCase()
+          ? cleanedNickname
+          : null;
+      return { chip, nickname };
+    }
+
+    // Pattern 2: Compact organizer prefix + number ("KagaSpa100", "MYULTRA50")
+    const suffixNumMatch = raw.match(/^([A-Za-z\s-]+?)(\d+)$/);
+    if (suffixNumMatch) {
+      const prefix = suffixNumMatch[1]!.trim();
+      const num = suffixNumMatch[2]!;
+      return { chip: `${num}K`, nickname: prefix || null };
+    }
+
+    // Fallback: use distanceKm if available
+    if (category.distanceKm !== null && Number.isFinite(category.distanceKm) && category.distanceKm > 0) {
+      const chip = `${Math.round(category.distanceKm)}K`;
+      return { chip, nickname: raw !== chip ? raw : null };
+    }
+
+    return { chip: raw, nickname: null };
+  }
+
+  function buildGpxSubmissionUrl(race: Race, category: RaceCategory): string {
+    const title = `GPX Submission: ${race.name} (${category.label})`;
+    const body = [
+      `Race: ${race.name}`,
+      `Category: ${category.label}`,
+      `Date: ${race.startDate}`,
+      '',
+      'Official organizer GPX URL (or attach official .gpx file):',
+      '',
+    ].join('\n');
+    return `https://github.com/rizafu/TrailArc/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
   interface SparklineGeometry {
     linePath: string;
     areaPath: string;
     summitX: number;
     summitY: number;
-    summitMeters: number | null;
+    summitMeters: number;
     gradId: string;
   }
 
@@ -106,34 +169,25 @@
   }
 
   /**
-   * Generates a deterministic synthetic alpine ridge silhouette scaled to distance & elevation gain
-   * so roadbook cards maintain uniform visual telemetry even before GPX files are loaded.
+   * Generates a deterministic synthetic alpine ridge silhouette scaled to distance & elevation gain.
+   * Returns null when elevationGainM is missing/non-positive so empty states never render a flat line.
    */
   function buildSparkline(
     raceId: string,
     category: RaceCategory,
-  ): SparklineGeometry {
+  ): SparklineGeometry | null {
+    const gain = category.elevationGainM;
+    if (gain === null || !Number.isFinite(gain) || gain <= 0) {
+      return null;
+    }
+
     const W = 260;
     const H = 48;
     const padTop = 8;
     const padBottom = 4;
     const usableH = H - padTop - padBottom;
     const gradId = `spark-${hashString(`${raceId}:${category.id}`).toString(36)}`;
-
-    const gain = category.elevationGainM;
     const dist = category.distanceKm;
-
-    if (gain === null || !Number.isFinite(gain) || gain <= 0) {
-      const flatY = H - padBottom - 8;
-      return {
-        linePath: `M 0 ${flatY} L ${W} ${flatY}`,
-        areaPath: `M 0 ${flatY} L ${W} ${flatY} L ${W} ${H} L 0 ${H} Z`,
-        summitX: W / 2,
-        summitY: flatY,
-        summitMeters: null,
-        gradId,
-      };
-    }
 
     const seed = hashString(`${raceId}:${category.id}`);
     const rand = (shift: number) => (((seed >> shift) ^ (seed * (shift + 3))) & 0xff) / 255;
@@ -143,7 +197,6 @@
     const secondPeakPos = mainPeakPos > 0.52 ? 0.22 + rand(7) * 0.14 : 0.72 + rand(7) * 0.14;
     const thirdPeakPos = 0.82 + rand(11) * 0.1;
 
-    // Height scale responds smoothly to vertical gain (300m -> subtle ridge, 4000m+ -> bold alpine peak)
     const gainIntensity = Math.min(1, Math.max(0.32, Math.sqrt(gain / 3600)));
 
     const steps = 28;
@@ -184,7 +237,6 @@
     const areaPath = `${linePath} L ${W} ${H} L 0 ${H} Z`;
     const [summitX, summitY] = coords[maxIdx]!;
 
-    // Estimate realistic summit elevation above sea level from vertical gain & mountain level
     const baseEle = (category.mtLevel ?? 6) * 95 + 220;
     const singlePeakClimb = Math.min(gain, gain / (peaks === 1 ? 1.05 : peaks === 2 ? 1.55 : 2.05));
     const summitMeters = Math.round((baseEle + singlePeakClimb) / 10) * 10;
@@ -202,17 +254,24 @@
 
 {#snippet roadbookCard(entry: { race: Race; rows: EnrichedRaceCategoryRow[] })}
   {@const active = activeRowForCard(entry.race.id, entry.rows)}
+  {@const activeChip = parseCategoryChip(active.category)}
   {@const spark = buildSparkline(entry.race.id, active.category)}
   {@const isUrgentCountdown =
     active.countdownDays >= 0 &&
     active.countdownDays <= 21 &&
     active.race.status !== 'done' &&
     active.race.status !== 'canceled'}
+  {@const hasItra = active.category.itraPoints !== null && active.category.itraPoints !== undefined}
+  {@const hasMt = active.category.mtLevel !== null && active.category.mtLevel !== undefined}
+  {@const hasDnf = active.metrics.dnfRatePercent !== null && Number.isFinite(active.metrics.dnfRatePercent)}
+  {@const hasFee = active.category.fee !== null && active.category.fee !== undefined && active.category.fee >= 0}
+  {@const hasAnyMeta = hasItra || hasMt || hasDnf || hasFee}
   <article
-    class="flex flex-col justify-between rounded-[2px] border border-ink bg-sheet p-4 transition-transform duration-100 md:hover:-translate-x-[1px] md:hover:-translate-y-[1px] md:hover:shadow-[2px_2px_0_#0F172A] dark:md:hover:shadow-[2px_2px_0_#F1F5F9]"
+    class="flex h-full flex-col rounded-[2px] border border-ink bg-sheet p-4 transition-transform duration-100 md:hover:-translate-x-[1px] md:hover:-translate-y-[1px] md:hover:shadow-[2px_2px_0_#0F172A] dark:md:hover:shadow-[2px_2px_0_#F1F5F9]"
   >
+    <!-- TOP CONTENT BLOCK -->
     <div>
-      <!-- ZONE 1: Header — Stamps, Title, Location/Date, Category Selector -->
+      <!-- ZONE 1: Header — Stamps, Title, Location/Date, Single-Line Category Chips -->
       <div class="flex items-start justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <span
@@ -266,9 +325,10 @@
         <span>{active.race.location}</span>
       </div>
 
-      <!-- Sharp Clickable Category Selector Boxes -->
-      <div class="mt-3 flex flex-wrap items-center gap-1.5">
+      <!-- Single-Row Concise Distance Chips (horizontal scroll if 5+ categories) -->
+      <div class="no-scrollbar mt-3 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5">
         {#each entry.rows as catRow (catRow.category.id)}
+          {@const chipInfo = parseCategoryChip(catRow.category)}
           <button
             type="button"
             onclick={() =>
@@ -276,14 +336,22 @@
                 ...selectedCategoryByRace,
                 [entry.race.id]: catRow.category.id,
               })}
-            class="rounded-[2px] border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {active.category.id === catRow.category.id
+            title={catRow.category.label}
+            class="shrink-0 rounded-[2px] border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {active.category.id === catRow.category.id
               ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
               : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
           >
-            {catRow.category.label}
+            {chipInfo.chip}
           </button>
         {/each}
       </div>
+
+      <!-- Subtle Active Category Nickname (when label includes e.g. "The Muncak", "Luar Biasa") -->
+      {#if activeChip.nickname}
+        <div class="mt-1 truncate font-sans text-[11px] font-medium text-ink-muted">
+          {activeChip.chip} · {activeChip.nickname}
+        </div>
+      {/if}
 
       <!-- Perforated Divider -->
       <hr class="my-3 border-0 border-t border-dashed border-ink/25" />
@@ -329,23 +397,33 @@
         </div>
       </div>
 
-      <!-- Compact Secondary Metadata & Readiness Line -->
-      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
-        <div class="flex flex-wrap items-center gap-x-2">
-          <span>ITRA {active.category.itraPoints ?? '—'}</span>
-          <span>MT {active.category.mtLevel ?? '—'}</span>
-          <span
-            class={active.metrics.dnfRatePercent !== null && active.metrics.dnfRatePercent >= 30
-              ? 'font-semibold text-danger-red'
-              : ''}
-          >
-            DNF {formatMetric(active.metrics.dnfRatePercent, 0, '%')}
-          </span>
+      <!-- Secondary Metadata Line (omits null/missing ITRA, MT, DNF, and Fee cleanly) -->
+      {#if hasAnyMeta}
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
+          <div class="flex flex-wrap items-center gap-x-2">
+            {#if hasItra}
+              <span>ITRA {active.category.itraPoints}</span>
+            {/if}
+            {#if hasMt}
+              <span>MT {active.category.mtLevel}</span>
+            {/if}
+            {#if hasDnf}
+              <span
+                class={active.metrics.dnfRatePercent! >= 30
+                  ? 'font-semibold text-danger-red'
+                  : ''}
+              >
+                DNF {formatMetric(active.metrics.dnfRatePercent, 0, '%')}
+              </span>
+            {/if}
+          </div>
+          {#if hasFee}
+            <span class="font-medium text-ink">
+              {formatCurrency(active.category.fee, active.race.currency, true)}
+            </span>
+          {/if}
         </div>
-        <span class="font-medium text-ink">
-          {formatCurrency(active.category.fee, active.race.currency, true)}
-        </span>
-      </div>
+      {/if}
 
       {#if active.assessment && active.assessment.predictedFinishSec !== null}
         <div
@@ -369,39 +447,42 @@
           </span>
         </div>
       {/if}
+    </div>
 
+    <!-- BOTTOM ALIGNED BLOCK (mt-auto locks 3-column elevation dividers & footer actions) -->
+    <div class="mt-auto pt-3">
       <!-- Perforated Divider -->
-      <hr class="my-3 border-0 border-t border-dashed border-ink/25" />
+      <hr class="mb-3 border-0 border-t border-dashed border-ink/25" />
 
-      <!-- ZONE 3: Mini Elevation Sparkline (h-14) -->
-      <div class="relative">
-        <div class="mb-0.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
-          <span class="uppercase tracking-wider">ELEV PROFILE</span>
-          <span>
-            Summit: <strong class="text-ink">{spark.summitMeters !== null ? `${spark.summitMeters.toLocaleString('en-US')}m` : '—'}</strong>
-          </span>
-        </div>
-        <svg
-          viewBox="0 0 260 48"
-          preserveAspectRatio="none"
-          class="block h-14 w-full"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={spark.gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#15803D" stop-opacity="0.14" />
-              <stop offset="100%" stop-color="#15803D" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={spark.areaPath} fill={`url(#${spark.gradId})`} />
-          <path
-            d={spark.linePath}
-            fill="none"
-            stroke="#15803D"
-            stroke-width="1.75"
-            vector-effect="non-scaling-stroke"
-          />
-          {#if spark.summitMeters !== null}
+      <!-- ZONE 3: Mini Elevation Sparkline OR Compact Dashed Pending GPX Bar -->
+      {#if spark}
+        <div class="relative">
+          <div class="mb-0.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
+            <span class="uppercase tracking-wider">ELEV PROFILE</span>
+            <span>
+              Summit: <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
+            </span>
+          </div>
+          <svg
+            viewBox="0 0 260 48"
+            preserveAspectRatio="none"
+            class="block h-14 w-full"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={spark.gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#15803D" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#15803D" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={spark.areaPath} fill={`url(#${spark.gradId})`} />
+            <path
+              d={spark.linePath}
+              fill="none"
+              stroke="#15803D"
+              stroke-width="1.75"
+              vector-effect="non-scaling-stroke"
+            />
             <circle
               cx={spark.summitX}
               cy={spark.summitY}
@@ -410,29 +491,39 @@
               stroke="#FFFFFF"
               stroke-width="1.5"
             />
-          {/if}
-        </svg>
+          </svg>
+        </div>
+      {:else}
+        <a
+          href={buildGpxSubmissionUrl(active.race, active.category)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex h-[74px] items-center justify-between gap-2 rounded-[2px] border border-dashed border-ink/35 bg-sheet-alt px-3 font-mono text-[11px] text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+        >
+          <span>Elevation profile pending</span>
+          <span class="shrink-0 font-sans font-semibold text-trail-emerald">Submit GPX →</span>
+        </a>
+      {/if}
+
+      <!-- ZONE 4: Actions — Solid #0F172A PLAN RACE on left, uppercase VIEW STATS on right -->
+      <div class="mt-3 flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
+        <button
+          type="button"
+          onclick={() => onPlanRace(active.race, active.category)}
+          class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
+          <span>PLAN RACE</span>
+        </button>
+
+        <button
+          type="button"
+          onclick={() => onInspectRace(active.race, active.category)}
+          class="font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-trail-emerald underline-offset-4 hover:underline transition-colors duration-100"
+        >
+          VIEW STATS
+        </button>
       </div>
-    </div>
-
-    <!-- ZONE 4: Actions — Solid #0F172A PLAN RACE on left, uppercase VIEW STATS on right -->
-    <div class="mt-3 flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
-      <button
-        type="button"
-        onclick={() => onPlanRace(active.race, active.category)}
-        class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
-      >
-        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
-        <span>PLAN RACE</span>
-      </button>
-
-      <button
-        type="button"
-        onclick={() => onInspectRace(active.race, active.category)}
-        class="font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-trail-emerald underline-offset-4 hover:underline transition-colors duration-100"
-      >
-        VIEW STATS
-      </button>
     </div>
   </article>
 {/snippet}
@@ -447,8 +538,129 @@
       Adjust your region, distance bucket, readiness filter, or month selection to see events.
     </p>
   </section>
+{:else if viewMode === 'table'}
+  <!-- Desktop Quick Multi-Race Metric Comparison Table -->
+  <section class="hidden md:block overflow-hidden rounded-[2px] border border-ink bg-sheet">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="border-b border-ink bg-sheet-alt font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            <th class="px-3.5 py-2.5">Race / Category</th>
+            <th class="px-3 py-2.5">Date</th>
+            <th class="px-3 py-2.5 text-right">Dist</th>
+            <th class="px-3 py-2.5 text-right">Elev</th>
+            <th class="px-3 py-2.5 text-right">Effort</th>
+            <th class="px-3 py-2.5 text-right">COT</th>
+            <th class="px-3 py-2.5 text-right">ITRA</th>
+            <th class="px-3 py-2.5 text-center">Status</th>
+            <th class="px-3.5 py-2.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
+          {#each sortedTableRows as row (`${row.race.id}:${row.category.id}`)}
+            {@const chip = parseCategoryChip(row.category)}
+            <tr class="hover:bg-sheet-alt/70 transition-colors duration-100">
+              <td class="px-3.5 py-2.5">
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick={() => onInspectRace(row.race, row.category)}
+                    class="font-display text-base font-bold uppercase tracking-tight text-ink hover:text-trail-emerald text-left"
+                  >
+                    {row.race.name}
+                  </button>
+                  <span class="rounded-[2px] border border-ink bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white dark:bg-white dark:text-slate-950">
+                    {chip.chip}
+                  </span>
+                  {#if row.readiness !== 'unknown'}
+                    <span
+                      class="inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase {readinessPillClasses(row.readiness)}"
+                    >
+                      {readinessLabel(row.readiness)}
+                    </span>
+                  {/if}
+                </div>
+                <div class="font-sans text-[11px] text-ink-muted">
+                  {row.race.location}{#if chip.nickname} · {chip.nickname}{/if}
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs tabular-nums text-ink-muted">
+                {row.race.startDate}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-ink">
+                {formatMetric(row.category.distanceKm, 1, ' km')}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink">
+                {formatElevation(row.category.elevationGainM, { signed: true })}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink">
+                {formatMetric(row.metrics.effortKm, 1)}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink">
+                {row.category.overallCotMinutes
+                  ? formatDuration(row.category.overallCotMinutes * 60, { compact: true })
+                  : '—'}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink-muted">
+                {row.category.itraPoints ?? ''}
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-center">
+                <span
+                  class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(row.race.status)}"
+                >
+                  {statusLabel(row.race.status)}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-3.5 py-2.5 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick={() => onInspectRace(row.race, row.category)}
+                    class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
+                  >
+                    STATS
+                  </button>
+                  <button
+                    type="button"
+                    onclick={() => onPlanRace(row.race, row.category)}
+                    class="rounded-[2px] bg-ink px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                  >
+                    PLAN
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Mobile fallback always uses cards -->
+  <div class="md:hidden space-y-6">
+    {#each groupedMonths as group (group.monthKey)}
+      <section>
+        <div
+          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2"
+        >
+          <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-ink">
+            {group.monthLabel}
+          </h2>
+          <span class="font-mono text-xs font-semibold tabular-nums text-ink-muted">
+            {group.races.length} {group.races.length === 1 ? 'EVENT' : 'EVENTS'}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          {#each group.races as entry (entry.race.id)}
+            {@render roadbookCard(entry)}
+          {/each}
+        </div>
+      </section>
+    {/each}
+  </div>
 {:else if sortKey !== 'date'}
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+  <div class="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
     {#each flatSortedEntries as entry (entry.race.id)}
       {@render roadbookCard(entry)}
     {/each}
@@ -458,7 +670,7 @@
     {#each groupedMonths as group (group.monthKey)}
       <section>
         <div
-          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-y border-ink bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
+          class="sticky top-14 z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
         >
           <h2 class="font-display text-xl md:text-2xl font-extrabold uppercase tracking-wide text-ink">
             {group.monthLabel}
@@ -468,7 +680,7 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
           {#each group.races as entry (entry.race.id)}
             {@render roadbookCard(entry)}
           {/each}

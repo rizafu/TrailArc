@@ -34,11 +34,6 @@
   let exportRequestSeq = $state(0);
   let readinessModalOpen = $state(false);
 
-  function openPrintStudio() {
-    activeTab = 'studio';
-    exportRequestSeq += 1;
-  }
-
   function toggleTheme() {
     isDark = !isDark;
     document.documentElement.classList.toggle('dark', isDark);
@@ -148,14 +143,9 @@
         height="32"
         class="h-8 w-8 shrink-0 rounded-full"
       />
-      <div class="flex items-baseline gap-2">
-        <span class="font-display text-[22px] font-extrabold uppercase tracking-tight text-ink whitespace-nowrap">
-          TRAILARC
-        </span>
-        <span class="hidden lg:inline font-mono text-[11px] tabular-nums text-ink-muted whitespace-nowrap">
-          trailarc.run
-        </span>
-      </div>
+      <span class="font-display text-[22px] font-extrabold uppercase tracking-tight text-ink whitespace-nowrap">
+        TRAILARC
+      </span>
     </button>
 
     <nav class="hidden md:flex h-full items-center gap-0.5 lg:gap-1" aria-label="Primary">
@@ -202,15 +192,17 @@
       <button
         type="button"
         onclick={() => (readinessModalOpen = true)}
-        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-ink bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {runnerProfileStore.profile
+          ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald hover:bg-trail-emerald hover:text-white'
+          : 'border-ink bg-sheet text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950'}"
       >
-        <span>REALITY CHECK</span>
         {#if runnerProfileStore.profile}
-          <span
-            class="rounded-[2px] bg-trail-emerald px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white"
-          >
-            {runnerProfileStore.profile.itraIndex}
-          </span>
+          <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+          <span class="font-mono tabular-nums">PI {runnerProfileStore.profile.itraIndex}</span>
+          <span aria-hidden="true">·</span>
+          <span>EDIT</span>
+        {:else}
+          <span>REALITY CHECK</span>
         {/if}
       </button>
 
@@ -232,7 +224,7 @@
 <main
   class={activeTab === 'studio'
     ? 'w-full p-0 lg:mx-auto lg:max-w-[1440px]'
-    : 'mx-auto max-w-[1440px] px-4 pt-5 pb-24 md:px-6 md:py-6'}
+    : 'mx-auto max-w-[1440px] px-4 pt-3 pb-24 md:px-6 md:py-6'}
 >
   {#if sharedCrewPlan}
     <div class={activeTab === 'studio' ? 'p-4' : ''}>
@@ -244,7 +236,6 @@
     <RaceCalendar
       profile={runnerProfileStore.profile}
       {seasonRaces}
-      onUpdateProfile={(next) => runnerProfileStore.setProfile(next)}
       onToggleSeasonRace={toggleSeasonRace}
       onPlanRace={handlePlanRace}
     />
@@ -336,7 +327,7 @@
       onclick={() => (activeTab = 'studio')}
       class="flex flex-col items-center justify-center gap-0.5 text-ink-muted transition-colors duration-100 hover:text-ink"
     >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
       <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Studio</span>
     </button>
 
@@ -349,7 +340,7 @@
         : 'text-ink-muted'}"
     >
       <span class="relative inline-flex">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_note</span>
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
         {#if seasonRaces.length > 0}
           <span
             class="absolute -right-2.5 -top-1 rounded-full bg-summit-orange px-1 font-mono text-[9px] font-semibold tabular-nums text-white"
@@ -363,11 +354,19 @@
 
     <button
       type="button"
-      onclick={openPrintStudio}
-      class="flex flex-col items-center justify-center gap-0.5 text-ink-muted hover:text-ink transition-colors duration-100"
+      onclick={() => (readinessModalOpen = true)}
+      class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {runnerProfileStore.profile
+        ? 'text-trail-emerald font-semibold'
+        : 'text-ink-muted hover:text-ink'}"
     >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
-      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Print</span>
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">
+        {#if runnerProfileStore.profile}
+          <span class="font-mono tabular-nums">PI {runnerProfileStore.profile.itraIndex}</span>
+        {:else}
+          Ready
+        {/if}
+      </span>
     </button>
   </nav>
 {/if}
