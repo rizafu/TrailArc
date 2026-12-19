@@ -668,12 +668,12 @@
                     {#if hasItraPoints}
                       {@const itraColor = itraPointColor(activeCategory.itraPoints!)}
                       <span
-                        class="inline-flex items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+                        class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
                         title={`ITRA ${activeCategory.itraPoints} points`}
                       >
                         <span class="tracking-tight text-white/90">ITRA</span>
                         <span
-                          class="inline-flex h-4 w-4 items-center justify-center rounded-full border-[1.5px] font-bold"
+                          class="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] text-[9px] font-bold leading-none"
                           style="border-color: {itraColor}; color: {itraColor};"
                         >
                           {activeCategory.itraPoints}
@@ -682,7 +682,7 @@
                     {/if}
                     {#if hasUtmbIndex && activeCategory.utmbIndex}
                       <span
-                        class="inline-flex items-center rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(activeCategory.utmbIndex)}"
+                        class="inline-flex h-5 items-center rounded-[2px] px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(activeCategory.utmbIndex)}"
                         title={`UTMB Index ${activeCategory.utmbIndex} category`}
                       >
                         UTMB {activeCategory.utmbIndex}
@@ -690,7 +690,7 @@
                     {/if}
                     {#each extraRatingTokens as token (token)}
                       <span
-                        class="rounded-[2px] border border-ink/30 bg-sheet-alt px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink"
+                        class="inline-flex h-5 items-center rounded-[2px] border border-ink/30 bg-sheet-alt px-1.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-ink"
                       >
                         {token}
                       </span>

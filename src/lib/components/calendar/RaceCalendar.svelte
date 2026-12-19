@@ -410,24 +410,13 @@
 
   <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
   <section class="space-y-2.5 rounded-[2px] border border-ink bg-sheet p-3 md:p-3.5">
-    <!-- Row 1: Composable Quick Filters (ALL, OPEN, GPX immediately visible on 375px + UTMB color buckets) -->
+    <!-- Row 1: Independent Toggles (OPEN, GPX) | Distance Bucket Group (ALL, 20K, 50K, 100K, 100M) -->
     <div class="relative -mx-3 md:mx-0">
       <div
         class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-9 md:flex-wrap md:overflow-visible md:px-0"
         role="group"
         aria-label="Quick race filters"
       >
-        <button
-          type="button"
-          onclick={() => selectDistanceChip('all')}
-          aria-pressed={filters.utmbBucket === 'all'}
-          class="inline-flex shrink-0 items-center rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === 'all'
-            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
-        >
-          ALL
-        </button>
-
         <button
           type="button"
           onclick={toggleOpenOnly}
@@ -458,6 +447,17 @@
         </button>
 
         <span class="mx-0.5 h-4 w-px shrink-0 bg-ink/25" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          onclick={() => selectDistanceChip('all')}
+          aria-pressed={filters.utmbBucket === 'all'}
+          class="inline-flex shrink-0 items-center rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === 'all'
+            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+        >
+          ALL
+        </button>
 
         {#each [
           { id: '20K', label: '20K' },
