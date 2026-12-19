@@ -37,6 +37,7 @@ export interface CalendarFilters {
   relativeTime: RelativeTimeFilter;
   monthKey: string; // 'all' or 'YYYY-MM'
   readiness: ReadinessFilter;
+  onlyWithGpx?: boolean;
 }
 
 export interface YearBucketSummary {
@@ -51,6 +52,7 @@ export type AnalyticsSortKey =
   | 'elevationGainM'
   | 'effortKm'
   | 'effortPerHr'
+  | 'cotMinutes'
   | 'verticalDensity'
   | 'itraPoints'
   | 'mtLevel'
@@ -95,6 +97,7 @@ export const DEFAULT_CALENDAR_FILTERS: CalendarFilters = {
   relativeTime: 'upcoming',
   monthKey: 'all',
   readiness: 'all',
+  onlyWithGpx: false,
 };
 
 const MONTH_SHORT = [
@@ -304,6 +307,10 @@ export function filterRaceCategories(
       return false;
     }
 
+    if (filters.onlyWithGpx && !category.gpxUrl) {
+      return false;
+    }
+
     return true;
   });
 }
@@ -332,6 +339,8 @@ export function sortRaceRows(
         return row.metrics.effortKm;
       case 'effortPerHr':
         return row.metrics.effortPerHr;
+      case 'cotMinutes':
+        return row.category.overallCotMinutes ?? null;
       case 'verticalDensity':
         return row.metrics.verticalDensity;
       case 'itraPoints':

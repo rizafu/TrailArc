@@ -1,6 +1,10 @@
 <script lang="ts">
-  import type { Race, RaceCategory } from '../../types/domain.ts';
-  import type { EnrichedRaceCategoryRow } from '../../engine/index.ts';
+  import type { Race, RaceCategory, SeasonRace } from '../../types/domain.ts';
+  import type {
+    AnalyticsSortKey,
+    EnrichedRaceCategoryRow,
+    SortDirection,
+  } from '../../engine/index.ts';
   import {
     formatCotMargin,
     formatCountdown,
@@ -18,19 +22,37 @@
     statusLabel,
     statusPillClasses,
   } from './calendarBadges.ts';
+  import { buildRealGpxSparkline, type GpxProfileMap } from './sparkline.ts';
 
-  type CardSortKey = 'date' | 'distanceKm' | 'elevationGainM' | 'effortKm' | 'effortPerHr';
   type CalendarViewMode = 'cards' | 'table';
 
   interface Props {
     rows: EnrichedRaceCategoryRow[];
-    sortKey?: CardSortKey;
+    gpxProfiles?: GpxProfileMap;
+    seasonRaces?: SeasonRace[];
+    sortKey?: AnalyticsSortKey;
+    sortDirection?: SortDirection;
     viewMode?: CalendarViewMode;
+    onSortChange?: (key: AnalyticsSortKey) => void;
+    onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
+    onResetFilters?: () => void;
     onInspectRace: (race: Race, category: RaceCategory) => void;
     onPlanRace: (race: Race, category: RaceCategory) => void;
   }
 
-  let { rows, sortKey = 'date', viewMode = 'cards', onInspectRace, onPlanRace }: Props = $props();
+  let {
+    rows,
+    gpxProfiles = {},
+    seasonRaces = [],
+    sortKey = 'date',
+    sortDirection = 'asc',
+    viewMode = 'cards',
+    onSortChange,
+    onToggleSeasonRace,
+    onResetFilters,
+    onInspectRace,
+    onPlanRace,
+  }: Props = $props();
 
   const groupedMonths = $derived(groupRowsByMonthAndRace(rows));
 
@@ -45,8 +67,12 @@
     return cardRows.find((r) => r.category.id === chosenId) ?? cardRows[0]!;
   }
 
+  function isSavedInSeason(raceId: string, categoryId: string): boolean {
+    return seasonRaces.some((sr) => sr.raceId === raceId && sr.categoryId === categoryId);
+  }
+
   const flatSortedEntries = $derived.by(() => {
-    if (sortKey === 'date') return [];
+    if (sortKey === 'date' && sortDirection === 'asc') return [];
     const byRace = new Map<string, { race: Race; rows: EnrichedRaceCategoryRow[] }>();
     for (const row of rows) {
       let entry = byRace.get(row.race.id);
@@ -57,28 +83,50 @@
       entry.rows.push(row);
     }
 
-    const extractMetric = (entry: { race: Race; rows: EnrichedRaceCategoryRow[] }): number => {
+    const mul = sortDirection === 'asc' ? 1 : -1;
+
+    const extractMetric = (
+      entry: { race: Race; rows: EnrichedRaceCategoryRow[] },
+    ): number | string | null => {
       const active = activeRowForCard(entry.race.id, entry.rows);
       switch (sortKey) {
+        case 'date':
+          return active.race.startDate;
+        case 'name':
+          return active.race.name.toLowerCase();
         case 'distanceKm':
-          return active.category.distanceKm ?? -1;
+          return active.category.distanceKm;
         case 'elevationGainM':
-          return active.category.elevationGainM ?? -1;
+          return active.category.elevationGainM;
         case 'effortKm':
-          return active.metrics.effortKm ?? -1;
+          return active.metrics.effortKm;
         case 'effortPerHr':
-          return active.metrics.effortPerHr ?? -1;
+          return active.metrics.effortPerHr;
+        case 'cotMinutes':
+          return active.category.overallCotMinutes ?? null;
+        case 'itraPoints':
+          return active.category.itraPoints ?? null;
         default:
           return 0;
       }
     };
 
-    return [...byRace.values()].sort((a, b) => extractMetric(b) - extractMetric(a));
+    return [...byRace.values()].sort((a, b) => {
+      const va = extractMetric(a);
+      const vb = extractMetric(b);
+      const aMissing = va === null || va === undefined || (typeof va === 'number' && !Number.isFinite(va));
+      const bMissing = vb === null || vb === undefined || (typeof vb === 'number' && !Number.isFinite(vb));
+      if (aMissing && bMissing) return 0;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+      if (typeof va === 'string' && typeof vb === 'string') {
+        return va.localeCompare(vb) * mul;
+      }
+      return ((va as number) - (vb as number)) * mul;
+    });
   });
 
-  const sortedTableRows = $derived(
-    sortRaceRows(rows, sortKey, sortKey === 'date' ? 'asc' : 'desc'),
-  );
+  const sortedTableRows = $derived(sortRaceRows(rows, sortKey, sortDirection));
 
   function formatDateRange(start: string, end: string): string {
     const fmt = (iso: string) => {
@@ -136,126 +184,37 @@
 
     return { chip: raw, nickname: null };
   }
-
-  function buildGpxSubmissionUrl(race: Race, category: RaceCategory): string {
-    const title = `GPX Submission: ${race.name} (${category.label})`;
-    const body = [
-      `Race: ${race.name}`,
-      `Category: ${category.label}`,
-      `Date: ${race.startDate}`,
-      '',
-      'Official organizer GPX URL (or attach official .gpx file):',
-      '',
-    ].join('\n');
-    return `https://github.com/rizafu/TrailArc/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  }
-
-  interface SparklineGeometry {
-    linePath: string;
-    areaPath: string;
-    summitX: number;
-    summitY: number;
-    summitMeters: number;
-    gradId: string;
-  }
-
-  function hashString(input: string): number {
-    let h = 2166136261;
-    for (let i = 0; i < input.length; i++) {
-      h ^= input.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
-  /**
-   * Generates a deterministic synthetic alpine ridge silhouette scaled to distance & elevation gain.
-   * Returns null when elevationGainM is missing/non-positive so empty states never render a flat line.
-   */
-  function buildSparkline(
-    raceId: string,
-    category: RaceCategory,
-  ): SparklineGeometry | null {
-    const gain = category.elevationGainM;
-    if (gain === null || !Number.isFinite(gain) || gain <= 0) {
-      return null;
-    }
-
-    const W = 260;
-    const H = 48;
-    const padTop = 8;
-    const padBottom = 4;
-    const usableH = H - padTop - padBottom;
-    const gradId = `spark-${hashString(`${raceId}:${category.id}`).toString(36)}`;
-    const dist = category.distanceKm;
-
-    const seed = hashString(`${raceId}:${category.id}`);
-    const rand = (shift: number) => (((seed >> shift) ^ (seed * (shift + 3))) & 0xff) / 255;
-
-    const peaks = dist !== null && dist >= 80 ? 3 : dist !== null && dist >= 35 ? 2 : 1;
-    const mainPeakPos = 0.34 + rand(3) * 0.34;
-    const secondPeakPos = mainPeakPos > 0.52 ? 0.22 + rand(7) * 0.14 : 0.72 + rand(7) * 0.14;
-    const thirdPeakPos = 0.82 + rand(11) * 0.1;
-
-    const gainIntensity = Math.min(1, Math.max(0.32, Math.sqrt(gain / 3600)));
-
-    const steps = 28;
-    const vals: number[] = [];
-    let maxVal = -Infinity;
-    let maxIdx = 0;
-
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const base = Math.sin(Math.PI * t) * 0.18;
-      const p1 = Math.exp(-Math.pow((t - mainPeakPos) / 0.16, 2)) * 0.85;
-      const p2 =
-        peaks >= 2 ? Math.exp(-Math.pow((t - secondPeakPos) / 0.13, 2)) * (0.48 + rand(13) * 0.15) : 0;
-      const p3 =
-        peaks >= 3 ? Math.exp(-Math.pow((t - thirdPeakPos) / 0.1, 2)) * (0.36 + rand(17) * 0.12) : 0;
-      const ridgeNoise =
-        (Math.sin(t * 21 + rand(5) * 6) * 0.045 + Math.cos(t * 37 + rand(9) * 6) * 0.025) *
-        Math.sin(Math.PI * t);
-
-      const v = Math.max(0.03, (base + p1 + p2 + p3 + ridgeNoise) * gainIntensity);
-      vals.push(v);
-      if (v > maxVal) {
-        maxVal = v;
-        maxIdx = i;
-      }
-    }
-
-    const scale = maxVal > 0 ? Math.min(1, gainIntensity) / maxVal : 1;
-    const coords = vals.map((v, i) => {
-      const x = Number(((i / steps) * W).toFixed(1));
-      const y = Number((H - padBottom - Math.min(1, v * scale) * usableH).toFixed(1));
-      return [x, y] as const;
-    });
-
-    const linePath = coords
-      .map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`)
-      .join(' ');
-    const areaPath = `${linePath} L ${W} ${H} L 0 ${H} Z`;
-    const [summitX, summitY] = coords[maxIdx]!;
-
-    const baseEle = (category.mtLevel ?? 6) * 95 + 220;
-    const singlePeakClimb = Math.min(gain, gain / (peaks === 1 ? 1.05 : peaks === 2 ? 1.55 : 2.05));
-    const summitMeters = Math.round((baseEle + singlePeakClimb) / 10) * 10;
-
-    return {
-      linePath,
-      areaPath,
-      summitX,
-      summitY,
-      summitMeters,
-      gradId,
-    };
-  }
 </script>
+
+{#snippet sortableHeader(label: string, key: AnalyticsSortKey, align: 'left' | 'right' = 'right')}
+  {@const isActive = sortKey === key}
+  <th
+    class="px-3 py-2.5 {align === 'right' ? 'text-right' : 'text-left'}"
+    aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
+  >
+    <button
+      type="button"
+      onclick={() => onSortChange?.(key)}
+      class="inline-flex items-center gap-0.5 uppercase tracking-wider transition-colors duration-100 {isActive
+        ? 'text-ink'
+        : 'text-ink-muted hover:text-ink'}"
+    >
+      <span>{label}</span>
+      {#if isActive}
+        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">
+          {sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward'}
+        </span>
+      {/if}
+    </button>
+  </th>
+{/snippet}
 
 {#snippet roadbookCard(entry: { race: Race; rows: EnrichedRaceCategoryRow[] })}
   {@const active = activeRowForCard(entry.race.id, entry.rows)}
   {@const activeChip = parseCategoryChip(active.category)}
-  {@const spark = buildSparkline(entry.race.id, active.category)}
+  {@const hasGpx = Boolean(active.category.gpxUrl)}
+  {@const spark = buildRealGpxSparkline(entry.race.id, active.category, gpxProfiles)}
+  {@const saved = isSavedInSeason(active.race.id, active.category.id)}
   {@const isUrgentCountdown =
     active.countdownDays >= 0 &&
     active.countdownDays <= 21 &&
@@ -271,7 +230,7 @@
   >
     <!-- TOP CONTENT BLOCK -->
     <div>
-      <!-- ZONE 1: Header — Stamps, Title, Location/Date, Single-Line Category Chips -->
+      <!-- ZONE 1: Header — Stamps, GPX Signal, Readiness, Bookmark, Title, Location/Date, Single-Line Category Chips -->
       <div class="flex items-start justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <span
@@ -295,16 +254,43 @@
           >
             {active.race.region === 'indonesia' ? 'IDN' : 'ASIA UTMB'}
           </span>
+          {#if hasGpx}
+            <span
+              class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
+              title="Official course GPX track ready for Pace Studio"
+            >
+              GPX
+            </span>
+          {/if}
         </div>
 
-        {#if active.readiness !== 'unknown'}
-          <span
-            class="inline-flex shrink-0 items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
-          >
-            <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(active.readiness)}"></span>
-            {readinessLabel(active.readiness)}
-          </span>
-        {/if}
+        <div class="flex shrink-0 items-center gap-1.5">
+          {#if active.readiness !== 'unknown'}
+            <span
+              class="inline-flex shrink-0 items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
+            >
+              <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(active.readiness)}"></span>
+              {readinessLabel(active.readiness)}
+            </span>
+          {/if}
+
+          {#if onToggleSeasonRace}
+            <button
+              type="button"
+              onclick={() => onToggleSeasonRace(active.race.id, active.category.id)}
+              aria-pressed={saved}
+              aria-label={saved ? `Remove ${active.race.name} ${activeChip.chip} from Season Arc` : `Add ${active.race.name} ${activeChip.chip} to Season Arc`}
+              title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
+              class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
+                ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
+                : 'border-ink/25 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                {saved ? 'bookmark_added' : 'bookmark_add'}
+              </span>
+            </button>
+          {/if}
+        </div>
       </div>
 
       <button
@@ -449,18 +435,16 @@
       {/if}
     </div>
 
-    <!-- BOTTOM ALIGNED BLOCK (mt-auto locks 3-column elevation dividers & footer actions) -->
+    <!-- BOTTOM ALIGNED BLOCK (mt-auto locks 3-column bottom actions across mixed GPX / non-GPX rows) -->
     <div class="mt-auto pt-3">
-      <!-- Perforated Divider -->
-      <hr class="mb-3 border-0 border-t border-dashed border-ink/25" />
-
-      <!-- ZONE 3: Mini Elevation Sparkline OR Compact Dashed Pending GPX Bar -->
+      <!-- ZONE 3: Real GPX Elevation Profile (strictly hidden when GPX is unavailable) -->
       {#if spark}
-        <div class="relative">
+        <hr class="mb-3 border-0 border-t border-dashed border-ink/25" />
+        <div class="relative mb-3">
           <div class="mb-0.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
-            <span class="uppercase tracking-wider">ELEV PROFILE</span>
+            <span class="uppercase tracking-wider">GPX ELEV PROFILE</span>
             <span>
-              Summit: <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
+              Peak: <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
             </span>
           </div>
           <svg
@@ -493,20 +477,10 @@
             />
           </svg>
         </div>
-      {:else}
-        <a
-          href={buildGpxSubmissionUrl(active.race, active.category)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex h-[74px] items-center justify-between gap-2 rounded-[2px] border border-dashed border-ink/35 bg-sheet-alt px-3 font-mono text-[11px] text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
-        >
-          <span>Elevation profile pending</span>
-          <span class="shrink-0 font-sans font-semibold text-trail-emerald">Submit GPX →</span>
-        </a>
       {/if}
 
       <!-- ZONE 4: Actions — Solid #0F172A PLAN RACE on left, uppercase VIEW STATS on right -->
-      <div class="mt-3 flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
+      <div class="flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
         <button
           type="button"
           onclick={() => onPlanRace(active.race, active.category)}
@@ -535,32 +509,44 @@
     <span class="material-symbols-outlined text-[36px] text-ink-muted">search_off</span>
     <h3 class="mt-2 font-display text-2xl font-bold uppercase text-ink">No matching trail races</h3>
     <p class="mt-1 font-sans text-sm text-ink-muted">
-      Adjust your region, distance bucket, readiness filter, or month selection to see events.
+      Adjust your region, distance bucket, GPX toggle, readiness filter, or month selection to see events.
     </p>
+    {#if onResetFilters}
+      <button
+        type="button"
+        onclick={onResetFilters}
+        class="mt-4 inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
+        <span>Reset Filters</span>
+      </button>
+    {/if}
   </section>
 {:else if viewMode === 'table'}
-  <!-- Desktop Quick Multi-Race Metric Comparison Table -->
+  <!-- Desktop Quick Multi-Race Metric Comparison Table (clickable sortable column headers) -->
   <section class="hidden md:block overflow-hidden rounded-[2px] border border-ink bg-sheet">
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left">
         <thead>
           <tr class="border-b border-ink bg-sheet-alt font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            <th class="px-3.5 py-2.5">Race / Category</th>
-            <th class="px-3 py-2.5">Date</th>
-            <th class="px-3 py-2.5 text-right">Dist</th>
-            <th class="px-3 py-2.5 text-right">Elev</th>
-            <th class="px-3 py-2.5 text-right">Effort</th>
-            <th class="px-3 py-2.5 text-right">COT</th>
-            <th class="px-3 py-2.5 text-right">ITRA</th>
-            <th class="px-3 py-2.5 text-center">Status</th>
+            {@render sortableHeader('Race / Category', 'name', 'left')}
+            {@render sortableHeader('Date', 'date', 'left')}
+            {@render sortableHeader('Dist', 'distanceKm', 'right')}
+            {@render sortableHeader('Elev', 'elevationGainM', 'right')}
+            {@render sortableHeader('Effort', 'effortKm', 'right')}
+            {@render sortableHeader('COT', 'cotMinutes', 'right')}
+            {@render sortableHeader('ITRA', 'itraPoints', 'right')}
+            <th class="px-2.5 py-2.5 text-center">GPX</th>
+            <th class="px-2.5 py-2.5 text-center">Status</th>
             <th class="px-3.5 py-2.5 text-right">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
           {#each sortedTableRows as row (`${row.race.id}:${row.category.id}`)}
             {@const chip = parseCategoryChip(row.category)}
+            {@const saved = isSavedInSeason(row.race.id, row.category.id)}
             <tr class="hover:bg-sheet-alt/70 transition-colors duration-100">
-              <td class="px-3.5 py-2.5">
+              <td class="px-3 py-2.5">
                 <div class="flex items-center gap-2">
                   <button
                     type="button"
@@ -604,7 +590,14 @@
               <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink-muted">
                 {row.category.itraPoints ?? ''}
               </td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-center">
+              <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
+                {#if row.category.gpxUrl}
+                  <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                    GPX
+                  </span>
+                {/if}
+              </td>
+              <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
                 <span
                   class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(row.race.status)}"
                 >
@@ -613,6 +606,21 @@
               </td>
               <td class="whitespace-nowrap px-3.5 py-2.5 text-right">
                 <div class="inline-flex items-center gap-2">
+                  {#if onToggleSeasonRace}
+                    <button
+                      type="button"
+                      onclick={() => onToggleSeasonRace(row.race.id, row.category.id)}
+                      aria-pressed={saved}
+                      title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
+                      class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
+                        ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
+                        : 'border-ink/25 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                    >
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">
+                        {saved ? 'bookmark_added' : 'bookmark_add'}
+                      </span>
+                    </button>
+                  {/if}
                   <button
                     type="button"
                     onclick={() => onInspectRace(row.race, row.category)}
@@ -659,7 +667,7 @@
       </section>
     {/each}
   </div>
-{:else if sortKey !== 'date'}
+{:else if sortKey !== 'date' || sortDirection !== 'asc'}
   <div class="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
     {#each flatSortedEntries as entry (entry.race.id)}
       {@render roadbookCard(entry)}

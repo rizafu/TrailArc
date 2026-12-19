@@ -24,6 +24,7 @@
     "test": "node --test tests/**/*.test.ts src/**/*.test.ts",
     "validate:races": "node scripts/validate-races.mjs",
     "audit:races": "node scripts/audit-races.mjs",
+    "build:gpx-profiles": "node scripts/build-gpx-profiles.mjs",
     "export:races-csv": "node scripts/sync-race-sources.mjs export-csv",
     "check:race-links": "node scripts/sync-race-sources.mjs check-links"
   },

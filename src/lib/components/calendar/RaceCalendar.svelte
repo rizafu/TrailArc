@@ -5,21 +5,24 @@
     RaceCategory,
     RaceRegion,
     SeasonRace,
+    UtmbIndexBucket,
   } from '../../types/domain.ts';
   import {
-    computeCountdownDays,
     computeMonthBuckets,
     computeYearBuckets,
     DEFAULT_CALENDAR_FILTERS,
     enrichRaceCategories,
     filterRaceCategories,
     seedTargetSecondsForCategory,
+    type AnalyticsSortKey,
     type CalendarFilters,
     type RacePreloadPayload,
     type ReadinessFilter,
     type RelativeTimeFilter,
     type RunnerReadinessProfile,
+    type SortDirection,
   } from '../../engine/index.ts';
+  import type { GpxProfileMap } from './sparkline.ts';
   import RaceCardFeed from './RaceCardFeed.svelte';
   import RaceDetailDrawer from './RaceDetailDrawer.svelte';
 
@@ -37,16 +40,17 @@
     onPlanRace,
   }: Props = $props();
 
-  type QuickFilterId = 'all' | '20K' | '50K' | '100K' | '100M' | 'open';
-  type CardSortKey = 'date' | 'distanceKm' | 'elevationGainM' | 'effortKm' | 'effortPerHr';
+  type DistanceChipId = 'all' | UtmbIndexBucket;
   type CalendarViewMode = 'cards' | 'table';
 
   let races = $state<Race[]>([]);
+  let gpxProfiles = $state<GpxProfileMap>({});
   let isLoading = $state(true);
   let loadError = $state<string | null>(null);
 
   let filters = $state<CalendarFilters>({ ...DEFAULT_CALENDAR_FILTERS });
-  let sortKey = $state<CardSortKey>('date');
+  let sortKey = $state<AnalyticsSortKey>('date');
+  let sortDirection = $state<SortDirection>('asc');
   let viewMode = $state<CalendarViewMode>('cards');
   let secondaryFiltersOpen = $state(false);
 
@@ -73,22 +77,35 @@
 
   const yearBuckets = $derived(computeYearBuckets(races));
 
-  // Scope month scrubber to the active year + relativeTime window
+  const enrichedRows = $derived(enrichRaceCategories(races, profile));
+
+  // Sync month scrubber counts to ALL active non-month filters so counts never disagree or dead-end
+  const rowsForMonthScrubber = $derived(
+    filterRaceCategories(enrichedRows, { ...filters, monthKey: 'all' }),
+  );
+
   const scopedRacesForMonths = $derived.by(() => {
-    return races.filter((race) => {
-      if (filters.year !== 'all' && !race.startDate.startsWith(filters.year)) return false;
-      const days = computeCountdownDays(race.startDate);
-      if (filters.relativeTime === 'upcoming' && days < 0) return false;
-      if (filters.relativeTime === 'done' && days >= 0 && race.status !== 'done') return false;
-      if (filters.relativeTime === 'next_30d' && (days < 0 || days > 30)) return false;
-      if (filters.relativeTime === 'next_3m' && (days < 0 || days > 92)) return false;
-      return true;
-    });
+    const unique = new Map<string, Race>();
+    for (const row of rowsForMonthScrubber) {
+      if (!unique.has(row.race.id)) {
+        unique.set(row.race.id, row.race);
+      }
+    }
+    return [...unique.values()];
   });
 
   const monthBuckets = $derived(computeMonthBuckets(scopedRacesForMonths));
 
-  const enrichedRows = $derived(enrichRaceCategories(races, profile));
+  // Auto-reset monthKey if the active month drops out due to tightening another filter
+  $effect(() => {
+    if (
+      filters.monthKey !== 'all' &&
+      !monthBuckets.some((b) => b.monthKey === filters.monthKey)
+    ) {
+      filters = { ...filters, monthKey: 'all' };
+    }
+  });
+
   const filteredRows = $derived(filterRaceCategories(enrichedRows, filters));
 
   const uniqueRaceCount = $derived(new Set(filteredRows.map((r) => r.race.id)).size);
@@ -107,24 +124,36 @@
       activeSecondaryFilterCount > 0 ||
       filters.utmbBucket !== 'all' ||
       filters.status !== 'all' ||
+      Boolean(filters.onlyWithGpx) ||
       filters.relativeTime !== DEFAULT_CALENDAR_FILTERS.relativeTime ||
       filters.monthKey !== 'all' ||
-      sortKey !== 'date',
+      sortKey !== 'date' ||
+      sortDirection !== 'asc',
   );
 
-  const activeQuickTab = $derived.by<QuickFilterId>(() => {
-    if (filters.status === 'open' && filters.utmbBucket === 'all') return 'open';
-    if (filters.utmbBucket !== 'all' && filters.status === 'all') return filters.utmbBucket;
-    return 'all';
-  });
+  function selectDistanceChip(id: DistanceChipId) {
+    filters = { ...filters, utmbBucket: id };
+  }
 
-  function selectQuickTab(id: QuickFilterId) {
-    if (id === 'all') {
-      filters = { ...filters, utmbBucket: 'all', status: 'all' };
-    } else if (id === 'open') {
-      filters = { ...filters, status: 'open', utmbBucket: 'all' };
+  function toggleOpenOnly() {
+    filters = { ...filters, status: filters.status === 'open' ? 'all' : 'open' };
+  }
+
+  function toggleGpxOnly() {
+    filters = { ...filters, onlyWithGpx: !filters.onlyWithGpx };
+  }
+
+  function handleSortSelect(nextKey: AnalyticsSortKey) {
+    sortKey = nextKey;
+    sortDirection = nextKey === 'date' || nextKey === 'name' ? 'asc' : 'desc';
+  }
+
+  function handleTableColumnSort(nextKey: AnalyticsSortKey) {
+    if (sortKey === nextKey) {
+      sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
-      filters = { ...filters, utmbBucket: id, status: 'all' };
+      sortKey = nextKey;
+      sortDirection = nextKey === 'date' || nextKey === 'name' ? 'asc' : 'desc';
     }
   }
 
@@ -154,6 +183,7 @@
   function resetFilters() {
     filters = { ...DEFAULT_CALENDAR_FILTERS };
     sortKey = 'date';
+    sortDirection = 'asc';
   }
 
   function openDetail(race: Race, category: RaceCategory) {
@@ -175,9 +205,15 @@
     isLoading = true;
     loadError = null;
     try {
-      const res = await fetch('./data/races.json');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      races = (await res.json()) as Race[];
+      const [racesRes, profilesRes] = await Promise.all([
+        fetch('./data/races.json'),
+        fetch('./data/gpx-profiles.json').catch(() => null),
+      ]);
+      if (!racesRes.ok) throw new Error(`HTTP ${racesRes.status}`);
+      races = (await racesRes.json()) as Race[];
+      if (profilesRes && profilesRes.ok) {
+        gpxProfiles = (await profilesRes.json()) as GpxProfileMap;
+      }
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Unable to load race directory.';
     } finally {
@@ -199,10 +235,10 @@
 
   <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
   <section class="space-y-2.5 rounded-[2px] border border-ink bg-sheet p-3 md:p-3.5">
-    <!-- Row 1: Quick Filter Chips (single horizontal row on mobile with right fade) -->
+    <!-- Row 1: Composable Distance Chips + Independent OPEN & GPX Toggles -->
     <div class="relative -mx-3 md:mx-0">
       <div
-        class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-7 md:flex-wrap md:overflow-visible md:px-0"
+        class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-9 md:flex-wrap md:overflow-visible md:px-0"
         role="group"
         aria-label="Quick race filters"
       >
@@ -212,18 +248,49 @@
           { id: '50K', label: '50K' },
           { id: '100K', label: '100K' },
           { id: '100M', label: '100M' },
-          { id: 'open', label: 'OPEN' },
         ] as tab (tab.id)}
           <button
             type="button"
-            onclick={() => selectQuickTab(tab.id as QuickFilterId)}
-            class="shrink-0 rounded-[2px] border border-ink px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {activeQuickTab === tab.id
+            onclick={() => selectDistanceChip(tab.id as DistanceChipId)}
+            aria-pressed={filters.utmbBucket === tab.id}
+            class="shrink-0 rounded-[2px] border border-ink px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === tab.id
               ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
               : 'bg-sheet text-ink hover:bg-sheet-alt'}"
           >
             {tab.label}
           </button>
         {/each}
+
+        <span class="mx-0.5 h-4 w-px shrink-0 bg-ink/25" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          onclick={toggleOpenOnly}
+          aria-pressed={filters.status === 'open'}
+          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.status === 'open'
+            ? 'border-trail-emerald bg-trail-emerald text-white'
+            : 'border-ink bg-sheet text-ink hover:border-trail-emerald hover:text-trail-emerald'}"
+        >
+          <span
+            class="h-1.5 w-1.5 rounded-full {filters.status === 'open'
+              ? 'bg-white'
+              : 'bg-trail-emerald'}"
+            aria-hidden="true"
+          ></span>
+          <span>OPEN</span>
+        </button>
+
+        <button
+          type="button"
+          onclick={toggleGpxOnly}
+          aria-pressed={Boolean(filters.onlyWithGpx)}
+          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.onlyWithGpx
+            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+        >
+          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">route</span>
+          <span>GPX</span>
+        </button>
       </div>
       <div
         class="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-sheet to-transparent md:hidden"
@@ -253,7 +320,8 @@
       <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
         <select
           aria-label="Sort races"
-          bind:value={sortKey}
+          value={sortKey}
+          onchange={(e) => handleSortSelect((e.currentTarget as HTMLSelectElement).value as AnalyticsSortKey)}
           class="w-full sm:w-auto rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink focus:border-trail-emerald focus:outline-none"
         >
           <option value="date">Sort: Date</option>
@@ -261,6 +329,8 @@
           <option value="elevationGainM">Sort: Elevation</option>
           <option value="effortKm">Sort: Effort-KM</option>
           <option value="effortPerHr">Sort: COT Rate</option>
+          <option value="cotMinutes">Sort: COT</option>
+          <option value="itraPoints">Sort: ITRA</option>
         </select>
 
         <!-- Desktop-only CARDS | TABLE view switcher -->
@@ -515,8 +585,14 @@
   {:else}
     <RaceCardFeed
       rows={filteredRows}
+      {gpxProfiles}
+      {seasonRaces}
       {sortKey}
+      {sortDirection}
       {viewMode}
+      onSortChange={handleTableColumnSort}
+      {onToggleSeasonRace}
+      onResetFilters={hasActiveFilters ? resetFilters : undefined}
       onInspectRace={openDetail}
       onPlanRace={triggerPlanRace}
     />
@@ -527,6 +603,7 @@
   open={drawerOpen}
   race={drawerRace}
   initialCategoryId={drawerCategoryId}
+  {gpxProfiles}
   {profile}
   {seasonRaces}
   {onToggleSeasonRace}

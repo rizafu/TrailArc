@@ -191,4 +191,30 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     });
     assert.ok(seededSec >= 8 * 3600 && seededSec <= 14.5 * 3600);
   });
+
+  it('supports onlyWithGpx filtering, cotMinutes sorting, and full precomputed GPX profile coverage', () => {
+    const rows = enrichRaceCategories(catalog, null, refDate);
+    const gpxOnly = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      onlyWithGpx: true,
+    });
+    assert.ok(gpxOnly.length > 0);
+    assert.ok(gpxOnly.every((r) => Boolean(r.category.gpxUrl)));
+
+    const byCotDesc = sortRaceRows(rows, 'cotMinutes', 'desc');
+    assert.ok((byCotDesc[0]!.category.overallCotMinutes ?? 0) >= (byCotDesc[1]!.category.overallCotMinutes ?? 0));
+    assert.equal(byCotDesc[byCotDesc.length - 1]!.category.overallCotMinutes, null);
+
+    // Every hosted gpxUrl in races.json must have a precomputed profile in public/data/gpx-profiles.json
+    const profilesPath = resolve(process.cwd(), 'public/data/gpx-profiles.json');
+    const profiles = JSON.parse(readFileSync(profilesPath, 'utf8')) as Record<
+      string,
+      { samples: number[]; minM: number; maxM: number; peakIdx: number }
+    >;
+    const missingProfiles = rows
+      .filter((r) => Boolean(r.category.gpxUrl))
+      .filter((r) => !profiles[r.category.gpxUrl!])
+      .map((r) => `${r.race.id}:${r.category.id} -> ${r.category.gpxUrl}`);
+    assert.deepEqual(missingProfiles, []);
+  });
 });
