@@ -236,6 +236,7 @@
     <RaceCalendar
       profile={runnerProfileStore.profile}
       {seasonRaces}
+      onOpenReadiness={() => (readinessModalOpen = true)}
       onToggleSeasonRace={toggleSeasonRace}
       onPlanRace={handlePlanRace}
     />

@@ -13,6 +13,7 @@ import {
   filterRaceCategories,
   formatCountdown,
   formatCurrency,
+  getRaceTimezone,
   groupRowsByMonthAndRace,
   MISSING_VALUE,
   seedTargetSecondsForCategory,
@@ -216,5 +217,39 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
       .filter((r) => !profiles[r.category.gpxUrl!])
       .map((r) => `${r.race.id}:${r.category.id} -> ${r.category.gpxUrl}`);
     assert.deepEqual(missingProfiles, []);
+
+    // Major mountain GPX tracks carry snapped waypoints for RaceDetailDrawer
+    const bts100 = profiles['./gpx/bts100-100k.gpx'] as {
+      waypoints?: Array<{ name: string; km: number; eleM: number; kind: string }>;
+    };
+    assert.ok(bts100.waypoints && bts100.waypoints.length >= 6);
+    assert.equal(bts100.waypoints[0]!.kind, 'aid');
+  });
+
+  it('resolves accurate local race timezone offsets by region and province', () => {
+    assert.deepEqual(getRaceTimezone({ region: 'indonesia', province: 'Jawa Barat' }), {
+      offset: '+07:00',
+      label: 'WIB',
+    });
+    assert.deepEqual(getRaceTimezone({ region: 'indonesia', province: 'Nusa Tenggara Barat' }), {
+      offset: '+08:00',
+      label: 'WITA',
+    });
+    assert.deepEqual(getRaceTimezone({ region: 'indonesia', province: 'Bali' }), {
+      offset: '+08:00',
+      label: 'WITA',
+    });
+    assert.deepEqual(getRaceTimezone({ region: 'asia_utmb', province: 'Japan' }), {
+      offset: '+09:00',
+      label: 'JST',
+    });
+    assert.deepEqual(getRaceTimezone({ region: 'asia_utmb', province: 'Thailand' }), {
+      offset: '+07:00',
+      label: 'ICT',
+    });
+    assert.deepEqual(getRaceTimezone({ region: 'asia_utmb', province: 'South Korea' }), {
+      offset: '+09:00',
+      label: 'KST',
+    });
   });
 });

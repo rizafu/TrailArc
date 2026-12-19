@@ -155,6 +155,49 @@ export function formatMonthLabel(monthKey: string, style: 'short' | 'full' = 'fu
   return `${MONTH_FULL[mIdx]} ${year}`;
 }
 
+export interface RaceTimezoneInfo {
+  offset: string;
+  label: string;
+}
+
+/**
+ * Resolves the local timezone offset and label for a race based on its region and province/country.
+ * Prevents Indonesian WIB (+07:00) or Japan/Korea (+09:00) races from being hardcoded as WITA (+08:00).
+ */
+export function getRaceTimezone(race: Pick<Race, 'region' | 'province'>): RaceTimezoneInfo {
+  const prov = (race.province ?? '').trim().toLowerCase();
+
+  if (prov.includes('japan')) return { offset: '+09:00', label: 'JST' };
+  if (prov.includes('south korea') || prov.includes('korea')) return { offset: '+09:00', label: 'KST' };
+  if (prov.includes('thailand')) return { offset: '+07:00', label: 'ICT' };
+  if (prov.includes('malaysia')) return { offset: '+08:00', label: 'MYT' };
+  if (prov.includes('hong kong')) return { offset: '+08:00', label: 'HKT' };
+  if (prov.includes('vietnam')) return { offset: '+07:00', label: 'ICT' };
+  if (prov.includes('taiwan') || prov.includes('philippines') || prov.includes('china') || prov.includes('singapore')) {
+    return { offset: '+08:00', label: 'UTC+8' };
+  }
+
+  if (race.region === 'indonesia') {
+    if (prov.includes('papua') || prov.includes('maluku')) {
+      return { offset: '+09:00', label: 'WIT' };
+    }
+    if (
+      prov.includes('bali') ||
+      prov.includes('nusa tenggara') ||
+      prov.includes('lombok') ||
+      prov.includes('sulawesi') ||
+      prov.includes('kalimantan timur') ||
+      prov.includes('kalimantan selatan') ||
+      prov.includes('kalimantan utara')
+    ) {
+      return { offset: '+08:00', label: 'WITA' };
+    }
+    return { offset: '+07:00', label: 'WIB' };
+  }
+
+  return { offset: '+08:00', label: 'UTC+8' };
+}
+
 /**
  * Formats multi-currency race registration fees cleanly (IDR, THB, MYR, JPY, HKD, USD).
  * Always returns '—' when missing or non-finite.

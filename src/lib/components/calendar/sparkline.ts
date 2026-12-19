@@ -1,10 +1,18 @@
 import type { Race, RaceCategory } from '../../types/domain.ts';
 
+export interface GpxWaypointPreview {
+  name: string;
+  km: number;
+  eleM: number;
+  kind: 'aid' | 'summit' | 'cp';
+}
+
 export interface GpxElevationProfile {
   samples: number[];
   minM: number;
   maxM: number;
   peakIdx: number;
+  waypoints?: GpxWaypointPreview[];
 }
 
 export type GpxProfileMap = Record<string, GpxElevationProfile>;

@@ -215,11 +215,14 @@
   {@const hasGpx = Boolean(active.category.gpxUrl)}
   {@const spark = buildRealGpxSparkline(entry.race.id, active.category, gpxProfiles)}
   {@const saved = isSavedInSeason(active.race.id, active.category.id)}
+  {@const isDoneOrCanceled =
+    active.race.status === 'done' ||
+    active.race.status === 'canceled' ||
+    active.countdownDays < 0}
   {@const isUrgentCountdown =
+    !isDoneOrCanceled &&
     active.countdownDays >= 0 &&
-    active.countdownDays <= 21 &&
-    active.race.status !== 'done' &&
-    active.race.status !== 'canceled'}
+    active.countdownDays <= 21}
   {@const hasItra = active.category.itraPoints !== null && active.category.itraPoints !== undefined}
   {@const hasMt = active.category.mtLevel !== null && active.category.mtLevel !== undefined}
   {@const hasDnf = active.metrics.dnfRatePercent !== null && Number.isFinite(active.metrics.dnfRatePercent)}
@@ -230,25 +233,31 @@
   >
     <!-- TOP CONTENT BLOCK -->
     <div>
-      <!-- ZONE 1: Header — Stamps, GPX Signal, Readiness, Bookmark, Title, Location/Date, Single-Line Category Chips -->
+      <!-- ZONE 1: Header — Stamps, GPX Signal, Readiness, Title, Location/Date, Single-Line Category Chips -->
       <div class="flex items-start justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span
-            class="rounded-[2px] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {active.race.status === 'canceled'
-              ? 'bg-danger-red text-white'
-              : active.countdownDays < 0 || active.race.status === 'done'
-                ? 'border border-ink/30 bg-sheet-alt text-ink-muted'
-                : isUrgentCountdown
-                  ? 'bg-summit-orange text-white'
-                  : 'bg-ink text-white dark:bg-white dark:text-slate-950'}"
-          >
-            {formatCountdown(active.countdownDays, active.race.status)}
-          </span>
-          <span
-            class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(active.race.status)}"
-          >
-            {statusLabel(active.race.status)}
-          </span>
+          {#if isDoneOrCanceled}
+            <span
+              class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {active.race.status === 'canceled'
+                ? 'border border-danger-red bg-danger-red text-white'
+                : 'border border-ink/30 bg-sheet-alt text-ink-muted'}"
+            >
+              {active.race.status === 'canceled' ? 'CANCELED' : 'DONE'}
+            </span>
+          {:else}
+            <span
+              class="rounded-[2px] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {isUrgentCountdown
+                ? 'bg-summit-orange text-white'
+                : 'bg-ink text-white dark:bg-white dark:text-slate-950'}"
+            >
+              {formatCountdown(active.countdownDays, active.race.status)}
+            </span>
+            <span
+              class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(active.race.status)}"
+            >
+              {statusLabel(active.race.status)}
+            </span>
+          {/if}
           <span
             class="rounded-[2px] border border-ink/25 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
           >
@@ -264,33 +273,14 @@
           {/if}
         </div>
 
-        <div class="flex shrink-0 items-center gap-1.5">
-          {#if active.readiness !== 'unknown'}
-            <span
-              class="inline-flex shrink-0 items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
-            >
-              <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(active.readiness)}"></span>
-              {readinessLabel(active.readiness)}
-            </span>
-          {/if}
-
-          {#if onToggleSeasonRace}
-            <button
-              type="button"
-              onclick={() => onToggleSeasonRace(active.race.id, active.category.id)}
-              aria-pressed={saved}
-              aria-label={saved ? `Remove ${active.race.name} ${activeChip.chip} from Season Arc` : `Add ${active.race.name} ${activeChip.chip} to Season Arc`}
-              title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
-              class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
-                ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
-                : 'border-ink/25 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
-            >
-              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                {saved ? 'bookmark_added' : 'bookmark_add'}
-              </span>
-            </button>
-          {/if}
-        </div>
+        {#if active.readiness !== 'unknown'}
+          <span
+            class="inline-flex shrink-0 items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
+          >
+            <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(active.readiness)}"></span>
+            {readinessLabel(active.readiness)}
+          </span>
+        {/if}
       </div>
 
       <button
@@ -479,16 +469,35 @@
         </div>
       {/if}
 
-      <!-- ZONE 4: Actions — Solid #0F172A PLAN RACE on left, uppercase VIEW STATS on right -->
+      <!-- ZONE 4: Actions — PLAN RACE + Season Bookmark on left, uppercase VIEW STATS on right -->
       <div class="flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
-        <button
-          type="button"
-          onclick={() => onPlanRace(active.race, active.category)}
-          class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
-        >
-          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
-          <span>PLAN RACE</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick={() => onPlanRace(active.race, active.category)}
+            class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
+            <span>PLAN RACE</span>
+          </button>
+
+          {#if onToggleSeasonRace}
+            <button
+              type="button"
+              onclick={() => onToggleSeasonRace(active.race.id, active.category.id)}
+              aria-pressed={saved}
+              aria-label={saved ? `Remove ${active.race.name} ${activeChip.chip} from Season Arc` : `Add ${active.race.name} ${activeChip.chip} to Season Arc`}
+              title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
+              class="inline-flex h-[32px] w-[32px] items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
+                ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
+                : 'border-ink/40 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                {saved ? 'bookmark_added' : 'bookmark_add'}
+              </span>
+            </button>
+          {/if}
+        </div>
 
         <button
           type="button"

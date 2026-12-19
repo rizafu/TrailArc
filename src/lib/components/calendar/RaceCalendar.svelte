@@ -29,6 +29,7 @@
   interface Props {
     profile: RunnerReadinessProfile | null;
     seasonRaces?: SeasonRace[];
+    onOpenReadiness?: () => void;
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
@@ -36,6 +37,7 @@
   let {
     profile,
     seasonRaces = [],
+    onOpenReadiness,
     onToggleSeasonRace,
     onPlanRace,
   }: Props = $props();
@@ -186,14 +188,39 @@
     sortDirection = 'asc';
   }
 
+  function syncDeepLinkParams(raceId: string | null, catId: string | null) {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (raceId) {
+        url.searchParams.set('race', raceId);
+        if (catId) url.searchParams.set('cat', catId);
+        else url.searchParams.delete('cat');
+      } else {
+        url.searchParams.delete('race');
+        url.searchParams.delete('cat');
+      }
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }
+
   function openDetail(race: Race, category: RaceCategory) {
     drawerRace = race;
     drawerCategoryId = category.id;
     drawerOpen = true;
+    syncDeepLinkParams(race.id, category.id);
+  }
+
+  function closeDetail() {
+    drawerOpen = false;
+    syncDeepLinkParams(null, null);
   }
 
   function triggerPlanRace(race: Race, category: RaceCategory) {
     drawerOpen = false;
+    syncDeepLinkParams(null, null);
     onPlanRace({
       race,
       category,
@@ -213,6 +240,26 @@
       races = (await racesRes.json()) as Race[];
       if (profilesRes && profilesRes.ok) {
         gpxProfiles = (await profilesRes.json()) as GpxProfileMap;
+      }
+
+      // Open RaceDetailDrawer automatically when arriving via a ?race=<id>&cat=<catId> deep-link
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const targetRaceId = params.get('race');
+        const targetCatId = params.get('cat');
+        if (targetRaceId) {
+          const matchedRace = races.find((r) => r.id === targetRaceId);
+          if (matchedRace) {
+            const matchedCat =
+              matchedRace.categories.find((c) => c.id === targetCatId) ??
+              matchedRace.categories[0];
+            if (matchedCat) {
+              drawerRace = matchedRace;
+              drawerCategoryId = matchedCat.id;
+              drawerOpen = true;
+            }
+          }
+        }
       }
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Unable to load race directory.';
@@ -606,7 +653,12 @@
   {gpxProfiles}
   {profile}
   {seasonRaces}
+  {onOpenReadiness}
   {onToggleSeasonRace}
+  onCategoryChange={(catId) => {
+    drawerCategoryId = catId;
+    if (drawerRace) syncDeepLinkParams(drawerRace.id, catId);
+  }}
   onPlanRace={triggerPlanRace}
-  onClose={() => (drawerOpen = false)}
+  onClose={closeDetail}
 />
