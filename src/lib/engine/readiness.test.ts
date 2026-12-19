@@ -223,4 +223,19 @@ describe('Race Readiness Assessment & Edge Cases (assessRaceReadiness)', () => {
     assert.ok(res.predictedFinishSec !== null && Number.isFinite(res.predictedFinishSec));
     assert.ok(res.predictedEffortKmPerHr !== null && Number.isFinite(res.predictedEffortKmPerHr));
   });
+
+  it('returns unknown (not false stretch) when elevationGainM or distanceKm is missing', () => {
+    const profile = estimateProfileFromItra(420);
+    const res = assessRaceReadiness(profile, {
+      distanceKm: 51,
+      elevationGainM: null,
+      overallCotMinutes: null,
+      minItraScore: null,
+    });
+
+    assert.equal(res.level, 'unknown');
+    assert.equal(res.effortKm, null);
+    assert.equal(res.predictedFinishSec, null);
+    assert.ok(res.reasons[0]?.includes('Insufficient'));
+  });
 });

@@ -1,5 +1,8 @@
 <script lang="ts">
+  import type { Race } from '../types/domain.ts';
   import {
+    assessRaceReadiness,
+    computeCountdownDays,
     estimateProfileFromItra,
     estimateProfileFromRoadPr,
     estimateTrailBenchmarks,
@@ -172,8 +175,43 @@
     }
   });
 
+  let catalogRaces = $state<Race[]>([]);
+  let catalogFetched = false;
+
+  $effect(() => {
+    if (!open || catalogFetched || typeof fetch === 'undefined') return;
+    catalogFetched = true;
+    fetch('./data/races.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: Race[]) => {
+        if (Array.isArray(data)) catalogRaces = data;
+      })
+      .catch(() => {
+        catalogFetched = false;
+      });
+  });
+
   const liveTierLabel = $derived(livePreview ? getItraTierLabel(livePreview.itraIndex) : null);
   const liveBenchmarks = $derived(livePreview ? estimateTrailBenchmarks(livePreview) : []);
+
+  const calendarReadinessSummary = $derived.by(() => {
+    if (!livePreview || catalogRaces.length === 0) return null;
+    let ready = 0;
+    let stretch = 0;
+    let risk = 0;
+    for (const race of catalogRaces) {
+      if (race.status === 'done' || race.status === 'canceled') continue;
+      if (computeCountdownDays(race.startDate) < 0) continue;
+      for (const cat of race.categories) {
+        const res = assessRaceReadiness(livePreview, cat);
+        if (res.level === 'ready') ready++;
+        else if (res.level === 'stretch') stretch++;
+        else if (res.level === 'high-risk') risk++;
+      }
+    }
+    const scored = ready + stretch + risk;
+    return scored > 0 ? { ready, stretch, risk, scored } : null;
+  });
 
   const clampNotice = $derived.by<string | null>(() => {
     if (!livePreview) return null;
@@ -550,6 +588,19 @@
                       </div>
                     </div>
                   {/each}
+                </div>
+              {/if}
+
+              {#if calendarReadinessSummary}
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-ink/25 pt-2 font-mono text-[11px] tabular-nums">
+                  <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Upcoming ({calendarReadinessSummary.scored} categories)
+                  </span>
+                  <div class="flex items-center gap-2 font-semibold">
+                    <span class="text-trail-emerald">{calendarReadinessSummary.ready} READY</span>
+                    <span class="text-status-caution">{calendarReadinessSummary.stretch} STRETCH</span>
+                    <span class="text-danger-red">{calendarReadinessSummary.risk} RISK</span>
+                  </div>
                 </div>
               {/if}
 

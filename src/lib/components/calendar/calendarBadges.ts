@@ -1,4 +1,4 @@
-import type { RaceStatus, ReadinessLevel } from '../../types/domain.ts';
+import type { RaceStatus, ReadinessLevel, UtmbIndexBucket } from '../../types/domain.ts';
 
 export function statusPillClasses(status: RaceStatus): string {
   switch (status) {
@@ -69,5 +69,60 @@ export function readinessLabel(level: ReadinessLevel): string {
       return 'HIGH RISK';
     default:
       return '—';
+  }
+}
+
+/**
+ * Official ITRA race points ring & numeral colors (0–6 scale):
+ * 0 = Grey, 1 = Lime, 2 = Yellow, 3 = Sky Cyan, 4 = Magenta/Orchid, 5 = Orange, 6 = Red.
+ */
+export function itraPointColor(points: number): string {
+  switch (Math.round(points)) {
+    case 0:
+      return '#9CA3AF';
+    case 1:
+      return '#84CC16';
+    case 2:
+      return '#FACC15';
+    case 3:
+      return '#38BDF8';
+    case 4:
+      return '#C856A8';
+    case 5:
+      return '#F97316';
+    case 6:
+      return '#EF4444';
+    default:
+      return '#9CA3AF';
+  }
+}
+
+/**
+ * Official UTMB Index race category colors:
+ * 20K = Yellow, 50K = Orange, 100K = Green, 100M = Red.
+ */
+export function utmbIndexPillClasses(bucket: UtmbIndexBucket): string {
+  switch (bucket) {
+    case '20K':
+      return 'border border-[#CA8A04]/50 bg-[#FDE047] text-[#0F172A]';
+    case '50K':
+      return 'border border-[#C2410C]/50 bg-[#FF5500] text-white';
+    case '100K':
+      return 'border border-[#4D7C0F]/50 bg-[#7CC143] text-[#0F172A]';
+    case '100M':
+      return 'border border-[#991B1B]/50 bg-[#E11D2E] text-white';
+  }
+}
+
+export function utmbIndexDotColor(bucket: UtmbIndexBucket): string {
+  switch (bucket) {
+    case '20K':
+      return '#EAB308';
+    case '50K':
+      return '#FF5500';
+    case '100K':
+      return '#7CC143';
+    case '100M':
+      return '#E11D2E';
   }
 }

@@ -16,11 +16,13 @@
     sortRaceRows,
   } from '../../engine/index.ts';
   import {
+    itraPointColor,
     readinessDotClasses,
     readinessLabel,
     readinessPillClasses,
     statusLabel,
     statusPillClasses,
+    utmbIndexPillClasses,
   } from './calendarBadges.ts';
   import { buildRealGpxSparkline, type GpxProfileMap } from './sparkline.ts';
 
@@ -224,10 +226,11 @@
     active.countdownDays >= 0 &&
     active.countdownDays <= 21}
   {@const hasItra = active.category.itraPoints !== null && active.category.itraPoints !== undefined}
+  {@const hasUtmb = Boolean(active.category.utmbIndex)}
   {@const hasMt = active.category.mtLevel !== null && active.category.mtLevel !== undefined}
   {@const hasDnf = active.metrics.dnfRatePercent !== null && Number.isFinite(active.metrics.dnfRatePercent)}
   {@const hasFee = active.category.fee !== null && active.category.fee !== undefined && active.category.fee >= 0}
-  {@const hasAnyMeta = hasItra || hasMt || hasDnf || hasFee}
+  {@const hasAnyMeta = hasItra || hasUtmb || hasMt || hasDnf || hasFee}
   <article
     class="flex h-full flex-col rounded-[2px] border border-ink bg-sheet p-4 transition-transform duration-100 md:hover:-translate-x-[1px] md:hover:-translate-y-[1px] md:hover:shadow-[2px_2px_0_#0F172A] dark:md:hover:shadow-[2px_2px_0_#F1F5F9]"
   >
@@ -373,12 +376,32 @@
         </div>
       </div>
 
-      <!-- Secondary Metadata Line (omits null/missing ITRA, MT, DNF, and Fee cleanly) -->
+      <!-- Secondary Metadata Line (official ITRA 0–6 & UTMB Index colors; omits null fields cleanly) -->
       {#if hasAnyMeta}
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
-          <div class="flex flex-wrap items-center gap-x-2">
+          <div class="flex flex-wrap items-center gap-1.5">
             {#if hasItra}
-              <span>ITRA {active.category.itraPoints}</span>
+              {@const itraColor = itraPointColor(active.category.itraPoints!)}
+              <span
+                class="inline-flex items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+                title={`ITRA ${active.category.itraPoints} points`}
+              >
+                <span class="tracking-tight text-white/90">ITRA</span>
+                <span
+                  class="inline-flex h-4 w-4 items-center justify-center rounded-full border-[1.5px] font-bold"
+                  style="border-color: {itraColor}; color: {itraColor};"
+                >
+                  {active.category.itraPoints}
+                </span>
+              </span>
+            {/if}
+            {#if hasUtmb && active.category.utmbIndex}
+              <span
+                class="inline-flex items-center rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(active.category.utmbIndex)}"
+                title={`UTMB Index ${active.category.utmbIndex} category`}
+              >
+                UTMB {active.category.utmbIndex}
+              </span>
             {/if}
             {#if hasMt}
               <span>MT {active.category.mtLevel}</span>
@@ -567,6 +590,14 @@
                   <span class="rounded-[2px] border border-ink bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white dark:bg-white dark:text-slate-950">
                     {chip.chip}
                   </span>
+                  {#if row.category.utmbIndex}
+                    <span
+                      class="rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(row.category.utmbIndex)}"
+                      title={`UTMB Index ${row.category.utmbIndex}`}
+                    >
+                      UTMB {row.category.utmbIndex}
+                    </span>
+                  {/if}
                   {#if row.readiness !== 'unknown'}
                     <span
                       class="inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase {readinessPillClasses(row.readiness)}"
@@ -596,8 +627,17 @@
                   ? formatDuration(row.category.overallCotMinutes * 60, { compact: true })
                   : '—'}
               </td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink-muted">
-                {row.category.itraPoints ?? ''}
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs tabular-nums">
+                {#if row.category.itraPoints !== null && row.category.itraPoints !== undefined}
+                  {@const itraColor = itraPointColor(row.category.itraPoints)}
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] bg-[#18181B] font-mono text-[10px] font-bold leading-none"
+                    style="border-color: {itraColor}; color: {itraColor};"
+                    title={`ITRA ${row.category.itraPoints} points`}
+                  >
+                    {row.category.itraPoints}
+                  </span>
+                {/if}
               </td>
               <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
                 {#if row.category.gpxUrl}

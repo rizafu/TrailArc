@@ -23,6 +23,7 @@
     type SortDirection,
   } from '../../engine/index.ts';
   import type { GpxProfileMap } from './sparkline.ts';
+  import { utmbIndexDotColor, utmbIndexPillClasses } from './calendarBadges.ts';
   import RaceCardFeed from './RaceCardFeed.svelte';
   import RaceDetailDrawer from './RaceDetailDrawer.svelte';
 
@@ -206,39 +207,144 @@
     sortDirection = 'asc';
   }
 
-  function syncDeepLinkParams(raceId: string | null, catId: string | null) {
+  let urlHydrated = $state(false);
+
+  function hydrateFiltersFromUrl() {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const next: CalendarFilters = { ...DEFAULT_CALENDAR_FILTERS };
+
+    const q = params.get('q');
+    if (q) next.query = q;
+
+    const bucket = params.get('bucket');
+    if (bucket === '20K' || bucket === '50K' || bucket === '100K' || bucket === '100M') {
+      next.utmbBucket = bucket;
+    }
+
+    if (params.get('open') === '1') next.status = 'open';
+    if (params.get('gpx') === '1') next.onlyWithGpx = true;
+
+    const time = params.get('time');
+    if (time === 'all' || time === 'done' || time === 'upcoming') {
+      next.relativeTime = time;
+    }
+
+    const year = params.get('year');
+    if (year && /^\d{4}$/.test(year)) next.year = year;
+
+    const region = params.get('region');
+    if (region === 'indonesia' || region === 'asia_utmb') next.region = region;
+
+    const prov = params.get('prov');
+    if (prov) next.province = prov;
+
+    const itra = params.get('itra');
+    if (itra && Number.isFinite(Number(itra)) && Number(itra) > 0) {
+      next.minItra = Number(itra);
+    }
+
+    const mt = params.get('mt');
+    if (mt && Number.isFinite(Number(mt)) && Number(mt) > 0) {
+      next.minMtLevel = Number(mt);
+    }
+
+    const ready = params.get('ready');
+    if (ready === 'ready' || ready === 'stretch') {
+      next.readiness = ready;
+    }
+
+    const month = params.get('month');
+    if (month && /^\d{4}-\d{2}$/.test(month)) next.monthKey = month;
+
+    const sortParam = params.get('sort');
+    if (sortParam) {
+      const [k, dir] = sortParam.split(':');
+      const allowedKeys: AnalyticsSortKey[] = [
+        'date',
+        'name',
+        'distanceKm',
+        'elevationGainM',
+        'effortKm',
+        'effortPerHr',
+        'cotMinutes',
+        'itraPoints',
+      ];
+      if (allowedKeys.includes(k as AnalyticsSortKey)) {
+        sortKey = k as AnalyticsSortKey;
+        sortDirection = dir === 'desc' ? 'desc' : 'asc';
+      }
+    }
+
+    filters = next;
+  }
+
+  function syncUrlQueryParams(raceIdOverride?: string | null, catIdOverride?: string | null) {
     if (typeof window === 'undefined') return;
     try {
       const url = new URL(window.location.href);
-      if (raceId) {
-        url.searchParams.set('race', raceId);
-        if (catId) url.searchParams.set('cat', catId);
-        else url.searchParams.delete('cat');
-      } else {
-        url.searchParams.delete('race');
-        url.searchParams.delete('cat');
+      const sp = url.searchParams;
+
+      const setOrDel = (key: string, value: string | null | undefined) => {
+        if (value) sp.set(key, value);
+        else sp.delete(key);
+      };
+
+      setOrDel('q', filters.query.trim() || null);
+      setOrDel('bucket', filters.utmbBucket !== 'all' ? filters.utmbBucket : null);
+      setOrDel('open', filters.status === 'open' ? '1' : null);
+      setOrDel('gpx', filters.onlyWithGpx ? '1' : null);
+      setOrDel(
+        'time',
+        filters.relativeTime !== DEFAULT_CALENDAR_FILTERS.relativeTime ? filters.relativeTime : null,
+      );
+      setOrDel('year', filters.year !== 'all' ? filters.year : null);
+      setOrDel('region', filters.region !== 'all' ? filters.region : null);
+      setOrDel('prov', filters.province !== 'all' ? filters.province : null);
+      setOrDel('itra', filters.minItra !== null ? String(filters.minItra) : null);
+      setOrDel('mt', filters.minMtLevel !== null ? String(filters.minMtLevel) : null);
+      setOrDel('ready', filters.readiness !== 'all' ? filters.readiness : null);
+      setOrDel('month', filters.monthKey !== 'all' ? filters.monthKey : null);
+      setOrDel(
+        'sort',
+        sortKey !== 'date' || sortDirection !== 'asc' ? `${sortKey}:${sortDirection}` : null,
+      );
+
+      if (raceIdOverride !== undefined) {
+        setOrDel('race', raceIdOverride);
+        setOrDel('cat', raceIdOverride ? catIdOverride ?? null : null);
       }
+
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // Ignore history API restrictions
     }
   }
 
+  // Persist active filter & sort changes into URL query params cleanly after initial hydration
+  $effect(() => {
+    if (!urlHydrated) return;
+    void filters;
+    void sortKey;
+    void sortDirection;
+    syncUrlQueryParams();
+  });
+
   function openDetail(race: Race, category: RaceCategory) {
     drawerRace = race;
     drawerCategoryId = category.id;
     drawerOpen = true;
-    syncDeepLinkParams(race.id, category.id);
+    syncUrlQueryParams(race.id, category.id);
   }
 
   function closeDetail() {
     drawerOpen = false;
-    syncDeepLinkParams(null, null);
+    syncUrlQueryParams(null, null);
   }
 
   function triggerPlanRace(race: Race, category: RaceCategory) {
     drawerOpen = false;
-    syncDeepLinkParams(null, null);
+    syncUrlQueryParams(null, null);
     onPlanRace({
       race,
       category,
@@ -247,6 +353,7 @@
   }
 
   onMount(async () => {
+    hydrateFiltersFromUrl();
     isLoading = true;
     loadError = null;
     try {
@@ -283,6 +390,7 @@
       loadError = err instanceof Error ? err.message : 'Unable to load race directory.';
     } finally {
       isLoading = false;
+      urlHydrated = true;
     }
   });
 </script>
@@ -302,39 +410,29 @@
 
   <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
   <section class="space-y-2.5 rounded-[2px] border border-ink bg-sheet p-3 md:p-3.5">
-    <!-- Row 1: Composable Distance Chips + Independent OPEN & GPX Toggles -->
+    <!-- Row 1: Composable Quick Filters (ALL, OPEN, GPX immediately visible on 375px + UTMB color buckets) -->
     <div class="relative -mx-3 md:mx-0">
       <div
         class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-9 md:flex-wrap md:overflow-visible md:px-0"
         role="group"
         aria-label="Quick race filters"
       >
-        {#each [
-          { id: 'all', label: 'ALL' },
-          { id: '20K', label: '20K' },
-          { id: '50K', label: '50K' },
-          { id: '100K', label: '100K' },
-          { id: '100M', label: '100M' },
-        ] as tab (tab.id)}
-          <button
-            type="button"
-            onclick={() => selectDistanceChip(tab.id as DistanceChipId)}
-            aria-pressed={filters.utmbBucket === tab.id}
-            class="shrink-0 rounded-[2px] border border-ink px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === tab.id
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'bg-sheet text-ink hover:bg-sheet-alt'}"
-          >
-            {tab.label}
-          </button>
-        {/each}
-
-        <span class="mx-0.5 h-4 w-px shrink-0 bg-ink/25" aria-hidden="true"></span>
+        <button
+          type="button"
+          onclick={() => selectDistanceChip('all')}
+          aria-pressed={filters.utmbBucket === 'all'}
+          class="inline-flex shrink-0 items-center rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === 'all'
+            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
+            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+        >
+          ALL
+        </button>
 
         <button
           type="button"
           onclick={toggleOpenOnly}
           aria-pressed={filters.status === 'open'}
-          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.status === 'open'
+          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.status === 'open'
             ? 'border-trail-emerald bg-trail-emerald text-white'
             : 'border-ink bg-sheet text-ink hover:border-trail-emerald hover:text-trail-emerald'}"
         >
@@ -351,13 +449,41 @@
           type="button"
           onclick={toggleGpxOnly}
           aria-pressed={Boolean(filters.onlyWithGpx)}
-          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.onlyWithGpx
+          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.onlyWithGpx
             ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
             : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
         >
           <span class="material-symbols-outlined text-[13px]" aria-hidden="true">route</span>
           <span>GPX</span>
         </button>
+
+        <span class="mx-0.5 h-4 w-px shrink-0 bg-ink/25" aria-hidden="true"></span>
+
+        {#each [
+          { id: '20K', label: '20K' },
+          { id: '50K', label: '50K' },
+          { id: '100K', label: '100K' },
+          { id: '100M', label: '100M' },
+        ] as tab (tab.id)}
+          {@const isSelected = filters.utmbBucket === tab.id}
+          <button
+            type="button"
+            onclick={() => selectDistanceChip(tab.id as DistanceChipId)}
+            aria-pressed={isSelected}
+            class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {isSelected
+              ? utmbIndexPillClasses(tab.id as UtmbIndexBucket)
+              : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+          >
+            {#if !isSelected}
+              <span
+                class="h-2 w-2 rounded-full"
+                style="background-color: {utmbIndexDotColor(tab.id as UtmbIndexBucket)};"
+                aria-hidden="true"
+              ></span>
+            {/if}
+            <span>{tab.label}</span>
+          </button>
+        {/each}
       </div>
       <div
         class="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-sheet to-transparent md:hidden"
@@ -686,7 +812,7 @@
   {onToggleSeasonRace}
   onCategoryChange={(catId) => {
     drawerCategoryId = catId;
-    if (drawerRace) syncDeepLinkParams(drawerRace.id, catId);
+    if (drawerRace) syncUrlQueryParams(drawerRace.id, catId);
   }}
   onPlanRace={triggerPlanRace}
   onClose={closeDetail}

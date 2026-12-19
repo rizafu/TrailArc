@@ -17,11 +17,13 @@
     type RunnerReadinessProfile,
   } from '../../engine/index.ts';
   import {
+    itraPointColor,
     readinessDotClasses,
     readinessLabel,
     readinessPillClasses,
     statusLabel,
     statusPillClasses,
+    utmbIndexPillClasses,
   } from './calendarBadges.ts';
   import {
     buildRealGpxSparkline,
@@ -117,17 +119,16 @@
     }));
   });
 
-  const ratingTokens = $derived.by(() => {
+  const hasItraPoints = $derived(
+    Boolean(activeCategory && activeCategory.itraPoints !== null && activeCategory.itraPoints !== undefined),
+  );
+  const hasUtmbIndex = $derived(Boolean(activeCategory?.utmbIndex));
+
+  const extraRatingTokens = $derived.by(() => {
     if (!activeCategory) return [];
     const tokens: string[] = [];
-    if (activeCategory.itraPoints !== null && activeCategory.itraPoints !== undefined) {
-      tokens.push(`ITRA ${activeCategory.itraPoints}`);
-    }
     if (activeCategory.mtLevel !== null && activeCategory.mtLevel !== undefined) {
       tokens.push(`MT ${activeCategory.mtLevel}`);
-    }
-    if (activeCategory.utmbIndex) {
-      tokens.push(`UTMB ${activeCategory.utmbIndex}`);
     }
     if (activeCategory.minItraScore !== null && activeCategory.minItraScore !== undefined) {
       tokens.push(`Min PI ${activeCategory.minItraScore}`);
@@ -135,13 +136,15 @@
     return tokens;
   });
 
+  const hasQualifiers = $derived(hasItraPoints || hasUtmbIndex || extraRatingTokens.length > 0);
+
   const hasDnfStats = $derived(
     Boolean(metrics && metrics.dnfRatePercent !== null && Number.isFinite(metrics.dnfRatePercent)),
   );
   const hasFeeData = $derived(
     Boolean(activeCategory && activeCategory.fee !== null && activeCategory.fee !== undefined && activeCategory.fee >= 0),
   );
-  const hasRealitySection = $derived(hasDnfStats || ratingTokens.length > 0 || hasFeeData);
+  const hasRealitySection = $derived(hasDnfStats || hasQualifiers || hasFeeData);
 
   const mapUrl = $derived.by(() => {
     if (!race?.coords || race.coords.length < 2) return null;
@@ -465,12 +468,14 @@
                 Personal Readiness Projection
               </h3>
               <div class="flex items-center gap-2">
-                <span
-                  class="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
-                >
-                  <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
-                  {readinessLabel(readiness)}
-                </span>
+                {#if readiness !== 'unknown'}
+                  <span
+                    class="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
+                    {readinessLabel(readiness)}
+                  </span>
+                {/if}
                 {#if onOpenReadiness}
                   <button
                     type="button"
@@ -483,42 +488,44 @@
               </div>
             </div>
 
-            <div class="mt-3 grid grid-cols-2 gap-3 border-t border-dashed border-ink/25 pt-3 sm:grid-cols-3">
-              <div>
-                <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Predicted Finish
+            {#if assessment.predictedFinishSec !== null}
+              <div class="mt-3 grid grid-cols-2 gap-3 border-t border-dashed border-ink/25 pt-3 sm:grid-cols-3">
+                <div>
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Predicted Finish
+                  </div>
+                  <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
+                    {formatDuration(assessment.predictedFinishSec)}
+                  </div>
                 </div>
-                <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
-                  {formatDuration(assessment.predictedFinishSec)}
+                <div>
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Projected Rate
+                  </div>
+                  <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
+                    {formatMetric(assessment.predictedEffortKmPerHr, 2, ' e-km/h')}
+                  </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    COT Buffer
+                  </div>
+                  <div
+                    class="mt-0.5 font-mono text-base font-semibold tabular-nums {assessment.cotBufferMinutes === null
+                      ? 'text-ink-muted'
+                      : assessment.cotBufferMinutes < 0
+                        ? 'text-danger-red'
+                        : assessment.cotBufferMinutes < 45
+                          ? 'text-summit-orange'
+                          : 'text-trail-emerald'}"
+                  >
+                    {assessment.cotBufferMinutes !== null
+                      ? formatCotMargin(assessment.cotBufferMinutes * 60)
+                      : '—'}
+                  </div>
                 </div>
               </div>
-              <div>
-                <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Projected Rate
-                </div>
-                <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
-                  {formatMetric(assessment.predictedEffortKmPerHr, 2, ' e-km/h')}
-                </div>
-              </div>
-              <div class="col-span-2 sm:col-span-1">
-                <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                  COT Buffer
-                </div>
-                <div
-                  class="mt-0.5 font-mono text-base font-semibold tabular-nums {assessment.cotBufferMinutes === null
-                    ? 'text-ink-muted'
-                    : assessment.cotBufferMinutes < 0
-                      ? 'text-danger-red'
-                      : assessment.cotBufferMinutes < 45
-                        ? 'text-summit-orange'
-                        : 'text-trail-emerald'}"
-                >
-                  {assessment.cotBufferMinutes !== null
-                    ? formatCotMargin(assessment.cotBufferMinutes * 60)
-                    : '—'}
-                </div>
-              </div>
-            </div>
+            {/if}
 
             {#if assessment.reasons.length > 0}
               <ul class="mt-3 space-y-1 border-t border-dashed border-ink/25 pt-2.5 font-sans text-xs text-ink-muted">
@@ -598,8 +605,17 @@
                           ? formatDuration(item.category.overallCotMinutes * 60, { compact: true })
                           : '—'}
                       </td>
-                      <td class="whitespace-nowrap px-2.5 py-2 text-right font-mono tabular-nums text-ink-muted">
-                        {item.category.itraPoints ?? ''}
+                      <td class="whitespace-nowrap px-2.5 py-2 text-right font-mono tabular-nums">
+                        {#if item.category.itraPoints !== null && item.category.itraPoints !== undefined}
+                          {@const itraColor = itraPointColor(item.category.itraPoints)}
+                          <span
+                            class="inline-flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] bg-[#18181B] font-mono text-[10px] font-bold leading-none"
+                            style="border-color: {itraColor}; color: {itraColor};"
+                            title={`ITRA ${item.category.itraPoints} points`}
+                          >
+                            {item.category.itraPoints}
+                          </span>
+                        {/if}
                       </td>
                       <td class="whitespace-nowrap px-3 py-2 text-center">
                         {#if item.category.gpxUrl}
@@ -643,13 +659,36 @@
                 </div>
               {/if}
 
-              {#if ratingTokens.length > 0}
+              {#if hasQualifiers}
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     Qualifiers &amp; Rating
                   </div>
-                  <div class="mt-1 flex flex-wrap gap-1">
-                    {#each ratingTokens as token (token)}
+                  <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {#if hasItraPoints}
+                      {@const itraColor = itraPointColor(activeCategory.itraPoints!)}
+                      <span
+                        class="inline-flex items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+                        title={`ITRA ${activeCategory.itraPoints} points`}
+                      >
+                        <span class="tracking-tight text-white/90">ITRA</span>
+                        <span
+                          class="inline-flex h-4 w-4 items-center justify-center rounded-full border-[1.5px] font-bold"
+                          style="border-color: {itraColor}; color: {itraColor};"
+                        >
+                          {activeCategory.itraPoints}
+                        </span>
+                      </span>
+                    {/if}
+                    {#if hasUtmbIndex && activeCategory.utmbIndex}
+                      <span
+                        class="inline-flex items-center rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(activeCategory.utmbIndex)}"
+                        title={`UTMB Index ${activeCategory.utmbIndex} category`}
+                      >
+                        UTMB {activeCategory.utmbIndex}
+                      </span>
+                    {/if}
+                    {#each extraRatingTokens as token (token)}
                       <span
                         class="rounded-[2px] border border-ink/30 bg-sheet-alt px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink"
                       >

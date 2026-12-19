@@ -4,7 +4,7 @@ import { effortKm as computeEffortKm } from './metrics.ts';
 
 export type TrailExperience = 'road-only' | 'occasional-trail' | 'mountain-experienced';
 
-export type ReadinessAssessmentLevel = 'ready' | 'stretch' | 'high-risk';
+export type ReadinessAssessmentLevel = 'ready' | 'stretch' | 'high-risk' | 'unknown';
 
 export interface RoadPrInput {
   distanceKm: number;
@@ -202,7 +202,7 @@ export function assessRaceReadiness(
   const eKm = computeEffortKm(category.distanceKm, category.elevationGainM);
   if (eKm === null || !isFiniteNumber(profile.baseEffortKmPerHr) || profile.baseEffortKmPerHr <= 0) {
     return {
-      level: 'stretch',
+      level: 'unknown',
       effortKm: null,
       durationDecayFactor: BASELINE_DURATION_FACTOR,
       predictedEffortKmPerHr: null,
