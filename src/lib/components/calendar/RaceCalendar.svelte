@@ -79,6 +79,24 @@
 
   const yearBuckets = $derived(computeYearBuckets(races));
 
+  const latestDataUpdatedLabel = $derived.by(() => {
+    let latestIso = '';
+    for (const r of races) {
+      if (r.lastVerifiedAt && r.lastVerifiedAt > latestIso) {
+        latestIso = r.lastVerifiedAt;
+      }
+    }
+    if (!latestIso) return null;
+    const [y, m, d] = latestIso.split('-').map(Number);
+    if (!y || !m || !d) return latestIso;
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  });
+
   const enrichedRows = $derived(enrichRaceCategories(races, profile));
 
   // Sync month scrubber counts to ALL active non-month filters so counts never disagree or dead-end
@@ -271,10 +289,15 @@
 
 <div class="space-y-3 md:space-y-4">
   <!-- Clean Cartographic Field Guide Header -->
-  <div>
-    <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-ink">
+  <div class="flex items-baseline justify-between gap-x-2">
+    <h1 class="min-w-0 truncate font-display text-2xl sm:text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-ink">
       Trail Race Calendar
     </h1>
+    {#if latestDataUpdatedLabel}
+      <span class="shrink-0 whitespace-nowrap font-mono text-[10px] sm:text-[11px] font-medium tabular-nums text-ink-muted">
+        Updated {latestDataUpdatedLabel}
+      </span>
+    {/if}
   </div>
 
   <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
@@ -440,7 +463,7 @@
             {#each [
               { id: 'all', label: 'ALL RACES' },
               { id: 'ready', label: 'READY' },
-              { id: 'ready_or_stretch', label: 'READY + STRETCH' },
+              { id: 'stretch', label: 'STRETCH' },
             ] as opt (opt.id)}
               <button
                 type="button"

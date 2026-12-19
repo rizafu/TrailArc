@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trailarc-pwa-v1';
+const CACHE_NAME = 'trailarc-pwa-v2';
 
 const APP_SHELL_URLS = [
   './',
@@ -10,6 +10,7 @@ const APP_SHELL_URLS = [
   './icons/icon-512.png',
   './brand/trailarc-logo.png',
   './data/races.json',
+  './data/gpx-profiles.json',
   './data/funding.json',
 ];
 

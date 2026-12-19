@@ -141,7 +141,7 @@
         alt="TrailArc logo"
         width="32"
         height="32"
-        class="h-8 w-8 shrink-0 rounded-full"
+        class="h-8 w-8 shrink-0 rounded-full dark:bg-[#F5F3EE] dark:p-0.5"
       />
       <span class="font-display text-[22px] font-extrabold uppercase tracking-tight text-ink whitespace-nowrap">
         TRAILARC

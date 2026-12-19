@@ -24,7 +24,6 @@
     statusPillClasses,
   } from './calendarBadges.ts';
   import {
-    buildGpxSubmissionUrl,
     buildRealGpxSparkline,
     type GpxProfileMap,
   } from './sparkline.ts';
@@ -445,17 +444,17 @@
             </svg>
           </section>
         {:else if !activeCategory.gpxUrl}
-          <a
-            href={buildGpxSubmissionUrl(race, activeCategory)}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-between gap-2 rounded-[2px] border border-dashed border-ink/40 bg-sheet-alt px-3.5 py-2.5 font-sans text-xs text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+          <button
+            type="button"
+            onclick={() => onPlanRace(race, activeCategory)}
+            class="flex w-full items-center justify-between gap-3 rounded-[2px] border border-dashed border-ink/40 bg-sheet-alt px-3.5 py-2.5 text-left font-sans text-xs text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
           >
-            <span>Official GPX track not hosted yet — you can still upload your own GPX in Pace Studio.</span>
-            <span class="shrink-0 font-semibold uppercase tracking-wider text-trail-emerald">
-              Submit GPX →
+            <span>No official GPX file available yet — upload your own GPX track in Pace Studio.</span>
+            <span class="inline-flex shrink-0 items-center gap-1 font-semibold uppercase tracking-wider text-trail-emerald">
+              <span>Pace Studio</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
             </span>
-          </a>
+          </button>
         {/if}
 
         <!-- Personal Readiness Projection OR Inline Readiness CTA when unset -->

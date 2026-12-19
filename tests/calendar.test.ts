@@ -145,6 +145,13 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     assert.ok(readyOnly.length > 0);
     assert.ok(readyOnly.every((r) => r.readiness === 'ready'));
 
+    const stretchOnly = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
+      readiness: 'stretch',
+    });
+    assert.ok(stretchOnly.every((r) => r.readiness === 'stretch'));
+
     // Done filter returns past / completed races
     const doneOnly = filterRaceCategories(rows, {
       ...DEFAULT_CALENDAR_FILTERS,

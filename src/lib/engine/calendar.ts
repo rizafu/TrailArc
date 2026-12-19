@@ -23,7 +23,7 @@ import {
 } from './readiness.ts';
 
 export type RelativeTimeFilter = 'all' | 'upcoming' | 'done' | 'next_30d' | 'next_3m';
-export type ReadinessFilter = 'all' | 'ready' | 'ready_or_stretch';
+export type ReadinessFilter = 'all' | 'ready' | 'stretch' | 'ready_or_stretch';
 
 export interface CalendarFilters {
   query: string;
@@ -342,6 +342,7 @@ export function filterRaceCategories(
     if (filters.monthKey !== 'all' && monthKey !== filters.monthKey) return false;
 
     if (filters.readiness === 'ready' && readiness !== 'ready') return false;
+    if (filters.readiness === 'stretch' && readiness !== 'stretch') return false;
     if (
       filters.readiness === 'ready_or_stretch' &&
       readiness !== 'ready' &&
