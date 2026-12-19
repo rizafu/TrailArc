@@ -1,4 +1,8 @@
-import type { RunnerProfile } from '../types/domain.ts';
+import type { AltitudeAcclimatization, RunnerProfile } from '../types/domain.ts';
+import {
+  DEFAULT_ALTITUDE_ACCLIMATIZATION,
+  normalizeAcclimatization,
+} from '../engine/altitude.ts';
 import {
   estimateProfileFromItra,
   estimateProfileFromRoadPr,
@@ -8,6 +12,7 @@ import {
 } from '../engine/readiness.ts';
 
 export const RUNNER_PROFILE_STORAGE_KEY = 'trailarc.runnerProfile.v1';
+export const ALTITUDE_ACCLIM_STORAGE_KEY = 'trailarc.altitudeAcclimatization.v1';
 const LEGACY_PROFILE_STORAGE_KEY = 'trailarc-runner-profile';
 
 const VALID_EXPERIENCES = new Set<TrailExperience>([
@@ -30,7 +35,29 @@ function isValidStoredProfile(raw: unknown): raw is RunnerReadinessProfile {
   );
 }
 
-function loadInitialProfile(): RunnerReadinessProfile | null {
+function loadInitialAcclimatization(): AltitudeAcclimatization {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return DEFAULT_ALTITUDE_ACCLIMATIZATION;
+  }
+  try {
+    const direct = localStorage.getItem(ALTITUDE_ACCLIM_STORAGE_KEY);
+    if (direct) {
+      return normalizeAcclimatization(direct);
+    }
+    const rawProfile = localStorage.getItem(RUNNER_PROFILE_STORAGE_KEY);
+    if (rawProfile) {
+      const parsed = JSON.parse(rawProfile) as Partial<RunnerReadinessProfile>;
+      if (parsed?.altitudeAcclimatization) {
+        return normalizeAcclimatization(parsed.altitudeAcclimatization);
+      }
+    }
+  } catch {
+    // ignore storage / parse failures
+  }
+  return DEFAULT_ALTITUDE_ACCLIMATIZATION;
+}
+
+function loadInitialProfile(acclim: AltitudeAcclimatization): RunnerReadinessProfile | null {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return null;
 
   try {
@@ -38,7 +65,12 @@ function loadInitialProfile(): RunnerReadinessProfile | null {
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (isValidStoredProfile(parsed)) {
-        return parsed;
+        return {
+          ...parsed,
+          altitudeAcclimatization: normalizeAcclimatization(
+            parsed.altitudeAcclimatization ?? acclim,
+          ),
+        };
       }
     }
 
@@ -47,7 +79,7 @@ function loadInitialProfile(): RunnerReadinessProfile | null {
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw) as Partial<RunnerProfile>;
       if (typeof legacy.itraIndex === 'number' && legacy.itraIndex > 0) {
-        const migrated = estimateProfileFromItra(legacy.itraIndex);
+        const migrated = estimateProfileFromItra(legacy.itraIndex, acclim);
         localStorage.setItem(RUNNER_PROFILE_STORAGE_KEY, JSON.stringify(migrated));
         return migrated;
       }
@@ -71,42 +103,94 @@ function persistProfile(profile: RunnerReadinessProfile | null): void {
   }
 }
 
+function persistAcclimatization(acclim: AltitudeAcclimatization): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(ALTITUDE_ACCLIM_STORAGE_KEY, acclim);
+  } catch {
+    // ignore quota / storage errors
+  }
+}
+
 function createRunnerProfileStore() {
-  let activeProfile = $state<RunnerReadinessProfile | null>(loadInitialProfile());
+  const initialAcclim = loadInitialAcclimatization();
+  let altitudeAcclimatization = $state<AltitudeAcclimatization>(initialAcclim);
+  let activeProfile = $state<RunnerReadinessProfile | null>(loadInitialProfile(initialAcclim));
 
   const hasProfile = $derived(activeProfile !== null);
 
   const backupProfile = $derived.by<RunnerProfile>(() => {
     if (!activeProfile) {
-      return { itraIndex: null, comfortEffortPerHr: null };
+      return {
+        itraIndex: null,
+        comfortEffortPerHr: null,
+        altitudeAcclimatization,
+      };
     }
     return {
       itraIndex: activeProfile.itraIndex,
       comfortEffortPerHr: activeProfile.baseEffortKmPerHr,
       source: activeProfile.source,
       marathonEquivalentMinutes: activeProfile.marathonEquivalentMinutes,
+      altitudeAcclimatization: normalizeAcclimatization(
+        activeProfile.altitudeAcclimatization ?? altitudeAcclimatization,
+      ),
       roadPr: activeProfile.roadPr ? { ...activeProfile.roadPr } : undefined,
     };
   });
 
-  function setProfile(next: RunnerReadinessProfile | null) {
-    activeProfile = next;
-    persistProfile(next);
+  function setAltitudeAcclimatization(next: AltitudeAcclimatization) {
+    const safe = normalizeAcclimatization(next);
+    altitudeAcclimatization = safe;
+    persistAcclimatization(safe);
+    if (activeProfile) {
+      activeProfile = { ...activeProfile, altitudeAcclimatization: safe };
+      persistProfile(activeProfile);
+    }
   }
 
-  function setFromItra(itraIndex: number): RunnerReadinessProfile {
-    const next = estimateProfileFromItra(itraIndex);
+  function setProfile(next: RunnerReadinessProfile | null) {
+    if (next === null) {
+      activeProfile = null;
+      persistProfile(null);
+      return;
+    }
+    const safeAcclim = normalizeAcclimatization(
+      next.altitudeAcclimatization ?? altitudeAcclimatization,
+    );
+    altitudeAcclimatization = safeAcclim;
+    persistAcclimatization(safeAcclim);
+    const enriched: RunnerReadinessProfile = {
+      ...next,
+      altitudeAcclimatization: safeAcclim,
+    };
+    activeProfile = enriched;
+    persistProfile(enriched);
+  }
+
+  function setFromItra(
+    itraIndex: number,
+    acclim: AltitudeAcclimatization = altitudeAcclimatization,
+  ): RunnerReadinessProfile {
+    const next = estimateProfileFromItra(itraIndex, acclim);
     setProfile(next);
     return next;
   }
 
-  function setFromRoadPr(input: RoadPrInput): RunnerReadinessProfile {
-    const next = estimateProfileFromRoadPr(input);
+  function setFromRoadPr(
+    input: RoadPrInput,
+    acclim: AltitudeAcclimatization = altitudeAcclimatization,
+  ): RunnerReadinessProfile {
+    const next = estimateProfileFromRoadPr(input, acclim);
     setProfile(next);
     return next;
   }
 
   function importFromBackup(backup: RunnerProfile) {
+    const importedAcclim = normalizeAcclimatization(backup.altitudeAcclimatization);
+    altitudeAcclimatization = importedAcclim;
+    persistAcclimatization(importedAcclim);
+
     if (
       backup.source === 'road-estimate' &&
       backup.roadPr &&
@@ -114,12 +198,12 @@ function createRunnerProfileStore() {
       backup.roadPr.timeSeconds > 0 &&
       VALID_EXPERIENCES.has(backup.roadPr.experience)
     ) {
-      setFromRoadPr(backup.roadPr);
+      setFromRoadPr(backup.roadPr, importedAcclim);
       return;
     }
 
     if (typeof backup.itraIndex === 'number' && backup.itraIndex > 0) {
-      const next = estimateProfileFromItra(backup.itraIndex);
+      const next = estimateProfileFromItra(backup.itraIndex, importedAcclim);
       if (typeof backup.comfortEffortPerHr === 'number' && backup.comfortEffortPerHr > 0) {
         next.baseEffortKmPerHr = Number(backup.comfortEffortPerHr.toFixed(2));
       }
@@ -141,9 +225,13 @@ function createRunnerProfileStore() {
     get hasProfile() {
       return hasProfile;
     },
+    get altitudeAcclimatization() {
+      return altitudeAcclimatization;
+    },
     get backupProfile() {
       return backupProfile;
     },
+    setAltitudeAcclimatization,
     setProfile,
     setFromItra,
     setFromRoadPr,

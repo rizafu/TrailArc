@@ -229,4 +229,62 @@ describe('Single-Pass Pace & COT Solver (solvePaceStrategy)', () => {
     const avgMs = (performance.now() - t0) / iterations;
     assert.ok(avgMs < 5, `Expected average solve time < 5ms, got ${avgMs.toFixed(2)}ms`);
   });
+
+  it('shifts split time onto high-altitude summit legs (>1,500m) under fixed targetTotalSec and reports altitude telemetry', () => {
+    const course = parseAndPreprocessGpx(buildDemoMountain36kGpx());
+    const waypoints: PlanWaypoint[] = course.waypoints.map((wp) => ({
+      id: wp.id,
+      name: wp.name,
+      km: wp.km,
+      type: wp.type,
+      restSec: wp.defaultRestSec,
+      cotMin: wp.cotMin,
+    }));
+
+    const lowland = solvePaceStrategy({
+      points: course.points,
+      targetTotalSec: 32400,
+      fatigueDrift: 0.08,
+      altitudeAcclimatization: 'lowland',
+      waypoints,
+    });
+    const acclim = solvePaceStrategy({
+      points: course.points,
+      targetTotalSec: 32400,
+      fatigueDrift: 0.08,
+      altitudeAcclimatization: 'acclimatized',
+      waypoints,
+    });
+    const off = solvePaceStrategy({
+      points: course.points,
+      targetTotalSec: 32400,
+      fatigueDrift: 0.08,
+      altitudeAcclimatization: 'off',
+      waypoints,
+    });
+
+    assert.equal(lowland.feasible, true);
+    assert.equal(acclim.feasible, true);
+    assert.equal(off.feasible, true);
+
+    // Total target finish time stays strictly invariant in Target-Time Normalization Mode
+    assert.ok(Math.abs(lowland.projectedTotalSec! - 32400) < 1e-4);
+    assert.ok(Math.abs(off.projectedTotalSec! - 32400) < 1e-4);
+
+    // High-altitude telemetry is reported for volcanic course (>1,500m)
+    assert.ok(lowland.highAltitudePct > 40, `Expected highAltitudePct > 40, got ${lowland.highAltitudePct}`);
+    assert.ok(lowland.altitudePenaltySec > 0);
+    assert.ok(lowland.altitudePenaltySec > acclim.altitudePenaltySec);
+    assert.equal(off.altitudePenaltySec, 0);
+    assert.equal(off.peakAltitudeMultiplier, 1.0);
+    assert.ok(lowland.peakAltitudeMultiplier > acclim.peakAltitudeMultiplier);
+
+    // High-altitude summit leg (leg 1 -> Summit Ridge) receives MORE moving time under lowland vs off
+    const summitLegLowland = lowland.legs[1]!.movingSec;
+    const summitLegOff = off.legs[1]!.movingSec;
+    assert.ok(
+      summitLegLowland > summitLegOff,
+      `Expected summit leg to slow under lowland altitude (${summitLegLowland}s > ${summitLegOff}s)`,
+    );
+  });
 });

@@ -1,14 +1,16 @@
 <script lang="ts">
-  import type { Race } from '../types/domain.ts';
+  import type { AltitudeAcclimatization, Race } from '../types/domain.ts';
   import {
     assessRaceReadiness,
     computeCountdownDays,
+    DEFAULT_ALTITUDE_ACCLIMATIZATION,
     estimateProfileFromItra,
     estimateProfileFromRoadPr,
     estimateTrailBenchmarks,
     formatDuration,
     formatPace,
     getItraTierLabel,
+    normalizeAcclimatization,
     ROAD_PR_PRESETS,
     type RunnerReadinessProfile,
     type TrailExperience,
@@ -67,6 +69,16 @@
     },
   ];
 
+  const ALTITUDE_MODES: Array<{
+    value: AltitudeAcclimatization;
+    label: string;
+    hint: string;
+  }> = [
+    { value: 'lowland', label: 'LOWLAND', hint: '100% Bassett (1999) >1,500m penalty' },
+    { value: 'acclimatized', label: 'ACCLIM', hint: '50% penalty (2+ wks at altitude)' },
+    { value: 'off', label: 'OFF', hint: 'Grade-only pacing (no altitude factor)' },
+  ];
+
   let activeTab = $state<ModalTab>('itra');
 
   // ITRA tab state (empty string when unset so 'e.g. 420' placeholder is unmistakable)
@@ -78,6 +90,7 @@
   let roadMinutes = $state(50);
   let roadSeconds = $state(0);
   let trailExperience = $state<TrailExperience>('occasional-trail');
+  let altitudeAcclimatization = $state<AltitudeAcclimatization>(DEFAULT_ALTITUDE_ACCLIMATIZATION);
 
   function setTimeFieldsFromSeconds(totalSec: number) {
     const safe = Math.max(60, Math.round(totalSec));
@@ -89,6 +102,7 @@
   // Hydrate inputs when opening modal
   $effect(() => {
     if (!open) return;
+    altitudeAcclimatization = normalizeAcclimatization(initialProfile?.altitudeAcclimatization);
     if (initialProfile?.source === 'road-estimate' && initialProfile.roadPr) {
       activeTab = initialTab ?? 'road-estimate';
       const rp = initialProfile.roadPr;
@@ -162,14 +176,17 @@
         if (!trimmed) return null;
         const val = Number(trimmed);
         if (!Number.isFinite(val) || val < 100) return null;
-        return estimateProfileFromItra(val);
+        return estimateProfileFromItra(val, altitudeAcclimatization);
       }
       if (totalRoadSeconds < 600) return null; // at least 10 min
-      return estimateProfileFromRoadPr({
-        distanceKm: selectedPreset.distanceKm,
-        timeSeconds: totalRoadSeconds,
-        experience: trailExperience,
-      });
+      return estimateProfileFromRoadPr(
+        {
+          distanceKm: selectedPreset.distanceKm,
+          timeSeconds: totalRoadSeconds,
+          experience: trailExperience,
+        },
+        altitudeAcclimatization,
+      );
     } catch {
       return null;
     }
@@ -379,6 +396,7 @@
                 {/each}
               </div>
 
+
               <div>
                 <input
                   type="range"
@@ -521,6 +539,40 @@
               </div>
             </div>
           {/if}
+
+          <!-- Altitude Acclimatization (> 1,500 m, Bassett 1999) -->
+          <div class="rounded-[2px] border border-ink/35 bg-sheet-alt p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink">
+                  Altitude (&gt;1,500 m)
+                </span>
+                <span class="block font-sans text-[11px] text-ink-muted">
+                  Bassett (1999) hypoxic slowdown for high-mountain races
+                </span>
+              </div>
+              <div
+                class="inline-grid shrink-0 grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+                role="radiogroup"
+                aria-label="Altitude acclimatization level"
+              >
+                {#each ALTITUDE_MODES as mode (mode.value)}
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={altitudeAcclimatization === mode.value}
+                    title={mode.hint}
+                    onclick={() => (altitudeAcclimatization = mode.value)}
+                    class="px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
+                      ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                      : 'bg-sheet text-ink-muted hover:text-ink'}"
+                  >
+                    {mode.label}
+                  </button>
+                {/each}
+              </div>
+            </div>
+          </div>
 
           <!-- Live Telemetry Preview Card + Trail Benchmarks -->
           <div class="rounded-[2px] border border-ink bg-sheet-alt p-3.5">

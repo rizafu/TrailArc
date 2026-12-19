@@ -238,4 +238,48 @@ describe('Race Readiness Assessment & Edge Cases (assessRaceReadiness)', () => {
     assert.equal(res.predictedFinishSec, null);
     assert.ok(res.reasons[0]?.includes('Insufficient'));
   });
+
+  it('applies Bassett (1999) altitude slowdown to predicted finish & COT buffer on high-altitude races', () => {
+    const lowlandProfile = estimateProfileFromRoadPr(
+      { distanceKm: 10, timeSeconds: 50 * 60, experience: 'occasional-trail' },
+      'lowland',
+    );
+    const acclimProfile = estimateProfileFromRoadPr(
+      { distanceKm: 10, timeSeconds: 50 * 60, experience: 'occasional-trail' },
+      'acclimatized',
+    );
+    const offProfile = estimateProfileFromRoadPr(
+      { distanceKm: 10, timeSeconds: 50 * 60, experience: 'occasional-trail' },
+      'off',
+    );
+
+    const rinjani36 = {
+      distanceKm: 36,
+      elevationGainM: 3300,
+      summitElevationM: 3726,
+      baseElevationM: 1164,
+      overallCotMinutes: 900,
+      minItraScore: 300,
+    };
+
+    const resLowland = assessRaceReadiness(lowlandProfile, rinjani36);
+    const resAcclim = assessRaceReadiness(acclimProfile, rinjani36);
+    const resOff = assessRaceReadiness(offProfile, rinjani36);
+
+    assert.ok(resLowland.altitudeMultiplier > resAcclim.altitudeMultiplier);
+    assert.ok(resAcclim.altitudeMultiplier > 1.0);
+    assert.equal(resOff.altitudeMultiplier, 1.0);
+    assert.equal(resOff.altitudePenaltyPct, 0);
+
+    // Higher altitude penalty slows projected finish time and tightens COT buffer
+    assert.ok(resLowland.predictedFinishSec! > resAcclim.predictedFinishSec!);
+    assert.ok(resAcclim.predictedFinishSec! > resOff.predictedFinishSec!);
+    assert.ok(resLowland.cotBufferMinutes! < resOff.cotBufferMinutes!);
+    assert.ok(resLowland.reasons.some((r) => r.includes('Altitude >1,500m')));
+
+    // Prefers exact GPX-derived course altitude multiplier when supplied
+    const resGpx = assessRaceReadiness(lowlandProfile, rinjani36, { gpxAltitudeMultiplier: 1.11 });
+    assert.equal(resGpx.altitudeMultiplier, 1.11);
+    assert.equal(resGpx.altitudePenaltyPct, 11);
+  });
 });

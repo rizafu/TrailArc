@@ -505,6 +505,11 @@
                   <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
                     {formatMetric(assessment.predictedEffortKmPerHr, 2, ' e-km/h')}
                   </div>
+                  {#if assessment.altitudePenaltyPct >= 0.5}
+                    <div class="mt-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange">
+                      +{assessment.altitudePenaltyPct.toFixed(1)}% ALT (&gt;1,500m)
+                    </div>
+                  {/if}
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">

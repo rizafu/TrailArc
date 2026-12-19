@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { PaceStrategyResult, SegmentOverride } from '../types/domain.ts';
+  import type {
+    AltitudeAcclimatization,
+    PaceStrategyResult,
+    SegmentOverride,
+  } from '../types/domain.ts';
   import {
     formatClockTime,
     formatCotMargin,
@@ -13,6 +17,7 @@
     targetTotalSec: number;
     overallCotMin: number | null;
     fatigueDrift: number;
+    altitudeAcclimatization: AltitudeAcclimatization;
     flagOffTime: string;
     startTimeISO: string;
     segmentOverrides: SegmentOverride[];
@@ -21,6 +26,7 @@
     onUpdateTargetSec: (sec: number) => void;
     onUpdateOverallCotMin: (cotMin: number | null) => void;
     onUpdateFatigueDrift: (drift: number) => void;
+    onUpdateAltitudeAcclimatization: (mode: AltitudeAcclimatization) => void;
     onUpdateFlagOffTime: (hhmm: string) => void;
     onAddOverride: (override: SegmentOverride) => void;
     onRemoveOverride: (index: number) => void;
@@ -32,6 +38,7 @@
     targetTotalSec,
     overallCotMin,
     fatigueDrift,
+    altitudeAcclimatization,
     flagOffTime,
     startTimeISO,
     segmentOverrides,
@@ -40,11 +47,18 @@
     onUpdateTargetSec,
     onUpdateOverallCotMin,
     onUpdateFatigueDrift,
+    onUpdateAltitudeAcclimatization,
     onUpdateFlagOffTime,
     onAddOverride,
     onRemoveOverride,
     onClearDraftOverride,
   }: Props = $props();
+
+  const ALTITUDE_MODES: Array<{ value: AltitudeAcclimatization; label: string; title: string }> = [
+    { value: 'lowland', label: 'Lowland', title: '100% Bassett (1999) hypoxic slowdown >1,500m' },
+    { value: 'acclimatized', label: 'Acclim', title: '50% slowdown (2+ weeks acclimatized)' },
+    { value: 'off', label: 'Off', title: 'Grade-only pacing (no altitude adjustment)' },
+  ];
 
   const TERRAIN_PRESETS = [
     { value: 1.0, label: 'Road / Gravel', tag: '×1.00' },
@@ -286,6 +300,49 @@
               : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
           >
             {preset.label}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Altitude Hypoxia Model (> 1,500 m, Bassett 1999) -->
+    <div class="border-b border-dashed border-ink/25 pb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          Altitude (&gt;1,500 m)
+        </span>
+        {#if result && result.feasible && result.highAltitudePct > 0}
+          <span
+            class="inline-flex items-center gap-1 rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-summit-orange"
+            title="Portion of route above 1,500m and hypoxic split shift (Bassett 1999)"
+          >
+            &gt;1,500m: {Math.round(result.highAltitudePct)}%
+            {#if result.altitudePenaltySec >= 60}
+              · +{formatDuration(result.altitudePenaltySec, { compact: true })} ALT
+            {:else if altitudeAcclimatization === 'off'}
+              · OFF
+            {/if}
+          </span>
+        {/if}
+      </div>
+
+      <div
+        class="mt-2 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt"
+        role="radiogroup"
+        aria-label="Altitude slowdown mode"
+      >
+        {#each ALTITUDE_MODES as mode (mode.value)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={altitudeAcclimatization === mode.value}
+            title={mode.title}
+            onclick={() => onUpdateAltitudeAcclimatization(mode.value)}
+            class="px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink-muted hover:text-ink'}"
+          >
+            {mode.label}
           </button>
         {/each}
       </div>

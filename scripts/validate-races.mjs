@@ -270,6 +270,30 @@ for (const [idx, race] of races.entries()) {
     }
 
     if (
+      cat.summitElevationM !== null &&
+      cat.summitElevationM !== undefined &&
+      (!isFiniteNumber(cat.summitElevationM) ||
+        cat.summitElevationM < 0 ||
+        cat.summitElevationM > 8850)
+    ) {
+      errors.push(
+        `${cPrefix}: 'summitElevationM' must be a number in [0, 8850] or null.`
+      );
+    }
+
+    if (
+      cat.baseElevationM !== null &&
+      cat.baseElevationM !== undefined &&
+      (!isFiniteNumber(cat.baseElevationM) ||
+        cat.baseElevationM < -500 ||
+        cat.baseElevationM > 8850)
+    ) {
+      errors.push(
+        `${cPrefix}: 'baseElevationM' must be a number in [-500, 8850] or null.`
+      );
+    }
+
+    if (
       cat.flagOffTime !== null &&
       cat.flagOffTime !== undefined &&
       (typeof cat.flagOffTime !== "string" ||

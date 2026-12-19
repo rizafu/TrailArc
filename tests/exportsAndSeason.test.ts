@@ -153,8 +153,8 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
     assert.equal(decodeCrewShareHash('#crew=corrupted!!!'), null);
   });
 
-  it('serializes and validates portable v2 .trailarc.json backups', () => {
-    const backup: TrailArcBackup = {
+  it('serializes and validates portable v2 .trailarc.json backups with legacy altitude fallback', () => {
+    const legacyBackup: TrailArcBackup = {
       version: 2,
       runnerProfile: { itraIndex: 420, comfortEffortPerHr: 5.2 },
       activePlan: null,
@@ -163,9 +163,25 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
         { raceId: 'slu-2027', categoryId: 'slu-2027-50k', priority: 'B' },
       ],
     };
-    const json = serializeTrailArcBackup(backup);
-    const parsed = parseTrailArcBackup(json);
-    assert.deepEqual(parsed, backup);
+    const parsedLegacy = parseTrailArcBackup(serializeTrailArcBackup(legacyBackup));
+    assert.deepEqual(parsedLegacy, {
+      ...legacyBackup,
+      runnerProfile: {
+        ...legacyBackup.runnerProfile,
+        altitudeAcclimatization: 'lowland',
+      },
+    });
+
+    const acclimBackup: TrailArcBackup = {
+      ...legacyBackup,
+      runnerProfile: {
+        itraIndex: 420,
+        comfortEffortPerHr: 5.2,
+        altitudeAcclimatization: 'acclimatized',
+      },
+    };
+    const parsedAcclim = parseTrailArcBackup(serializeTrailArcBackup(acclimBackup));
+    assert.deepEqual(parsedAcclim, acclimBackup);
 
     assert.throws(() => parseTrailArcBackup('{"version": 99}'), /Unsupported TrailArc backup version/);
     assert.throws(() => parseTrailArcBackup('not json'), /Invalid JSON/);

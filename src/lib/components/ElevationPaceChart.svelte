@@ -182,6 +182,9 @@
       sortedPaces.length > 0 ? Math.max(180, Math.floor((sortedPaces[0]! - 60) / 60) * 60) : 240;
     const maxPace = Math.max(minPace + 240, Math.ceil((p95Pace + 90) / 60) * 60);
 
+    const rawMaxEle = validEles.length > 0 ? Math.max(...validEles) : 0;
+
+    // Waypoint status lookup
     const statusById = new Map<string, CotStatus>();
     if (paceResult) {
       for (const wp of paceResult.waypoints) {
@@ -189,7 +192,7 @@
       }
     }
 
-    const markLineData = waypoints.map((wp) => {
+    const markLineData: Record<string, unknown>[] = waypoints.map((wp) => {
       const status = statusById.get(wp.id) ?? 'none';
       const color = status === 'missed' ? '#DC2626' : pinColor;
       return {
@@ -206,6 +209,29 @@
         },
       };
     });
+
+    if (rawMaxEle > 1500) {
+      markLineData.push({
+        yAxis: 1500,
+        name: '1,500m HYPOXIA',
+        lineStyle: {
+          color: '#F97316',
+          type: 'dashed' as const,
+          width: 1,
+          opacity: 0.45,
+        },
+        label: {
+          show: true,
+          position: 'insideEndTop' as const,
+          formatter: '1,500m HYPOXIA',
+          fontFamily: '"IBM Plex Mono", monospace',
+          fontSize: 9,
+          fontWeight: 600,
+          color: '#F97316',
+          distance: 4,
+        },
+      });
+    }
 
     const markPointData = waypoints.map((wp, idx) => {
       const sample = interpolatePointAtKm(points, wp.km);

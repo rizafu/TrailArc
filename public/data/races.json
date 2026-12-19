@@ -345,7 +345,9 @@
         "gpxUrl": "./gpx/ctc-2026-50k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/new/CTCX_2026_50K_UPDATE2.gpx",
         "itraUrl": "https://itra.run/Races/RaceCourse/50K/2026/110254",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 405,
+        "baseElevationM": 0
       },
       {
         "id": "ctc-2026-30k",
@@ -363,7 +365,9 @@
         "gpxUrl": "./gpx/ctc-2026-30k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/new/CTCX_2026_30K_UPDATE2.gpx",
         "utmbUrl": "https://utmb.world/utmb-index/races/43794.coasttocoastnighttrailultractc30k.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 376,
+        "baseElevationM": 0
       }
     ]
   },
@@ -416,7 +420,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-100m.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1636,
+        "baseElevationM": 486
       },
       {
         "id": "mt-fuji-100-2026-70k",
@@ -433,7 +439,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-70k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1636,
+        "baseElevationM": 683
       },
       {
         "id": "mt-fuji-100-2026-40k",
@@ -450,7 +458,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-40k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1323,
+        "baseElevationM": 683
       }
     ]
   },
@@ -577,7 +587,9 @@
         "gpxUrl": "./gpx/rinjani100-162k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-162km",
         "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3572,
+        "baseElevationM": 13
       },
       {
         "id": "rinjani100-2026-100k",
@@ -595,7 +607,9 @@
         "gpxUrl": "./gpx/rinjani100-100k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-100km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1478,
+        "baseElevationM": 1470
       },
       {
         "id": "rinjani100-2026-36k",
@@ -613,7 +627,9 @@
         "gpxUrl": "./gpx/rinjani100-36k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-36km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3634,
+        "baseElevationM": 1164
       },
       {
         "id": "rinjani100-2026-12k",
@@ -631,7 +647,9 @@
         "gpxUrl": "./gpx/rinjani100-12k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-12km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.12.kM/2026/118743",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1385,
+        "baseElevationM": 1169
       }
     ]
   },
@@ -673,7 +691,9 @@
         "gpxUrl": "./gpx/merbabu-skyrace-50k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceCourse/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3122,
+        "baseElevationM": 1262
       },
       {
         "id": "merbabu-skyrace-2026-20k",
@@ -691,7 +711,9 @@
         "gpxUrl": "./gpx/merbabu-skyrace-20k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3116,
+        "baseElevationM": 1259
       },
       {
         "id": "merbabu-skyrace-2026-10k",
@@ -709,7 +731,9 @@
         "gpxUrl": "./gpx/merbabu-skyrace-10k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.10K/2026/106464",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2840,
+        "baseElevationM": 1534
       }
     ]
   },
@@ -1036,7 +1060,9 @@
         "gpxUrl": "./gpx/kaga-spa-2026-100k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa100",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1367,
+        "baseElevationM": 37
       },
       {
         "id": "kaga-spa-2026-50k",
@@ -1058,7 +1084,9 @@
         "gpxUrl": "./gpx/kaga-spa-2026-50k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 533,
+        "baseElevationM": 39
       }
     ]
   },
@@ -1100,7 +1128,9 @@
         "gpxUrl": "./gpx/mantra116-2026-116k.gpx",
         "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33900.mantra116mantra116-116k.2025",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3324,
+        "baseElevationM": 684
       },
       {
         "id": "mantra116-2026-38k",
@@ -1117,7 +1147,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mantra116-2026-38k.gpx",
         "gpxSourceUrl": "https://mantra116.id/downloadables/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3175,
+        "baseElevationM": 700
       },
       {
         "id": "mantra116-2026-34k",
@@ -1135,7 +1167,9 @@
         "gpxUrl": "./gpx/mantra116-2026-34k.gpx",
         "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33902.mantra116mantra116-34karjuno.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3320,
+        "baseElevationM": 700
       },
       {
         "id": "mantra116-2026-17k",
@@ -1153,7 +1187,9 @@
         "gpxUrl": "./gpx/mantra116-2026-17k.gpx",
         "gpxSourceUrl": "https://mantra116.id/downloadables/",
         "utmbUrl": "https://utmb.world/utmb-index/races/33910.mantra116mantra116-17k.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1597,
+        "baseElevationM": 700
       }
     ]
   },
@@ -1196,7 +1232,9 @@
         "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "itraUrl": "https://itra.run/Races/RaceDetails/113126",
         "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1974,
+        "baseElevationM": 1127
       },
       {
         "id": "cultra-2026-60k",
@@ -1214,7 +1252,9 @@
         "gpxUrl": "./gpx/cultra-2026-60k.gpx",
         "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "utmbUrl": "https://utmb.world/utmb-index/races/8265.cameronultraberembun60.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1830,
+        "baseElevationM": 1127
       },
       {
         "id": "cultra-2026-30k",
@@ -1233,7 +1273,9 @@
         "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
         "itraUrl": "https://itra.run/Races/RaceDetails/113127",
         "utmbUrl": "https://utmb.world/utmb-index/races/31716.cameronultrahabu30-day.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1830,
+        "baseElevationM": 1127
       }
     ]
   },
@@ -1275,7 +1317,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-100k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA100",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1371,
+        "baseElevationM": 18
       },
       {
         "id": "malaysia-utmb-2026-50k",
@@ -1293,7 +1337,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-50k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA50",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 321,
+        "baseElevationM": 16
       },
       {
         "id": "malaysia-utmb-2026-25k",
@@ -1311,7 +1357,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-25k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA25",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 323,
+        "baseElevationM": 20
       }
     ]
   },
@@ -1353,7 +1401,9 @@
         "gpxUrl": "./gpx/transjeju-2026-100m.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju100M",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju100M",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1931,
+        "baseElevationM": 63
       },
       {
         "id": "transjeju-2026-100k",
@@ -1371,7 +1421,9 @@
         "gpxUrl": "./gpx/transjeju-2026-100k.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju100K",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju100K",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1920,
+        "baseElevationM": 59
       },
       {
         "id": "transjeju-2026-20k",
@@ -1389,7 +1441,9 @@
         "gpxUrl": "./gpx/transjeju-2026-20k.gpx",
         "gpxSourceUrl": "https://transjeju.utmb.world/races/Jeju20K",
         "utmbUrl": "https://transjeju.utmb.world/races/Jeju20K",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 466,
+        "baseElevationM": 214
       }
     ]
   },
@@ -1430,7 +1484,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/bts100-170k.gpx",
         "gpxSourceUrl": "https://fonesport.id/bts100/course-map-170k",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2772,
+        "baseElevationM": 924
       },
       {
         "id": "bts100-2026-100k",
@@ -1447,7 +1503,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/bts100-100k.gpx",
         "gpxSourceUrl": "https://fonesport.id/bts100/course-map-100k",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2772,
+        "baseElevationM": 1967
       },
       {
         "id": "bts100-2026-70k",
@@ -1465,7 +1523,9 @@
         "gpxUrl": "./gpx/bts100-70k.gpx",
         "gpxSourceUrl": "https://fonesport.id/bts100/course-map-70k",
         "itraUrl": "https://itra.run/Races/RaceCourse/Bromo.Tengger.Semeru.100.Ultra.BTS.70K/2026/120303",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2728,
+        "baseElevationM": 1997
       },
       {
         "id": "bts100-2026-35k",
@@ -1543,7 +1603,9 @@
         "gpxUrl": "./gpx/translantau-2026-100k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/",
         "utmbUrl": "https://translantau.utmb.world/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 892,
+        "baseElevationM": 0
       },
       {
         "id": "translantau-2026-50k",
@@ -1561,7 +1623,9 @@
         "gpxUrl": "./gpx/translantau-2026-50k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/races/tl50",
         "utmbUrl": "https://translantau.utmb.world/races/tl50",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 455,
+        "baseElevationM": 0
       },
       {
         "id": "translantau-2026-25k",
@@ -1579,7 +1643,9 @@
         "gpxUrl": "./gpx/translantau-2026-25k.gpx",
         "gpxSourceUrl": "https://translantau.utmb.world/",
         "utmbUrl": "https://translantau.utmb.world/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 268,
+        "baseElevationM": 0
       }
     ]
   },
@@ -1632,7 +1698,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/broder-2026-65k.gpx",
         "gpxSourceUrl": "https://mantra116.id/65k-circle-of-pain/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2689,
+        "baseElevationM": 2075
       },
       {
         "id": "broder-2026-35k",
@@ -1649,7 +1717,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/broder-2026-35k.gpx",
         "gpxSourceUrl": "https://mantra116.id/35k-the-northern-face/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2677,
+        "baseElevationM": 2086
       },
       {
         "id": "broder-2026-25k",
@@ -1666,7 +1736,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/broder-2026-25k.gpx",
         "gpxSourceUrl": "https://mantra116.id/25k-classic/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2479,
+        "baseElevationM": 2088
       },
       {
         "id": "broder-2026-15k",
@@ -1683,7 +1755,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/broder-2026-15k.gpx",
         "gpxSourceUrl": "https://mantra116.id/15k-explorer/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2242,
+        "baseElevationM": 2075
       }
     ]
   },
@@ -1725,7 +1799,9 @@
         "gpxUrl": "./gpx/chiang-mai-2026-160k.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races",
         "utmbUrl": "https://chiangmai.utmb.world/races",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1730,
+        "baseElevationM": 322
       },
       {
         "id": "chiang-mai-2026-100k",
@@ -1743,7 +1819,9 @@
         "gpxUrl": "./gpx/chiang-mai-2026-100k.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races/ELEPHANT100",
         "utmbUrl": "https://chiangmai.utmb.world/races/ELEPHANT100",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1551,
+        "baseElevationM": 322
       },
       {
         "id": "chiang-mai-2026-hmong50",
@@ -1761,7 +1839,9 @@
         "gpxUrl": "./gpx/chiang-mai-2026-hmong50.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races/HMONG50-DAY",
         "utmbUrl": "https://chiangmai.utmb.world/races/HMONG50-DAY",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1551,
+        "baseElevationM": 318
       },
       {
         "id": "chiang-mai-2026-pagoda50",
@@ -1779,7 +1859,9 @@
         "gpxUrl": "./gpx/chiang-mai-2026-pagoda50.gpx",
         "gpxSourceUrl": "https://chiangmai.utmb.world/races",
         "utmbUrl": "https://chiangmai.utmb.world/races",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2145,
+        "baseElevationM": 808
       }
     ]
   },
@@ -1820,7 +1902,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/slu-120k.gpx",
         "gpxSourceUrl": "https://siksorogo.id/event/trail-120-km/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3244,
+        "baseElevationM": 838
       },
       {
         "id": "slu-2026-80k",
@@ -1837,7 +1921,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/slu-80k.gpx",
         "gpxSourceUrl": "https://siksorogo.id/event/trail-80km/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3251,
+        "baseElevationM": 841
       },
       {
         "id": "slu-2026-50k",
@@ -1854,7 +1940,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/slu-50k.gpx",
         "gpxSourceUrl": "https://siksorogo.id/event/trail-50km/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3251,
+        "baseElevationM": 1037
       },
       {
         "id": "slu-2026-30k",
@@ -1872,7 +1960,9 @@
         "gpxUrl": "./gpx/slu-30k.gpx",
         "gpxSourceUrl": "https://siksorogo.id/event/trail-30km/",
         "itraUrl": "https://itra.run/Races/RaceDetails/96413",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2041,
+        "baseElevationM": 1024
       }
     ],
     "sources": [
@@ -2449,7 +2539,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/merumatta-2027-50k.gpx",
         "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 612,
+        "baseElevationM": 0
       },
       {
         "id": "merumatta-2027-25k",
@@ -2466,7 +2558,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/merumatta-2027-25k.gpx",
         "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 591,
+        "baseElevationM": 0
       }
     ],
     "sources": [
@@ -2514,7 +2608,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/ctc-2027-100k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_100K_2027.gpx",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 406,
+        "baseElevationM": 0
       },
       {
         "id": "ctc-2027-80k",
@@ -2531,7 +2627,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/ctc-2027-80k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_80K_2027.gpx",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 406,
+        "baseElevationM": 0
       },
       {
         "id": "ctc-2027-55k",
@@ -2548,7 +2646,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/ctc-2027-55k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_55K_2027.gpx",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 405,
+        "baseElevationM": 0
       },
       {
         "id": "ctc-2027-35k",
@@ -2565,7 +2665,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/ctc-2027-35k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_35K_2027.gpx",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 376,
+        "baseElevationM": 0
       },
       {
         "id": "ctc-2027-18k",
@@ -2582,7 +2684,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/ctc-2027-18k.gpx",
         "gpxSourceUrl": "https://ctcultra.com/routes/2027/CTC_XI_18K_2027.gpx",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 213,
+        "baseElevationM": 0
       }
     ]
   },
@@ -2700,7 +2804,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/forest-adventure-2027-50k.gpx",
         "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3251,
+        "baseElevationM": 857
       },
       {
         "id": "forest-adventure-2027-30k",
@@ -2721,7 +2827,9 @@
         },
         "gpxUrl": "./gpx/forest-adventure-2027-30k.gpx",
         "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3251,
+        "baseElevationM": 1059
       }
     ]
   },
@@ -2827,7 +2935,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-100m.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1636,
+        "baseElevationM": 486
       },
       {
         "id": "mt-fuji-100-2027-70k",
@@ -2844,7 +2954,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-70k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1636,
+        "baseElevationM": 683
       },
       {
         "id": "mt-fuji-100-2027-40k",
@@ -2861,7 +2973,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/mt-fuji-100-2026-40k.gpx",
         "gpxSourceUrl": "https://en.mtfuji100.com/racers/course/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1323,
+        "baseElevationM": 683
       }
     ]
   },
@@ -2903,7 +3017,9 @@
         "gpxUrl": "./gpx/amazean-2027-100m.gpx",
         "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1159,
+        "baseElevationM": 274
       },
       {
         "id": "amazean-2027-100k",
@@ -2921,7 +3037,9 @@
         "gpxUrl": "./gpx/amazean-2027-100k.gpx",
         "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1164,
+        "baseElevationM": 268
       },
       {
         "id": "amazean-2027-50k",
@@ -2939,7 +3057,9 @@
         "gpxUrl": "./gpx/amazean-2027-50k.gpx",
         "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://amazean.utmb.world/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1001,
+        "baseElevationM": 268
       },
       {
         "id": "amazean-2027-20k",
@@ -2957,7 +3077,9 @@
         "gpxUrl": "./gpx/amazean-2027-20k.gpx",
         "gpxSourceUrl": "https://amazean.utmb.world/",
         "utmbUrl": "https://utmb.world/utmb-index/races/35768.amazeanjunglethailandbyutmbflower20k.2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 505,
+        "baseElevationM": 262
       }
     ]
   },
@@ -2999,7 +3121,9 @@
         "gpxUrl": "./gpx/rinjani100-162k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-162km",
         "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3572,
+        "baseElevationM": 13
       },
       {
         "id": "rinjani100-2027-100k",
@@ -3017,7 +3141,9 @@
         "gpxUrl": "./gpx/rinjani100-100k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-100km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1478,
+        "baseElevationM": 1470
       },
       {
         "id": "rinjani100-2027-60k",
@@ -3034,7 +3160,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/rinjani100-60k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-60km",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3572,
+        "baseElevationM": 571
       },
       {
         "id": "rinjani100-2027-36k",
@@ -3052,7 +3180,9 @@
         "gpxUrl": "./gpx/rinjani100-36k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-36km",
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3634,
+        "baseElevationM": 1164
       },
       {
         "id": "rinjani100-2027-27k",
@@ -3069,7 +3199,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/rinjani100-27k.gpx",
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-27km",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2668,
+        "baseElevationM": 1164
       }
     ]
   },
@@ -3187,7 +3319,9 @@
         "gpxUrl": "./gpx/merbabu-skyrace-50k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3122,
+        "baseElevationM": 1262
       },
       {
         "id": "merbabu-skyrace-2027-40k",
@@ -3204,7 +3338,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/merbabu-skyrace-40k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3123,
+        "baseElevationM": 1261
       },
       {
         "id": "merbabu-skyrace-2027-20k",
@@ -3222,7 +3358,9 @@
         "gpxUrl": "./gpx/merbabu-skyrace-20k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3116,
+        "baseElevationM": 1259
       },
       {
         "id": "merbabu-skyrace-2027-10k",
@@ -3239,7 +3377,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/merbabu-skyrace-10k.gpx",
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2840,
+        "baseElevationM": 1534
       }
     ]
   },
@@ -3281,7 +3421,9 @@
         "gpxUrl": "./gpx/totk-toba-2027-100k.gpx",
         "gpxSourceUrl": "https://laketoba.utmb.world/races/calderacrown100k",
         "officialWaypoints": [],
-        "utmbUrl": "https://laketoba.utmb.world/races/calderacrown100k"
+        "utmbUrl": "https://laketoba.utmb.world/races/calderacrown100k",
+        "summitElevationM": 1967,
+        "baseElevationM": 902
       },
       {
         "id": "totk-toba-2027-60k",
@@ -3299,7 +3441,9 @@
         "gpxUrl": "./gpx/totk-toba-2027-60k.gpx",
         "gpxSourceUrl": "https://laketoba.utmb.world/races/ultimateexpedition60k",
         "officialWaypoints": [],
-        "utmbUrl": "https://laketoba.utmb.world/races/ultimateexpedition60k"
+        "utmbUrl": "https://laketoba.utmb.world/races/ultimateexpedition60k",
+        "summitElevationM": 1967,
+        "baseElevationM": 902
       },
       {
         "id": "totk-toba-2027-28k",
@@ -3317,7 +3461,9 @@
         "gpxUrl": "./gpx/totk-toba-2027-25k.gpx",
         "gpxSourceUrl": "https://laketoba.utmb.world/races/kingsascent25k",
         "officialWaypoints": [],
-        "utmbUrl": "https://laketoba.utmb.world/races/kingsascent25k"
+        "utmbUrl": "https://laketoba.utmb.world/races/kingsascent25k",
+        "summitElevationM": 1958,
+        "baseElevationM": 902
       }
     ],
     "sources": [
@@ -3369,7 +3515,9 @@
         },
         "gpxUrl": "./gpx/dieng-2027-85k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-85k",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3137,
+        "baseElevationM": 958
       },
       {
         "id": "dieng-2027-45k",
@@ -3391,7 +3539,9 @@
         "gpxUrl": "./gpx/dieng-2027-45k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-45k",
         "itraUrl": "https://itra.run/Races/RaceDetails/115830",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3141,
+        "baseElevationM": 1387
       },
       {
         "id": "dieng-2027-25k",
@@ -3413,7 +3563,9 @@
         "gpxUrl": "./gpx/dieng-2027-25k.gpx",
         "gpxSourceUrl": "https://diengcalderarace.com/category-25k",
         "utmbUrl": "https://utmb.world/utmb-index/races/50282.diengcalderarace2026trailrun25k.2026",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 3148,
+        "baseElevationM": 1400
       }
     ]
   },
@@ -3455,7 +3607,9 @@
         "gpxUrl": "./gpx/kaga-spa-2026-100k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa100",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa100",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1367,
+        "baseElevationM": 37
       },
       {
         "id": "kaga-spa-2027-50k",
@@ -3477,7 +3631,9 @@
         "gpxUrl": "./gpx/kaga-spa-2026-50k.gpx",
         "gpxSourceUrl": "https://kagaspa.utmb.world/races/kagaspa50",
         "utmbUrl": "https://kagaspa.utmb.world/races/kagaspa50",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 533,
+        "baseElevationM": 39
       }
     ]
   },
@@ -3518,7 +3674,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/cultra-2026-100k.gpx",
         "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1974,
+        "baseElevationM": 1127
       },
       {
         "id": "cultra-2027-55k",
@@ -3535,7 +3693,9 @@
         "prevYearStats": null,
         "gpxUrl": "./gpx/cultra-2026-60k.gpx",
         "gpxSourceUrl": "https://drive.google.com/drive/folders/1T1PIKVVI0i-0Vfpxx5Hx-5_jzCDJ0p49",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1830,
+        "baseElevationM": 1127
       }
     ]
   },
@@ -3577,7 +3737,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-100k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA100",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA100",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 1371,
+        "baseElevationM": 18
       },
       {
         "id": "malaysia-utmb-2027-50k",
@@ -3595,7 +3757,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-50k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA50",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA50",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 321,
+        "baseElevationM": 16
       },
       {
         "id": "malaysia-utmb-2027-25k",
@@ -3613,7 +3777,9 @@
         "gpxUrl": "./gpx/malaysia-utmb-2026-25k.gpx",
         "gpxSourceUrl": "https://malaysia.utmb.world/races/MYULTRA25",
         "utmbUrl": "https://malaysia.utmb.world/races/MYULTRA25",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 323,
+        "baseElevationM": 20
       }
     ]
   },
@@ -3669,7 +3835,9 @@
             "cotMin": 2520,
             "defaultRestSec": 0
           }
-        ]
+        ],
+        "summitElevationM": 2772,
+        "baseElevationM": 924
       },
       {
         "id": "bts100-2027-100k",
@@ -3701,7 +3869,9 @@
             "cotMin": 1920,
             "defaultRestSec": 0
           }
-        ]
+        ],
+        "summitElevationM": 2772,
+        "baseElevationM": 1967
       },
       {
         "id": "bts100-2027-70k",
@@ -3719,7 +3889,9 @@
         "gpxUrl": "./gpx/bts100-70k.gpx",
         "gpxSourceUrl": "https://fonesport.id/bts100/course-map-70k",
         "itraUrl": "https://itra.run/Races/RaceDetails/120303",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "summitElevationM": 2728,
+        "baseElevationM": 1997
       },
       {
         "id": "bts100-2027-35k",

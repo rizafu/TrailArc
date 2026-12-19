@@ -15,6 +15,7 @@
     DEFAULT_NUTRITION_TARGETS,
     defaultRestSecondsForType,
     downloadTextFile,
+    estimateCourseAltitudeMultiplier,
     formatCotMargin,
     formatDuration,
     formatElevation,
@@ -26,6 +27,7 @@
   } from '../engine/index.ts';
   import { supportPromptStore } from '../stores/supportPromptStore.svelte.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
+  import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
   import { DEMO_ROUTES, type DemoRouteMeta } from '../demo/demoRoute.ts';
   import RouteMap from './RouteMap.svelte';
   import ElevationPaceChart from './ElevationPaceChart.svelte';
@@ -390,7 +392,15 @@
         targetTotalSec = ctx.seededTargetSec;
       } else {
         const eKm = parsed.distanceKm + parsed.elevationGainM / 100;
-        const estimatedSec = Math.round(((eKm / 5.5) * 3600) / 300) * 300;
+        const validEles = parsed.points
+          .map((p) => p.ele)
+          .filter((v): v is number => v !== null && Number.isFinite(v));
+        const maxEle = validEles.length > 0 ? Math.max(...validEles) : null;
+        const minEle = validEles.length > 0 ? Math.min(...validEles) : undefined;
+        const altMult = estimateCourseAltitudeMultiplier(maxEle, minEle, {
+          acclimatization: runnerProfileStore.altitudeAcclimatization,
+        });
+        const estimatedSec = Math.round((((eKm / 5.5) * 3600) * altMult) / 300) * 300;
         targetTotalSec = Math.max(1800, Math.min(48 * 3600, estimatedSec));
       }
     } catch (err) {
@@ -603,6 +613,7 @@
     const activeWaypoints = waypoints;
     const activeTarget = targetTotalSec;
     const activeDrift = fatigueDrift;
+    const activeAltitude = runnerProfileStore.altitudeAcclimatization;
     const activeOverrides = segmentOverrides;
     const activeStart = startTimeISO;
 
@@ -618,6 +629,7 @@
         points: $state.snapshot(activeCourse.points),
         targetTotalSec: activeTarget,
         fatigueDrift: activeDrift,
+        altitudeAcclimatization: activeAltitude,
         waypoints: $state.snapshot(activeWaypoints),
         segmentOverrides: $state.snapshot(activeOverrides),
         startTimeISO: activeStart,
@@ -653,6 +665,7 @@
       startTimeISO,
       targetTotalSec,
       fatigueDrift,
+      altitudeAcclimatization: runnerProfileStore.altitudeAcclimatization,
       nutritionTargets: $state.snapshot(nutritionTargets),
       waypoints: $state.snapshot(waypoints),
       segmentOverrides: $state.snapshot(segmentOverrides),
@@ -813,6 +826,35 @@
           {/each}
         </div>
       </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-dashed border-ink/20 pt-2">
+        <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          Altitude (&gt;1,500m)
+        </span>
+        <div
+          class="inline-grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+          role="radiogroup"
+          aria-label="Mobile altitude slowdown mode"
+        >
+          {#each [
+            { value: 'lowland' as const, label: 'LOWLAND' },
+            { value: 'acclimatized' as const, label: 'ACCLIM' },
+            { value: 'off' as const, label: 'OFF' },
+          ] as mode (mode.value)}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={runnerProfileStore.altitudeAcclimatization === mode.value}
+              onclick={() => runnerProfileStore.setAltitudeAcclimatization(mode.value)}
+              class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {runnerProfileStore.altitudeAcclimatization === mode.value
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink-muted hover:text-ink'}"
+            >
+              {mode.label}
+            </button>
+          {/each}
+        </div>
+      </div>
     </div>
   {/if}
 
@@ -869,6 +911,18 @@
         <span>{formatElevation(course?.elevationGainM, { signed: true })}</span>
         <span>E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
         <span>BASE {formatPace(result?.baseFlatPaceSecPerKm)}</span>
+        {#if result && result.feasible && result.highAltitudePct > 0}
+          <span
+            class="rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
+            title="Route share above 1,500m and hypoxic pace cost (Bassett 1999)"
+          >
+            &gt;1,500m: {Math.round(result.highAltitudePct)}%{result.altitudePenaltySec >= 60
+              ? ` · +${formatDuration(result.altitudePenaltySec, { compact: true })} ALT`
+              : runnerProfileStore.altitudeAcclimatization === 'off'
+                ? ' · OFF'
+                : ''}
+          </span>
+        {/if}
         {#if solveMs !== null}
           <span>· {solveMs.toFixed(1)} ms</span>
         {/if}
@@ -1092,8 +1146,19 @@
           aria-label="Target finish time slider"
           class="ta-slider mt-2 w-full"
         />
-        <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
           <span>BASE {formatPace(result?.baseFlatPaceSecPerKm)}</span>
+          {#if result && result.feasible && result.highAltitudePct > 0}
+            <span
+              class="rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
+            >
+              &gt;1,500m: {Math.round(result.highAltitudePct)}%{result.altitudePenaltySec >= 60
+                ? ` · +${formatDuration(result.altitudePenaltySec, { compact: true })} ALT`
+                : runnerProfileStore.altitudeAcclimatization === 'off'
+                  ? ' · OFF'
+                  : ''}
+            </span>
+          {/if}
           <span>COT {formatCotMargin(result?.worstCotMarginSec)}</span>
         </div>
       </div>
@@ -1210,6 +1275,7 @@
         {targetTotalSec}
         overallCotMin={finishWaypoint?.cotMin ?? overallCotMinutes}
         {fatigueDrift}
+        altitudeAcclimatization={runnerProfileStore.altitudeAcclimatization}
         {flagOffTime}
         {startTimeISO}
         {segmentOverrides}
@@ -1218,6 +1284,7 @@
         onUpdateTargetSec={(sec) => (targetTotalSec = sec)}
         onUpdateOverallCotMin={updateOverallCotMin}
         onUpdateFatigueDrift={(drift) => (fatigueDrift = drift)}
+        onUpdateAltitudeAcclimatization={(mode) => runnerProfileStore.setAltitudeAcclimatization(mode)}
         onUpdateFlagOffTime={(hhmm) => (flagOffTime = hhmm)}
         onAddOverride={addSegmentOverride}
         onRemoveOverride={removeSegmentOverride}

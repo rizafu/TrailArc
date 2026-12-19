@@ -1,4 +1,9 @@
-import type { RaceCategory } from '../types/domain.ts';
+import type { AltitudeAcclimatization, RaceCategory } from '../types/domain.ts';
+import {
+  DEFAULT_ALTITUDE_ACCLIMATIZATION,
+  estimateCourseAltitudeMultiplier,
+  normalizeAcclimatization,
+} from './altitude.ts';
 import { isFiniteNumber } from './format.ts';
 import { effortKm as computeEffortKm } from './metrics.ts';
 
@@ -17,6 +22,7 @@ export interface RunnerReadinessProfile {
   itraIndex: number;
   marathonEquivalentMinutes?: number;
   baseEffortKmPerHr: number;
+  altitudeAcclimatization?: AltitudeAcclimatization;
   roadPr?: RoadPrInput;
 }
 
@@ -24,11 +30,20 @@ export interface RaceReadinessAssessment {
   level: ReadinessAssessmentLevel;
   effortKm: number | null;
   durationDecayFactor: number;
+  altitudeMultiplier: number;
+  altitudePenaltyPct: number;
   predictedEffortKmPerHr: number | null;
   predictedFinishSec: number | null;
   requiredEffortKmPerHr: number | null;
   cotBufferMinutes: number | null;
   reasons: string[];
+}
+
+export interface AssessReadinessOptions {
+  /** Exact GPX-derived course altitude multiplier when a track is loaded in Pace Studio */
+  gpxAltitudeMultiplier?: number | null;
+  /** Optional override for altitude acclimatization mode */
+  altitudeAcclimatization?: AltitudeAcclimatization;
 }
 
 export const ROAD_PR_PRESETS = [
@@ -71,7 +86,10 @@ export function getDurationDecayFactor(effortKmValue: number): number {
  * using Riegel's formula to normalize to flat marathon equivalent minutes,
  * scaled by trail technicality multiplier kTrail.
  */
-export function estimateProfileFromRoadPr(input: RoadPrInput): RunnerReadinessProfile {
+export function estimateProfileFromRoadPr(
+  input: RoadPrInput,
+  altitudeAcclimatization: AltitudeAcclimatization = DEFAULT_ALTITUDE_ACCLIMATIZATION,
+): RunnerReadinessProfile {
   const { distanceKm, timeSeconds, experience } = input;
   if (!isFiniteNumber(distanceKm) || distanceKm <= 0) {
     throw new Error('Road PR distance must be a positive number of kilometers.');
@@ -80,7 +98,8 @@ export function estimateProfileFromRoadPr(input: RoadPrInput): RunnerReadinessPr
     throw new Error('Road PR time must be a positive number of seconds.');
   }
 
-  const kTrail = TRAIL_EXPERIENCE_MULTIPLIERS[experience] ?? TRAIL_EXPERIENCE_MULTIPLIERS['occasional-trail'];
+  const kTrail =
+    TRAIL_EXPERIENCE_MULTIPLIERS[experience] ?? TRAIL_EXPERIENCE_MULTIPLIERS['occasional-trail'];
   const marathonEqMin =
     (timeSeconds / 60) * Math.pow(MARATHON_KM / distanceKm, RIEGEL_EXPONENT);
 
@@ -99,6 +118,7 @@ export function estimateProfileFromRoadPr(input: RoadPrInput): RunnerReadinessPr
     itraIndex,
     marathonEquivalentMinutes: Number(marathonEqMin.toFixed(1)),
     baseEffortKmPerHr,
+    altitudeAcclimatization: normalizeAcclimatization(altitudeAcclimatization),
     roadPr: {
       distanceKm,
       timeSeconds: Math.round(timeSeconds),
@@ -112,7 +132,10 @@ export function estimateProfileFromRoadPr(input: RoadPrInput): RunnerReadinessPr
  * using the exact algebraic equivalent of estimateProfileFromRoadPr so both input modes
  * share identical downstream race readiness & pace prediction behavior.
  */
-export function estimateProfileFromItra(itraIndex: number): RunnerReadinessProfile {
+export function estimateProfileFromItra(
+  itraIndex: number,
+  altitudeAcclimatization: AltitudeAcclimatization = DEFAULT_ALTITUDE_ACCLIMATIZATION,
+): RunnerReadinessProfile {
   if (!isFiniteNumber(itraIndex) || itraIndex <= 0) {
     throw new Error('ITRA Performance Index must be a positive number.');
   }
@@ -130,6 +153,7 @@ export function estimateProfileFromItra(itraIndex: number): RunnerReadinessProfi
     itraIndex: clampedItra,
     marathonEquivalentMinutes,
     baseEffortKmPerHr,
+    altitudeAcclimatization: normalizeAcclimatization(altitudeAcclimatization),
   };
 }
 
@@ -189,15 +213,22 @@ export function estimateTrailBenchmarks(
 }
 
 /**
- * Evaluates a runner's readiness, predicted finish time, and COT buffer for a race category.
- * Handles missing overallCotMinutes or minItraScore safely (never NaN or Infinity).
+ * Evaluates a runner's readiness, predicted finish time, altitude slowdown impact,
+ * and COT buffer for a race category.
+ * Handles missing overallCotMinutes, minItraScore, or summitElevationM safely (never NaN/Infinity).
  */
 export function assessRaceReadiness(
   profile: RunnerReadinessProfile,
   category: Pick<
     RaceCategory,
-    'distanceKm' | 'elevationGainM' | 'overallCotMinutes' | 'minItraScore'
+    | 'distanceKm'
+    | 'elevationGainM'
+    | 'overallCotMinutes'
+    | 'minItraScore'
+    | 'summitElevationM'
+    | 'baseElevationM'
   >,
+  options?: AssessReadinessOptions,
 ): RaceReadinessAssessment {
   const eKm = computeEffortKm(category.distanceKm, category.elevationGainM);
   if (eKm === null || !isFiniteNumber(profile.baseEffortKmPerHr) || profile.baseEffortKmPerHr <= 0) {
@@ -205,6 +236,8 @@ export function assessRaceReadiness(
       level: 'unknown',
       effortKm: null,
       durationDecayFactor: BASELINE_DURATION_FACTOR,
+      altitudeMultiplier: 1.0,
+      altitudePenaltyPct: 0,
       predictedEffortKmPerHr: null,
       predictedFinishSec: null,
       requiredEffortKmPerHr: null,
@@ -213,10 +246,23 @@ export function assessRaceReadiness(
     };
   }
 
-  const fDur = getDurationDecayFactor(eKm);
-  const predictedEffortKmPerHr = Number(
-    (profile.baseEffortKmPerHr * (fDur / BASELINE_DURATION_FACTOR)).toFixed(2),
+  const acclim = normalizeAcclimatization(
+    options?.altitudeAcclimatization ?? profile.altitudeAcclimatization,
   );
+  const rawAltitudeMult =
+    acclim === 'off'
+      ? 1.0
+      : isFiniteNumber(options?.gpxAltitudeMultiplier) && (options?.gpxAltitudeMultiplier ?? 0) >= 1.0
+        ? (options!.gpxAltitudeMultiplier as number)
+        : estimateCourseAltitudeMultiplier(category.summitElevationM, category.baseElevationM, {
+            acclimatization: acclim,
+          });
+  const altitudeMultiplier = Number(Math.max(1.0, Math.min(1.45, rawAltitudeMult)).toFixed(4));
+  const altitudePenaltyPct = Number(((altitudeMultiplier - 1) * 100).toFixed(1));
+
+  const fDur = getDurationDecayFactor(eKm);
+  const seaLevelEffortKmPerHr = profile.baseEffortKmPerHr * (fDur / BASELINE_DURATION_FACTOR);
+  const predictedEffortKmPerHr = Number((seaLevelEffortKmPerHr / altitudeMultiplier).toFixed(2));
   const predictedFinishSec = Math.round((eKm / predictedEffortKmPerHr) * 3600);
 
   const hasCot =
@@ -231,6 +277,13 @@ export function assessRaceReadiness(
   const minItra =
     isFiniteNumber(category.minItraScore) && category.minItraScore > 0
       ? category.minItraScore
+      : null;
+
+  const altitudeReason =
+    altitudePenaltyPct >= 0.5
+      ? isFiniteNumber(category.summitElevationM) && category.summitElevationM > 1500
+        ? `Altitude >1,500m (${acclim}, summit ${Math.round(category.summitElevationM).toLocaleString('en-US')}m) adds +${altitudePenaltyPct.toFixed(1)}% pace cost.`
+        : `Altitude >1,500m (${acclim}) adds +${altitudePenaltyPct.toFixed(1)}% pace cost.`
       : null;
 
   const highRiskReasons: string[] = [];
@@ -248,10 +301,13 @@ export function assessRaceReadiness(
   }
 
   if (highRiskReasons.length > 0) {
+    if (altitudeReason) highRiskReasons.push(altitudeReason);
     return {
       level: 'high-risk',
       effortKm: eKm,
       durationDecayFactor: fDur,
+      altitudeMultiplier,
+      altitudePenaltyPct,
       predictedEffortKmPerHr,
       predictedFinishSec,
       requiredEffortKmPerHr,
@@ -280,10 +336,13 @@ export function assessRaceReadiness(
   }
 
   if (stretchReasons.length > 0) {
+    if (altitudeReason) stretchReasons.push(altitudeReason);
     return {
       level: 'stretch',
       effortKm: eKm,
       durationDecayFactor: fDur,
+      altitudeMultiplier,
+      altitudePenaltyPct,
       predictedEffortKmPerHr,
       predictedFinishSec,
       requiredEffortKmPerHr,
@@ -302,6 +361,9 @@ export function assessRaceReadiness(
       `Projected ${predictedEffortKmPerHr.toFixed(2)} e-km/h pace (no official COT published yet).`,
     );
   }
+  if (altitudeReason) {
+    readyReasons.push(altitudeReason);
+  }
   if (minItra !== null) {
     readyReasons.push(`Meets recommended ITRA PI (${profile.itraIndex} ≥ ${minItra}).`);
   }
@@ -310,6 +372,8 @@ export function assessRaceReadiness(
     level: 'ready',
     effortKm: eKm,
     durationDecayFactor: fDur,
+    altitudeMultiplier,
+    altitudePenaltyPct,
     predictedEffortKmPerHr,
     predictedFinishSec,
     requiredEffortKmPerHr,

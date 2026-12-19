@@ -36,6 +36,8 @@ export type CotStatus = 'safe' | 'tight' | 'missed' | 'none';
 
 export type ReadinessLevel = 'ready' | 'stretch' | 'risk' | 'unknown';
 
+export type AltitudeAcclimatization = 'lowland' | 'acclimatized' | 'off';
+
 export type RaceSourceType =
   | 'official'
   | 'instagram'
@@ -71,6 +73,8 @@ export interface RaceCategory {
   label: string;
   distanceKm: number | null;
   elevationGainM: number | null;
+  summitElevationM?: number | null;
+  baseElevationM?: number | null;
   flagOffTime?: string | null;
   overallCotMinutes: number | null;
   mtLevel?: number | null;
@@ -113,6 +117,7 @@ export interface RunnerProfile {
   comfortEffortPerHr: number | null;
   source?: 'itra' | 'road-estimate';
   marathonEquivalentMinutes?: number;
+  altitudeAcclimatization?: AltitudeAcclimatization;
   roadPr?: {
     distanceKm: number;
     timeSeconds: number;
@@ -151,6 +156,7 @@ export interface PacePlan {
   startTimeISO: string | null;
   targetTotalSec: number;
   fatigueDrift: number;
+  altitudeAcclimatization?: AltitudeAcclimatization;
   nutritionTargets: NutritionTargets;
   waypoints: PlanWaypoint[];
   segmentOverrides: SegmentOverride[];
@@ -254,6 +260,8 @@ export interface PaceStrategyInput {
   targetTotalSec: number;
   /** Positive split drift (e.g. 0.08 = +8% slower at end vs start), 0 = even, negative = negative split */
   fatigueDrift?: number;
+  /** Hypoxic slowdown mode above 1,500 m (Bassett 1999); defaults to 'lowland' */
+  altitudeAcclimatization?: AltitudeAcclimatization;
   waypoints?: PlanWaypoint[];
   segmentOverrides?: SegmentOverride[];
   startTimeISO?: string | null;
@@ -267,6 +275,7 @@ export interface SolvedInterval {
   gradeMult: number;
   terrainMult: number;
   fatigueMult: number;
+  altitudeMult: number;
   isLocked: boolean;
   timeSec: number;
   paceSecPerKm: number | null;
@@ -327,6 +336,15 @@ export interface PaceStrategyResult {
   avgOverallPaceSecPerKm: number | null;
   worstCotMarginSec: number | null;
   worstCotStatus: CotStatus;
+  altitudeAcclimatization: AltitudeAcclimatization;
+  /** Extra moving seconds attributable to altitude (> 1,500 m) at the solved sea-level base effort */
+  altitudePenaltySec: number;
+  /** Percentage (0..100) of route distance above 1,500 m */
+  highAltitudePct: number;
+  /** Hypoxic multiplier at the highest point on the route */
+  peakAltitudeMultiplier: number;
+  /** Effort-weighted whole-course altitude multiplier (ratio of effDistWithAlt / effDistNoAlt) */
+  courseAltitudeMultiplier: number;
   legs: SolvedLeg[];
   waypoints: SolvedWaypoint[];
   intervals: SolvedInterval[];

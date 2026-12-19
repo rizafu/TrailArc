@@ -8,6 +8,8 @@ import type {
   TrailArcBackup,
 } from '../types/domain.ts';
 
+import { normalizeAcclimatization } from './altitude.ts';
+
 export const CREW_HASH_PREFIX = '#crew=';
 
 export interface CrewShareLeg {
@@ -113,6 +115,7 @@ export function parseTrailArcBackup(jsonString: string): TrailArcBackup {
             Number.isFinite(rawProfile.baseEffortKmPerHr)
           ? rawProfile.baseEffortKmPerHr
           : null,
+    altitudeAcclimatization: normalizeAcclimatization(rawProfile.altitudeAcclimatization),
   };
   if (rawProfile.source === 'itra' || rawProfile.source === 'road-estimate') {
     runnerProfile.source = rawProfile.source;
@@ -174,6 +177,9 @@ export function parseTrailArcBackup(jsonString: string): TrailArcBackup {
           typeof p.fatigueDrift === 'number' && Number.isFinite(p.fatigueDrift)
             ? p.fatigueDrift
             : 0.08,
+        altitudeAcclimatization: normalizeAcclimatization(
+          p.altitudeAcclimatization ?? runnerProfile.altitudeAcclimatization,
+        ),
         nutritionTargets: {
           carbsPerHr:
             typeof p.nutritionTargets?.carbsPerHr === 'number'
