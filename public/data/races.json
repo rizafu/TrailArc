@@ -169,6 +169,94 @@
     ]
   },
   {
+    "id": "hk100-2026",
+    "name": "Hong Kong 100 (HK100) 2026",
+    "region": "asia_regional",
+    "series": "world_trail_majors",
+    "status": "done",
+    "startDate": "2026-01-22",
+    "endDate": "2026-01-25",
+    "location": "Pak Tam Chung, Sai Kung, Hong Kong",
+    "province": "Hong Kong",
+    "coords": [
+      22.3924,
+      114.3212
+    ],
+    "currency": "HKD",
+    "registrationUrl": "https://hk100ultra.com/",
+    "instagramUrl": "https://www.instagram.com/hk100ultra",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "HK100 Official",
+        "url": "https://hk100ultra.com/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@hk100ultra)",
+        "url": "https://www.instagram.com/hk100ultra"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Completed Jan 22-25, 2026 (World Trail Majors season opener). Official 2027 course GPX tracks attached as reference (note CP1 moved to Sai Wan Pavilion for 2027).",
+    "categories": [
+      {
+        "id": "hk100-2026-103k",
+        "label": "HK100 (103K)",
+        "distanceKm": 103,
+        "elevationGainM": 5300,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 1800,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": 2180,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-103k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/hk100/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "hk100-2026-56k",
+        "label": "The Half (56K)",
+        "distanceKm": 56,
+        "elevationGainM": 2020,
+        "flagOffTime": "08:00",
+        "overallCotMinutes": 840,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": 1120,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-56k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/the-half/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "hk100-2026-34k",
+        "label": "The Third (34K)",
+        "distanceKm": 34,
+        "elevationGainM": 1558,
+        "flagOffTime": "08:00",
+        "overallCotMinutes": 540,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": 880,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-34k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/the-third/",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "tahura-trail-2026",
     "name": "Tahura Trail Running Race 2026",
     "region": "indonesia",
@@ -372,9 +460,215 @@
     ]
   },
   {
+    "id": "dalat-ultra-trail-2026",
+    "name": "Dalat Ultra Trail 2026",
+    "region": "asia_regional",
+    "series": "independent",
+    "status": "done",
+    "startDate": "2026-03-27",
+    "endDate": "2026-03-29",
+    "location": "Valley of Love, Da Lat, Lam Dong, Vietnam",
+    "province": "Vietnam",
+    "coords": [
+      11.9769,
+      108.449
+    ],
+    "currency": "VND",
+    "registrationUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2026",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/39036.dalatultratrailthemountain-50km-.2026",
+    "sources": [
+      {
+        "type": "official",
+        "label": "Vietnam MTB Series (DUT 2026)",
+        "url": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2026"
+      },
+      {
+        "type": "utmb",
+        "label": "UTMB Index (50K)",
+        "url": "https://utmb.world/utmb-index/races/39036.dalatultratrailthemountain-50km-.2026"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Completed Mar 27-29, 2026 at Valley of Love, Da Lat. 50K specs (49.92km +2,850m, 1,016 finishers) verified on UTMB Index; GPX files not publicly hosted on vietnammtbseries.com.",
+    "categories": [
+      {
+        "id": "dut-2026-100k",
+        "label": "100K",
+        "distanceKm": 100,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2026-50k",
+        "label": "50K The Mountain",
+        "distanceKm": 49.9,
+        "elevationGainM": 2850,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 1016,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2026",
+        "utmbUrl": "https://utmb.world/utmb-index/races/39036.dalatultratrailthemountain-50km-.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2026-25k",
+        "label": "25K",
+        "distanceKm": 25,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "butm-2026",
+    "name": "Borneo Ultra-Trail Marathon (BUTM) 2026",
+    "region": "asia_regional",
+    "series": "asia_trail_master",
+    "status": "done",
+    "startDate": "2026-04-11",
+    "endDate": "2026-04-12",
+    "location": "Kiulu Valley, Tamparuli, Sabah, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      6.0631,
+      116.2718
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://www.borneoultra.com/butm/",
+    "instagramUrl": "https://www.instagram.com/borneo_ultra_trails",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Borneo Ultra Trails (BUTM)",
+        "url": "https://www.borneoultra.com/butm/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@borneo_ultra_trails)",
+        "url": "https://www.instagram.com/borneo_ultra_trails"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "10th Anniversary completed Apr 11-12, 2026 (~1,700 runners; 100K: 176 finishers, 50K: 310 finishers via DUV). All 4 official 2026 GPX tracks with embedded aid stations extracted from Borneo Ultra Trails Competitor Racebox.",
+    "categories": [
+      {
+        "id": "butm-2026-100k",
+        "label": "100K",
+        "distanceKm": 105,
+        "elevationGainM": 3997,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 176,
+          "dnf": null
+        },
+        "gpxUrl": "./gpx/butm-2026-100k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2026-50k",
+        "label": "50K",
+        "distanceKm": 55,
+        "elevationGainM": 2235,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 1020,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 310,
+          "dnf": null
+        },
+        "gpxUrl": "./gpx/butm-2026-50k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2026-30k",
+        "label": "30K",
+        "distanceKm": 34,
+        "elevationGainM": 1058,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/butm-2026-30k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2026-9k",
+        "label": "9K",
+        "distanceKm": 9.6,
+        "elevationGainM": 261,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/butm-2026-9k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "mt-fuji-100-2026",
     "name": "Mt. Fuji 100 2026 (14th Edition)",
-    "region": "asia_utmb",
+    "region": "asia_regional",
     "status": "done",
     "startDate": "2026-04-24",
     "endDate": "2026-04-26",
@@ -386,7 +680,7 @@
     ],
     "currency": "JPY",
     "registrationUrl": "https://en.mtfuji100.com/news/20251001v2/",
-    "instagramUrl": null,
+    "instagramUrl": "https://www.instagram.com/mt.fuji100",
     "itraUrl": null,
     "utmbUrl": null,
     "sources": [
@@ -399,10 +693,15 @@
         "type": "official",
         "label": "Official Course Map",
         "url": "https://en.mtfuji100.com/racers/course/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@mt.fuji100)",
+        "url": "https://www.instagram.com/mt.fuji100"
       }
     ],
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-20",
     "verificationNote": "14th Edition completed Apr 24-26, 2026 (4,470 entrants across 47 countries). Official 2026 racer guide PDF and course maps linked for pacing/GPX reference.",
     "categories": [
       {
@@ -461,6 +760,115 @@
         "officialWaypoints": [],
         "summitElevationM": 1323,
         "baseElevationM": 683
+      }
+    ],
+    "series": "world_trail_majors"
+  },
+  {
+    "id": "penang-skyrace-2026",
+    "name": "Kailas Penang Skyrace 2026",
+    "region": "asia_regional",
+    "series": "skyrunner_world_series",
+    "status": "done",
+    "startDate": "2026-04-25",
+    "endDate": "2026-04-26",
+    "location": "Youth Park, Georgetown, Penang, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      5.4326,
+      100.2923
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://mmtf.my/events/penangskyrace2026/",
+    "instagramUrl": "https://www.instagram.com/mmtf.my",
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/50618.kailaspenangskyrace30kmprosky.2026",
+    "sources": [
+      {
+        "type": "official",
+        "label": "MMTF Official (2026)",
+        "url": "https://mmtf.my/events/penangskyrace2026/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@mmtf.my)",
+        "url": "https://www.instagram.com/mmtf.my"
+      },
+      {
+        "type": "utmb",
+        "label": "UTMB Index (30K Pro Sky)",
+        "url": "https://utmb.world/utmb-index/races/50618.kailaspenangskyrace30kmprosky.2026"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Completed Apr 25-26, 2026 (Skyrunner World Series & ATM). Exact UTMB Index distances, D+, and finisher counts verified (50K: 197 fin, 30K: 380 fin, 10K: 296 fin); GPX not publicly hosted on mmtf.my.",
+    "categories": [
+      {
+        "id": "penang-skyrace-2026-50k",
+        "label": "50K SkyUltraKS",
+        "distanceKm": 42,
+        "elevationGainM": 2773,
+        "flagOffTime": "03:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 197,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2026/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/50616.kailaspenangskyrace50kmskyultraks.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "penang-skyrace-2026-30k",
+        "label": "30K Pro Sky",
+        "distanceKm": 31.7,
+        "elevationGainM": 2157,
+        "flagOffTime": "06:30",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 380,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2026/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/50618.kailaspenangskyrace30kmprosky.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "penang-skyrace-2026-10k",
+        "label": "10K Short Sky",
+        "distanceKm": 10.4,
+        "elevationGainM": 945,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 240,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 296,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2026/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/61316.kailaspenangskyrace10kmprosky.2026",
+        "officialWaypoints": []
       }
     ]
   },
@@ -547,7 +955,8 @@
         "utmbUrl": "https://utmb.world/utmb-index/races/32634.amazeanjunglethailandbyutmbjungle50k-2026.2026",
         "officialWaypoints": []
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "rinjani100-2026",
@@ -929,7 +1338,8 @@
         "label": "Trail of the Kings by UTMB",
         "url": "https://laketoba.utmb.world/"
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "dieng-caldera-race-2026",
@@ -1088,7 +1498,8 @@
         "summitElevationM": 533,
         "baseElevationM": 39
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "mantra116-2026",
@@ -1196,7 +1607,7 @@
   {
     "id": "cultra-malaysia-2026",
     "name": "Cameron Ultra (CULTRA) 2026",
-    "region": "asia_utmb",
+    "region": "asia_regional",
     "status": "done",
     "startDate": "2026-07-18",
     "endDate": "2026-07-19",
@@ -1212,7 +1623,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/113126",
     "utmbUrl": "https://utmb.world/utmb-index/races/8263.cameronultramossy100.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-20",
     "verificationNote": "Completed Jul 18-19, 2026. MOSSY100 (100.4km), BEREMBUN60 (57.5km), HABU30-DAY (29.6km +1,428m), and PAUH14 verified on ITRA, UTMB Index, and boltevents.asia/cultra.",
     "categories": [
       {
@@ -1276,6 +1687,269 @@
         "officialWaypoints": [],
         "summitElevationM": 1830,
         "baseElevationM": 1127
+      }
+    ],
+    "series": "independent"
+  },
+  {
+    "id": "cm6-2026",
+    "name": "CM6 (Chiang Mai 6) 2026 — 10th Anniversary",
+    "region": "asia_regional",
+    "series": "independent",
+    "status": "done",
+    "startDate": "2026-08-07",
+    "endDate": "2026-08-09",
+    "location": "Chiang Mai Int. Exhibition & Convention Centre (CMECC), Thailand",
+    "province": "Thailand",
+    "coords": [
+      18.828,
+      98.9613
+    ],
+    "currency": "THB",
+    "registrationUrl": "https://cm6.run/divi/en/cm-home-eng/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/14489.cm6cm6i5.2026",
+    "sources": [
+      {
+        "type": "official",
+        "label": "CM6 Official",
+        "url": "https://cm6.run/divi/en/cm-home-eng/"
+      },
+      {
+        "type": "utmb",
+        "label": "UTMB Index (CM6 i5)",
+        "url": "https://utmb.world/utmb-index/races/14489.cm6cm6i5.2026"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "10th Anniversary completed Aug 7-9, 2026. Distances, D+, COTs, and 2026 ITRA finisher/DNF stats (i6: 84/216, i5: 118/148) verified from cm6.run, UTMB Index & ITRA. Official Drive GPX files attached for i5-i1 (i6 Drive GPX link returned 404 on cm6.run).",
+    "categories": [
+      {
+        "id": "cm6-2026-i6",
+        "label": "CM6 i6 (142K)",
+        "distanceKm": 142.4,
+        "elevationGainM": 7886,
+        "flagOffTime": null,
+        "overallCotMinutes": 2280,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 84,
+          "dnf": 216
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://cm6.run/divi/en/i6-en/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/9107.cm6cm6i6.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2026-i5",
+        "label": "CM6 i5 (102K)",
+        "distanceKm": 102,
+        "elevationGainM": 5434,
+        "flagOffTime": null,
+        "overallCotMinutes": 1710,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 118,
+          "dnf": 148
+        },
+        "gpxUrl": "./gpx/cm6-2026-i5.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i5-en/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/14489.cm6cm6i5.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2026-i4",
+        "label": "CM6 i4 (78K)",
+        "distanceKm": 78,
+        "elevationGainM": 4211,
+        "flagOffTime": null,
+        "overallCotMinutes": 1320,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i4.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i4-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2026-i3",
+        "label": "CM6 i3 (61K)",
+        "distanceKm": 61,
+        "elevationGainM": 3073,
+        "flagOffTime": null,
+        "overallCotMinutes": 1020,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i3.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i3-en/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/14487.cm6cm6i3.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2026-i2",
+        "label": "CM6 i2 (42K)",
+        "distanceKm": 42,
+        "elevationGainM": 2483,
+        "flagOffTime": null,
+        "overallCotMinutes": 780,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i2.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i2-en/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/18327.cm6cm6i2.2026",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2026-i1",
+        "label": "CM6 i1 (21K)",
+        "distanceKm": 21,
+        "elevationGainM": 1162,
+        "flagOffTime": null,
+        "overallCotMinutes": 390,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i1.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i1-en/",
+        "utmbUrl": "https://utmb.world/utmb-index/races/9109.cm6cm6i1.2026",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "tmbt-2026",
+    "name": "The Most Beautiful Thing (TMBT) 2026",
+    "region": "asia_regional",
+    "series": "asia_trail_master",
+    "status": "done",
+    "startDate": "2026-08-29",
+    "endDate": "2026-08-30",
+    "location": "Mount Kinabalu Foothills, Kota Belud / Kundasang, Sabah, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      6.0753,
+      116.5588
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://www.borneoultra.com/tmbt1/",
+    "instagramUrl": "https://www.instagram.com/borneo_ultra_trails",
+    "itraUrl": "https://itra.run/Races/RaceDetails/100565",
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Borneo Ultra Trails (TMBT)",
+        "url": "https://www.borneoultra.com/tmbt1/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@borneo_ultra_trails)",
+        "url": "https://www.instagram.com/borneo_ultra_trails"
+      },
+      {
+        "type": "itra",
+        "label": "ITRA Reference",
+        "url": "https://itra.run/Races/RaceDetails/100565"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "14th Edition completed end of Aug 2026 (Malaysia's original 100K+ ultra around Mt. Kinabalu foothills; ATM Qualifier & GM Quest). All 4 official 2026 GPX tracks with embedded aid stations extracted from TMBT official Dropbox.",
+    "categories": [
+      {
+        "id": "tmbt-2026-109k",
+        "label": "109K",
+        "distanceKm": 109,
+        "elevationGainM": 4929,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 2040,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-109k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2026-50k",
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": 2497,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-50k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2026-30k",
+        "label": "30K",
+        "distanceKm": 30,
+        "elevationGainM": 1855,
+        "flagOffTime": "06:30",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-30k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2026-12k",
+        "label": "12K",
+        "distanceKm": 12,
+        "elevationGainM": 511,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-12k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
       }
     ]
   },
@@ -1361,6 +2035,112 @@
         "summitElevationM": 323,
         "baseElevationM": 20
       }
+    ],
+    "series": "utmb_world_series"
+  },
+  {
+    "id": "vmm-2026",
+    "name": "Vietnam Mountain Marathon (VMM) 2026",
+    "region": "asia_regional",
+    "series": "world_trail_majors",
+    "status": "done",
+    "startDate": "2026-09-18",
+    "endDate": "2026-09-20",
+    "location": "Sapa Square / Topas Ecolodge, Sapa, Lao Cai, Vietnam",
+    "province": "Vietnam",
+    "coords": [
+      22.3364,
+      103.8438
+    ],
+    "currency": "VND",
+    "registrationUrl": "https://vietnamtrailseries.com/mountain-marathon/",
+    "instagramUrl": "https://www.instagram.com/vietnammountainmarathon",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Vietnam Trail Series (VMM)",
+        "url": "https://vietnamtrailseries.com/mountain-marathon/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@vietnammountainmarathon)",
+        "url": "https://www.instagram.com/vietnammountainmarathon"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Completed Sep 2026 (World Trail Majors; 4,000+ runners from 50 countries). Exact 100M (161km +8,800m), 100K (101km +5,500m), 70K (69.8km +3,900m), and 50K (49.6km +2,700m) verified directly from vietnamtrailseries.com; GPX files are distributed to registered runners rather than publicly linked.",
+    "categories": [
+      {
+        "id": "vmm-2026-100m",
+        "label": "100 Miles (161K)",
+        "distanceKm": 161,
+        "elevationGainM": 8800,
+        "flagOffTime": null,
+        "overallCotMinutes": 2520,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/vmm-100-miles/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2026-100k",
+        "label": "100K",
+        "distanceKm": 101,
+        "elevationGainM": 5500,
+        "flagOffTime": null,
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/100km-ultra-trail/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2026-70k",
+        "label": "70K",
+        "distanceKm": 69.8,
+        "elevationGainM": 3900,
+        "flagOffTime": null,
+        "overallCotMinutes": 1200,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/70km-ultra-trail/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2026-50k",
+        "label": "50K",
+        "distanceKm": 49.6,
+        "elevationGainM": 2700,
+        "flagOffTime": null,
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/vmm-50k-ultra-trail/",
+        "officialWaypoints": []
+      }
     ]
   },
   {
@@ -1445,7 +2225,8 @@
         "summitElevationM": 466,
         "baseElevationM": 214
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "bts100-2026",
@@ -1647,7 +2428,8 @@
         "summitElevationM": 268,
         "baseElevationM": 0
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "broder-2026",
@@ -1863,7 +2645,8 @@
         "summitElevationM": 2145,
         "baseElevationM": 808
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "slu-2026",
@@ -2411,6 +3194,94 @@
     ]
   },
   {
+    "id": "hk100-2027",
+    "name": "Hong Kong 100 (HK100) 2027",
+    "region": "asia_regional",
+    "series": "world_trail_majors",
+    "status": "closed",
+    "startDate": "2027-01-21",
+    "endDate": "2027-01-24",
+    "location": "Pak Tam Chung, Sai Kung, Hong Kong",
+    "province": "Hong Kong",
+    "coords": [
+      22.3924,
+      114.3212
+    ],
+    "currency": "HKD",
+    "registrationUrl": "https://hk100ultra.com/",
+    "instagramUrl": "https://www.instagram.com/hk100ultra",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "HK100 Official",
+        "url": "https://hk100ultra.com/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@hk100ultra)",
+        "url": "https://www.instagram.com/hk100ultra"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "World Trail Majors 2027 (Jan 21-24, 2027). General ballot closed Aug 2026 (charity slots available on hk100ultra.com). Official Dec 2026 GPX tracks with embedded checkpoints attached directly from hk100ultra.com.",
+    "categories": [
+      {
+        "id": "hk100-2027-103k",
+        "label": "HK100 (103K)",
+        "distanceKm": 103,
+        "elevationGainM": 5300,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 1800,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": 2180,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-103k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/hk100/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "hk100-2027-56k",
+        "label": "The Half (56K)",
+        "distanceKm": 56,
+        "elevationGainM": 2020,
+        "flagOffTime": "08:00",
+        "overallCotMinutes": 840,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": 1120,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-56k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/the-half/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "hk100-2027-34k",
+        "label": "The Third (34K)",
+        "distanceKm": 34,
+        "elevationGainM": 1558,
+        "flagOffTime": "08:00",
+        "overallCotMinutes": 540,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": 880,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/hk100-2027-34k.gpx",
+        "gpxSourceUrl": "https://hk100ultra.com/the-third/",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "tahura-trail-2027",
     "name": "Tahura Trail Running Race 2027",
     "region": "indonesia",
@@ -2691,6 +3562,132 @@
     ]
   },
   {
+    "id": "dalat-ultra-trail-2027",
+    "name": "Dalat Ultra Trail 2027",
+    "region": "asia_regional",
+    "series": "independent",
+    "status": "open",
+    "startDate": "2027-03-19",
+    "endDate": "2027-03-21",
+    "location": "Valley of Love, Da Lat, Lam Dong, Vietnam",
+    "province": "Vietnam",
+    "coords": [
+      11.9769,
+      108.449
+    ],
+    "currency": "VND",
+    "registrationUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Vietnam MTB Series (DUT 2027)",
+        "url": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027"
+      },
+      {
+        "type": "registration",
+        "label": "EnjoySport Registration Guide",
+        "url": "https://enjoysport.vn/en/news/su-kien/giai-ma-dalat-ultra-trail-2027-lich-trinh-cu-ly-bi-kip-san-ve"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Open for registration (Oct 6, 2026 - Feb 28, 2027; VND 800k - 6.85M across 5K-160K) on vietnammtbseries.com. New 160K (14:00 start, 48h COT) and 110K (20:00 start) added for 2027; exact elevation gains and official GPX files pending organizer release.",
+    "categories": [
+      {
+        "id": "dut-2027-160k",
+        "label": "160K (100M)",
+        "distanceKm": 160,
+        "elevationGainM": null,
+        "flagOffTime": "14:00",
+        "overallCotMinutes": 2880,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2027-110k",
+        "label": "110K",
+        "distanceKm": 110,
+        "elevationGainM": null,
+        "flagOffTime": "20:00",
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2027-75k",
+        "label": "75K",
+        "distanceKm": 75,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2027-50k",
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": 2850,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 1016,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+        "officialWaypoints": []
+      },
+      {
+        "id": "dut-2027-21k",
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
     "id": "butterfly-night-race-2027",
     "name": "Butterfly Night Race 2027",
     "region": "indonesia",
@@ -2751,6 +3748,119 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": null,
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "butm-2027",
+    "name": "Borneo Ultra-Trail Marathon (BUTM) 2027",
+    "region": "asia_regional",
+    "series": "asia_trail_master",
+    "status": "open",
+    "startDate": "2027-04-03",
+    "endDate": "2027-04-04",
+    "location": "SMK Tun Fuad Stephens, Kiulu Valley, Sabah, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      6.0631,
+      116.2718
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://www.borneoultra.com/butm/registration",
+    "instagramUrl": "https://www.instagram.com/borneo_ultra_trails",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Borneo Ultra Trails (BUTM 2027)",
+        "url": "https://www.borneoultra.com/butm/registration"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@borneo_ultra_trails)",
+        "url": "https://www.instagram.com/borneo_ultra_trails"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "11th Edition (Apr 3-4, 2027; registration open via @borneo_ultra_trails & Racematix, closes Feb 20, 2027). Official 2026 course GPX tracks with stations attached as reference per organizer note until final 2027 updates.",
+    "categories": [
+      {
+        "id": "butm-2027-100k",
+        "label": "100K (105K)",
+        "distanceKm": 105,
+        "elevationGainM": 3997,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 176,
+          "dnf": null
+        },
+        "gpxUrl": "./gpx/butm-2026-100k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2027-50k",
+        "label": "50K (55K)",
+        "distanceKm": 55,
+        "elevationGainM": 2235,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 1020,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 310,
+          "dnf": null
+        },
+        "gpxUrl": "./gpx/butm-2026-50k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2027-30k",
+        "label": "30K (34K)",
+        "distanceKm": 34,
+        "elevationGainM": 1058,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/butm-2026-30k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
+        "officialWaypoints": []
+      },
+      {
+        "id": "butm-2027-9k",
+        "label": "9K",
+        "distanceKm": 9.6,
+        "elevationGainM": 261,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/butm-2026-9k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/butm/race-information",
         "officialWaypoints": []
       }
     ]
@@ -2901,7 +4011,7 @@
   {
     "id": "mt-fuji-100-2027",
     "name": "Mt. Fuji 100 (FUJI / KAI / ASUMI)",
-    "region": "asia_utmb",
+    "region": "asia_regional",
     "status": "closed",
     "startDate": "2027-04-23",
     "endDate": "2027-04-25",
@@ -2913,11 +4023,11 @@
     ],
     "currency": "JPY",
     "registrationUrl": "https://en.mtfuji100.com/about/information/",
-    "instagramUrl": null,
+    "instagramUrl": "https://www.instagram.com/mt.fuji100",
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-20",
     "verificationNote": "2027 dates (Apr 23-25), exact distances, elevation gains, start times, and COTs verified directly from en.mtfuji100.com. General entry window closed Nov 15, 2026. Official GPX files attached are the latest 2026 course tracks published on en.mtfuji100.com/racers/course/ for pacing reference until 2027 GPX files are released.",
     "categories": [
       {
@@ -2976,6 +4086,14 @@
         "officialWaypoints": [],
         "summitElevationM": 1323,
         "baseElevationM": 683
+      }
+    ],
+    "series": "world_trail_majors",
+    "sources": [
+      {
+        "type": "instagram",
+        "label": "Instagram (@mt.fuji100)",
+        "url": "https://www.instagram.com/mt.fuji100"
       }
     ]
   },
@@ -3080,6 +4198,112 @@
         "officialWaypoints": [],
         "summitElevationM": 505,
         "baseElevationM": 262
+      }
+    ],
+    "series": "utmb_world_series"
+  },
+  {
+    "id": "penang-skyrace-2027",
+    "name": "Kailas Penang Skyrace 2027",
+    "region": "asia_regional",
+    "series": "skyrunner_world_series",
+    "status": "open",
+    "startDate": "2027-05-07",
+    "endDate": "2027-05-09",
+    "location": "Youth Park, Georgetown, Penang, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      5.4326,
+      100.2923
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://mmtf.my/events/penangskyrace2027/",
+    "instagramUrl": "https://www.instagram.com/mmtf.my",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "MMTF Official (2027)",
+        "url": "https://mmtf.my/events/penangskyrace2027/"
+      },
+      {
+        "type": "registration",
+        "label": "CheckPointSpot Registration",
+        "url": "https://checkpointspot.asia/event/kailas-penang-skyrace-2027"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@mmtf.my)",
+        "url": "https://www.instagram.com/mmtf.my"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "4th Edition (May 7-9, 2027; ATM Championship Qualifier). Normal entry open through Jan 31, 2027 (Late Entry through Mar 31, 2027). Official GPX tracks scheduled for release after Mar 31, 2027 final course inspection.",
+    "categories": [
+      {
+        "id": "penang-skyrace-2027-50k",
+        "label": "50K SkyUltraKS",
+        "distanceKm": 50,
+        "elevationGainM": 2773,
+        "flagOffTime": "03:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": 418,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 197,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2027/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "penang-skyrace-2027-30k",
+        "label": "30K Pro Sky",
+        "distanceKm": 30,
+        "elevationGainM": 2157,
+        "flagOffTime": "06:30",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": 308,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 380,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2027/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "penang-skyrace-2027-10k",
+        "label": "10K Short Sky",
+        "distanceKm": 10,
+        "elevationGainM": 945,
+        "flagOffTime": "07:00",
+        "overallCotMinutes": 240,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": 188,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 296,
+          "dnf": null
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://mmtf.my/events/penangskyrace2027/",
+        "officialWaypoints": []
       }
     ]
   },
@@ -3472,7 +4696,8 @@
         "label": "Trail of the Kings by UTMB",
         "url": "https://laketoba.utmb.world/"
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "dieng-caldera-race-2027",
@@ -3635,12 +4860,13 @@
         "summitElevationM": 533,
         "baseElevationM": 39
       }
-    ]
+    ],
+    "series": "utmb_world_series"
   },
   {
     "id": "cultra-malaysia-2027",
     "name": "Cameron Ultra (CULTRA) 2027",
-    "region": "asia_utmb",
+    "region": "asia_regional",
     "status": "unclear",
     "startDate": "2027-07-17",
     "endDate": "2027-07-18",
@@ -3656,7 +4882,7 @@
     "itraUrl": null,
     "utmbUrl": null,
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-20",
     "verificationNote": "Tentative Jul 17, 2027 date listed on regional trail calendars; official 2027 categories, COTs, and MYR fees pending announcement on boltevents.asia/cultra. Refer to cultra-malaysia-2026 for verified prior-year course specs. Official GPX files attached are the 2026 MOSSY100 & BEREMBUN60 Final tracks from boltevents.asia/cultra for pacing reference until 2027 GPX files are released.",
     "categories": [
       {
@@ -3696,6 +4922,149 @@
         "officialWaypoints": [],
         "summitElevationM": 1830,
         "baseElevationM": 1127
+      }
+    ],
+    "series": "independent"
+  },
+  {
+    "id": "cm6-2027",
+    "name": "CM6 (Chiang Mai 6) 2027",
+    "region": "asia_regional",
+    "series": "independent",
+    "status": "unclear",
+    "startDate": "2027-08-07",
+    "endDate": "2027-08-08",
+    "location": "Chiang Mai Int. Exhibition & Convention Centre (CMECC), Thailand",
+    "province": "Thailand",
+    "coords": [
+      18.828,
+      98.9613
+    ],
+    "currency": "THB",
+    "registrationUrl": "https://cm6.run/divi/en/cm-home-eng/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "CM6 Official",
+        "url": "https://cm6.run/divi/en/cm-home-eng/"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Projected Aug 7-8, 2027 (official registration & 2027 THB fees pending announcement on cm6.run). Official 2026 GPX tracks attached for i5-i1 as pacing reference until 2027 routes are published.",
+    "categories": [
+      {
+        "id": "cm6-2027-i6",
+        "label": "CM6 i6 (143K)",
+        "distanceKm": 143,
+        "elevationGainM": 7996,
+        "flagOffTime": null,
+        "overallCotMinutes": 2280,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 84,
+          "dnf": 216
+        },
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://cm6.run/divi/en/i6-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2027-i5",
+        "label": "CM6 i5 (102K)",
+        "distanceKm": 102,
+        "elevationGainM": 5543,
+        "flagOffTime": null,
+        "overallCotMinutes": 1710,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": {
+          "year": 2026,
+          "finishers": 118,
+          "dnf": 148
+        },
+        "gpxUrl": "./gpx/cm6-2026-i5.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i5-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2027-i4",
+        "label": "CM6 i4 (78K)",
+        "distanceKm": 78,
+        "elevationGainM": 4211,
+        "flagOffTime": null,
+        "overallCotMinutes": 1320,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i4.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i4-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2027-i3",
+        "label": "CM6 i3 (61K)",
+        "distanceKm": 61,
+        "elevationGainM": 3073,
+        "flagOffTime": null,
+        "overallCotMinutes": 1020,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i3.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i3-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2027-i2",
+        "label": "CM6 i2 (42K)",
+        "distanceKm": 42,
+        "elevationGainM": 2483,
+        "flagOffTime": null,
+        "overallCotMinutes": 780,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i2.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i2-en/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "cm6-2027-i1",
+        "label": "CM6 i1 (21K)",
+        "distanceKm": 21,
+        "elevationGainM": 1162,
+        "flagOffTime": null,
+        "overallCotMinutes": 390,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/cm6-2026-i1.gpx",
+        "gpxSourceUrl": "https://cm6.run/divi/en/i1-en/",
+        "officialWaypoints": []
       }
     ]
   },
@@ -3780,6 +5149,339 @@
         "officialWaypoints": [],
         "summitElevationM": 323,
         "baseElevationM": 20
+      }
+    ],
+    "series": "utmb_world_series"
+  },
+  {
+    "id": "tmbt-2027",
+    "name": "The Most Beautiful Thing (TMBT) 2027",
+    "region": "asia_regional",
+    "series": "asia_trail_master",
+    "status": "closed",
+    "startDate": "2027-09-11",
+    "endDate": "2027-09-12",
+    "location": "Mount Kinabalu Foothills, Kota Belud / Kundasang, Sabah, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      6.0753,
+      116.5588
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://www.borneoultra.com/tmbt1/registration",
+    "instagramUrl": "https://www.instagram.com/borneo_ultra_trails",
+    "itraUrl": "https://itra.run/Races/RaceDetails/100565",
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Borneo Ultra Trails (TMBT 2027)",
+        "url": "https://www.borneoultra.com/tmbt1/registration"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@borneo_ultra_trails)",
+        "url": "https://www.instagram.com/borneo_ultra_trails"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "15th Edition confirmed Sep 11-12, 2027 on borneoultra.com (registration expected to open ~Mar 2027 via Racematix & @borneo_ultra_trails). Official 2026 GPX tracks with stations attached as reference until 2027 updates.",
+    "categories": [
+      {
+        "id": "tmbt-2027-109k",
+        "label": "109K",
+        "distanceKm": 109,
+        "elevationGainM": 4929,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 2040,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-109k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2027-50k",
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": 2497,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-50k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2027-30k",
+        "label": "30K",
+        "distanceKm": 30,
+        "elevationGainM": 1855,
+        "flagOffTime": "06:30",
+        "overallCotMinutes": 600,
+        "mtLevel": null,
+        "itraPoints": 2,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-30k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      },
+      {
+        "id": "tmbt-2027-12k",
+        "label": "12K",
+        "distanceKm": 12,
+        "elevationGainM": 511,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 0,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/tmbt-2026-12k.gpx",
+        "gpxSourceUrl": "https://www.borneoultra.com/tmbt1/race-info",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "vmm-2027",
+    "name": "Vietnam Mountain Marathon (VMM) 2027",
+    "region": "asia_regional",
+    "series": "world_trail_majors",
+    "status": "closed",
+    "startDate": "2027-09-23",
+    "endDate": "2027-09-26",
+    "location": "Sapa Square / Topas Ecolodge, Sapa, Lao Cai, Vietnam",
+    "province": "Vietnam",
+    "coords": [
+      22.3364,
+      103.8438
+    ],
+    "currency": "VND",
+    "registrationUrl": "https://vietnamtrailseries.com/mountain-marathon/",
+    "instagramUrl": "https://www.instagram.com/vietnammountainmarathon",
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Vietnam Trail Series (VMM 2027)",
+        "url": "https://vietnamtrailseries.com/mountain-marathon/"
+      },
+      {
+        "type": "instagram",
+        "label": "Instagram (@vietnammountainmarathon)",
+        "url": "https://www.instagram.com/vietnammountainmarathon"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "2027 dates confirmed Sep 23-26, 2027 on vietnamtrailseries.com (World Trail Majors; 100 Miles returns biennially in 2028). Entry opening & 2027 VND fees pending Topas announcement; official GPX distributed to entrants prior to race week.",
+    "categories": [
+      {
+        "id": "vmm-2027-100k",
+        "label": "100K",
+        "distanceKm": 101,
+        "elevationGainM": 5500,
+        "flagOffTime": null,
+        "overallCotMinutes": 1920,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/100km-ultra-trail/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2027-70k",
+        "label": "70K",
+        "distanceKm": 69.8,
+        "elevationGainM": 3900,
+        "flagOffTime": null,
+        "overallCotMinutes": 1200,
+        "mtLevel": null,
+        "itraPoints": 4,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/70km-ultra-trail/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2027-50k",
+        "label": "50K",
+        "distanceKm": 49.6,
+        "elevationGainM": 2700,
+        "flagOffTime": null,
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/vmm-50k-ultra-trail/",
+        "officialWaypoints": []
+      },
+      {
+        "id": "vmm-2027-21k",
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/21km-trail-run/",
+        "officialWaypoints": []
+      }
+    ]
+  },
+  {
+    "id": "utop-2027",
+    "name": "Ultimate Trails of Penang (UToP) 2027",
+    "region": "asia_regional",
+    "series": "asia_trail_master",
+    "status": "open",
+    "startDate": "2027-10-14",
+    "endDate": "2027-10-17",
+    "location": "Youth Park (Taman Bandaraya), Georgetown, Penang, Malaysia",
+    "province": "Malaysia",
+    "coords": [
+      5.4326,
+      100.2923
+    ],
+    "currency": "MYR",
+    "registrationUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "official",
+        "label": "Beyond Endurance (UToP 2027)",
+        "url": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm"
+      },
+      {
+        "type": "community",
+        "label": "Asia Trail Master Listing",
+        "url": "http://www.asiatrailmaster.com/1510-gm-only-utop-mas"
+      }
+    ],
+    "verificationStatus": "verified",
+    "lastVerifiedAt": "2026-12-20",
+    "verificationNote": "Returns Oct 14-17, 2027 after a 1-year break in 2026 (ATM Grandmaster Quest for 200K/100M/100K; registration open on beyondendurance.com.my). All 5 official 2027 Drive GPX tracks (25K-200K) downloaded and verified.",
+    "categories": [
+      {
+        "id": "utop-2027-200k",
+        "label": "200K",
+        "distanceKm": 204.6,
+        "elevationGainM": 10479,
+        "flagOffTime": "18:00",
+        "overallCotMinutes": 3720,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/utop-2027-200k.gpx",
+        "gpxSourceUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+        "officialWaypoints": []
+      },
+      {
+        "id": "utop-2027-100m",
+        "label": "100 Miles",
+        "distanceKm": 161.2,
+        "elevationGainM": 8585,
+        "flagOffTime": "08:00",
+        "overallCotMinutes": 3000,
+        "mtLevel": null,
+        "itraPoints": 6,
+        "utmbIndex": "100M",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/utop-2027-100m.gpx",
+        "gpxSourceUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+        "officialWaypoints": []
+      },
+      {
+        "id": "utop-2027-100k",
+        "label": "100K",
+        "distanceKm": 100.6,
+        "elevationGainM": 5674,
+        "flagOffTime": "00:00",
+        "overallCotMinutes": 2100,
+        "mtLevel": null,
+        "itraPoints": 5,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/utop-2027-100k.gpx",
+        "gpxSourceUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+        "officialWaypoints": []
+      },
+      {
+        "id": "utop-2027-50k",
+        "label": "50K",
+        "distanceKm": 51.4,
+        "elevationGainM": 3334,
+        "flagOffTime": "22:00",
+        "overallCotMinutes": 960,
+        "mtLevel": null,
+        "itraPoints": 3,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/utop-2027-50k.gpx",
+        "gpxSourceUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+        "officialWaypoints": []
+      },
+      {
+        "id": "utop-2027-25k",
+        "label": "25K",
+        "distanceKm": 25.3,
+        "elevationGainM": 1767,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 480,
+        "mtLevel": null,
+        "itraPoints": 1,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": "./gpx/utop-2027-25k.gpx",
+        "gpxSourceUrl": "https://beyondendurance.com.my/race_ultimate_trails_of_penang_2027.cfm",
+        "officialWaypoints": []
       }
     ]
   },

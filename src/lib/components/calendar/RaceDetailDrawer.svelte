@@ -254,6 +254,26 @@
                 {statusLabel(race.status)}
               </span>
             {/if}
+            <span
+              class="rounded-[2px] border border-ink/25 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
+            >
+              {race.region === 'indonesia'
+                ? 'IDN'
+                : race.region === 'asia_utmb'
+                  ? 'ASIA UTMB'
+                  : 'ASIA TRAIL'}
+            </span>
+            {#if race.series && race.series !== 'independent' && race.series !== 'utmb_world_series'}
+              <span
+                class="rounded-[2px] border border-ink/30 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
+              >
+                {race.series === 'world_trail_majors'
+                  ? 'World Trail Majors'
+                  : race.series === 'asia_trail_master'
+                    ? 'Asia Trail Master'
+                    : 'Skyrunner World Series'}
+              </span>
+            {/if}
             {#if activeCategory.gpxUrl}
               <span
                 class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"

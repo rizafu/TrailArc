@@ -234,7 +234,9 @@
     if (year && /^\d{4}$/.test(year)) next.year = year;
 
     const region = params.get('region');
-    if (region === 'indonesia' || region === 'asia_utmb') next.region = region;
+    if (region === 'indonesia' || region === 'asia_utmb' || region === 'asia_regional') {
+      next.region = region;
+    }
 
     const prov = params.get('prov');
     if (prov) next.province = prov;
@@ -633,6 +635,7 @@
             <option value="all">All Regions</option>
             <option value="indonesia">Indonesia</option>
             <option value="asia_utmb">Asia UTMB</option>
+            <option value="asia_regional">Asia Trail (Non-UTMB)</option>
           </select>
 
           <!-- Province / Country -->

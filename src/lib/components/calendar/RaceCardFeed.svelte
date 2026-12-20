@@ -264,8 +264,23 @@
           <span
             class="rounded-[2px] border border-ink/25 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
           >
-            {active.race.region === 'indonesia' ? 'IDN' : 'ASIA UTMB'}
+            {active.race.region === 'indonesia'
+              ? 'IDN'
+              : active.race.region === 'asia_utmb'
+                ? 'ASIA UTMB'
+                : 'ASIA TRAIL'}
           </span>
+          {#if active.race.series && active.race.series !== 'independent' && active.race.series !== 'utmb_world_series'}
+            <span
+              class="rounded-[2px] border border-ink/30 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
+            >
+              {active.race.series === 'world_trail_majors'
+                ? 'WTM'
+                : active.race.series === 'asia_trail_master'
+                  ? 'ATM'
+                  : 'SKYRUNNER'}
+            </span>
+          {/if}
           {#if hasGpx}
             <span
               class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"

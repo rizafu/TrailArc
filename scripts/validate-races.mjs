@@ -5,7 +5,14 @@ const RACES_PATH = path.resolve("public/data/races.json");
 const PUBLIC_DIR = path.resolve("public");
 const GPX_DIR = path.resolve("public/gpx");
 
-const ALLOWED_REGIONS = new Set(["indonesia", "asia_utmb"]);
+const ALLOWED_REGIONS = new Set(["indonesia", "asia_utmb", "asia_regional"]);
+const ALLOWED_SERIES = new Set([
+  "utmb_world_series",
+  "world_trail_majors",
+  "asia_trail_master",
+  "skyrunner_world_series",
+  "independent",
+]);
 const ALLOWED_STATUSES = new Set([
   "open",
   "closed",
@@ -123,8 +130,16 @@ for (const [idx, race] of races.entries()) {
 
   if (!ALLOWED_REGIONS.has(race.region)) {
     errors.push(
-      `${prefix}: invalid 'region' (${race.region}); expected 'indonesia' or 'asia_utmb'.`
+      `${prefix}: invalid 'region' (${race.region}); expected 'indonesia', 'asia_utmb', or 'asia_regional'.`
     );
+  }
+
+  if (
+    race.series !== null &&
+    race.series !== undefined &&
+    !ALLOWED_SERIES.has(race.series)
+  ) {
+    errors.push(`${prefix}: invalid 'series' (${race.series}).`);
   }
 
   if (!ALLOWED_STATUSES.has(race.status)) {

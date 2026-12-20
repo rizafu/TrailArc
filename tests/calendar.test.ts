@@ -30,7 +30,7 @@ describe('Static Trail Catalog Validation (public/data/races.json)', () => {
     const raceIds = new Set<string>();
     const categoryIds = new Set<string>();
     const validStatuses = new Set(['open', 'closed', 'done', 'rescheduled', 'canceled', 'unclear']);
-    const validRegions = new Set(['indonesia', 'asia_utmb']);
+    const validRegions = new Set(['indonesia', 'asia_utmb', 'asia_regional']);
     const validCurrencies = new Set([
       'IDR', 'THB', 'MYR', 'JPY', 'HKD', 'USD', 'KRW', 'CNY', 'VND', 'SGD', 'PHP', 'TWD',
     ]);
@@ -125,6 +125,15 @@ describe('Calendar Filtering, Sorting, Countdowns & Currency (Milestone 3)', () 
     });
     assert.ok(asia.length > 0);
     assert.ok(asia.every((r) => r.race.region === 'asia_utmb'));
+
+    // Region filter: Asia Trail (Non-UTMB Regional)
+    const asiaRegional = filterRaceCategories(rows, {
+      ...DEFAULT_CALENDAR_FILTERS,
+      relativeTime: 'all',
+      region: 'asia_regional',
+    });
+    assert.ok(asiaRegional.length > 0);
+    assert.ok(asiaRegional.every((r) => r.race.region === 'asia_regional'));
 
     // Search + UTMB bucket filter across all dates (matches both 2026 & 2027 Rinjani 36K editions)
     const rinjani50 = filterRaceCategories(rows, {

@@ -2,7 +2,14 @@
  * Core TrailArc domain schemas (PLAN.md Section 5 & Modules 1–6).
  */
 
-export type RaceRegion = 'indonesia' | 'asia_utmb';
+export type RaceRegion = 'indonesia' | 'asia_utmb' | 'asia_regional';
+
+export type RaceSeries =
+  | 'utmb_world_series'
+  | 'world_trail_majors'
+  | 'asia_trail_master'
+  | 'skyrunner_world_series'
+  | 'independent';
 
 export type RaceStatus =
   | 'open'
@@ -94,6 +101,7 @@ export interface Race {
   id: string;
   name: string;
   region: RaceRegion;
+  series?: RaceSeries | null;
   status: RaceStatus;
   startDate: string;
   endDate: string;

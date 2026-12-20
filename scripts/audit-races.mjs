@@ -153,7 +153,8 @@ function main() {
   const totalRaces = sortedRaces.length;
   const totalCats = sortedRaces.reduce((sum, r) => sum + r.categories.length, 0);
   const idRaces = sortedRaces.filter((r) => r.region === "indonesia").length;
-  const asiaRaces = sortedRaces.filter((r) => r.region === "asia_utmb").length;
+  const asiaUtmbRaces = sortedRaces.filter((r) => r.region === "asia_utmb").length;
+  const asiaRegionalRaces = sortedRaces.filter((r) => r.region === "asia_regional").length;
   const verified = sortedRaces.filter((r) => r.verificationStatus === "verified").length;
   const partial = sortedRaces.filter((r) => r.verificationStatus === "partial").length;
   const unverified = totalRaces - verified - partial;
@@ -183,7 +184,9 @@ function main() {
   lines.push("");
   lines.push("| Metric | Count |");
   lines.push("| :--- | ---: |");
-  lines.push(`| Total Races | ${totalRaces} (${idRaces} Indonesia, ${asiaRaces} Asia UTMB) |`);
+  lines.push(
+    `| Total Races | ${totalRaces} (${idRaces} Indonesia, ${asiaUtmbRaces} Asia UTMB, ${asiaRegionalRaces} Asia Trail Non-UTMB) |`
+  );
   lines.push(`| Total Categories | ${totalCats} |`);
   lines.push(`| Verification: \`verified\` | ${verified} |`);
   lines.push(`| Verification: \`partial\` | ${partial} |`);
