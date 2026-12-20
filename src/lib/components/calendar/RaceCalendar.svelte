@@ -653,7 +653,7 @@
           <!-- Min ITRA Points -->
           <select
             aria-label="Minimum ITRA points"
-            value={filters.minItra ?? ''}
+            value={filters.minItra !== null ? String(filters.minItra) : ''}
             onchange={(e) => {
               const val = (e.currentTarget as HTMLSelectElement).value;
               filters = { ...filters, minItra: val === '' ? null : Number(val) };
@@ -671,7 +671,7 @@
           <!-- Min Mountain Level -->
           <select
             aria-label="Minimum Mountain Level"
-            value={filters.minMtLevel ?? ''}
+            value={filters.minMtLevel !== null ? String(filters.minMtLevel) : ''}
             onchange={(e) => {
               const val = (e.currentTarget as HTMLSelectElement).value;
               filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
