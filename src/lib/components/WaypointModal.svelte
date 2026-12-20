@@ -76,7 +76,6 @@
     if (!Number.isFinite(hh) || !Number.isFinite(mm)) return;
     let targetAbsMin = dayOffset * 1440 + hh * 60 + mm;
     let elapsed = targetAbsMin - startMinOfDay;
-    // If user picks a wall-clock time earlier than flag-off on Day 0, assume next day (+1d)
     if (elapsed <= 0 && dayOffset === 0) {
       cotDayOffset = 1;
       targetAbsMin += 1440;
@@ -88,8 +87,17 @@
   }
 
   const isFinishWaypoint = $derived(
-    initialWaypoint !== null && initialWaypoint.km >= maxKm - 0.05,
+    initialWaypoint !== null && initialWaypoint.km >= maxKm - 0.15,
   );
+
+  $effect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  });
 
   $effect(() => {
     if (!open || !initialWaypoint) return;
@@ -166,30 +174,34 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if open && initialWaypoint}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="waypoint-modal-title"
+    tabindex="-1"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) onClose();
+    }}
   >
-    <div
-      class="w-full max-w-md rounded-[2px] border border-ink bg-sheet transition-opacity duration-surface-enter ease-surface-enter"
-    >
-      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-5 py-3.5">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px] text-summit-orange" aria-hidden="true">
+    <div class="w-full max-w-md rounded-[2px] border border-ink bg-sheet">
+      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3 sm:px-5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined shrink-0 text-[20px] text-summit-orange" aria-hidden="true">
             {mode === 'add' ? 'add_location_alt' : 'edit_location_alt'}
           </span>
           <h2
             id="waypoint-modal-title"
-            class="font-display text-xl font-extrabold uppercase tracking-tight text-ink"
+            class="truncate font-display text-xl font-extrabold uppercase tracking-tight text-ink"
           >
             {#if isFinishWaypoint}
-              Set Finish COT (Overall Cut-Off)
+              Set Finish COT
             {:else if mode === 'add'}
-              Add Aid Station / Checkpoint
+              Add Aid Station / CP
             {:else}
-              Edit Checkpoint &amp; COP Time
+              Edit Checkpoint &amp; COT
             {/if}
           </h2>
         </div>
@@ -203,10 +215,13 @@
         </button>
       </div>
 
-      <form onsubmit={handleSubmit} class="space-y-4 p-5">
-        <div class="grid grid-cols-3 gap-gutter-md">
+      <form onsubmit={handleSubmit} class="space-y-4 p-4 sm:p-5">
+        <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
-            <label for="wp-name" class="block text-label-md text-on-surface-variant">
+            <label
+              for="wp-name"
+              class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+            >
               Checkpoint Name
             </label>
             <input
@@ -215,12 +230,15 @@
               required
               bind:value={name}
               placeholder="e.g. WS4 Ranupane 2"
-              class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-3 py-2 text-body-md text-on-surface focus:border-primary focus:outline-none"
+              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink focus:border-ink focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="wp-km" class="block text-label-md text-on-surface-variant">
+            <label
+              for="wp-km"
+              class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+            >
               Distance (km)
             </label>
             <input
@@ -232,37 +250,42 @@
               required
               disabled={isFinishWaypoint}
               bind:value={km}
-              class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-3 py-2 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none disabled:opacity-60"
+              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none disabled:opacity-55"
             />
           </div>
         </div>
 
         {#if !isFinishWaypoint}
-          <div class="grid grid-cols-3 gap-gutter-md">
+          <div class="grid grid-cols-3 gap-2.5">
             <div class="col-span-2">
-              <span class="block text-label-md text-on-surface-variant">Station Type</span>
+              <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                Station Type
+              </span>
               <div
-                class="mt-1 grid grid-cols-5 gap-1 rounded border border-outline-variant bg-surface-container p-1"
+                class="mt-1 grid grid-cols-5 divide-x divide-ink/25 rounded-[2px] border border-ink/50 bg-sheet-alt"
               >
                 {#each typeOptions as opt (opt.value)}
                   <button
                     type="button"
                     onclick={() => selectType(opt.value)}
-                    class="flex flex-col items-center justify-center gap-0.5 rounded-sm py-1 text-label-sm transition-colors duration-state-change {type === opt.value
-                      ? 'border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-primary'
-                      : 'text-on-surface-variant hover:text-on-surface'}"
+                    class="flex flex-col items-center justify-center gap-0.5 py-1.5 transition-colors duration-100 {type === opt.value
+                      ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                      : 'text-ink-muted hover:text-ink'}"
                   >
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                       {opt.icon}
                     </span>
-                    <span class="text-[10px]">{opt.label}</span>
+                    <span class="font-sans text-[9px] font-semibold uppercase">{opt.label}</span>
                   </button>
                 {/each}
               </div>
             </div>
 
             <div>
-              <label for="wp-rest" class="block text-label-md text-on-surface-variant">
+              <label
+                for="wp-rest"
+                class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+              >
                 Rest (min)
               </label>
               <input
@@ -272,46 +295,49 @@
                 max="180"
                 step="1"
                 bind:value={restMin}
-                class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-3 py-2 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+                class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
               />
             </div>
           </div>
         {/if}
 
-        <!-- Cut-Off Time (COP / COT) section supporting BOTH Elapsed H:MM and Wall-Clock HH:MM -->
-        <div class="rounded border border-outline-variant bg-surface-container-low/60 dark:bg-surface-container p-3.5">
+        <!-- Cut-Off Time (COT / COP) supporting Elapsed H:MM and Wall-Clock HH:MM -->
+        <div class="rounded-[2px] border border-ink/40 bg-sheet-alt p-3">
           <div class="flex items-center justify-between gap-2">
-            <label for="wp-cot-toggle" class="flex cursor-pointer items-center gap-2 text-label-lg text-on-surface">
+            <label
+              for="wp-cot-toggle"
+              class="flex cursor-pointer items-center gap-2 font-sans text-xs font-semibold text-ink"
+            >
               <input
                 id="wp-cot-toggle"
                 type="checkbox"
                 bind:checked={hasCot}
-                class="h-4 w-4 accent-primary"
+                class="h-4 w-4 accent-trail-emerald"
               />
-              <span>{isFinishWaypoint ? 'Overall Race COT' : 'Cut-Off Time (COP / COT)'}</span>
+              <span>{isFinishWaypoint ? 'Overall Race COT' : 'Cut-Off Time (COT)'}</span>
             </label>
 
             {#if hasCot}
               <div
-                class="flex items-center gap-1 rounded border border-outline-variant bg-surface-container p-0.5"
+                class="inline-grid grid-cols-2 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
                 role="group"
-                aria-label="COP input mode"
+                aria-label="COT input mode"
               >
                 <button
                   type="button"
                   onclick={() => (cotInputMode = 'elapsed')}
-                  class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {cotInputMode === 'elapsed'
-                    ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                    : 'text-on-surface-variant'}"
+                  class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'elapsed'
+                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                    : 'text-ink-muted hover:text-ink'}"
                 >
                   Elapsed
                 </button>
                 <button
                   type="button"
                   onclick={() => (cotInputMode = 'clock')}
-                  class="rounded-sm px-2 py-0.5 text-label-sm transition-colors duration-state-change {cotInputMode === 'clock'
-                    ? 'bg-surface-container-lowest dark:bg-surface-container-high text-primary font-semibold'
-                    : 'text-on-surface-variant'}"
+                  class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'clock'
+                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                    : 'text-ink-muted hover:text-ink'}"
                 >
                   Clock
                 </button>
@@ -330,9 +356,9 @@
                   oninput={(e) =>
                     handleElapsedChange(Number((e.currentTarget as HTMLInputElement).value), cotMins)}
                   aria-label="COT hours from flag-off"
-                  class="w-20 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
+                  class="w-20 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
                 />
-                <span class="text-body-sm text-on-surface-variant">hours</span>
+                <span class="font-sans text-xs text-ink-muted">hours</span>
                 <input
                   type="number"
                   min="0"
@@ -341,14 +367,14 @@
                   oninput={(e) =>
                     handleElapsedChange(cotHours, Number((e.currentTarget as HTMLInputElement).value))}
                   aria-label="COT minutes"
-                  class="w-20 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
+                  class="w-20 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
                 />
-                <span class="text-body-sm text-on-surface-variant">min</span>
+                <span class="font-sans text-xs text-ink-muted">min</span>
               </div>
               {#if cotTotalMin !== null}
-                <div class="mt-2 telemetry text-body-sm text-on-surface-variant">
+                <div class="mt-2 font-mono text-[11px] tabular-nums text-ink-muted">
                   Wall-clock cut-off:
-                  <strong class="text-on-surface">
+                  <strong class="text-ink">
                     {formatClockTime(startTimeISO, cotTotalMin * 60)}
                   </strong>
                   (from flag-off {formatClockTime(startTimeISO, 0)})
@@ -361,39 +387,43 @@
                   value={cotClockTime}
                   oninput={(e) =>
                     handleClockChange((e.currentTarget as HTMLInputElement).value, cotDayOffset)}
-                  aria-label="COP wall-clock time"
-                  class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 telemetry text-metric-md text-telemetry-ink focus:border-primary focus:outline-none"
+                  aria-label="COT wall-clock time"
+                  class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
                 />
                 <select
-                  value={cotDayOffset}
+                  value={String(cotDayOffset)}
                   onchange={(e) =>
                     handleClockChange(cotClockTime, Number((e.currentTarget as HTMLSelectElement).value))}
-                  aria-label="COP race day"
-                  class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  aria-label="COT race day"
+                  class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
                 >
-                  <option value={0}>Day 1 (+0d)</option>
-                  <option value={1}>Day 2 (+1d)</option>
-                  <option value={2}>Day 3 (+2d)</option>
+                  <option value="0">Day 1 (+0d)</option>
+                  <option value="1">Day 2 (+1d)</option>
+                  <option value="2">Day 3 (+2d)</option>
+                  <option value="3">Day 4 (+3d)</option>
                 </select>
               </div>
               {#if cotTotalMin !== null}
-                <div class="mt-2 telemetry text-body-sm text-on-surface-variant">
+                <div class="mt-2 font-mono text-[11px] tabular-nums text-ink-muted">
                   Elapsed from flag-off:
-                  <strong class="text-on-surface">
+                  <strong class="text-ink">
                     {formatDuration(cotTotalMin * 60, { compact: true })}
                   </strong>
                 </div>
               {/if}
             {/if}
           {:else}
-            <p class="mt-1.5 text-body-sm text-on-surface-variant">
-              Enable to enter elapsed cut-off (e.g. 14h 00m) or organizer wall-clock COP (e.g. 14:00).
+            <p class="mt-1.5 font-sans text-xs text-ink-muted">
+              Enable to enter elapsed cut-off (e.g. 14h 00m) or organizer wall-clock COT (e.g. 14:00).
             </p>
           {/if}
         </div>
 
         <div>
-          <label for="wp-note" class="block text-label-md text-on-surface-variant">
+          <label
+            for="wp-note"
+            class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+          >
             Drop-Bag / Gear / Fueling Note
           </label>
           <input
@@ -401,35 +431,35 @@
             type="text"
             bind:value={note}
             placeholder="e.g. Refill 2×500ml, pick up headlamp & dry socks"
-            class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-3 py-2 text-body-md text-on-surface focus:border-primary focus:outline-none"
+            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
           />
         </div>
 
-        <div class="flex items-center justify-between border-t border-outline-variant pt-4">
+        <div class="flex items-center justify-between border-t border-dashed border-ink/25 pt-4">
           {#if mode === 'edit' && !isFinishWaypoint && onDelete}
             <button
               type="button"
               onclick={() => onDelete(initialWaypoint.id)}
-              class="inline-flex items-center gap-1 rounded border border-status-danger px-3 py-1.5 text-label-md text-status-danger hover:bg-status-danger-bg transition-colors duration-state-change"
+              class="inline-flex items-center gap-1 rounded-[2px] border border-danger-red px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
-              <span class="material-symbols-outlined text-[16px]">delete</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
               <span>Remove</span>
             </button>
           {:else}
             <span></span>
           {/if}
 
-          <div class="flex items-center gap-gutter-sm">
+          <div class="flex items-center gap-2">
             <button
               type="button"
               onclick={onClose}
-              class="rounded border border-outline-variant px-3.5 py-2 text-label-lg text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+              class="rounded-[2px] border border-ink/50 bg-sheet px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="rounded bg-primary px-4 py-2 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+              class="rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
             >
               {mode === 'add' ? 'Add Checkpoint' : 'Save Changes'}
             </button>

@@ -47,7 +47,7 @@
   });
 </script>
 
-<section class="rounded-[2px] border border-ink bg-sheet p-4">
+<section class="border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">

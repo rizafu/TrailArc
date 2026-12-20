@@ -24,9 +24,9 @@
   );
 </script>
 
-<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+<div class="grid grid-cols-1 lg:gap-4 md:grid-cols-2">
   <!-- Per-Leg Nutrition & Hydration Card -->
-  <section class="rounded-[2px] border border-ink bg-sheet p-4">
+  <section class="border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
@@ -94,7 +94,7 @@
   </section>
 
   <!-- Drop-Bag & Mandatory Gear Notes Card -->
-  <section class="rounded-[2px] border border-ink bg-sheet p-4">
+  <section class="border-b border-ink bg-sheet p-4 md:border-l lg:rounded-[2px] lg:border">
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">

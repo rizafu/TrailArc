@@ -12,7 +12,7 @@
 </script>
 
 {#if segments.length > 0}
-  <section class="overflow-hidden rounded-[2px] border border-ink bg-sheet">
+  <section class="overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
     <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3">
       <div>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">

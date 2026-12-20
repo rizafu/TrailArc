@@ -13,3 +13,4 @@ export * from './season.ts';
 export * from './readiness.ts';
 export * from './funding.ts';
 export * from './altitude.ts';
+export * from './studioHelpers.ts';

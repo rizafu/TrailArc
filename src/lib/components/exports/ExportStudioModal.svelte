@@ -187,6 +187,15 @@
     supportPromptStore.notifyExport('PDF Roadbook');
   }
 
+  $effect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  });
+
   function handleKeydown(e: KeyboardEvent) {
     if (open && !e.defaultPrevented && e.key === 'Escape' && !supportPromptStore.modalOpen) {
       onClose();
@@ -197,11 +206,17 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if open && result && result.feasible}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
     class="ta-print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-studio-title"
+    tabindex="-1"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) onClose();
+    }}
   >
     <div
       class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
@@ -355,14 +370,6 @@
                 <li>High-contrast Emerald / Summit Orange / Danger Red COT badges</li>
                 <li>Target fueling strip (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr} g/hr · {nutritionTargets.fluidsMlPerHr} ml/hr</span>)</li>
               </ul>
-              <button
-                type="button"
-                onclick={downloadLockScreenPng}
-                class="inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
-              >
-                <span class="material-symbols-outlined text-[16px]">download</span>
-                Save High-Res PNG
-              </button>
             </div>
           </div>
         {:else if activeTab === 'credit_card'}

@@ -71,7 +71,7 @@
       </h2>
       {#if result && result.feasible}
         <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-          {result.legs.length} legs
+          {result.legs.length} {result.legs.length === 1 ? 'leg' : 'legs'}
         </span>
       {/if}
     </div>
@@ -88,7 +88,7 @@
 
   <!-- Sticky 5-Column Header: CP | KM | ETA | REST | COT MARGIN -->
   <div
-    class="sticky top-[141px] z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
+    class="sticky top-[143px] z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
   >
     <div>CP</div>
     <div class="text-right">KM</div>

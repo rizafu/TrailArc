@@ -10,16 +10,22 @@
     formatDuration,
     formatMetric,
     formatPace,
+    type RunnerReadinessProfile,
   } from '../engine/index.ts';
 
   interface Props {
     maxKm: number;
+    minSliderSec: number;
+    maxSliderSec: number;
     targetTotalSec: number;
     overallCotMin: number | null;
     fatigueDrift: number;
     altitudeAcclimatization: AltitudeAcclimatization;
     flagOffTime: string;
+    raceDateISO: string;
+    tzLabel: string;
     startTimeISO: string;
+    profile?: RunnerReadinessProfile | null;
     segmentOverrides: SegmentOverride[];
     draftOverrideSpan: { fromKm: number; toKm: number } | null;
     result: PaceStrategyResult | null;
@@ -28,6 +34,8 @@
     onUpdateFatigueDrift: (drift: number) => void;
     onUpdateAltitudeAcclimatization: (mode: AltitudeAcclimatization) => void;
     onUpdateFlagOffTime: (hhmm: string) => void;
+    onUpdateRaceDate?: (isoDate: string) => void;
+    onSeedFromProfile?: () => void;
     onAddOverride: (override: SegmentOverride) => void;
     onRemoveOverride: (index: number) => void;
     onClearDraftOverride: () => void;
@@ -35,12 +43,17 @@
 
   let {
     maxKm,
+    minSliderSec,
+    maxSliderSec,
     targetTotalSec,
     overallCotMin,
     fatigueDrift,
     altitudeAcclimatization,
     flagOffTime,
+    raceDateISO,
+    tzLabel,
     startTimeISO,
+    profile = null,
     segmentOverrides,
     draftOverrideSpan,
     result,
@@ -49,15 +62,17 @@
     onUpdateFatigueDrift,
     onUpdateAltitudeAcclimatization,
     onUpdateFlagOffTime,
+    onUpdateRaceDate,
+    onSeedFromProfile,
     onAddOverride,
     onRemoveOverride,
     onClearDraftOverride,
   }: Props = $props();
 
   const ALTITUDE_MODES: Array<{ value: AltitudeAcclimatization; label: string; title: string }> = [
-    { value: 'lowland', label: 'Lowland', title: '100% Bassett (1999) hypoxic slowdown >1,500m' },
-    { value: 'acclimatized', label: 'Acclim', title: '50% slowdown (2+ weeks acclimatized)' },
-    { value: 'off', label: 'Off', title: 'Grade-only pacing (no altitude adjustment)' },
+    { value: 'lowland', label: 'LOWLAND', title: '100% Bassett (1999) hypoxic slowdown >1,500m' },
+    { value: 'acclimatized', label: 'ACCLIM', title: '50% slowdown (2+ weeks acclimatized)' },
+    { value: 'off', label: 'OFF', title: 'Grade-only pacing (no altitude adjustment)' },
   ];
 
   const TERRAIN_PRESETS = [
@@ -66,10 +81,6 @@
     { value: 1.3, label: 'Technical Rock / Mud', tag: '×1.30' },
     { value: 1.4, label: 'Extreme Scree / Scramble', tag: '×1.40' },
   ];
-
-  // Dynamic slider bounds scaled sensibly to course distance
-  const minSliderSec = $derived(Math.max(1800, Math.floor((maxKm * 210) / 300) * 300));
-  const maxSliderSec = $derived(Math.max(minSliderSec + 3600, Math.ceil((maxKm * 1500) / 300) * 300));
 
   const targetHours = $derived(Math.floor(targetTotalSec / 3600));
   const targetMins = $derived(Math.floor((targetTotalSec % 3600) / 60));
@@ -82,7 +93,6 @@
   let ovLockMin = $state(11);
   let ovLockSec = $state(0);
 
-  // Open and pre-fill override form when user clicks "Override" on an auto-detected segment
   $effect(() => {
     if (!draftOverrideSpan) return;
     ovFromKm = Number(draftOverrideSpan.fromKm.toFixed(1));
@@ -94,7 +104,7 @@
   });
 
   function updateHoursMinutes(hours: number, mins: number) {
-    const safeH = Number.isFinite(hours) ? Math.max(0, Math.min(72, Math.floor(hours))) : 0;
+    const safeH = Number.isFinite(hours) ? Math.max(0, Math.min(96, Math.floor(hours))) : 0;
     const safeM = Number.isFinite(mins) ? Math.max(0, Math.min(59, Math.floor(mins))) : 0;
     const nextSec = Math.max(600, safeH * 3600 + safeM * 60);
     onUpdateTargetSec(nextSec);
@@ -128,8 +138,8 @@
 </script>
 
 <aside class="space-y-4">
-  <div class="space-y-4 rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
-    <!-- Target Finish Time & Flag-Off -->
+  <div class="space-y-4 border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
+    <!-- Target Finish Time, Race Date & Flag-Off -->
     <div class="border-b border-dashed border-ink/25 pb-4">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -141,18 +151,17 @@
           </div>
         </div>
 
-        <div class="text-right">
-          <label for="flag-off-input" class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Flag-Off
-          </label>
-          <input
-            id="flag-off-input"
-            type="time"
-            value={flagOffTime}
-            oninput={(e) => onUpdateFlagOffTime((e.currentTarget as HTMLInputElement).value)}
-            class="mt-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
-          />
-        </div>
+        {#if profile && onSeedFromProfile}
+          <button
+            type="button"
+            onclick={onSeedFromProfile}
+            title={`Seed realistic target finish from your ITRA PI ${profile.itraIndex}`}
+            class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald bg-status-safe-bg px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">auto_fix_high</span>
+            <span>Seed PI {profile.itraIndex}</span>
+          </button>
+        {/if}
       </div>
 
       <input
@@ -166,15 +175,46 @@
         class="ta-slider mt-3 w-full"
       />
 
-      <div class="mt-1.5 flex items-center justify-between telemetry text-body-sm text-on-surface-variant">
+      <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
         <span>{formatDuration(minSliderSec, { compact: true })}</span>
-        <span>Base flat: <strong class="text-primary">{formatPace(result?.baseFlatPaceSecPerKm)}</strong></span>
+        <span>
+          BASE <strong class="text-trail-emerald">{formatPace(result?.baseFlatPaceSecPerKm)}</strong>
+        </span>
         <span>{formatDuration(maxSliderSec, { compact: true })}</span>
       </div>
 
+      <!-- Race Date & Flag-Off -->
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <label class="rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-2">
+          <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+            Race Date
+          </span>
+          <input
+            type="date"
+            value={raceDateISO}
+            oninput={(e) => onUpdateRaceDate?.((e.currentTarget as HTMLInputElement).value)}
+            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+          />
+        </label>
+
+        <label class="rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-2">
+          <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+            Flag-Off ({tzLabel})
+          </span>
+          <input
+            type="time"
+            value={flagOffTime}
+            oninput={(e) => onUpdateFlagOffTime((e.currentTarget as HTMLInputElement).value)}
+            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+          />
+        </label>
+      </div>
+
       <!-- Exact HH:MM direct input -->
-      <div class="mt-3 flex items-center justify-between gap-2 rounded bg-surface-container-low dark:bg-surface-container px-3 py-2">
-        <span class="text-label-md text-on-surface-variant">Exact Goal</span>
+      <div
+        class="mt-2 flex items-center justify-between gap-2 rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2"
+      >
+        <span class="font-sans text-xs font-semibold text-ink-muted">Exact Goal</span>
         <div class="flex items-center gap-1.5">
           <input
             type="number"
@@ -184,9 +224,9 @@
             onchange={(e) =>
               updateHoursMinutes(Number((e.currentTarget as HTMLInputElement).value), targetMins)}
             aria-label="Goal hours"
-            class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
           />
-          <span class="text-body-sm text-on-surface-variant">h</span>
+          <span class="font-mono text-xs text-ink-muted">h</span>
           <input
             type="number"
             min="0"
@@ -195,24 +235,24 @@
             onchange={(e) =>
               updateHoursMinutes(targetHours, Number((e.currentTarget as HTMLInputElement).value))}
             aria-label="Goal minutes"
-            class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+            class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
           />
-          <span class="text-body-sm text-on-surface-variant">m</span>
+          <span class="font-mono text-xs text-ink-muted">m</span>
         </div>
       </div>
 
       <!-- Overall Race COT (Finish Cut-Off) -->
-      <div class="mt-2 rounded bg-surface-container-low dark:bg-surface-container px-3 py-2">
+      <div class="mt-2 rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2">
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <span class="text-label-md text-on-surface-variant">Overall COT</span>
+          <div class="min-w-0">
+            <span class="font-sans text-xs font-semibold text-ink-muted">Overall COT</span>
             {#if overallCotMin !== null}
-              <span class="ml-1.5 telemetry text-body-sm text-on-surface-variant">
+              <span class="ml-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
                 ({formatClockTime(startTimeISO, overallCotMin * 60)})
               </span>
             {/if}
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <input
               type="number"
               min="0"
@@ -230,9 +270,9 @@
                 onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
               }}
               aria-label="Overall COT hours"
-              class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+              class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
             />
-            <span class="text-body-sm text-on-surface-variant">h</span>
+            <span class="font-mono text-xs text-ink-muted">h</span>
             <input
               type="number"
               min="0"
@@ -240,21 +280,27 @@
               placeholder="00"
               value={overallCotMin !== null ? Math.round(overallCotMin % 60) : ''}
               onchange={(e) => {
-                const m = Math.max(0, Math.min(59, Math.floor(Number((e.currentTarget as HTMLInputElement).value) || 0)));
-                const h = overallCotMin !== null ? Math.floor(overallCotMin / 60) : Math.ceil(targetTotalSec / 3600);
+                const m = Math.max(
+                  0,
+                  Math.min(59, Math.floor(Number((e.currentTarget as HTMLInputElement).value) || 0)),
+                );
+                const h =
+                  overallCotMin !== null
+                    ? Math.floor(overallCotMin / 60)
+                    : Math.ceil(targetTotalSec / 3600);
                 onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
               }}
               aria-label="Overall COT minutes"
-              class="w-14 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+              class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
             />
-            <span class="text-body-sm text-on-surface-variant">m</span>
+            <span class="font-mono text-xs text-ink-muted">m</span>
             {#if overallCotMin !== null}
               <button
                 type="button"
                 onclick={() => onUpdateOverallCotMin(null)}
                 aria-label="Clear overall COT"
                 title="Clear overall COT"
-                class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] text-on-surface-variant hover:text-status-danger"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
               </button>
@@ -265,13 +311,18 @@
     </div>
 
     <!-- Fatigue Drift / Split Strategy -->
-    <div class="border-b border-outline-variant pb-4">
+    <div class="border-b border-dashed border-ink/25 pb-4">
       <div class="flex items-baseline justify-between">
-        <label for="fatigue-slider" class="text-label-sm uppercase text-on-surface-variant">
+        <label
+          for="fatigue-slider"
+          class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+        >
           Fatigue Drift (Split Strategy)
         </label>
-        <span class="telemetry text-metric-sm text-telemetry-ink">
-          {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
+        <span class="font-mono text-xs font-semibold tabular-nums text-ink">
+          {fatigueDrift > 0
+            ? `+${Math.round(fatigueDrift * 100)}%`
+            : `${Math.round(fatigueDrift * 100)}%`}
         </span>
       </div>
 
@@ -286,18 +337,18 @@
         class="ta-slider mt-2 w-full"
       />
 
-      <div class="mt-2.5 grid grid-cols-3 gap-1.5">
+      <div class="mt-2.5 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt">
         {#each [
-          { label: 'Neg −5%', val: -0.05 },
-          { label: 'Even 0%', val: 0 },
-          { label: 'Ultra +10%', val: 0.1 },
+          { label: 'NEG −5%', val: -0.05 },
+          { label: 'EVEN 0%', val: 0 },
+          { label: 'ULTRA +10%', val: 0.1 },
         ] as preset (preset.label)}
           <button
             type="button"
             onclick={() => onUpdateFatigueDrift(preset.val)}
-            class="rounded-sm border px-2 py-1 text-label-sm transition-colors duration-state-change {Math.abs(fatigueDrift - preset.val) < 0.005
-              ? 'border-primary bg-secondary-container text-secondary-on-container'
-              : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface'}"
+            class="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {Math.abs(fatigueDrift - preset.val) < 0.005
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink-muted hover:text-ink'}"
           >
             {preset.label}
           </button>
@@ -313,7 +364,7 @@
         </span>
         {#if result && result.feasible && result.highAltitudePct > 0}
           <span
-            class="inline-flex items-center gap-1 rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-summit-orange"
+            class="inline-flex items-center gap-1 rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
             title="Portion of route above 1,500m and hypoxic split shift (Bassett 1999)"
           >
             &gt;1,500m: {Math.round(result.highAltitudePct)}%
@@ -338,7 +389,7 @@
             aria-checked={altitudeAcclimatization === mode.value}
             title={mode.title}
             onclick={() => onUpdateAltitudeAcclimatization(mode.value)}
-            class="px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
+            class="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
               ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
               : 'bg-sheet text-ink-muted hover:text-ink'}"
           >
@@ -349,11 +400,13 @@
     </div>
 
     <!-- Per-Segment Terrain & Locked Pace Overrides -->
-    <div class="border-b border-outline-variant pb-4">
-      <div class="flex items-center justify-between">
+    <div class="border-b border-dashed border-ink/25 pb-4">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-label-sm uppercase text-on-surface-variant">Per-Segment Overrides</h3>
-          <p class="text-body-sm text-on-surface-variant">
+          <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Per-Segment Overrides
+          </h3>
+          <p class="font-sans text-xs text-ink-muted">
             Terrain difficulty or locked pace · unlocked legs auto-rebalance
           </p>
         </div>
@@ -366,9 +419,9 @@
             }
             showOverrideForm = !showOverrideForm;
           }}
-          class="inline-flex items-center gap-1 rounded border border-outline-variant px-2.5 py-1 text-label-md text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors duration-state-change"
+          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
             {showOverrideForm ? 'close' : 'tune'}
           </span>
           <span>{showOverrideForm ? 'Cancel' : 'Add'}</span>
@@ -378,11 +431,14 @@
       {#if showOverrideForm}
         <form
           onsubmit={submitOverride}
-          class="mt-3 space-y-3 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container p-3"
+          class="mt-3 space-y-3 rounded-[2px] border border-ink/50 bg-sheet-alt p-3"
         >
-          <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="ov-from" class="block text-label-sm uppercase text-on-surface-variant">
+              <label
+                for="ov-from"
+                class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
+              >
                 From KM
               </label>
               <input
@@ -392,11 +448,14 @@
                 max={maxKm.toFixed(1)}
                 step="0.1"
                 bind:value={ovFromKm}
-                class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+                class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
               />
             </div>
             <div>
-              <label for="ov-to" class="block text-label-sm uppercase text-on-surface-variant">
+              <label
+                for="ov-to"
+                class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
+              >
                 To KM
               </label>
               <input
@@ -406,35 +465,35 @@
                 max={maxKm.toFixed(1)}
                 step="0.1"
                 bind:value={ovToKm}
-                class="mt-1 w-full rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2.5 py-1.5 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+                class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <span class="block text-label-sm uppercase text-on-surface-variant">
+            <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               Terrain Difficulty
             </span>
-            <div class="mt-1 grid grid-cols-2 gap-1">
+            <div class="mt-1 grid grid-cols-2 gap-1.5">
               {#each TERRAIN_PRESETS as preset (preset.value)}
                 <button
                   type="button"
                   onclick={() => (ovTerrainMult = preset.value)}
-                  class="flex items-center justify-between rounded-sm border px-2 py-1.5 text-left text-body-sm transition-colors duration-state-change {Math.abs(ovTerrainMult - preset.value) < 0.01
-                    ? 'border-primary bg-secondary-container text-secondary-on-container font-medium'
-                    : 'border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high text-on-surface-variant'}"
+                  class="flex items-center justify-between rounded-[2px] border px-2 py-1.5 text-left font-sans text-[11px] transition-colors duration-100 {Math.abs(ovTerrainMult - preset.value) < 0.01
+                    ? 'border-ink bg-ink text-white font-semibold dark:bg-white dark:text-slate-950'
+                    : 'border-ink/35 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
                 >
                   <span class="truncate">{preset.label}</span>
-                  <span class="telemetry font-semibold">{preset.tag}</span>
+                  <span class="font-mono text-[10px] font-semibold tabular-nums">{preset.tag}</span>
                 </button>
               {/each}
             </div>
           </div>
 
-          <div class="space-y-2 border-t border-outline-variant/60 pt-2">
-            <label class="flex cursor-pointer items-center justify-between text-label-md text-on-surface">
+          <div class="space-y-2 border-t border-dashed border-ink/25 pt-2">
+            <label class="flex cursor-pointer items-center justify-between font-sans text-xs font-semibold text-ink">
               <span>Lock exact segment pace</span>
-              <input type="checkbox" bind:checked={ovLockPace} class="h-4 w-4 accent-primary" />
+              <input type="checkbox" bind:checked={ovLockPace} class="h-4 w-4 accent-trail-emerald" />
             </label>
 
             {#if ovLockPace}
@@ -445,9 +504,9 @@
                   max="40"
                   bind:value={ovLockMin}
                   aria-label="Locked pace minutes per km"
-                  class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+                  class="w-16 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
                 />
-                <span class="text-body-sm text-on-surface-variant">:</span>
+                <span class="font-mono text-xs text-ink-muted">:</span>
                 <input
                   type="number"
                   min="0"
@@ -455,16 +514,16 @@
                   step="5"
                   bind:value={ovLockSec}
                   aria-label="Locked pace seconds per km"
-                  class="w-16 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-2 py-1 text-right telemetry text-metric-sm text-telemetry-ink focus:border-primary focus:outline-none"
+                  class="w-16 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
                 />
-                <span class="text-body-sm text-on-surface-variant">/km</span>
+                <span class="font-mono text-xs text-ink-muted">/km</span>
               </div>
             {/if}
           </div>
 
           <button
             type="submit"
-            class="w-full rounded bg-primary py-1.5 text-label-lg text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+            class="w-full rounded-[2px] bg-ink py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
           >
             Apply Override
           </button>
@@ -475,15 +534,15 @@
         <ul class="mt-3 space-y-1.5">
           {#each segmentOverrides as ov, i (`${ov.fromKm}-${ov.toKm}-${i}`)}
             <li
-              class="flex items-center justify-between rounded border border-outline-variant bg-surface-container-low/60 dark:bg-surface-container px-3 py-2"
+              class="flex items-center justify-between rounded-[2px] border border-ink/35 bg-sheet-alt px-3 py-2"
             >
               <div>
-                <div class="telemetry text-metric-sm text-telemetry-ink">
+                <div class="font-mono text-xs font-semibold tabular-nums text-ink">
                   KM {formatMetric(ov.fromKm, 1)} – {formatMetric(ov.toKm, 1)}
                 </div>
-                <div class="text-body-sm text-on-surface-variant">
+                <div class="font-sans text-xs text-ink-muted">
                   {#if ov.lockedPaceSecPerKm !== null}
-                    <span class="font-medium text-status-caution">
+                    <span class="font-semibold text-summit-orange">
                       Locked {formatPace(ov.lockedPaceSecPerKm)}
                     </span>
                   {:else}
@@ -495,45 +554,53 @@
                 type="button"
                 onclick={() => onRemoveOverride(i)}
                 aria-label={`Remove override KM ${ov.fromKm} to ${ov.toKm}`}
-                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-on-surface-variant hover:bg-status-danger-bg hover:text-status-danger transition-colors duration-state-change"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
               >
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
               </button>
             </li>
           {/each}
         </ul>
       {:else if !showOverrideForm}
         <div
-          class="mt-2.5 rounded border border-dashed border-outline-variant px-3 py-2.5 text-body-sm text-on-surface-variant"
+          class="mt-2.5 rounded-[2px] border border-dashed border-ink/30 px-3 py-2.5 font-sans text-xs text-ink-muted"
         >
-          No overrides active. Click <strong>Add</strong> or pick any climb/descent below to set technical terrain or lock a leg pace.
+          No overrides active. Click <strong class="text-ink">Add</strong> or pick any climb/descent to set technical terrain or lock a leg pace.
         </div>
       {/if}
     </div>
 
     <!-- Summary Telemetry Wells -->
-    <div class="grid grid-cols-2 gap-gutter-sm">
-      <div class="rounded bg-surface-container-low dark:bg-surface-container p-3">
-        <div class="text-label-sm uppercase text-on-surface-variant">Moving Time</div>
-        <div class="mt-0.5 telemetry text-metric-md text-telemetry-ink">
+    <div class="grid grid-cols-2 gap-2">
+      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Moving Time
+        </div>
+        <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatDuration(result?.totalMovingSec)}
         </div>
       </div>
-      <div class="rounded bg-surface-container-low dark:bg-surface-container p-3">
-        <div class="text-label-sm uppercase text-on-surface-variant">Finish Clock</div>
-        <div class="mt-0.5 telemetry text-metric-md text-telemetry-ink">
+      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Finish Clock
+        </div>
+        <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatClockTime(startTimeISO, result?.projectedTotalSec)}
         </div>
       </div>
-      <div class="rounded bg-surface-container-low dark:bg-surface-container p-3">
-        <div class="text-label-sm uppercase text-on-surface-variant">Total Rest</div>
-        <div class="mt-0.5 telemetry text-metric-md text-telemetry-ink">
+      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Total Rest
+        </div>
+        <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatDuration(result?.totalRestSec, { compact: true })}
         </div>
       </div>
-      <div class="rounded bg-surface-container-low dark:bg-surface-container p-3">
-        <div class="text-label-sm uppercase text-on-surface-variant">Avg Overall</div>
-        <div class="mt-0.5 telemetry text-metric-md text-telemetry-ink">
+      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+        <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Avg Overall
+        </div>
+        <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatPace(result?.avgOverallPaceSecPerKm)}
         </div>
       </div>
@@ -543,17 +610,17 @@
     {#if result && !result.feasible}
       <div
         role="alert"
-        class="rounded border border-status-danger bg-status-danger-bg px-3 py-2.5 text-body-sm text-status-danger"
+        class="rounded-[2px] border border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
-        <div class="font-semibold">Infeasible Strategy</div>
+        <div class="font-semibold uppercase tracking-wider">Infeasible Strategy</div>
         <div class="mt-0.5">{result.warnings[0]}</div>
       </div>
     {:else if result && result.worstCotStatus === 'missed'}
       <div
         role="alert"
-        class="rounded border border-status-danger bg-status-danger-bg px-3 py-2.5 text-body-sm text-status-danger"
+        class="rounded-[2px] border border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
-        <div class="font-semibold">
+        <div class="font-semibold uppercase tracking-wider">
           Missed Cut-Off ({formatCotMargin(result.worstCotMarginSec)})
         </div>
         <div class="mt-0.5">
@@ -562,9 +629,9 @@
       </div>
     {:else if result && result.worstCotStatus === 'tight'}
       <div
-        class="rounded border border-status-caution bg-status-caution-bg px-3 py-2.5 text-body-sm text-status-caution"
+        class="rounded-[2px] border border-summit-orange bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution"
       >
-        <div class="font-semibold">
+        <div class="font-semibold uppercase tracking-wider">
           Tight COT Margin ({formatCotMargin(result.worstCotMarginSec)})
         </div>
         <div class="mt-0.5">

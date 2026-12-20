@@ -291,10 +291,10 @@
     return {
       animation: false,
       grid: {
-        left: 46,
-        right: 44,
-        top: 26,
-        bottom: 26,
+        left: 52,
+        right: 48,
+        top: 28,
+        bottom: 32,
       },
       tooltip: {
         trigger: 'axis',
@@ -345,6 +345,8 @@
           color: textMuted,
           fontFamily: '"IBM Plex Mono", monospace',
           fontSize: 10,
+          margin: 8,
+          hideOverlap: true,
           formatter: (val: number) => `${val}k`,
         },
       },
@@ -352,6 +354,7 @@
         {
           type: 'value',
           name: 'ALT (m)',
+          nameGap: 10,
           nameTextStyle: {
             color: textMuted,
             fontFamily: '"IBM Plex Mono", monospace',
@@ -361,6 +364,7 @@
           },
           min: minEle,
           max: maxEle,
+          splitNumber: 4,
           axisLine: { show: false },
           axisTick: { show: false },
           splitLine: { lineStyle: { color: gridLine, type: 'dashed' } },
@@ -368,12 +372,14 @@
             color: textMuted,
             fontFamily: '"IBM Plex Mono", monospace',
             fontSize: 10,
+            hideOverlap: true,
             formatter: (v: number) => `${Math.round(v)}`,
           },
         },
         {
           type: 'value',
           name: 'PACE',
+          nameGap: 10,
           nameTextStyle: {
             color: textMuted,
             fontFamily: '"IBM Plex Mono", monospace',
@@ -383,6 +389,7 @@
           },
           min: minPace,
           max: maxPace,
+          splitNumber: 4,
           inverse: true,
           axisLine: { show: false },
           axisTick: { show: false },
@@ -391,6 +398,7 @@
             color: textMuted,
             fontFamily: '"IBM Plex Mono", monospace',
             fontSize: 10,
+            hideOverlap: true,
             formatter: (sec: number) => {
               const m = Math.floor(sec / 60);
               const s = Math.round(sec % 60);
