@@ -91,8 +91,11 @@ export function buildRoadbookCsv(params: {
     'COT Status',
     'Carbs (g)',
     'Gels',
+    'Solid Servings',
     'Fluids (ml)',
     'Flasks (500ml)',
+    'Sodium (mg)',
+    'SaltStick Caps',
     'Note',
   ];
 
@@ -125,8 +128,11 @@ export function buildRoadbookCsv(params: {
       leg.cotStatus.toUpperCase(),
       nut ? String(nut.carbsGrams) : '0',
       nut ? String(nut.gelsCount) : '0',
+      nut ? String(nut.solidServings) : '0',
       nut ? String(nut.fluidsMl) : '0',
       nut ? String(nut.flasksCount) : '0',
+      nut ? String(nut.sodiumMg) : '0',
+      nut ? String(nut.saltCapsCount) : '0',
       note,
     ]);
   }

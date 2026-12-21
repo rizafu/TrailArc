@@ -34,7 +34,7 @@
   } from '../engine/index.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
-  import RouteMap from './RouteMap.svelte';
+  import RouteMap, { type SelectedMapCheckpoint } from './RouteMap.svelte';
   import ElevationPaceChart from './ElevationPaceChart.svelte';
   import PaceStrategyPanel from './PaceStrategyPanel.svelte';
   import SplitsTable from './SplitsTable.svelte';
@@ -49,6 +49,7 @@
   interface CatalogGpxOption {
     key: string;
     label: string;
+    shortLabel: string;
     race: Race;
     category: RaceCategory;
   }
@@ -73,13 +74,13 @@
     globalModalOpen = false,
     onBackToCalendar,
     onConsumeExportSignal,
+    onClearPreload,
     onSyncActivePlan,
   }: Props = $props();
 
   let activeRaceContext = $state<RacePreloadPayload | null>(null);
   let customUploadName = $state<string | null>(null);
   let catalogGpxOptions = $state<CatalogGpxOption[]>([]);
-  let catalogLoading = $state(true);
   let lastAppliedPreloadKey = '';
   let isParsing = $state(false);
   let parseError = $state<string | null>(null);
@@ -138,17 +139,25 @@
   );
   const startTimeISO = $derived(startTimeInfo.iso);
 
-  const courseDisplayTitle = $derived(
-    activeRaceContext
-      ? `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`
-      : (course?.name ?? customUploadName ?? 'GPX Pace Studio'),
-  );
+  const courseDisplayTitle = $derived.by(() => {
+    if (activeRaceContext) {
+      return `${activeRaceContext.race.name} — ${activeRaceContext.category.label}`;
+    }
+    const parsedName = course?.name?.trim();
+    if (parsedName && !/^unnamed/i.test(parsedName)) return parsedName;
+    if (customUploadName) return customUploadName;
+    return 'GPX Pace Studio';
+  });
 
-  const courseShortTitle = $derived(
-    activeRaceContext
-      ? `${activeRaceContext.race.name} · ${activeRaceContext.category.label}`
-      : (course?.name ?? customUploadName ?? 'GPX Pace Studio'),
-  );
+  const courseShortTitle = $derived.by(() => {
+    if (activeRaceContext) {
+      return `${activeRaceContext.race.name} · ${activeRaceContext.category.label}`;
+    }
+    const parsedName = course?.name?.trim();
+    if (parsedName && !/^unnamed/i.test(parsedName)) return parsedName;
+    if (customUploadName) return customUploadName;
+    return 'GPX Pace Studio';
+  });
 
   const selectedRouteKey = $derived.by(() => {
     if (activeRaceContext && course) {
@@ -158,6 +167,26 @@
       }
     }
     return 'custom';
+  });
+
+  const featuredQuickPicks = $derived.by(() => {
+    if (catalogGpxOptions.length === 0) return [];
+    const picks: CatalogGpxOption[] = [];
+    const matchers = [
+      (o: CatalogGpxOption) => /rinjani/i.test(o.race.name) && /60k/i.test(o.category.label),
+      (o: CatalogGpxOption) => /bts100|bromo/i.test(o.race.name) && /100k/i.test(o.category.label),
+      (o: CatalogGpxOption) => /merbabu/i.test(o.race.name) && /40k/i.test(o.category.label),
+      (o: CatalogGpxOption) => /hong kong 100|hk100/i.test(o.race.name) && /103k|100k/i.test(o.category.label),
+    ];
+    for (const match of matchers) {
+      const found = catalogGpxOptions.find((o) => match(o) && !picks.includes(o));
+      if (found) picks.push(found);
+    }
+    for (const opt of catalogGpxOptions) {
+      if (picks.length >= 4) break;
+      if (!picks.includes(opt)) picks.push(opt);
+    }
+    return picks;
   });
 
   const maxCourseKm = $derived(course?.distanceKm ?? 36);
@@ -216,6 +245,21 @@
       else if (s.kind === 'descent') descents++;
     }
     return { total: segs.length, climbs, descents };
+  });
+
+  // Active selected checkpoint metadata for RouteMap + ElevationPaceChart sync
+  const selectedCheckpointForMap = $derived.by<SelectedMapCheckpoint | null>(() => {
+    if (selectedLegIndex === null || !result?.feasible) return null;
+    const leg = result.legs.find((l) => l.index === selectedLegIndex);
+    if (!leg) return null;
+    return {
+      index: leg.index,
+      km: leg.toKm,
+      name: leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').trim(),
+      etaClock: formatClockTime(startTimeISO, leg.arrivalSec),
+      waypointId: leg.waypointId,
+      isFinish: leg.index === result.legs.length - 1,
+    };
   });
 
   // Identify highest-elevation checkpoint leg for Summit highlight (#F97316 left accent)
@@ -289,6 +333,22 @@
     targetTotalSec = Math.max(600, safeH * 3600 + safeM * 60);
   }
 
+  function clearActiveCourse() {
+    course = null;
+    waypoints = [];
+    segmentOverrides = [];
+    result = null;
+    activeRaceContext = null;
+    customUploadName = null;
+    customRaceDate = null;
+    hoveredKm = null;
+    selectedLegIndex = null;
+    parseError = null;
+    mobileCoursePickerOpen = false;
+    onClearPreload?.();
+    onSyncActivePlan?.(null);
+  }
+
   function openExportStudio(tab: ExportTab) {
     if (!result || !result.feasible) return;
     hoveredKm = null;
@@ -357,6 +417,8 @@
         flagOffTime = presets.flagOff;
       } else if (ctx?.category.flagOffTime) {
         flagOffTime = ctx.category.flagOffTime;
+      } else {
+        flagOffTime = '06:00';
       }
 
       if (presets?.targetSec) {
@@ -433,11 +495,21 @@
 
   async function handleFile(file: File) {
     const text = await file.text();
-    const cleanName = file.name.replace(/\.gpx$/i, '');
+    const cleanName = file.name.replace(/\.gpx$/i, '').trim() || 'Uploaded GPX';
+
+    // Keep race context ONLY when filling in a missing GPX for an active non-GPX calendar race.
+    // Otherwise clear previous official race context completely so title, date, timezone, and COT sync cleanly!
+    const fillingMissingRaceGpx = Boolean(activeRaceContext && !course);
+    if (!fillingMissingRaceGpx) {
+      activeRaceContext = null;
+      customRaceDate = null;
+      onClearPreload?.();
+    }
+
     await loadGpxXml(text, {
-      raceContext: activeRaceContext,
-      flagOff: activeRaceContext?.category.flagOffTime ?? undefined,
-      targetSec: activeRaceContext && !course ? activeRaceContext.seededTargetSec : undefined,
+      raceContext: fillingMissingRaceGpx ? activeRaceContext : null,
+      flagOff: fillingMissingRaceGpx ? (activeRaceContext?.category.flagOffTime ?? '06:00') : '06:00',
+      targetSec: fillingMissingRaceGpx ? activeRaceContext?.seededTargetSec : undefined,
       uploadName: cleanName,
     });
   }
@@ -583,24 +655,6 @@
     segmentOverrides = segmentOverrides.filter((_, i) => i !== index);
   }
 
-  function pickDefaultCatalogCourse(options: CatalogGpxOption[]): CatalogGpxOption | null {
-    if (options.length === 0) return null;
-    const todayISO = new Date().toISOString().slice(0, 10);
-    const preferred =
-      options.find(
-        (o) =>
-          o.race.region === 'indonesia' &&
-          o.race.startDate >= todayISO &&
-          o.category.distanceKm !== null &&
-          o.category.distanceKm >= 30 &&
-          o.category.distanceKm <= 65 &&
-          /rinjani|bts/i.test(o.race.name),
-      ) ??
-      options.find((o) => o.race.startDate >= todayISO) ??
-      options[0]!;
-    return preferred;
-  }
-
   async function loadCatalogGpxOptions() {
     try {
       const res = await fetch('./data/races.json');
@@ -614,9 +668,11 @@
       for (const race of sorted) {
         for (const category of race.categories) {
           if (category.gpxUrl) {
+            const cleanRaceName = race.name.replace(/\s+20\d{2}$/, '');
             opts.push({
               key: `catalog:${race.id}:${category.id}`,
               label: `${race.name} — ${category.label}`,
+              shortLabel: `${cleanRaceName} · ${category.label}`,
               race,
               category,
             });
@@ -624,22 +680,8 @@
         }
       }
       catalogGpxOptions = opts;
-
-      if (!preloadedRace && !activeRaceContext && !course && workerReady) {
-        const initial = pickDefaultCatalogCourse(opts);
-        if (initial) {
-          const seededTargetSec = seedTargetSecondsForCategory(initial.category, profile);
-          await applyPreloadedRace({
-            race: initial.race,
-            category: initial.category,
-            seededTargetSec,
-          });
-        }
-      }
     } catch {
       parseError = 'Unable to load official race GPX catalog. You can still upload any local .GPX file.';
-    } finally {
-      catalogLoading = false;
     }
   }
 
@@ -780,20 +822,31 @@
     </button>
   </header>
 
-  <!-- Mobile GPX Course Switcher Drawer (STRICTLY Official Race GPX Dropdown + Upload .GPX; Export GPX lives inside Share/Export) -->
+  <!-- Mobile GPX Course Switcher Drawer (Official Race GPX Dropdown + Upload .GPX + Reset) -->
   {#if mobileCoursePickerOpen}
     <div class="lg:hidden border-b border-ink bg-sheet-alt px-3 py-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
           Official Race GPX
         </span>
-        <label
-          class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-        >
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
-          <span>Upload .GPX</span>
-          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
-        </label>
+        <div class="flex items-center gap-1.5">
+          {#if course}
+            <button
+              type="button"
+              onclick={clearActiveCourse}
+              class="rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+            >
+              Clear
+            </button>
+          {/if}
+          <label
+            class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
+            <span>Upload .GPX</span>
+            <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+          </label>
+        </div>
       </div>
 
       <select
@@ -807,7 +860,7 @@
       >
         {#if selectedRouteKey === 'custom'}
           <option value="custom" disabled>
-            {customUploadName ? `Custom: ${customUploadName}` : 'Choose an official race GPX…'}
+            {customUploadName ? `Uploaded: ${customUploadName}` : 'Choose an official race GPX…'}
           </option>
         {/if}
         {#each catalogGpxOptions as opt (opt.key)}
@@ -819,7 +872,6 @@
 
   <!-- ═══════════════════════════════════════════════════════════════════════
        DESKTOP (lg+) CLEAN SUBHEADER (Course Title + GPX Selector/Upload + Share/Export)
-       Readiness state lives in the Target Finish section below the chart
        ═══════════════════════════════════════════════════════════════════════ -->
   <section
     class="ta-no-print hidden lg:flex items-center justify-between gap-4 border-b border-ink bg-sheet-alt px-4 py-3"
@@ -853,7 +905,7 @@
       >
         {#if selectedRouteKey === 'custom'}
           <option value="custom" disabled>
-            {customUploadName ? `Custom: ${customUploadName}` : 'Official Race GPX…'}
+            {customUploadName ? `Uploaded: ${customUploadName}` : 'Official Race GPX…'}
           </option>
         {/if}
         {#each catalogGpxOptions as opt (opt.key)}
@@ -870,15 +922,27 @@
         <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
       </label>
 
-      <button
-        type="button"
-        disabled={!result || !result.feasible}
-        onclick={() => openExportStudio('gpx_crew')}
-        class="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
-      >
-        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-        <span>SHARE / EXPORT</span>
-      </button>
+      {#if course}
+        <button
+          type="button"
+          onclick={clearActiveCourse}
+          title="Close current course and return to GPX loader"
+          aria-label="Close current course"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!result || !result.feasible}
+          onclick={() => openExportStudio('gpx_crew')}
+          class="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
+          <span>SHARE / EXPORT</span>
+        </button>
+      {/if}
     </div>
   </section>
 
@@ -898,22 +962,27 @@
   {/if}
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       EMPTY / NO-HOSTED-GPX UPLOAD STATE
+       INITIAL EMPTY / COURSE LOADER STATE (Or Missing Hosted GPX Upload State)
        ═══════════════════════════════════════════════════════════════════════ -->
-  {#if !course && (isParsing || catalogLoading)}
+  {#if !course && isParsing}
     <div class="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center">
       <span class="material-symbols-outlined animate-spin text-[28px] text-trail-emerald" aria-hidden="true">
         progress_activity
       </span>
       <p class="mt-2 font-mono text-xs uppercase tracking-wider text-ink-muted">
-        Loading official race GPX…
+        Parsing GPX track &amp; aid stations…
       </p>
     </div>
   {:else if !course}
-    <div class="flex flex-1 flex-col items-center justify-center px-4 py-12 lg:py-16">
-      <div class="w-full max-w-lg rounded-[2px] border border-ink bg-sheet p-5 sm:p-6">
+    <div class="flex flex-1 flex-col items-center justify-center px-4 py-10 lg:py-16">
+      <div class="w-full max-w-xl rounded-[2px] border border-ink bg-sheet p-5 sm:p-6">
         <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined mt-0.5 text-[26px] text-summit-orange" aria-hidden="true">
+          <span
+            class="material-symbols-outlined mt-0.5 text-[28px] {activeRaceContext
+              ? 'text-summit-orange'
+              : 'text-trail-emerald'}"
+            aria-hidden="true"
+          >
             route
           </span>
           <div class="min-w-0">
@@ -921,14 +990,14 @@
               {#if activeRaceContext}
                 No Hosted GPX for {activeRaceContext.race.name} ({activeRaceContext.category.label})
               {:else}
-                Load a Trail Course (.GPX)
+                GPX Pace Studio
               {/if}
             </h2>
             <p class="mt-1 font-sans text-xs text-ink-muted">
               {#if activeRaceContext}
-                Upload the official organizer .GPX file to generate exact elevation splits, aid-station ETAs, and COT margins. Everything runs 100% locally in your browser.
+                Upload the official organizer .GPX file to generate exact elevation splits, aid-station ETAs, and COT margins.
               {:else}
-                Upload any .GPX track or pick one of the {catalogGpxOptions.length} official race courses from our catalog.
+                Drop or upload any trail .GPX file, or pick from {catalogGpxOptions.length} official race courses to build grade-adjusted splits, fueling plans, and lock-screen pace cards.
               {/if}
             </p>
           </div>
@@ -959,47 +1028,83 @@
           </div>
         {/if}
 
-        <div class="mt-5 flex flex-wrap items-center gap-2">
-          <label
-            class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[2px] bg-ink px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
-            <span>Upload Official .GPX</span>
-            <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
-          </label>
+        <!-- Drop / Upload Zone -->
+        <label
+          class="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-ink/50 bg-sheet-alt px-4 py-6 text-center hover:border-ink transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[28px] text-trail-emerald" aria-hidden="true">
+            upload_file
+          </span>
+          <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
+            {activeRaceContext ? 'Upload Official .GPX File' : 'Upload or Drop .GPX File'}
+          </span>
+          <span class="font-mono text-[10px] text-ink-muted">
+            100% client-side · extracts &lt;wpt&gt; aid stations automatically
+          </span>
+          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+        </label>
 
-          {#if activeRaceContext?.category.gpxSourceUrl}
+        {#if activeRaceContext?.category.gpxSourceUrl}
+          <div class="mt-3 flex items-center justify-between gap-2">
             <a
               href={activeRaceContext.category.gpxSourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-3 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+              class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
               <span>Organizer Source</span>
             </a>
-          {/if}
-        </div>
+            <button
+              type="button"
+              onclick={clearActiveCourse}
+              class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
+            >
+              Clear Race
+            </button>
+          </div>
+        {/if}
 
         {#if catalogGpxOptions.length > 0}
-          <div class="mt-5 border-t border-dashed border-ink/25 pt-4">
-            <label
-              for="empty-catalog-select"
-              class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-            >
-              Or open another official hosted GPX ({catalogGpxOptions.length})
-            </label>
-            <select
-              id="empty-catalog-select"
-              value=""
-              onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
-              class="mt-1.5 w-full rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
-            >
-              <option value="" disabled>Select an official race GPX…</option>
-              {#each catalogGpxOptions as opt (opt.key)}
-                <option value={opt.key}>{opt.label}</option>
-              {/each}
-            </select>
+          <div class="mt-5 border-t border-dashed border-ink/25 pt-4 space-y-3">
+            <div>
+              <label
+                for="empty-catalog-select"
+                class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+              >
+                Or load an Official Race GPX ({catalogGpxOptions.length})
+              </label>
+              <select
+                id="empty-catalog-select"
+                value=""
+                onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
+                class="mt-1.5 w-full rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+              >
+                <option value="" disabled>Select an official race course…</option>
+                {#each catalogGpxOptions as opt (opt.key)}
+                  <option value={opt.key}>{opt.label}</option>
+                {/each}
+              </select>
+            </div>
+
+            {#if featuredQuickPicks.length > 0}
+              <div>
+                <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Popular Official Tracks
+                </div>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                  {#each featuredQuickPicks as opt (opt.key)}
+                    <button
+                      type="button"
+                      onclick={() => void handleSelectRouteKey(opt.key)}
+                      class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium text-ink hover:border-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+                    >
+                      {opt.shortLabel}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+            {/if}
           </div>
         {/if}
       </div>
@@ -1017,8 +1122,10 @@
           paceResult={result}
           {isDark}
           {hoveredKm}
+          selectedCheckpoint={selectedCheckpointForMap}
           isVisible={true}
           onHoverKm={(km) => (hoveredKm = km)}
+          onClearSelectedCheckpoint={() => (selectedLegIndex = null)}
           onAddWaypointAtKm={openAddWaypointAtKm}
           onEditWaypoint={openEditWaypoint}
         />
@@ -1059,7 +1166,7 @@
           paceResult={result}
           {startTimeISO}
           {isDark}
-          {hoveredKm}
+          hoveredKm={hoveredKm ?? selectedCheckpointForMap?.km ?? null}
           isVisible={true}
           suppressTooltip={modalOpen || exportModalOpen || mobileCoursePickerOpen || globalModalOpen}
           onHoverKm={(km) => (hoveredKm = km)}
@@ -1067,7 +1174,7 @@
           onEditWaypoint={openEditWaypoint}
         />
 
-        <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (With Readiness State + HH:MM only, no :00 seconds) -->
+        <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (With Readiness State + Xh Ym) -->
         <section
           aria-label="Target finish time control"
           class="w-full border-b border-ink bg-sheet-alt px-3.5 py-3 lg:rounded-[2px] lg:border lg:px-4"
@@ -1216,9 +1323,8 @@
             {isParsing}
             {summitLegIndex}
             {selectedLegIndex}
-            onSelectLeg={(legIndex, km) => {
-              selectedLegIndex = legIndex;
-              hoveredKm = km;
+            onSelectLeg={(legIndex) => {
+              selectedLegIndex = selectedLegIndex === legIndex ? null : legIndex;
             }}
             onUpdateRest={updateWaypointRest}
             onAddCheckpoint={() =>
@@ -1312,7 +1418,9 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              {nutritionSummary.totalGels} gels · {(nutritionSummary.totalFluidsMl / 1000).toFixed(1)} L{dropBagNotesCount > 0
+              {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0
+                ? `+${nutritionSummary.totalSolidServings}s`
+                : ''} · {(nutritionSummary.totalFluidsMl / 1000).toFixed(1)}L · {nutritionSummary.totalSaltCaps} Na{dropBagNotesCount > 0
                 ? ` · ${dropBagNotesCount} notes`
                 : ''}
             </span>
@@ -1433,31 +1541,33 @@
   {/if}
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       MOBILE (< 1024px) DOCKED EDGE-TO-EDGE EXPORT / SHARE BAR
+       MOBILE (< 1024px) DOCKED EDGE-TO-EDGE EXPORT / SHARE BAR (Only when course loaded)
        ═══════════════════════════════════════════════════════════════════════ -->
-  <div
-    class="ta-no-print lg:hidden sticky bottom-0 z-30 mt-auto grid w-full grid-cols-2 gap-2 border-t border-ink bg-sheet px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
-  >
-    <button
-      type="button"
-      disabled={!result || !result.feasible}
-      onclick={() => openExportStudio('lockscreen')}
-      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+  {#if course}
+    <div
+      class="ta-no-print lg:hidden sticky bottom-0 z-30 mt-auto grid w-full grid-cols-2 gap-2 border-t border-ink bg-sheet px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
     >
-      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
-      <span>LOCK-SCREEN PNG</span>
-    </button>
+      <button
+        type="button"
+        disabled={!result || !result.feasible}
+        onclick={() => openExportStudio('lockscreen')}
+        class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
+        <span>LOCK-SCREEN PNG</span>
+      </button>
 
-    <button
-      type="button"
-      disabled={!result || !result.feasible}
-      onclick={() => openExportStudio('gpx_crew')}
-      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-    >
-      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-      <span>SHARE / GPX</span>
-    </button>
-  </div>
+      <button
+        type="button"
+        disabled={!result || !result.feasible}
+        onclick={() => openExportStudio('gpx_crew')}
+        class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
+        <span>SHARE / GPX</span>
+      </button>
+    </div>
+  {/if}
 </div>
 
 <WaypointModal
@@ -1483,6 +1593,7 @@
   subtitle={activeRaceContext
     ? `${startTimeInfo.dateISO} · ${activeRaceContext.race.location}`
     : `${startTimeInfo.dateISO} · Flag-Off ${flagOffTime} ${startTimeInfo.tzLabel}`}
+  tzLabel={startTimeInfo.tzLabel}
   {startTimeISO}
   {course}
   {waypoints}

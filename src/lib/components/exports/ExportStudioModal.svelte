@@ -1,5 +1,6 @@
 <script lang="ts">
   import type {
+    CotStatus,
     NutritionTargets,
     PaceStrategyResult,
     PlanWaypoint,
@@ -29,6 +30,7 @@
     initialTab?: ExportTab;
     planName: string;
     subtitle: string;
+    tzLabel?: string;
     startTimeISO: string;
     course: PreprocessedCourse | null;
     waypoints: PlanWaypoint[];
@@ -42,6 +44,7 @@
     initialTab = 'lockscreen',
     planName,
     subtitle,
+    tzLabel = '',
     startTimeISO,
     course,
     waypoints,
@@ -100,6 +103,19 @@
     return `${base}${encodeCrewShareHash(payload)}`;
   });
 
+  function printCotTextClass(status: CotStatus): string {
+    switch (status) {
+      case 'missed':
+        return 'text-[#DC2626]';
+      case 'tight':
+        return 'text-[#F97316]';
+      case 'safe':
+        return 'text-[#15803D]';
+      default:
+        return 'text-[#475569]';
+    }
+  }
+
   // Render high-DPI 1170×2532 Lock-Screen canvas whenever inputs or tab change
   $effect(() => {
     if (!open || activeTab !== 'lockscreen' || !canvasEl || !result || !result.feasible) return;
@@ -114,10 +130,12 @@
   });
 
   function slugify(text: string): string {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'trailarc-plan';
+    return (
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'trailarc-plan'
+    );
   }
 
   function downloadLockScreenPng() {
@@ -209,7 +227,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="ta-print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4"
+    class="ta-print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2.5 sm:p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-studio-title"
@@ -219,50 +237,24 @@
     }}
   >
     <div
-      class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
+      class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
     >
-      <!-- Header + Format Switcher (hidden in @media print) -->
-      <div
-        class="ta-no-print flex flex-col gap-3 border-b border-ink bg-sheet-alt px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px] text-trail-emerald">ios_share</span>
-          <div>
-            <h2
-              id="export-studio-title"
-              class="font-display text-xl font-extrabold uppercase tracking-tight text-ink"
-            >
-              Race-Day Exports &amp; Print Studio
-            </h2>
-            <p class="font-sans text-xs text-ink-muted">{planName}</p>
-          </div>
-        </div>
-
-        <div class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto">
-          <div
-            class="grid w-full grid-cols-2 gap-1 rounded-[2px] border border-ink bg-sheet p-1 sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center"
-            role="tablist"
-            aria-label="Export format"
-          >
-            {#each [
-              { id: 'lockscreen', label: 'Lock-Screen PNG', icon: 'smartphone' },
-              { id: 'credit_card', label: '2-Sided Card', icon: 'badge' },
-              { id: 'a4_sheet', label: 'A4 PDF / CSV', icon: 'description' },
-              { id: 'gpx_crew', label: 'Watch GPX & Crew', icon: 'share' },
-            ] as tab (tab.id)}
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onclick={() => (activeTab = tab.id as ExportTab)}
-                class="inline-flex items-center justify-center gap-1 rounded-[2px] px-2.5 py-1.5 font-sans text-xs font-semibold transition-colors duration-100 sm:py-1 {activeTab === tab.id
-                  ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                  : 'text-ink-muted hover:text-ink'}"
+      <!-- Row 1: Title + Pinned Top-Right Square Close Button (hidden in @media print) -->
+      <div class="ta-no-print border-b border-ink bg-sheet-alt px-3.5 py-2.5 sm:px-5 sm:py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined shrink-0 text-[20px] text-trail-emerald" aria-hidden="true">
+              ios_share
+            </span>
+            <div class="min-w-0">
+              <h2
+                id="export-studio-title"
+                class="truncate font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-ink"
               >
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">{tab.icon}</span>
-                <span class="truncate">{tab.label}</span>
-              </button>
-            {/each}
+                Race-Day Exports &amp; Print
+              </h2>
+              <p class="truncate font-sans text-[11px] text-ink-muted">{planName}</p>
+            </div>
           </div>
 
           <button
@@ -274,82 +266,106 @@
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </div>
-      </div>
 
-      <!-- Bib & SOS Controls Strip (hidden in @media print) -->
-      <div
-        class="ta-no-print flex flex-wrap items-center justify-between gap-3 border-b border-ink bg-sheet-alt px-4 py-2.5 sm:px-5"
-      >
-        <div class="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:gap-4">
-          <label class="flex items-center gap-1.5 font-sans text-xs font-medium text-ink-muted">
-            <span>Bib #</span>
-            <input
-              type="text"
-              bind:value={bibNumber}
-              placeholder="1042"
-              class="w-24 rounded-[2px] border border-ink bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
-            />
-          </label>
-
-          <label class="flex flex-1 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted sm:flex-initial">
-            <span class="shrink-0">SOS / ICE</span>
-            <input
-              type="text"
-              bind:value={sosContact}
-              placeholder="Race HQ / Family Phone"
-              class="w-full rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none sm:w-56"
-            />
-          </label>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          {#if activeTab === 'lockscreen'}
+        <!-- Row 2: Compact Single-Row 4-Tab Bar -->
+        <div
+          class="mt-2.5 grid grid-cols-4 divide-x divide-ink/25 rounded-[2px] border border-ink bg-sheet"
+          role="tablist"
+          aria-label="Export format"
+        >
+          {#each [
+            { id: 'lockscreen', short: 'PNG', full: 'Lock-Screen PNG', icon: 'smartphone' },
+            { id: 'credit_card', short: 'Card', full: '2-Sided Card', icon: 'badge' },
+            { id: 'a4_sheet', short: 'A4/CSV', full: 'A4 PDF / CSV', icon: 'description' },
+            { id: 'gpx_crew', short: 'GPX/Crew', full: 'Watch GPX & Crew', icon: 'share' },
+          ] as tab (tab.id)}
             <button
               type="button"
-              onclick={downloadLockScreenPng}
-              class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onclick={() => (activeTab = tab.id as ExportTab)}
+              class="inline-flex items-center justify-center gap-1 px-1.5 py-1.5 font-sans text-[11px] sm:text-xs font-semibold transition-colors duration-100 {activeTab === tab.id
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'text-ink-muted hover:text-ink'}"
             >
-              <span class="material-symbols-outlined text-[16px]">download</span>
-              Download PNG (9:19.5)
+              <span class="material-symbols-outlined text-[14px] sm:text-[15px]" aria-hidden="true">
+                {tab.icon}
+              </span>
+              <span class="sm:hidden truncate">{tab.short}</span>
+              <span class="hidden sm:inline truncate">{tab.full}</span>
             </button>
-          {:else if activeTab === 'credit_card' || activeTab === 'a4_sheet'}
-            <button
-              type="button"
-              onclick={downloadCsv}
-              class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
-            >
-              <span class="material-symbols-outlined text-[15px]">table_view</span>
-              CSV Roadbook
-            </button>
-            <button
-              type="button"
-              onclick={triggerPrint}
-              class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
-            >
-              <span class="material-symbols-outlined text-[16px]">print</span>
-              Print / Save PDF
-            </button>
-          {:else}
-            <button
-              type="button"
-              onclick={downloadEnrichedGpx}
-              class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
-            >
-              <span class="material-symbols-outlined text-[16px]">watch</span>
-              Download Watch .GPX
-            </button>
-          {/if}
+          {/each}
         </div>
       </div>
 
-      <!-- Preview Body -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+      <!-- Context-Aware Bib / SOS / Download Bar (Hidden on Watch GPX & Crew tab where cards own their actions) -->
+      {#if activeTab !== 'gpx_crew'}
+        <div
+          class="ta-no-print flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2 sm:px-5"
+        >
+          <div class="flex flex-1 flex-wrap items-center gap-2 sm:flex-initial sm:gap-3">
+            <label class="flex items-center gap-1.5 font-sans text-xs font-medium text-ink-muted">
+              <span>Bib</span>
+              <input
+                type="text"
+                bind:value={bibNumber}
+                placeholder="1042"
+                class="w-20 rounded-[2px] border border-ink/50 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+              />
+            </label>
+
+            {#if activeTab === 'credit_card' || activeTab === 'a4_sheet'}
+              <label class="flex min-w-[140px] flex-1 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted sm:flex-initial">
+                <span class="shrink-0">SOS</span>
+                <input
+                  type="text"
+                  bind:value={sosContact}
+                  placeholder="Race HQ / ICE Phone"
+                  class="w-full rounded-[2px] border border-ink/50 bg-sheet px-2 py-1 font-sans text-xs text-ink focus:border-ink focus:outline-none sm:w-48"
+                />
+              </label>
+            {/if}
+          </div>
+
+          <div class="flex shrink-0 items-center gap-1.5">
+            {#if activeTab === 'lockscreen'}
+              <button
+                type="button"
+                onclick={downloadLockScreenPng}
+                class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+                <span>Download PNG</span>
+              </button>
+            {:else}
+              <button
+                type="button"
+                onclick={downloadCsv}
+                class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">table_view</span>
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                onclick={triggerPrint}
+                class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+                <span>Print / PDF</span>
+              </button>
+            {/if}
+          </div>
+        </div>
+      {/if}
+
+      <!-- Preview Body (ta-print-body switches overflow to visible in @media print) -->
+      <div class="ta-print-body flex-1 overflow-y-auto p-3.5 sm:p-5">
         {#if activeTab === 'lockscreen'}
           <div class="flex flex-col items-center gap-5 lg:flex-row lg:items-start lg:justify-center">
             <!-- Permanently Dark 9:19.5 Lock-Screen Preview -->
             <div
-              class="overflow-hidden rounded-[24px] border-4 border-[#1E293B] bg-[#060E20]"
-              style="width: 312px;"
+              class="w-full max-w-[292px] sm:max-w-[312px] overflow-hidden rounded-[22px] border-4 border-[#1E293B] bg-[#060E20]"
             >
               <canvas
                 bind:this={canvasEl}
@@ -368,30 +384,34 @@
               <ul class="list-disc space-y-1 pl-5 text-xs">
                 <li>Tabular <strong>IBM Plex Mono</strong> splits (KM, ETA, Rest, COT Margin)</li>
                 <li>High-contrast Emerald / Summit Orange / Danger Red COT badges</li>
-                <li>Target fueling strip (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr} g/hr · {nutritionTargets.fluidsMlPerHr} ml/hr</span>)</li>
+                <li>
+                  Target fueling strip (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr}g/h · {nutritionTargets.fluidsMlPerHr}ml/h · {nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h</span>)
+                </li>
               </ul>
             </div>
           </div>
         {:else if activeTab === 'credit_card'}
           <!-- Printable Two-Sided Race-Day Credit Card (85.6×54mm scaled preview + print layout) -->
-          <div class="ta-print-sheet space-y-5">
+          <div class="ta-print-sheet space-y-4">
             <p class="ta-no-print font-sans text-xs text-ink-muted">
               Two-sided race-day lamination card (<strong>85.6 × 54 mm</strong> aspect ratio). Print on heavy stock, fold along the divider, and laminate for your vest pocket.
             </p>
 
-            <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <!-- FRONT SIDE: Splits & COTs (Always light ink-on-white) -->
-              <div class="rounded-[2px] border-2 border-[#0F172A] bg-white p-4 text-[#0F172A]">
-                <div class="flex items-baseline justify-between border-b border-[#0F172A] pb-2">
-                  <div>
+              <div class="ta-print-card rounded-[2px] border-2 border-[#0F172A] bg-white p-4 text-[#0F172A]">
+                <div class="flex items-baseline justify-between gap-2 border-b border-[#0F172A] pb-2">
+                  <div class="min-w-0">
                     <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                       FRONT · SPLITS &amp; COTS
                     </div>
-                    <div class="font-display text-[20px] font-extrabold uppercase leading-tight">{planName}</div>
+                    <div class="truncate font-display text-[20px] font-extrabold uppercase leading-tight">
+                      {planName}
+                    </div>
                   </div>
-                  <div class="text-right">
+                  <div class="shrink-0 text-right">
                     <div class="font-mono text-[15px] font-semibold tabular-nums text-[#15803D]">
-                      {formatDuration(result.projectedTotalSec)}
+                      {formatDuration(result.projectedTotalSec, { compact: true })}
                     </div>
                     <div class="font-mono text-[11px] tabular-nums text-[#475569]">
                       BIB #{bibNumber || '—'}
@@ -399,7 +419,7 @@
                   </div>
                 </div>
 
-                <div class="mt-2 overflow-x-auto">
+                <div class="mt-2 overflow-x-auto ta-print-overflow-visible">
                   <table class="w-full border-collapse text-[11px]">
                     <thead>
                       <tr class="border-b border-[#0F172A] font-mono text-[9px] uppercase text-[#475569]">
@@ -413,24 +433,20 @@
                     <tbody class="divide-y divide-dashed divide-[#0F172A]/25">
                       {#each result.legs as leg (leg.index)}
                         <tr>
-                          <td class="py-1 pr-2 font-sans font-medium">
-                            {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').slice(0, 18)}
+                          <td class="max-w-[145px] truncate py-1 pr-2 font-sans font-medium">
+                            {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
                           </td>
                           <td class="py-1 px-1 text-right font-mono font-medium tabular-nums">
                             {formatMetric(leg.toKm, 1)}
                           </td>
-                          <td class="py-1 px-1 text-right font-mono font-semibold tabular-nums">
+                          <td class="py-1 px-1 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                             {formatClockTime(startTimeISO, leg.arrivalSec)}
                           </td>
                           <td class="py-1 px-1 text-right font-mono tabular-nums">
                             {leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}
                           </td>
                           <td
-                            class="py-1 pl-1 text-right font-mono font-semibold tabular-nums {leg.cotStatus === 'missed'
-                              ? 'text-[#DC2626]'
-                              : leg.cotStatus === 'tight'
-                                ? 'text-[#F97316]'
-                                : 'text-[#15803D]'}"
+                            class="py-1 pl-1 text-right font-mono font-semibold tabular-nums whitespace-nowrap {printCotTextClass(leg.cotStatus)}"
                           >
                             {formatCotMargin(leg.cotMarginSec)}
                           </td>
@@ -441,11 +457,11 @@
                 </div>
               </div>
 
-              <!-- BACK SIDE: Fueling, Drop-Bag & SOS -->
-              <div class="flex flex-col justify-between rounded-[2px] border-2 border-[#0F172A] bg-white p-4 text-[#0F172A]">
+              <!-- BACK SIDE: Fueling, Sodium, Drop-Bag & SOS -->
+              <div class="ta-print-card flex flex-col justify-between rounded-[2px] border-2 border-[#0F172A] bg-white p-4 text-[#0F172A]">
                 <div>
-                  <div class="flex items-baseline justify-between border-b border-[#0F172A] pb-2">
-                    <div>
+                  <div class="flex items-baseline justify-between gap-2 border-b border-[#0F172A] pb-2">
+                    <div class="min-w-0">
                       <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                         BACK · FUELING, DROP-BAG &amp; SOS
                       </div>
@@ -453,24 +469,34 @@
                         {formatMetric(result.totalDistKm, 1, ' KM')} · {formatElevation(result.totalGainM, { signed: true })}
                       </div>
                     </div>
-                    <div class="font-mono text-[11px] font-semibold tabular-nums text-[#475569]">
-                      FLAG-OFF {formatClockTime(startTimeISO, 0)}
+                    <div class="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#475569]">
+                      FLAG-OFF {formatClockTime(startTimeISO, 0)}{tzLabel ? ` ${tzLabel}` : ''}
                     </div>
                   </div>
 
-                  <div class="mt-2.5 grid grid-cols-3 gap-2 rounded-[2px] border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-center">
+                  <div class="mt-2.5 grid grid-cols-4 gap-1.5 rounded-[2px] border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-center">
                     <div>
-                      <div class="font-sans text-[9px] uppercase text-[#475569]">Carbs/hr</div>
-                      <div class="font-mono text-[14px] font-semibold tabular-nums">{nutritionTargets.carbsPerHr} g</div>
+                      <div class="font-sans text-[9px] uppercase text-[#475569]">Carbs/h</div>
+                      <div class="font-mono text-[13px] font-semibold tabular-nums">{nutritionTargets.carbsPerHr}g</div>
                     </div>
                     <div>
-                      <div class="font-sans text-[9px] uppercase text-[#475569]">Fluids/hr</div>
-                      <div class="font-mono text-[14px] font-semibold tabular-nums">{nutritionTargets.fluidsMlPerHr} ml</div>
+                      <div class="font-sans text-[9px] uppercase text-[#475569]">Fluids/h</div>
+                      <div class="font-mono text-[13px] font-semibold tabular-nums">{nutritionTargets.fluidsMlPerHr}ml</div>
                     </div>
                     <div>
-                      <div class="font-sans text-[9px] uppercase text-[#475569]">Total Gels</div>
-                      <div class="font-mono text-[14px] font-semibold tabular-nums">
-                        {nutritionSummary ? `${nutritionSummary.totalGels}×` : '—'}
+                      <div class="font-sans text-[9px] uppercase text-[#475569]">Sodium/h</div>
+                      <div class="font-mono text-[13px] font-semibold tabular-nums">{nutritionTargets.sodiumMgPerHr ?? 600}mg</div>
+                    </div>
+                    <div>
+                      <div class="font-sans text-[9px] uppercase text-[#475569]">Total</div>
+                      <div class="font-mono text-[12px] font-semibold tabular-nums">
+                        {#if nutritionSummary}
+                          {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0
+                            ? `+${nutritionSummary.totalSolidServings}s`
+                            : ''} · {nutritionSummary.totalSaltCaps}Na
+                        {:else}
+                          —
+                        {/if}
                       </div>
                     </div>
                   </div>
@@ -496,113 +522,116 @@
                 </div>
 
                 <div class="mt-4 flex items-center justify-between border-t border-dashed border-[#0F172A]/30 pt-2 text-[11px]">
-                  <div>
+                  <div class="truncate pr-2">
                     <span class="font-semibold text-[#DC2626]">SOS:</span> {sosContact || '—'}
                   </div>
-                  <div class="font-mono font-medium text-[#475569]">trailarc.run</div>
+                  <div class="shrink-0 font-mono font-medium text-[#475569]">trailarc.run</div>
                 </div>
               </div>
             </div>
           </div>
         {:else if activeTab === 'a4_sheet'}
-          <!-- Full A4 Printable Roadbook (Light ink-on-white) -->
-          <div class="ta-print-sheet rounded-[2px] border border-[#0F172A] bg-white p-6 text-[#0F172A]">
-            <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#0F172A] pb-3">
-              <div>
+          <!-- Full A4 Printable Roadbook (Light ink-on-white; horizontally scrollable on narrow mobile screens) -->
+          <div class="ta-print-sheet rounded-[2px] border border-[#0F172A] bg-white p-4 sm:p-6 text-[#0F172A]">
+            <div class="flex flex-col gap-2 border-b-2 border-[#0F172A] pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+              <div class="min-w-0">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                   TRAILARC RACE ROADBOOK · TRAILARC.RUN
                 </div>
-                <h3 class="font-display text-[32px] font-extrabold uppercase leading-tight">{planName}</h3>
+                <h3 class="font-display text-[26px] sm:text-[32px] font-extrabold uppercase leading-tight">
+                  {planName}
+                </h3>
                 <div class="font-sans text-[12px] text-[#475569]">
                   {subtitle} · Bib #{bibNumber || '—'} · SOS: {sosContact || '—'}
                 </div>
               </div>
-              <div class="text-right">
-                <div class="font-sans text-[10px] uppercase text-[#475569]">Goal Finish / Base Flat</div>
-                <div class="font-mono text-[22px] font-semibold tabular-nums text-[#15803D]">
-                  {formatDuration(result.projectedTotalSec)} · {formatPace(result.baseFlatPaceSecPerKm)}
+              <div class="shrink-0 sm:text-right">
+                <div class="font-sans text-[10px] uppercase text-[#475569]">Goal Finish · Base Flat</div>
+                <div class="font-mono text-[18px] sm:text-[22px] font-semibold tabular-nums whitespace-nowrap text-[#15803D]">
+                  {formatDuration(result.projectedTotalSec, { compact: true })} · {formatPace(result.baseFlatPaceSecPerKm)}
                 </div>
               </div>
             </div>
 
-            <table class="mt-4 w-full border-collapse text-left text-[12px]">
-              <thead>
-                <tr class="border-b border-[#0F172A] bg-[#F8FAFC] font-mono text-[10px] uppercase text-[#475569]">
-                  <th class="px-2 py-2">Leg / Checkpoint</th>
-                  <th class="px-2 py-2 text-right">KM</th>
-                  <th class="px-2 py-2 text-right">+D</th>
-                  <th class="px-2 py-2 text-right">Pace</th>
-                  <th class="px-2 py-2 text-right">ETA</th>
-                  <th class="px-2 py-2 text-right">Rest</th>
-                  <th class="px-2 py-2 text-right">ETD</th>
-                  <th class="px-2 py-2 text-right">COT Margin</th>
-                  <th class="px-2 py-2 text-right">Fuel Carry</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-dashed divide-[#0F172A]/20">
-                {#each result.legs as leg, i (leg.index)}
-                  {@const nut = nutritionSummary?.legs[i]}
-                  <tr>
-                    <td class="px-2 py-2">
-                      <div class="font-sans font-semibold">{leg.toName}</div>
-                      <div class="font-mono text-[10px] text-[#475569]">
-                        {formatMetric(leg.distKm, 1, ' km')} · {waypoints.find((w) => w.id === leg.waypointId)?.note ?? ''}
-                      </div>
-                    </td>
-                    <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatMetric(leg.toKm, 1)}</td>
-                    <td class="px-2 py-2 text-right font-mono tabular-nums">{formatElevation(leg.gainM, { signed: true, unit: false })}</td>
-                    <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatPace(leg.avgPaceSecPerKm, false)}</td>
-                    <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatClockTime(startTimeISO, leg.arrivalSec)}</td>
-                    <td class="px-2 py-2 text-right font-mono tabular-nums">{leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}</td>
-                    <td class="px-2 py-2 text-right font-mono tabular-nums">{formatClockTime(startTimeISO, leg.departureSec)}</td>
-                    <td
-                      class="px-2 py-2 text-right font-mono font-semibold tabular-nums {leg.cotStatus === 'missed'
-                        ? 'text-[#DC2626]'
-                        : leg.cotStatus === 'tight'
-                          ? 'text-[#F97316]'
-                          : 'text-[#15803D]'}"
-                    >
-                      {formatCotMargin(leg.cotMarginSec)}
-                    </td>
-                    <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums">
-                      {nut ? `${nut.gelsCount} gels · ${nut.flasksCount}×500ml` : '—'}
-                    </td>
+            <div class="mt-4 overflow-x-auto ta-print-overflow-visible">
+              <table class="w-full min-w-[640px] border-collapse text-left text-[12px]">
+                <thead>
+                  <tr class="border-b border-[#0F172A] bg-[#F8FAFC] font-mono text-[10px] uppercase text-[#475569]">
+                    <th class="px-2 py-2">Leg / Checkpoint</th>
+                    <th class="px-2 py-2 text-right">KM</th>
+                    <th class="px-2 py-2 text-right">+D</th>
+                    <th class="px-2 py-2 text-right">Pace</th>
+                    <th class="px-2 py-2 text-right">ETA</th>
+                    <th class="px-2 py-2 text-right">Rest</th>
+                    <th class="px-2 py-2 text-right">ETD</th>
+                    <th class="px-2 py-2 text-right">COT Margin</th>
+                    <th class="px-2 py-2 text-right">Fuel &amp; Na Carry</th>
                   </tr>
-                {/each}
-              </tbody>
-            </table>
+                </thead>
+                <tbody class="divide-y divide-dashed divide-[#0F172A]/20">
+                  {#each result.legs as leg, i (leg.index)}
+                    {@const nut = nutritionSummary?.legs[i]}
+                    {@const wpNote = waypoints.find((w) => w.id === leg.waypointId)?.note?.trim() ?? ''}
+                    <tr>
+                      <td class="px-2 py-2">
+                        <div class="font-sans font-semibold">{leg.toName}</div>
+                        <div class="font-mono text-[10px] text-[#475569]">
+                          {formatMetric(leg.distKm, 1, ' km')}{wpNote ? ` · ${wpNote}` : ''}
+                        </div>
+                      </td>
+                      <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatMetric(leg.toKm, 1)}</td>
+                      <td class="px-2 py-2 text-right font-mono tabular-nums">{formatElevation(leg.gainM, { signed: true, unit: false })}</td>
+                      <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatPace(leg.avgPaceSecPerKm, false)}</td>
+                      <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">{formatClockTime(startTimeISO, leg.arrivalSec)}</td>
+                      <td class="px-2 py-2 text-right font-mono tabular-nums">{leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}</td>
+                      <td class="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">{formatClockTime(startTimeISO, leg.departureSec)}</td>
+                      <td
+                        class="px-2 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap {printCotTextClass(leg.cotStatus)}"
+                      >
+                        {formatCotMargin(leg.cotMarginSec)}
+                      </td>
+                      <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums whitespace-nowrap">
+                        {nut
+                          ? `${nut.gelsCount}g${nut.solidServings > 0 ? `+${nut.solidServings}s` : ''} · ${nut.flasksCount}×500ml · ${nut.saltCapsCount} Na`
+                          : '—'}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
           </div>
         {:else}
-          <!-- Watch GPX & Zero-Backend lz-string Crew Share -->
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div class="rounded-[2px] border border-ink bg-sheet p-5">
+          <!-- Watch GPX & Zero-Backend lz-string Crew Share (Single Watch GPX CTA, zero duplicate toolbar button) -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
               <div class="flex items-center gap-2 text-trail-emerald">
                 <span class="material-symbols-outlined text-[20px]">watch</span>
                 <h3 class="font-display text-lg font-bold uppercase text-ink">
                   Waypoint-Enriched GPX (Watches)
                 </h3>
               </div>
-              <p class="mt-2 font-sans text-sm text-ink-muted">
+              <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
                 Injects all {waypoints.length} checkpoints (with ETA, Rest, COT margin, and watch symbols) into a clean GPX 1.1 file ready for <strong>COROS</strong>, <strong>Garmin</strong>, <strong>Suunto</strong>, and <strong>Polar</strong> navigation alerts.
               </p>
               <button
                 type="button"
                 onclick={downloadEnrichedGpx}
-                class="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                class="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[16px]">download</span>
-                Download Enriched .GPX
+                Download Watch .GPX
               </button>
             </div>
 
-            <div class="rounded-[2px] border border-ink bg-sheet p-5">
+            <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
               <div class="flex items-center gap-2 text-trail-emerald">
                 <span class="material-symbols-outlined text-[20px]">groups</span>
                 <h3 class="font-display text-lg font-bold uppercase text-ink">
                   Zero-Backend Crew Share Link
                 </h3>
               </div>
-              <p class="mt-2 font-sans text-sm text-ink-muted">
+              <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
                 Compresses your race splits, ETAs, ETDs, COT margins, and drop-bag notes into the URL hash via <code class="font-mono text-ink">lz-string</code> — no server or login required.
               </p>
 
@@ -617,7 +646,7 @@
                 <button
                   type="button"
                   onclick={copyCrewLink}
-                  class="shrink-0 rounded-[2px] bg-ink px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                  class="shrink-0 rounded-[2px] bg-ink px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
                 >
                   {copySuccess ? 'Copied!' : 'Copy'}
                 </button>
@@ -625,7 +654,7 @@
 
               {#if crewShareUrl}
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`TrailArc Crew Plan — ${planName} (Goal ${formatDuration(result.projectedTotalSec)}): ${crewShareUrl}`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`TrailArc Crew Plan — ${planName} (Goal ${formatDuration(result.projectedTotalSec, { compact: true })}): ${crewShareUrl}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="mt-3 inline-flex items-center gap-1.5 rounded-[2px] border border-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"

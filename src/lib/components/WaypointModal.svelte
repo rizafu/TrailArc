@@ -186,8 +186,8 @@
       if (e.target === e.currentTarget) onClose();
     }}
   >
-    <div class="w-full max-w-md rounded-[2px] border border-ink bg-sheet">
-      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3 sm:px-5">
+    <div class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet">
+      <div class="flex shrink-0 items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3 sm:px-5">
         <div class="flex items-center gap-2 min-w-0">
           <span class="material-symbols-outlined shrink-0 text-[20px] text-summit-orange" aria-hidden="true">
             {mode === 'add' ? 'add_location_alt' : 'edit_location_alt'}
@@ -199,9 +199,9 @@
             {#if isFinishWaypoint}
               Set Finish COT
             {:else if mode === 'add'}
-              Add Aid Station / CP
+              Add Checkpoint
             {:else}
-              Edit Checkpoint &amp; COT
+              Edit Checkpoint
             {/if}
           </h2>
         </div>
@@ -215,25 +215,25 @@
         </button>
       </div>
 
-      <form onsubmit={handleSubmit} class="space-y-4 p-4 sm:p-5">
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="col-span-2">
-            <label
-              for="wp-name"
-              class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-            >
-              Checkpoint Name
-            </label>
-            <input
-              id="wp-name"
-              type="text"
-              required
-              bind:value={name}
-              placeholder="e.g. WS4 Ranupane 2"
-              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink focus:border-ink focus:outline-none"
-            />
-          </div>
+      <form onsubmit={handleSubmit} class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+        <div>
+          <label
+            for="wp-name"
+            class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+          >
+            Checkpoint Name
+          </label>
+          <input
+            id="wp-name"
+            type="text"
+            required
+            bind:value={name}
+            placeholder="e.g. WS4 Ranupane 2"
+            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 font-sans text-xs font-medium text-ink focus:border-ink focus:outline-none"
+          />
+        </div>
 
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label
               for="wp-km"
@@ -250,37 +250,11 @@
               required
               disabled={isFinishWaypoint}
               bind:value={km}
-              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none disabled:opacity-55"
+              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none disabled:opacity-55"
             />
           </div>
-        </div>
 
-        {#if !isFinishWaypoint}
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="col-span-2">
-              <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Station Type
-              </span>
-              <div
-                class="mt-1 grid grid-cols-5 divide-x divide-ink/25 rounded-[2px] border border-ink/50 bg-sheet-alt"
-              >
-                {#each typeOptions as opt (opt.value)}
-                  <button
-                    type="button"
-                    onclick={() => selectType(opt.value)}
-                    class="flex flex-col items-center justify-center gap-0.5 py-1.5 transition-colors duration-100 {type === opt.value
-                      ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                      : 'text-ink-muted hover:text-ink'}"
-                  >
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
-                      {opt.icon}
-                    </span>
-                    <span class="font-sans text-[9px] font-semibold uppercase">{opt.label}</span>
-                  </button>
-                {/each}
-              </div>
-            </div>
-
+          {#if !isFinishWaypoint}
             <div>
               <label
                 for="wp-rest"
@@ -297,6 +271,34 @@
                 bind:value={restMin}
                 class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
               />
+            </div>
+          {/if}
+        </div>
+
+        {#if !isFinishWaypoint}
+          <div>
+            <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Station Type
+            </span>
+            <div
+              class="mt-1 grid grid-cols-5 divide-x divide-ink/25 rounded-[2px] border border-ink/50 bg-sheet-alt"
+            >
+              {#each typeOptions as opt (opt.value)}
+                <button
+                  type="button"
+                  onclick={() => selectType(opt.value)}
+                  class="flex flex-col items-center justify-center gap-0.5 py-2 transition-colors duration-100 {type === opt.value
+                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                    : 'text-ink-muted hover:text-ink'}"
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                    {opt.icon}
+                  </span>
+                  <span class="whitespace-nowrap font-sans text-[9px] font-semibold uppercase">
+                    {opt.label}
+                  </span>
+                </button>
+              {/each}
             </div>
           </div>
         {/if}
@@ -440,7 +442,7 @@
             <button
               type="button"
               onclick={() => onDelete(initialWaypoint.id)}
-              class="inline-flex items-center gap-1 rounded-[2px] border border-danger-red px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
+              class="inline-flex items-center gap-1 rounded-[2px] border border-danger-red px-3 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
               <span>Remove</span>
@@ -453,13 +455,13 @@
             <button
               type="button"
               onclick={onClose}
-              class="rounded-[2px] border border-ink/50 bg-sheet px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
+              class="rounded-[2px] border border-ink/50 bg-sheet px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+              class="rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
             >
               {mode === 'add' ? 'Add Checkpoint' : 'Save Changes'}
             </button>

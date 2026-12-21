@@ -26,7 +26,7 @@
       case 'missed':
         return 'bg-status-danger-bg text-status-danger';
       default:
-        return 'bg-surface-container text-on-surface-variant';
+        return 'bg-sheet-alt text-ink-muted';
     }
   }
 </script>
@@ -52,7 +52,7 @@
       </div>
       <h2 class="mt-1 font-display text-2xl font-extrabold uppercase text-ink">{payload.planName}</h2>
       <div class="font-mono text-xs tabular-nums text-ink-muted">
-        {formatMetric(payload.distanceKm, 1, ' km')} · {formatElevation(payload.elevationGainM, { signed: true })} · Flag-off {formatClockTime(payload.startTimeISO, 0)} · Goal {formatDuration(payload.targetTotalSec)} · Base {formatPace(payload.baseFlatPaceSecPerKm)}
+        {formatMetric(payload.distanceKm, 1, ' km')} · {formatElevation(payload.elevationGainM, { signed: true })} · Flag-off {formatClockTime(payload.startTimeISO, 0)} · Goal {formatDuration(payload.targetTotalSec, { compact: true })} · Base {formatPace(payload.baseFlatPaceSecPerKm)}
       </div>
     </div>
 

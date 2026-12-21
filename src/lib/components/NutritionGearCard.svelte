@@ -20,32 +20,52 @@
     onEditWaypoint,
   }: Props = $props();
 
+  const CARB_MIX_OPTIONS = [
+    { value: 0, label: '100% GELS', title: 'All carbohydrate intake via energy gels (~25g/gel)' },
+    { value: 0.3, label: '70/30 SOLID', title: '70% gels + 30% real solid food at Aid Stations' },
+    { value: 0.5, label: '50/50 SOLID', title: 'Half gels + half real solid food at Aid Stations' },
+  ];
+
+  const SODIUM_PRESETS = [400, 600, 800];
+
+  const currentSodium = $derived(nutritionTargets.sodiumMgPerHr ?? 600);
+  const currentSolidShare = $derived(nutritionTargets.solidFoodShare ?? 0);
+
   const summary = $derived(computeNutritionPlan(legs, nutritionTargets));
   const gearNotes = $derived(
     waypoints.filter((wp) => Boolean(wp.note && wp.note.trim().length > 0)),
   );
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-2 {embedded ? 'divide-y divide-ink/25 md:divide-y-0 md:divide-x' : 'lg:gap-4'}">
-  <!-- Per-Leg Nutrition & Hydration Card -->
+<div
+  class="grid grid-cols-1 md:grid-cols-2 {embedded
+    ? 'divide-y divide-ink/25 md:divide-y-0 md:divide-x'
+    : 'lg:gap-4'}"
+>
+  <!-- Per-Leg Nutrition, Solid Substitution, Hydration & Sodium Card -->
   <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
-    <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
           water_drop
         </span>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Nutrition &amp; Hydration
+          Fueling, Fluids &amp; Sodium
         </h2>
       </div>
-      <span class="font-mono text-xs font-semibold tabular-nums text-trail-emerald">
-        {summary.totalGels} gels · {(summary.totalFluidsMl / 1000).toFixed(1)} L
+      <span class="font-mono text-[11px] font-semibold tabular-nums text-trail-emerald">
+        {summary.totalGels} gels{summary.totalSolidServings > 0
+          ? ` + ${summary.totalSolidServings} solid`
+          : ''} · {(summary.totalFluidsMl / 1000).toFixed(1)} L · {summary.totalSaltCaps} salt
       </span>
     </div>
 
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
-        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Carbs (g/hr)</span>
+    <!-- 3 Target Inputs: Carbs, Fluids, Sodium -->
+    <div class="mt-3 grid grid-cols-3 gap-2">
+      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2">
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Carbs (g/h)
+        </span>
         <input
           type="number"
           min="0"
@@ -61,8 +81,10 @@
         />
       </label>
 
-      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
-        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Fluids (ml/hr)</span>
+      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2">
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Fluids (ml/h)
+        </span>
         <input
           type="number"
           min="0"
@@ -77,26 +99,132 @@
           class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
         />
       </label>
+
+      <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2">
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Sodium (mg/h)
+        </span>
+        <input
+          type="number"
+          min="0"
+          max="1500"
+          step="50"
+          value={currentSodium}
+          oninput={(e) =>
+            onUpdateTargets({
+              ...nutritionTargets,
+              sodiumMgPerHr: Math.max(0, Number((e.currentTarget as HTMLInputElement).value) || 0),
+            })}
+          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+        />
+      </label>
     </div>
 
+    <!-- Solid Food Substitution + Sodium Tropical Presets -->
+    <div class="mt-2.5 space-y-2">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+            Carb Mix (Aid-Station Solid Substitution)
+          </span>
+          <div class="flex items-center gap-1">
+            {#each SODIUM_PRESETS as mg (mg)}
+              <button
+                type="button"
+                onclick={() => onUpdateTargets({ ...nutritionTargets, sodiumMgPerHr: mg })}
+                class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums transition-colors duration-100 {currentSodium === mg
+                  ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
+                  : 'border-ink/30 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                title={`Set sodium target to ${mg} mg/hr`}
+              >
+                {mg}mg
+              </button>
+            {/each}
+          </div>
+        </div>
+
+        <div
+          class="mt-1.5 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt"
+          role="radiogroup"
+          aria-label="Gel vs solid food substitution mix"
+        >
+          {#each CARB_MIX_OPTIONS as opt (opt.value)}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={Math.abs(currentSolidShare - opt.value) < 0.05}
+              title={opt.title}
+              onclick={() => onUpdateTargets({ ...nutritionTargets, solidFoodShare: opt.value })}
+              class="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {Math.abs(currentSolidShare - opt.value) < 0.05
+                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                : 'bg-sheet text-ink-muted hover:text-ink'}"
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <!-- Concise Practical Intake Cadence Guide -->
+      <div class="rounded-[2px] border border-ink/30 bg-sheet-alt p-2.5">
+        <div class="flex items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink">
+          <span class="material-symbols-outlined text-[14px] text-trail-emerald" aria-hidden="true">
+            schedule
+          </span>
+          <span>Intake Cadence Guide</span>
+        </div>
+
+        <div class="mt-1.5 grid grid-cols-3 gap-1.5 font-mono text-[10px] tabular-nums">
+          <div class="rounded-[2px] border border-grid-line bg-sheet px-2 py-1.5">
+            <div class="text-[9px] uppercase text-ink-muted">Gels / Carbs</div>
+            <div class="mt-0.5 font-semibold text-ink">
+              {summary.cadence.carbsEveryMin ? `~25g / ${summary.cadence.carbsEveryMin}m` : '—'}
+            </div>
+          </div>
+          <div class="rounded-[2px] border border-grid-line bg-sheet px-2 py-1.5">
+            <div class="text-[9px] uppercase text-ink-muted">Water Sip</div>
+            <div class="mt-0.5 font-semibold text-ink">
+              {summary.cadence.sipMlPer15Min > 0 ? `${summary.cadence.sipMlPer15Min}ml / 15m` : '—'}
+            </div>
+          </div>
+          <div class="rounded-[2px] border border-grid-line bg-sheet px-2 py-1.5">
+            <div class="text-[9px] uppercase text-ink-muted">SaltStick</div>
+            <div class="mt-0.5 font-semibold text-ink">
+              {summary.cadence.saltEveryMin ? `1 cap / ${summary.cadence.saltEveryMin}m` : '—'}
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-1.5 font-sans text-[11px] leading-snug text-ink-muted">
+          {summary.cadence.startWindowNote} {summary.cadence.solidNote}
+        </p>
+      </div>
+    </div>
+
+    <!-- Per-Leg Carry Quantities -->
     {#if summary.legs.length > 0}
-      <div class="mt-3 max-h-[190px] overflow-y-auto divide-y divide-dashed divide-ink/20">
+      <div class="mt-3 max-h-[210px] overflow-y-auto divide-y divide-dashed divide-ink/20">
         {#each summary.legs as leg (leg.legIndex)}
-          <div class="flex items-center justify-between py-1.5 text-xs">
-            <span class="truncate pr-2 font-sans text-ink">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
+            <span class="truncate font-sans text-ink">
               Leg {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
             </span>
-            <span class="shrink-0 font-mono text-xs tabular-nums text-ink">
-              {leg.gelsCount}× gel ({leg.carbsGrams}g) · {leg.flasksCount}×500ml
+            <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
+              {leg.gelsCount}g{leg.solidServings > 0 ? `+${leg.solidServings}s` : ''} · {leg.flasksCount}×500ml · {leg.saltCapsCount} Na
             </span>
           </div>
         {/each}
+      </div>
+      <div class="mt-1 font-mono text-[9px] uppercase tracking-wider text-ink-muted">
+        Legend: g = 25g gel · s = 25g WS solid serving · Na = SaltStick cap (~215mg)
       </div>
     {/if}
   </section>
 
   <!-- Drop-Bag & Mandatory Gear Notes Card -->
-  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink md:border-l lg:rounded-[2px] lg:border'}">
+  <section
+    class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink md:border-l lg:rounded-[2px] lg:border'}"
+  >
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">
@@ -112,7 +240,7 @@
     </div>
 
     {#if gearNotes.length > 0}
-      <ul class="mt-3 max-h-[240px] space-y-2 overflow-y-auto">
+      <ul class="mt-3 max-h-[320px] space-y-2 overflow-y-auto">
         {#each gearNotes as wp (wp.id)}
           <li
             class="flex items-start justify-between gap-2 rounded-[2px] border border-ink/30 bg-sheet-alt p-2.5"

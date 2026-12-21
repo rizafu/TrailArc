@@ -202,15 +202,25 @@ select {
     display: block !important;
   }
 
-  .ta-print-modal-root > div {
+  .ta-print-modal-root > div,
+  .ta-print-body,
+  .ta-print-overflow-visible {
     max-height: none !important;
     max-width: none !important;
     border: none !important;
     overflow: visible !important;
+    padding: 0 !important;
     background: #ffffff !important;
   }
 
   .ta-print-sheet {
+    page-break-inside: auto;
+    border: none !important;
+  }
+
+  .ta-print-card,
+  .ta-print-sheet tr {
+    break-inside: avoid;
     page-break-inside: avoid;
   }
 }

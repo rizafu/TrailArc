@@ -138,7 +138,11 @@ export function renderLockScreenCanvas(
   ctx.stroke();
 
   const cols = [
-    { label: 'GOAL FINISH', val: formatDuration(data.result.projectedTotalSec), color: '#4ADE80' },
+    {
+      label: 'GOAL FINISH',
+      val: formatDuration(data.result.projectedTotalSec, { compact: true }),
+      color: '#4ADE80',
+    },
     {
       label: 'FINISH CLOCK',
       val: formatClockTime(data.startTimeISO, data.result.projectedTotalSec),
@@ -146,8 +150,8 @@ export function renderLockScreenCanvas(
     },
     { label: 'BASE FLAT', val: formatPace(data.result.baseFlatPaceSecPerKm, false), color: '#F8FAFC' },
     {
-      label: 'FUEL / FLUID',
-      val: `${data.nutritionTargets.carbsPerHr}g · ${data.nutritionTargets.fluidsMlPerHr}ml`,
+      label: 'FUEL / FLUID / NA',
+      val: `${data.nutritionTargets.carbsPerHr}g · ${data.nutritionTargets.fluidsMlPerHr}ml · ${data.nutritionTargets.sodiumMgPerHr ?? 600}mg`,
       color: '#FB923C',
     },
   ];

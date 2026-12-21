@@ -48,8 +48,24 @@ describe('Module 4 Logistics: Nutrition & Weather Helpers', () => {
     assert.equal(nut.legs.length, solved.legs.length);
     assert.ok(nut.totalCarbsGrams > 480 && nut.totalCarbsGrams < 560);
     assert.ok(nut.totalGels >= 20);
+    assert.equal(nut.totalSolidServings, 0);
     assert.ok(nut.totalFluidsMl >= 4000);
     assert.ok(nut.maxFlasksPerLeg >= 2);
+    assert.ok(nut.totalSodiumMg > 4500);
+    assert.ok(nut.totalSaltCaps >= 20);
+
+    // 50/50 Gel & Solid Food substitution + 800 mg/hr tropical sodium target
+    const mixed = computeNutritionPlan(solved.legs, {
+      carbsPerHr: 60,
+      fluidsMlPerHr: 600,
+      sodiumMgPerHr: 800,
+      solidFoodShare: 0.5,
+    });
+    assert.ok(mixed.totalSolidServings >= 8, `Expected >= 8 solid servings, got ${mixed.totalSolidServings}`);
+    assert.ok(mixed.totalGels < nut.totalGels, 'Solid food substitution must reduce total gels required');
+    assert.ok(mixed.totalSaltCaps > nut.totalSaltCaps, 'Higher sodium target must increase SaltStick caps');
+    assert.equal(mixed.cadence.sipMlPer15Min, 150);
+    assert.ok(mixed.cadence.saltEveryMin !== null && mixed.cadence.saltEveryMin <= 20);
   });
 
   it('checks 7-day Open-Meteo forecast window and decodes WMO weather codes', () => {

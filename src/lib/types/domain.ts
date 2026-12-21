@@ -136,6 +136,10 @@ export interface RunnerProfile {
 export interface NutritionTargets {
   carbsPerHr: number;
   fluidsMlPerHr: number;
+  /** Target sodium intake in mg/hr (defaults to 600 mg/hr; ~215 mg per SaltStick cap) */
+  sodiumMgPerHr?: number;
+  /** Fraction of carbs substituted with solid/real food at aid stations (0 to 0.7) */
+  solidFoodShare?: number;
 }
 
 export interface PlanWaypoint {

@@ -26,14 +26,25 @@
 
   type MapBasemapStyle = 'topo' | 'satellite';
 
+  export interface SelectedMapCheckpoint {
+    index: number;
+    km: number;
+    name: string;
+    etaClock: string;
+    waypointId: string | null;
+    isFinish: boolean;
+  }
+
   interface Props {
     points: ResampledPoint[];
     waypoints: PlanWaypoint[];
     paceResult: PaceStrategyResult | null;
     isDark: boolean;
     hoveredKm: number | null;
+    selectedCheckpoint?: SelectedMapCheckpoint | null;
     isVisible?: boolean;
     onHoverKm: (km: number | null) => void;
+    onClearSelectedCheckpoint?: () => void;
     onAddWaypointAtKm: (km: number) => void;
     onEditWaypoint: (waypointId: string) => void;
   }
@@ -44,8 +55,10 @@
     paceResult,
     isDark,
     hoveredKm,
+    selectedCheckpoint = null,
     isVisible = true,
     onHoverKm,
+    onClearSelectedCheckpoint,
     onAddWaypointAtKm,
     onEditWaypoint,
   }: Props = $props();
@@ -53,7 +66,12 @@
   let containerEl: HTMLDivElement | null = null;
   let map: maplibregl.Map | null = null;
   let resizeObserver: ResizeObserver | null = null;
-  let checkpointMarkers: maplibregl.Marker[] = [];
+  let checkpointMarkers: Array<{
+    id: string;
+    km: number;
+    el: HTMLButtonElement;
+    marker: maplibregl.Marker;
+  }> = [];
   let mapReady = $state(false);
   let viewMode = $state<'2d' | '3d'>('2d');
   let basemapStyle = $state<MapBasemapStyle>('topo');
@@ -64,16 +82,18 @@
     { id: 'satellite', label: 'SAT', title: 'Esri World Imagery satellite (free, no API key)' },
   ];
 
+  const activeFocusKm = $derived(hoveredKm ?? selectedCheckpoint?.km ?? null);
+
   const hoveredSample = $derived.by(() => {
-    if (hoveredKm === null || points.length === 0) return null;
-    return interpolatePointAtKm(points, hoveredKm);
+    if (activeFocusKm === null || points.length === 0) return null;
+    return interpolatePointAtKm(points, activeFocusKm);
   });
 
   const hoveredPaceSecPerKm = $derived.by(() => {
-    if (hoveredKm === null || !paceResult?.feasible || paceResult.intervals.length === 0) {
+    if (activeFocusKm === null || !paceResult?.feasible || paceResult.intervals.length === 0) {
       return null;
     }
-    const targetM = hoveredKm * 1000;
+    const targetM = activeFocusKm * 1000;
     const intervals = paceResult.intervals;
     let lo = 0;
     let hi = intervals.length - 1;
@@ -98,17 +118,36 @@
     if (points.length < 2) return;
     const totalKm = points[points.length - 1]!.cumDistMeters / 1000;
     const targetKm =
-      hoveredKm !== null && hoveredKm > 0.1 && hoveredKm < totalKm - 0.1
-        ? hoveredKm
+      activeFocusKm !== null && activeFocusKm > 0.1 && activeFocusKm < totalKm - 0.1
+        ? activeFocusKm
         : totalKm / 2;
     onAddWaypointAtKm(Number(targetKm.toFixed(1)));
   }
 
   function clearCheckpointMarkers() {
-    for (const marker of checkpointMarkers) {
-      marker.remove();
+    for (const item of checkpointMarkers) {
+      item.marker.remove();
     }
     checkpointMarkers = [];
+  }
+
+  function applyActiveMarkerHighlight() {
+    const selectedId = selectedCheckpoint?.waypointId ?? null;
+    const focusKm = activeFocusKm;
+    for (const item of checkpointMarkers) {
+      const isActive =
+        (selectedId !== null && item.id === selectedId) ||
+        (focusKm !== null && Math.abs(item.km - focusKm) <= 0.18);
+      if (isActive) {
+        item.el.style.transform = 'scale(1.38)';
+        item.el.style.boxShadow = '0 0 0 3px #FFFFFF, 0 0 0 5px #0F172A, 0 0 0 9px rgba(249, 115, 22, 0.35)';
+        item.el.style.zIndex = '25';
+      } else {
+        item.el.style.transform = 'scale(1)';
+        item.el.style.boxShadow = '0 0 0 1px #0F172A';
+        item.el.style.zIndex = '1';
+      }
+    }
   }
 
   function syncCheckpointMarkers(instance: maplibregl.Map) {
@@ -134,7 +173,7 @@
       el.title = `${idx + 1}. ${wp.name} (${wp.km.toFixed(1)} km)`;
       el.setAttribute('aria-label', `Edit checkpoint ${idx + 1}: ${wp.name}`);
       el.className =
-        'flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-white font-mono text-[10px] font-semibold leading-none text-white cursor-pointer';
+        'flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-white font-mono text-[10px] font-semibold leading-none text-white cursor-pointer transition-transform duration-150';
       el.style.backgroundColor = bg;
       el.style.boxShadow = '0 0 0 1px #0F172A';
       el.textContent = String(idx + 1);
@@ -146,8 +185,10 @@
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat([sample.lon, sample.lat])
         .addTo(instance);
-      checkpointMarkers.push(marker);
+      checkpointMarkers.push({ id: wp.id, km: wp.km, el, marker });
     });
+
+    applyActiveMarkerHighlight();
   }
 
   function buildEndpointsGeoJson() {
@@ -345,9 +386,9 @@
         type: 'circle',
         source: 'hover-cursor',
         paint: {
-          'circle-radius': 10,
-          'circle-color': 'rgba(249, 115, 22, 0.24)',
-          'circle-stroke-width': 2,
+          'circle-radius': 13,
+          'circle-color': 'rgba(249, 115, 22, 0.28)',
+          'circle-stroke-width': 2.5,
           'circle-stroke-color': '#F97316',
         },
       });
@@ -359,8 +400,10 @@
         type: 'circle',
         source: 'hover-cursor',
         paint: {
-          'circle-radius': 4,
+          'circle-radius': 5,
           'circle-color': '#0F172A',
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#FFFFFF',
         },
       });
     }
@@ -557,12 +600,26 @@
     syncCheckpointMarkers(map);
   });
 
-  // 60fps synced hover cursor marker update
+  // Synced hover / selected checkpoint cursor ring + highlighted DOM marker
   $effect(() => {
     void hoveredSample;
+    void selectedCheckpoint;
     if (!map || !mapReady) return;
     const cursorSrc = map.getSource('hover-cursor') as maplibregl.GeoJSONSource | undefined;
     cursorSrc?.setData(buildCursorGeoJson());
+    applyActiveMarkerHighlight();
+  });
+
+  // Smoothly pan map if a user selects a checkpoint outside the current map viewport
+  $effect(() => {
+    const sel = selectedCheckpoint;
+    if (!sel || !map || !mapReady || points.length < 2) return;
+    const sample = interpolatePointAtKm(points, sel.km);
+    if (!sample) return;
+    const bounds = map.getBounds();
+    if (!bounds.contains([sample.lon, sample.lat])) {
+      map.easeTo({ center: [sample.lon, sample.lat], duration: 350 });
+    }
   });
 </script>
 
@@ -625,6 +682,35 @@
     </button>
   </div>
 
+  <!-- Active Checkpoint Callout Pill (shown when user clicks a checkpoint in Checkpoint Roadbook) -->
+  {#if selectedCheckpoint}
+    <div
+      class="pointer-events-auto absolute left-2.5 right-12 bottom-11 z-20 flex max-w-xs items-center justify-between gap-2 rounded-[2px] border border-ink bg-ink px-2.5 py-1.5 text-white dark:bg-sheet dark:text-ink"
+    >
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-summit-orange font-mono text-[9px] font-semibold text-white">
+          {selectedCheckpoint.isFinish ? 'F' : selectedCheckpoint.index + 1}
+        </span>
+        <span class="truncate font-sans text-[11px] font-semibold">
+          {selectedCheckpoint.name}
+        </span>
+        <span class="shrink-0 font-mono text-[10px] tabular-nums opacity-85">
+          {formatMetric(selectedCheckpoint.km, 1)}k · {selectedCheckpoint.etaClock}
+        </span>
+      </div>
+      {#if onClearSelectedCheckpoint}
+        <button
+          type="button"
+          onclick={onClearSelectedCheckpoint}
+          aria-label="Clear checkpoint highlight"
+          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] opacity-80 hover:opacity-100"
+        >
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+        </button>
+      {/if}
+    </div>
+  {/if}
+
   <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT — zero API keys) -->
   <div
     class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
@@ -645,8 +731,8 @@
     {/each}
   </div>
 
-  <!-- Synced Live Hover Telemetry Readout (Desktop, clear of bottom-left style bar) -->
-  {#if hoveredSample}
+  <!-- Synced Live Hover Telemetry Readout (Desktop, when hovering without selected callout overlap) -->
+  {#if hoveredSample && !selectedCheckpoint}
     <div
       class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-11 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
     >
