@@ -4,28 +4,31 @@
 
   interface Props {
     segments: CourseSegment[];
+    embedded?: boolean;
     onHoverKm: (km: number | null) => void;
     onOverrideSegment: (fromKm: number, toKm: number) => void;
   }
 
-  let { segments, onHoverKm, onOverrideSegment }: Props = $props();
+  let { segments, embedded = false, onHoverKm, onOverrideSegment }: Props = $props();
 </script>
 
 {#if segments.length > 0}
-  <section class="overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
-    <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3">
-      <div>
-        <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Auto-Detected Course Segments
-        </h2>
-        <p class="font-sans text-xs text-ink-muted">
-          Climbs, descents, and flats detected from 200 m smoothed grade profile
-        </p>
+  <section class="overflow-hidden bg-sheet {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
+    {#if !embedded}
+      <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3">
+        <div>
+          <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
+            Auto-Detected Course Segments
+          </h2>
+          <p class="font-sans text-xs text-ink-muted">
+            Climbs, descents, and flats detected from 200 m smoothed grade profile
+          </p>
+        </div>
+        <span class="font-mono text-xs tabular-nums text-ink-muted">
+          {segments.length} segments
+        </span>
       </div>
-      <span class="font-mono text-xs tabular-nums text-ink-muted">
-        {segments.length} segments
-      </span>
-    </div>
+    {/if}
 
     <div class="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2 md:grid-cols-3">
       {#each segments as seg (seg.index)}

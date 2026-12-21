@@ -10,13 +10,10 @@
     formatDuration,
     formatMetric,
     formatPace,
-    type RunnerReadinessProfile,
   } from '../engine/index.ts';
 
   interface Props {
     maxKm: number;
-    minSliderSec: number;
-    maxSliderSec: number;
     targetTotalSec: number;
     overallCotMin: number | null;
     fatigueDrift: number;
@@ -25,17 +22,15 @@
     raceDateISO: string;
     tzLabel: string;
     startTimeISO: string;
-    profile?: RunnerReadinessProfile | null;
     segmentOverrides: SegmentOverride[];
     draftOverrideSpan: { fromKm: number; toKm: number } | null;
     result: PaceStrategyResult | null;
-    onUpdateTargetSec: (sec: number) => void;
+    embedded?: boolean;
     onUpdateOverallCotMin: (cotMin: number | null) => void;
     onUpdateFatigueDrift: (drift: number) => void;
     onUpdateAltitudeAcclimatization: (mode: AltitudeAcclimatization) => void;
     onUpdateFlagOffTime: (hhmm: string) => void;
     onUpdateRaceDate?: (isoDate: string) => void;
-    onSeedFromProfile?: () => void;
     onAddOverride: (override: SegmentOverride) => void;
     onRemoveOverride: (index: number) => void;
     onClearDraftOverride: () => void;
@@ -43,8 +38,6 @@
 
   let {
     maxKm,
-    minSliderSec,
-    maxSliderSec,
     targetTotalSec,
     overallCotMin,
     fatigueDrift,
@@ -53,17 +46,15 @@
     raceDateISO,
     tzLabel,
     startTimeISO,
-    profile = null,
     segmentOverrides,
     draftOverrideSpan,
     result,
-    onUpdateTargetSec,
+    embedded = false,
     onUpdateOverallCotMin,
     onUpdateFatigueDrift,
     onUpdateAltitudeAcclimatization,
     onUpdateFlagOffTime,
     onUpdateRaceDate,
-    onSeedFromProfile,
     onAddOverride,
     onRemoveOverride,
     onClearDraftOverride,
@@ -82,9 +73,6 @@
     { value: 1.4, label: 'Extreme Scree / Scramble', tag: '×1.40' },
   ];
 
-  const targetHours = $derived(Math.floor(targetTotalSec / 3600));
-  const targetMins = $derived(Math.floor((targetTotalSec % 3600) / 60));
-
   let showOverrideForm = $state(false);
   let ovFromKm = $state(0);
   let ovToKm = $state(5);
@@ -102,13 +90,6 @@
     showOverrideForm = true;
     onClearDraftOverride();
   });
-
-  function updateHoursMinutes(hours: number, mins: number) {
-    const safeH = Number.isFinite(hours) ? Math.max(0, Math.min(96, Math.floor(hours))) : 0;
-    const safeM = Number.isFinite(mins) ? Math.max(0, Math.min(59, Math.floor(mins))) : 0;
-    const nextSec = Math.max(600, safeH * 3600 + safeM * 60);
-    onUpdateTargetSec(nextSec);
-  }
 
   function submitOverride(e: Event) {
     e.preventDefault();
@@ -137,54 +118,15 @@
   }
 </script>
 
-<aside class="space-y-4">
-  <div class="space-y-4 border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
-    <!-- Target Finish Time, Race Date & Flag-Off -->
-    <div class="border-b border-dashed border-ink/25 pb-4">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Strategy &amp; Target Finish
-          </div>
-          <div class="mt-0.5 font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-            {formatDuration(targetTotalSec)}
-          </div>
-        </div>
-
-        {#if profile && onSeedFromProfile}
-          <button
-            type="button"
-            onclick={onSeedFromProfile}
-            title={`Seed realistic target finish from your ITRA PI ${profile.itraIndex}`}
-            class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald bg-status-safe-bg px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">auto_fix_high</span>
-            <span>Seed PI {profile.itraIndex}</span>
-          </button>
-        {/if}
-      </div>
-
-      <input
-        type="range"
-        min={minSliderSec}
-        max={maxSliderSec}
-        step={300}
-        value={Math.max(minSliderSec, Math.min(maxSliderSec, targetTotalSec))}
-        oninput={(e) => onUpdateTargetSec(Number((e.currentTarget as HTMLInputElement).value))}
-        aria-label="Target finish time slider"
-        class="ta-slider mt-3 w-full"
-      />
-
-      <div class="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
-        <span>{formatDuration(minSliderSec, { compact: true })}</span>
-        <span>
-          BASE <strong class="text-trail-emerald">{formatPace(result?.baseFlatPaceSecPerKm)}</strong>
-        </span>
-        <span>{formatDuration(maxSliderSec, { compact: true })}</span>
-      </div>
-
-      <!-- Race Date & Flag-Off -->
-      <div class="mt-3 grid grid-cols-2 gap-2">
+<aside>
+  <div
+    class="space-y-4 bg-sheet p-4 {embedded
+      ? ''
+      : 'border-b border-ink lg:rounded-[2px] lg:border'}"
+  >
+    <!-- Race Date, Flag-Off & Overall COT (no duplicate target finish slider here) -->
+    <div class="space-y-2.5 border-b border-dashed border-ink/25 pb-4">
+      <div class="grid grid-cols-2 gap-2">
         <label class="rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-2">
           <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
             Race Date
@@ -210,39 +152,8 @@
         </label>
       </div>
 
-      <!-- Exact HH:MM direct input -->
-      <div
-        class="mt-2 flex items-center justify-between gap-2 rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2"
-      >
-        <span class="font-sans text-xs font-semibold text-ink-muted">Exact Goal</span>
-        <div class="flex items-center gap-1.5">
-          <input
-            type="number"
-            min="0"
-            max="96"
-            value={targetHours}
-            onchange={(e) =>
-              updateHoursMinutes(Number((e.currentTarget as HTMLInputElement).value), targetMins)}
-            aria-label="Goal hours"
-            class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
-          />
-          <span class="font-mono text-xs text-ink-muted">h</span>
-          <input
-            type="number"
-            min="0"
-            max="59"
-            value={targetMins}
-            onchange={(e) =>
-              updateHoursMinutes(targetHours, Number((e.currentTarget as HTMLInputElement).value))}
-            aria-label="Goal minutes"
-            class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
-          />
-          <span class="font-mono text-xs text-ink-muted">m</span>
-        </div>
-      </div>
-
       <!-- Overall Race COT (Finish Cut-Off) -->
-      <div class="mt-2 rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2">
+      <div class="rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="font-sans text-xs font-semibold text-ink-muted">Overall COT</span>
@@ -565,13 +476,13 @@
         <div
           class="mt-2.5 rounded-[2px] border border-dashed border-ink/30 px-3 py-2.5 font-sans text-xs text-ink-muted"
         >
-          No overrides active. Click <strong class="text-ink">Add</strong> or pick any climb/descent to set technical terrain or lock a leg pace.
+          No overrides active. Click <strong class="text-ink">Add</strong> or pick any climb/descent in Course Segments to adjust terrain or lock pace.
         </div>
       {/if}
     </div>
 
-    <!-- Summary Telemetry Wells -->
-    <div class="grid grid-cols-2 gap-2">
+    <!-- Derived Split Summary Wells -->
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Moving Time

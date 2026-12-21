@@ -59,9 +59,9 @@
 </script>
 
 <section
-  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[678px] lg:rounded-[2px] lg:border lg:border-ink"
+  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[754px] lg:rounded-[2px] lg:border lg:border-ink"
 >
-  <!-- Desktop Roadbook Header (hidden on mobile where sticky header + mini profile own the top) -->
+  <!-- Desktop Roadbook Header (mobile uses the parent accordion header) -->
   <div
     class="hidden lg:flex items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 shrink-0"
   >
@@ -88,7 +88,7 @@
 
   <!-- Sticky 5-Column Header: CP | KM | ETA | REST | COT MARGIN -->
   <div
-    class="sticky top-[143px] z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
+    class="sticky top-12 z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
   >
     <div>CP</div>
     <div class="text-right">KM</div>
@@ -240,7 +240,7 @@
         {:else if result && !result.feasible}
           {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
         {:else}
-          Drop a .gpx file or choose a demo route to compute pace splits.
+          Select an official race course or upload a .gpx file to compute pace splits.
         {/if}
       </div>
     {/if}

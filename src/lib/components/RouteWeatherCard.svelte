@@ -11,9 +11,10 @@
     points: ResampledPoint[];
     legs: SolvedLeg[];
     startTimeISO: string;
+    embedded?: boolean;
   }
 
-  let { points, legs, startTimeISO }: Props = $props();
+  let { points, legs, startTimeISO, embedded = false }: Props = $props();
 
   let loading = $state(false);
   let weather = $state<RouteWeatherResult | null>(null);
@@ -47,7 +48,7 @@
   });
 </script>
 
-<section class="border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
+<section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">

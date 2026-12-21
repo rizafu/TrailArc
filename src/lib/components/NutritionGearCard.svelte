@@ -6,6 +6,7 @@
     legs: SolvedLeg[];
     waypoints: PlanWaypoint[];
     nutritionTargets: NutritionTargets;
+    embedded?: boolean;
     onUpdateTargets: (targets: NutritionTargets) => void;
     onEditWaypoint: (waypointId: string) => void;
   }
@@ -14,6 +15,7 @@
     legs,
     waypoints,
     nutritionTargets,
+    embedded = false,
     onUpdateTargets,
     onEditWaypoint,
   }: Props = $props();
@@ -24,9 +26,9 @@
   );
 </script>
 
-<div class="grid grid-cols-1 lg:gap-4 md:grid-cols-2">
+<div class="grid grid-cols-1 md:grid-cols-2 {embedded ? 'divide-y divide-ink/25 md:divide-y-0 md:divide-x' : 'lg:gap-4'}">
   <!-- Per-Leg Nutrition & Hydration Card -->
-  <section class="border-b border-ink bg-sheet p-4 lg:rounded-[2px] lg:border">
+  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
@@ -94,7 +96,7 @@
   </section>
 
   <!-- Drop-Bag & Mandatory Gear Notes Card -->
-  <section class="border-b border-ink bg-sheet p-4 md:border-l lg:rounded-[2px] lg:border">
+  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink md:border-l lg:rounded-[2px] lg:border'}">
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">

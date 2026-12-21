@@ -24,6 +24,8 @@
     maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
   }
 
+  type MapBasemapStyle = 'topo' | 'satellite' | 'clean';
+
   interface Props {
     points: ResampledPoint[];
     waypoints: PlanWaypoint[];
@@ -54,8 +56,15 @@
   let checkpointMarkers: maplibregl.Marker[] = [];
   let mapReady = $state(false);
   let viewMode = $state<'2d' | '3d'>('2d');
+  let basemapStyle = $state<MapBasemapStyle>('topo');
   let addPinMode = $state(false);
   let lastCourseSignature = '';
+
+  const BASEMAP_OPTIONS: Array<{ id: MapBasemapStyle; label: string; title: string }> = [
+    { id: 'topo', label: 'TOPO', title: 'OpenTopoMap contours & relief (free, no API key)' },
+    { id: 'satellite', label: 'SAT', title: 'Esri World Imagery satellite (free, no API key)' },
+    { id: 'clean', label: 'MAP', title: 'CARTO Voyager / Dark Matter clean vector-style tiles (free, no API key)' },
+  ];
 
   const hoveredSample = $derived.by(() => {
     if (hoveredKm === null || points.length === 0) return null;
@@ -170,7 +179,7 @@
     return {
       version: 8,
       sources: {
-        basemap: {
+        'basemap-topo': {
           type: 'raster',
           tiles: [
             'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
@@ -179,8 +188,38 @@
           ],
           tileSize: 256,
           maxzoom: 17,
-          attribution:
-            '&copy; OpenStreetMap contributors, &copy; OpenTopoMap (CC-BY-SA)',
+          attribution: '&copy; OpenStreetMap contributors, &copy; OpenTopoMap (CC-BY-SA)',
+        },
+        'basemap-satellite': {
+          type: 'raster',
+          tiles: [
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          ],
+          tileSize: 256,
+          maxzoom: 18,
+          attribution: 'Imagery &copy; Esri — Esri, Maxar, Earthstar Geographics',
+        },
+        'basemap-clean-light': {
+          type: 'raster',
+          tiles: [
+            'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+            'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+            'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '&copy; OpenStreetMap contributors, &copy; CARTO',
+        },
+        'basemap-clean-dark': {
+          type: 'raster',
+          tiles: [
+            'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+            'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+            'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+          ],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '&copy; OpenStreetMap contributors, &copy; CARTO',
         },
         'terrarium-terrain': {
           type: 'raster-dem',
@@ -199,12 +238,32 @@
       },
       layers: [
         {
-          id: 'basemap-layer',
+          id: 'basemap-topo-layer',
           type: 'raster',
-          source: 'basemap',
-          paint: {
-            'raster-opacity': 0.96,
-          },
+          source: 'basemap-topo',
+          layout: { visibility: 'visible' },
+          paint: { 'raster-opacity': 0.96 },
+        },
+        {
+          id: 'basemap-satellite-layer',
+          type: 'raster',
+          source: 'basemap-satellite',
+          layout: { visibility: 'none' },
+          paint: { 'raster-opacity': 1 },
+        },
+        {
+          id: 'basemap-clean-light-layer',
+          type: 'raster',
+          source: 'basemap-clean-light',
+          layout: { visibility: 'none' },
+          paint: { 'raster-opacity': 1 },
+        },
+        {
+          id: 'basemap-clean-dark-layer',
+          type: 'raster',
+          source: 'basemap-clean-dark',
+          layout: { visibility: 'none' },
+          paint: { 'raster-opacity': 1 },
         },
         {
           id: 'terrain-hillshade',
@@ -218,6 +277,49 @@
         },
       ],
     };
+  }
+
+  function applyBasemapStyle(instance: maplibregl.Map, style: MapBasemapStyle, dark: boolean) {
+    const showTopo = style === 'topo';
+    const showSat = style === 'satellite';
+    const showCleanLight = style === 'clean' && !dark;
+    const showCleanDark = style === 'clean' && dark;
+
+    if (instance.getLayer('basemap-topo-layer')) {
+      instance.setLayoutProperty('basemap-topo-layer', 'visibility', showTopo ? 'visible' : 'none');
+    }
+    if (instance.getLayer('basemap-satellite-layer')) {
+      instance.setLayoutProperty('basemap-satellite-layer', 'visibility', showSat ? 'visible' : 'none');
+    }
+    if (instance.getLayer('basemap-clean-light-layer')) {
+      instance.setLayoutProperty(
+        'basemap-clean-light-layer',
+        'visibility',
+        showCleanLight ? 'visible' : 'none',
+      );
+    }
+    if (instance.getLayer('basemap-clean-dark-layer')) {
+      instance.setLayoutProperty(
+        'basemap-clean-dark-layer',
+        'visibility',
+        showCleanDark ? 'visible' : 'none',
+      );
+    }
+    if (instance.getLayer('terrain-hillshade')) {
+      instance.setLayoutProperty(
+        'terrain-hillshade',
+        'visibility',
+        showSat || showCleanDark ? 'none' : 'visible',
+      );
+    }
+    if (instance.getLayer('route-line')) {
+      // Bright emerald over dark satellite/dark-map tiles for high visual contrast
+      instance.setPaintProperty(
+        'route-line',
+        'line-color',
+        showSat || showCleanDark ? '#22C55E' : '#15803D',
+      );
+    }
   }
 
   function ensureRouteLayers(instance: maplibregl.Map) {
@@ -254,7 +356,6 @@
       });
     }
 
-    // Cartographic Field Guide Trail Emerald (#15803D) route line
     if (!instance.getLayer('route-line')) {
       instance.addLayer({
         id: 'route-line',
@@ -275,13 +376,7 @@
         source: 'route-endpoints',
         paint: {
           'circle-radius': 7,
-          'circle-color': [
-            'match',
-            ['get', 'kind'],
-            'start',
-            '#15803D',
-            '#0F172A',
-          ],
+          'circle-color': ['match', ['get', 'kind'], 'start', '#15803D', '#0F172A'],
           'circle-stroke-width': 2,
           'circle-stroke-color': '#FFFFFF',
         },
@@ -331,12 +426,19 @@
     applyTerrainMode(mode, true);
   }
 
+  function setBasemap(style: MapBasemapStyle) {
+    basemapStyle = style;
+    if (map && mapReady) {
+      applyBasemapStyle(map, style, isDark);
+    }
+  }
+
   function fitRouteBounds(animate = true) {
     if (!map || !mapReady) return;
     const bounds = computeBounds(points);
     if (!bounds) return;
     map.fitBounds(bounds, {
-      padding: { top: 48, bottom: 40, left: 36, right: 36 },
+      padding: { top: 48, bottom: 44, left: 36, right: 36 },
       maxZoom: 14,
       pitch: viewMode === '3d' ? 60 : 0,
       bearing: viewMode === '3d' ? -25 : 0,
@@ -409,6 +511,8 @@
       zoom: 11,
       pitch: 0,
       maxPitch: 75,
+      // Single-finger vertical page scroll passes through cleanly; 2 fingers pan/zoom the map
+      cooperativeGestures: true,
       attributionControl: { compact: true },
     });
 
@@ -418,6 +522,7 @@
       map = instance;
       mapReady = true;
       ensureRouteLayers(instance);
+      applyBasemapStyle(instance, basemapStyle, isDark);
       syncCheckpointMarkers(instance);
       setupInteractions(instance);
       applyTerrainMode(viewMode, false);
@@ -442,7 +547,7 @@
     mapReady = false;
   });
 
-  // Trigger MapLibre resize cleanly whenever mobile tab becomes visible
+  // Trigger MapLibre resize cleanly whenever visibility changes
   $effect(() => {
     if (!isVisible || !map) return;
     const instance = map;
@@ -478,7 +583,14 @@
     }
   });
 
-  // Update numbered checkpoint markers whenever waypoints or COT statuses change
+  // Sync basemap theme (for clean light/dark CARTO layer) + checkpoint markers
+  $effect(() => {
+    const style = basemapStyle;
+    const dark = isDark;
+    if (!map || !mapReady) return;
+    applyBasemapStyle(map, style, dark);
+  });
+
   $effect(() => {
     void waypoints;
     void paceResult;
@@ -501,7 +613,7 @@
 >
   <div
     bind:this={containerEl}
-    class="h-[38vh] min-h-[240px] w-full lg:h-[400px]"
+    class="h-[34vh] min-h-[220px] max-h-[320px] w-full lg:h-[380px] lg:max-h-none"
     aria-label="Interactive 2D and 3D GPX topographic map"
   ></div>
 
@@ -556,10 +668,30 @@
     </button>
   </div>
 
-  <!-- Synced Live Hover Telemetry Readout (Desktop) -->
+  <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT | MAP — zero API keys) -->
+  <div
+    class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+    role="group"
+    aria-label="Map basemap style"
+  >
+    {#each BASEMAP_OPTIONS as opt (opt.id)}
+      <button
+        type="button"
+        title={opt.title}
+        onclick={() => setBasemap(opt.id)}
+        class="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {basemapStyle === opt.id
+          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+      >
+        {opt.label}
+      </button>
+    {/each}
+  </div>
+
+  <!-- Synced Live Hover Telemetry Readout (Desktop, clear of bottom-left style bar) -->
   {#if hoveredSample}
     <div
-      class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-2.5 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
+      class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-11 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
     >
       <div>
         <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
