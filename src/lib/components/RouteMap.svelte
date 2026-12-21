@@ -69,7 +69,9 @@
   let checkpointMarkers: Array<{
     id: string;
     km: number;
-    el: HTMLButtonElement;
+    wrapper: HTMLDivElement;
+    dot: HTMLButtonElement;
+    active: boolean;
     marker: maplibregl.Marker;
   }> = [];
   let mapReady = $state(false);
@@ -138,14 +140,17 @@
       const isActive =
         (selectedId !== null && item.id === selectedId) ||
         (focusKm !== null && Math.abs(item.km - focusKm) <= 0.18);
+      if (isActive === item.active) continue;
+      item.active = isActive;
       if (isActive) {
-        item.el.style.transform = 'scale(1.38)';
-        item.el.style.boxShadow = '0 0 0 3px #FFFFFF, 0 0 0 5px #0F172A, 0 0 0 9px rgba(249, 115, 22, 0.35)';
-        item.el.style.zIndex = '25';
+        item.dot.style.transform = 'scale(1.36)';
+        item.dot.style.boxShadow =
+          '0 0 0 3px #FFFFFF, 0 0 0 5px #0F172A, 0 0 0 9px rgba(249, 115, 22, 0.35)';
+        item.wrapper.style.zIndex = '25';
       } else {
-        item.el.style.transform = 'scale(1)';
-        item.el.style.boxShadow = '0 0 0 1px #0F172A';
-        item.el.style.zIndex = '1';
+        item.dot.style.transform = 'scale(1)';
+        item.dot.style.boxShadow = '0 0 0 1px #0F172A';
+        item.wrapper.style.zIndex = '1';
       }
     }
   }
@@ -168,24 +173,30 @@
       const status = statusById.get(wp.id) ?? 'none';
       const bg = status === 'missed' ? '#DC2626' : '#F97316';
 
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.title = `${idx + 1}. ${wp.name} (${wp.km.toFixed(1)} km)`;
-      el.setAttribute('aria-label', `Edit checkpoint ${idx + 1}: ${wp.name}`);
-      el.className =
+      // Outer wrapper belongs exclusively to MapLibre's translate() positioning transform
+      const wrapper = document.createElement('div');
+      wrapper.style.zIndex = '1';
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.title = `${idx + 1}. ${wp.name} (${wp.km.toFixed(1)} km)`;
+      dot.setAttribute('aria-label', `Edit checkpoint ${idx + 1}: ${wp.name}`);
+      dot.className =
         'flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-white font-mono text-[10px] font-semibold leading-none text-white cursor-pointer transition-transform duration-150';
-      el.style.backgroundColor = bg;
-      el.style.boxShadow = '0 0 0 1px #0F172A';
-      el.textContent = String(idx + 1);
-      el.addEventListener('click', (ev) => {
+      dot.style.backgroundColor = bg;
+      dot.style.boxShadow = '0 0 0 1px #0F172A';
+      dot.textContent = String(idx + 1);
+      dot.addEventListener('click', (ev) => {
         ev.stopPropagation();
         onEditWaypoint(wp.id);
       });
 
-      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+      wrapper.appendChild(dot);
+
+      const marker = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
         .setLngLat([sample.lon, sample.lat])
         .addTo(instance);
-      checkpointMarkers.push({ id: wp.id, km: wp.km, el, marker });
+      checkpointMarkers.push({ id: wp.id, km: wp.km, wrapper, dot, active: false, marker });
     });
 
     applyActiveMarkerHighlight();
