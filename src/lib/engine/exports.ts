@@ -140,6 +140,15 @@ export function buildRoadbookCsv(params: {
   return rows.map((r) => r.map(escapeCsvCell).join(',')).join('\r\n') + '\r\n';
 }
 
+function formatWatchWaypointName(name: string): string {
+  const cleaned = name
+    .replace(/\s*\(KM\s*[\d.]+\)/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= 15) return cleaned || 'CP';
+  return cleaned.slice(0, 15).trimEnd();
+}
+
 /**
  * Generates a watch-ready GPX 1.1 file with custom <wpt> aid stations injected
  * (compatible with COROS, Garmin, Suunto, and Polar watches — PLAN.md Module 5).
@@ -150,29 +159,51 @@ export function buildEnrichedGpx(params: {
   waypoints: PlanWaypoint[];
   result: PaceStrategyResult | null;
   startTimeISO: string;
+  nutritionTargets?: NutritionTargets;
 }): string {
-  const { planName, course, waypoints, result, startTimeISO } = params;
+  const { planName, course, waypoints, result, startTimeISO, nutritionTargets } = params;
   const solvedById = new Map(result?.waypoints.map((w) => [w.id, w]) ?? []);
+  const legByWaypointId = new Map(
+    result && nutritionTargets
+      ? computeNutritionPlan(result.legs, nutritionTargets).legs.map((nl, i) => [
+          result.legs[i]?.waypointId ?? '',
+          nl,
+        ])
+      : [],
+  );
 
   const wptLines = waypoints
     .map((wp) => {
       const pt = interpolatePointAtKm(course.points, wp.km);
       if (!pt) return null;
       const solved = solvedById.get(wp.id);
-      const descParts: string[] = [`KM ${wp.km.toFixed(1)}`];
+      const watchName = formatWatchWaypointName(wp.name);
+      const descParts: string[] = [];
+      if (watchName !== wp.name.trim()) {
+        descParts.push(wp.name.trim());
+      }
+      descParts.push(`KM ${wp.km.toFixed(1)}`);
       if (solved) {
         descParts.push(`ETA ${formatClockTime(startTimeISO, solved.arrivalSec)}`);
         if (solved.restSec > 0) descParts.push(`Rest ${Math.round(solved.restSec / 60)}m`);
         if (solved.cotSec !== null) {
-          descParts.push(`COT ${formatClockTime(startTimeISO, solved.cotSec)} (${formatCotMargin(solved.cotMarginSec)})`);
+          descParts.push(
+            `COT ${formatClockTime(startTimeISO, solved.cotSec)} (${formatCotMargin(solved.cotMarginSec)})`,
+          );
         }
+      }
+      const nutLeg = legByWaypointId.get(wp.id);
+      if (nutLeg) {
+        descParts.push(
+          `Carry ${nutLeg.gelsCount}g${nutLeg.solidServings > 0 ? `+${nutLeg.solidServings}s` : ''} ${nutLeg.flasksCount}x500ml ${nutLeg.saltCapsCount}Na`,
+        );
       }
       if (wp.note) descParts.push(wp.note);
 
       const eleLine = pt.ele !== null ? `\n    <ele>${pt.ele.toFixed(1)}</ele>` : '';
       return [
         `  <wpt lat="${pt.lat.toFixed(6)}" lon="${pt.lon.toFixed(6)}">${eleLine}`,
-        `    <name>${escapeXml(wp.name)}</name>`,
+        `    <name>${escapeXml(watchName)}</name>`,
         `    <sym>${escapeXml(waypointSymbolForWatch(wp.type))}</sym>`,
         `    <desc>${escapeXml(descParts.join(' · '))}</desc>`,
         `  </wpt>`,

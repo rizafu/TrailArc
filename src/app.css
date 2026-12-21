@@ -216,11 +216,47 @@ select {
   .ta-print-sheet {
     page-break-inside: auto;
     border: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .ta-print-card,
   .ta-print-sheet tr {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  /* True-scale A6 Vest Pocket Card (105 × 148 mm front + back side-by-side for center fold) */
+  .ta-print-a6-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+  }
+
+  .ta-print-a6-card {
+    width: 105mm !important;
+    min-width: 105mm !important;
+    max-width: 105mm !important;
+    min-height: 148mm !important;
+    box-sizing: border-box !important;
+    padding: 4mm !important;
+    border: 0.4mm dashed #0f172a !important;
+    border-radius: 0 !important;
+  }
+
+  /* True-scale Pace Wristband cut-out strip (210 × 28 mm) */
+  .ta-print-wristband {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    height: 28mm !important;
+    box-sizing: border-box !important;
+    border: 0.4mm dashed #0f172a !important;
+    border-radius: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

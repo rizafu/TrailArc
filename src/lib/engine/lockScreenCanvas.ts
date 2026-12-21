@@ -1,4 +1,9 @@
-import type { CotStatus, NutritionTargets, PaceStrategyResult } from '../types/domain.ts';
+import type {
+  CotStatus,
+  NutritionTargets,
+  PaceStrategyResult,
+  ResampledPoint,
+} from '../types/domain.ts';
 import {
   formatClockTime,
   formatCotMargin,
@@ -7,12 +12,16 @@ import {
   formatMetric,
   formatPace,
 } from './format.ts';
+import { interpolatePointAtKm } from './geoHelpers.ts';
+import { computeNutritionPlan } from './logistics.ts';
 
 export interface LockScreenCardData {
   planName: string;
   subtitle: string;
   startTimeISO: string;
   bibNumber: string;
+  sosContact?: string;
+  points?: ResampledPoint[];
   result: PaceStrategyResult;
   nutritionTargets: NutritionTargets;
 }
@@ -20,13 +29,13 @@ export interface LockScreenCardData {
 function cotColorsDark(status: CotStatus): { fg: string; bg: string } {
   switch (status) {
     case 'safe':
-      return { fg: '#79DB8D', bg: '#2E5134' };
+      return { fg: '#79DB8D', bg: '#204529' };
     case 'tight':
       return { fg: '#FFB77D', bg: '#6E3900' };
     case 'missed':
-      return { fg: '#FFB4AB', bg: '#93000B' };
+      return { fg: '#FFB4AB', bg: '#8C1018' };
     default:
-      return { fg: '#BECABC', bg: '#222A3D' };
+      return { fg: '#94A3B8', bg: '#1E293B' };
   }
 }
 
@@ -66,9 +75,12 @@ function truncateTextToWidth(
 }
 
 /**
- * Renders the 9:19.5 Mobile Lock-Screen Pace Card (1170×2532) strictly following DESIGN.md:
- * Permanently dark Abyssal Midnight Navy (#060E20), top OS-clock safe zone, bold Barlow Condensed
- * telemetry banner, goal/fueling strip, high-contrast checkpoint split table, and trailarc.run footer.
+ * Renders the Race-Day 9:19.5 Mobile Lock-Screen Pace Card (1170×2532):
+ * - Permanently dark Abyssal Midnight Navy (#060E20) OLED palette + top OS-clock safe zone
+ * - 3-col Goal/Clock/Base + unclipped Fueling & Intake Cadence bar
+ * - Mini course elevation silhouette with checkpoint dots & summit peak callout
+ * - Dynamic density splits table fitting up to 18 checkpoints through Finish (CP | KM | +D | ETA | COT)
+ * - Emergency SOS / ICE safety footer clearing bottom swipe bar
  */
 export function renderLockScreenCanvas(
   canvas: HTMLCanvasElement,
@@ -86,50 +98,75 @@ export function renderLockScreenCanvas(
   ctx.fillStyle = '#060E20';
   ctx.fillRect(0, 0, W, H);
 
-  const padX = 68;
+  const padX = 60;
   const innerW = W - padX * 2;
+  const points = data.points ?? [];
+  const validEles = points
+    .map((p) => p.ele)
+    .filter((v): v is number => v !== null && Number.isFinite(v));
+  const minEle = validEles.length > 0 ? Math.min(...validEles) : null;
+  const maxEle = validEles.length > 0 ? Math.max(...validEles) : null;
+  const nutrition = computeNutritionPlan(data.result.legs, data.nutritionTargets);
 
-  // Top safe margin clearing phone OS lock-screen clock (starts at y = 520)
-  let y = 520;
-
-  // Date & Flag-off eyebrow
-  ctx.fillStyle = '#79DB8D';
-  ctx.font = '600 30px "IBM Plex Sans", sans-serif';
-  ctx.textAlign = 'left';
-  const bibWidth = data.bibNumber.trim() ? 220 : 0;
-  ctx.fillText(truncateTextToWidth(ctx, data.subtitle.toUpperCase(), innerW - bibWidth), padX, y);
-
-  if (data.bibNumber.trim()) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#BECABC';
-    ctx.font = '700 36px "Barlow Condensed", sans-serif';
-    ctx.fillText(`BIB #${data.bibNumber.trim()}`, W - padX, y);
+  // Identify highest-elevation checkpoint leg for Peak beacon
+  let summitLegIdx: number | null = null;
+  if (points.length >= 2) {
+    let bestEle = -Infinity;
+    for (const leg of data.result.legs) {
+      const s = interpolatePointAtKm(points, leg.toKm);
+      if (s?.ele !== null && s?.ele !== undefined && s.ele > bestEle) {
+        bestEle = s.ele;
+        summitLegIdx = leg.index;
+      }
+    }
   }
 
-  y += 72;
+  // Top safe margin clearing iOS/Android lock-screen clock
+  let y = 472;
+
+  // Eyebrow: Date/Location + BIB #
+  ctx.fillStyle = '#79DB8D';
+  ctx.font = '600 28px "IBM Plex Sans", sans-serif';
+  ctx.textAlign = 'left';
+  const bibClean = data.bibNumber.trim();
+  const bibReserve = bibClean ? 220 : 0;
+  ctx.fillText(truncateTextToWidth(ctx, data.subtitle.toUpperCase(), innerW - bibReserve), padX, y);
+
+  if (bibClean) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '700 34px "Barlow Condensed", sans-serif';
+    ctx.fillText(`BIB #${bibClean}`, W - padX, y);
+  }
+
+  y += 66;
 
   // Hero Race Title (Barlow Condensed ExtraBold)
   ctx.textAlign = 'left';
   ctx.fillStyle = '#F8FAFC';
-  ctx.font = '800 68px "Barlow Condensed", sans-serif';
-  const titleText = truncateTextToWidth(ctx, data.planName.toUpperCase(), innerW);
-  ctx.fillText(titleText, padX, y);
+  ctx.font = '800 62px "Barlow Condensed", sans-serif';
+  ctx.fillText(truncateTextToWidth(ctx, data.planName.toUpperCase(), innerW), padX, y);
 
-  y += 52;
+  y += 44;
 
-  // Distance + Elevation + Target strip
+  // Distance + Gain + Peak + Flag-Off strip
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '500 28px "IBM Plex Mono", monospace';
+  ctx.font = '500 25px "IBM Plex Mono", monospace';
+  const peakPart = maxEle !== null ? ` · PEAK ${Math.round(maxEle).toLocaleString('en-US')}M` : '';
   ctx.fillText(
-    `${formatMetric(data.result.totalDistKm, 1, ' KM')} · ${formatElevation(data.result.totalGainM, { signed: true })} · FLAG-OFF ${formatClockTime(data.startTimeISO, 0)}`,
+    truncateTextToWidth(
+      ctx,
+      `${formatMetric(data.result.totalDistKm, 1, ' KM')} · ${formatElevation(data.result.totalGainM, { signed: true })}${peakPart} · START ${formatClockTime(data.startTimeISO, 0)}`,
+      innerW,
+    ),
     padX,
     y,
   );
 
-  y += 44;
+  y += 28;
 
-  // Goal Time & Fueling Summary Box (#0F172A with 2px #334155 hairline)
-  const summaryH = 172;
+  // 2-Row Summary & Fueling Cadence Box (#0F172A with 2px #334155 hairline)
+  const summaryH = 166;
   drawRoundedRect(ctx, padX, y, innerW, summaryH, 6);
   ctx.fillStyle = '#0F172A';
   ctx.fill();
@@ -137,7 +174,7 @@ export function renderLockScreenCanvas(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const cols = [
+  const topCols = [
     {
       label: 'GOAL FINISH',
       val: formatDuration(data.result.projectedTotalSec, { compact: true }),
@@ -148,34 +185,174 @@ export function renderLockScreenCanvas(
       val: formatClockTime(data.startTimeISO, data.result.projectedTotalSec),
       color: '#F8FAFC',
     },
-    { label: 'BASE FLAT', val: formatPace(data.result.baseFlatPaceSecPerKm, false), color: '#F8FAFC' },
     {
-      label: 'FUEL / FLUID / NA',
-      val: `${data.nutritionTargets.carbsPerHr}g · ${data.nutritionTargets.fluidsMlPerHr}ml · ${data.nutritionTargets.sodiumMgPerHr ?? 600}mg`,
-      color: '#FB923C',
+      label: 'BASE / AVG PACE',
+      val: `${formatPace(data.result.baseFlatPaceSecPerKm, false)} / ${formatPace(data.result.avgOverallPaceSecPerKm, false)}`,
+      color: '#F8FAFC',
     },
   ];
 
-  const colW = innerW / cols.length;
-  cols.forEach((col, i) => {
-    const cx = padX + i * colW + 22;
+  const colW = innerW / topCols.length;
+  topCols.forEach((col, i) => {
+    const cx = padX + i * colW + 24;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 21px "IBM Plex Sans", sans-serif';
-    ctx.fillText(col.label, cx, y + 52);
+    ctx.font = '600 20px "IBM Plex Sans", sans-serif';
+    ctx.fillText(col.label, cx, y + 38);
 
     ctx.fillStyle = col.color;
     ctx.font = '600 34px "IBM Plex Mono", monospace';
-    ctx.fillText(truncateTextToWidth(ctx, col.val, colW - 32), cx, y + 120);
+    ctx.fillText(truncateTextToWidth(ctx, col.val, colW - 36), cx, y + 86);
   });
 
-  y += summaryH + 38;
+  // Inner divider + unclipped Fueling & Cadence bar
+  ctx.strokeStyle = '#1E293B';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(padX + 18, y + 108);
+  ctx.lineTo(W - padX - 18, y + 108);
+  ctx.stroke();
 
-  // Checkpoint Splits Table Container
-  const maxRows = Math.min(data.result.legs.length, 13);
-  const headerH = 72;
-  const rowH = maxRows > 9 ? 96 : 112;
-  const tableH = headerH + maxRows * rowH + 16;
+  const sodiumHr = data.nutritionTargets.sodiumMgPerHr ?? 600;
+  const fuelSummary = `FUEL ${data.nutritionTargets.carbsPerHr}g/h · ${data.nutritionTargets.fluidsMlPerHr}ml/h · ${sodiumHr}mg Na`;
+  const cadenceParts: string[] = [];
+  if (nutrition.cadence.carbsEveryMin) cadenceParts.push(`25g/${nutrition.cadence.carbsEveryMin}m`);
+  if (nutrition.cadence.sipMlPer15Min > 0) cadenceParts.push(`${nutrition.cadence.sipMlPer15Min}ml/15m`);
+  if (nutrition.cadence.saltEveryMin) cadenceParts.push(`1Na/${nutrition.cadence.saltEveryMin}m`);
+  const cadenceLine = cadenceParts.join(' · ');
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FB923C';
+  ctx.font = '600 22px "IBM Plex Mono", monospace';
+  ctx.fillText(fuelSummary, padX + 24, y + 146);
+
+  if (cadenceLine) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.fillText(cadenceLine, W - padX - 24, y + 146);
+  }
+
+  y += summaryH + 22;
+
+  // Mini Course Elevation Silhouette Box (when track points exist)
+  if (points.length >= 2 && minEle !== null && maxEle !== null) {
+    const profileH = 122;
+    drawRoundedRect(ctx, padX, y, innerW, profileH, 6);
+    ctx.fillStyle = '#0F172A';
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const pLeft = padX + 22;
+    const pRight = W - padX - 22;
+    const pTop = y + 26;
+    const pBottom = y + profileH - 16;
+    const pW = pRight - pLeft;
+    const pH = pBottom - pTop;
+    const totalM = Math.max(1, points[points.length - 1]!.cumDistMeters);
+    const spanEle = Math.max(50, maxEle - minEle);
+
+    // Optional 1,500m hypoxia reference line
+    if (maxEle > 1500 && minEle < 1500) {
+      const y1500 = pBottom - ((1500 - minEle) / spanEle) * pH;
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pLeft, y1500);
+      ctx.lineTo(pRight, y1500);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const step = Math.max(1, Math.floor(points.length / 160));
+    const coords: Array<[number, number]> = [];
+    for (let i = 0; i < points.length; i += step) {
+      const pt = points[i]!;
+      const x = pLeft + (pt.cumDistMeters / totalM) * pW;
+      const e = pt.ele ?? minEle;
+      const py = pBottom - ((e - minEle) / spanEle) * pH;
+      coords.push([x, py]);
+    }
+    const lastPt = points[points.length - 1]!;
+    coords.push([pRight, pBottom - (((lastPt.ele ?? minEle) - minEle) / spanEle) * pH]);
+
+    // Area fill
+    const grad = ctx.createLinearGradient(0, pTop, 0, pBottom);
+    grad.addColorStop(0, 'rgba(34, 197, 94, 0.34)');
+    grad.addColorStop(1, 'rgba(34, 197, 94, 0.02)');
+    ctx.beginPath();
+    coords.forEach(([cx, cy], idx) => {
+      if (idx === 0) ctx.moveTo(cx, cy);
+      else ctx.lineTo(cx, cy);
+    });
+    ctx.lineTo(pRight, pBottom);
+    ctx.lineTo(pLeft, pBottom);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Ridge stroke
+    ctx.beginPath();
+    coords.forEach(([cx, cy], idx) => {
+      if (idx === 0) ctx.moveTo(cx, cy);
+      else ctx.lineTo(cx, cy);
+    });
+    ctx.strokeStyle = '#22C55E';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Checkpoint dots along silhouette
+    for (const leg of data.result.legs) {
+      const s = interpolatePointAtKm(points, leg.toKm);
+      const ratio = Math.max(0, Math.min(1, (leg.toKm * 1000) / totalM));
+      const dx = pLeft + ratio * pW;
+      const dy = pBottom - (((s?.ele ?? minEle) - minEle) / spanEle) * pH;
+      const isPeak = leg.index === summitLegIdx;
+      ctx.beginPath();
+      ctx.arc(dx, dy, isPeak ? 7 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = leg.cotStatus === 'missed' ? '#EF4444' : '#F97316';
+      ctx.fill();
+      ctx.strokeStyle = '#060E20';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Min & Peak elevation micro captions
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 19px "IBM Plex Mono", monospace';
+    ctx.fillText(`LOW ${Math.round(minEle).toLocaleString('en-US')}m`, pLeft, y + 22);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FB923C';
+    ctx.fillText(`▲ PEAK ${Math.round(maxEle).toLocaleString('en-US')}m`, pRight, y + 22);
+
+    y += profileH + 22;
+  }
+
+  // Dynamic Checkpoint Splits Table — fits up to 18 checkpoints including Finish cleanly!
+  const allLegs = data.result.legs;
+  const maxRows = 18;
+  let legsToShow = allLegs;
+  let omittedCount = 0;
+  if (allLegs.length > maxRows) {
+    // Always preserve Finish as the last visible row
+    legsToShow = [...allLegs.slice(0, maxRows - 1), allLegs[allLegs.length - 1]!];
+    omittedCount = allLegs.length - maxRows;
+  }
+
+  const sosClean = (data.sosContact ?? '').trim();
+  const bottomReserve = sosClean ? 210 : 145;
+  const availableTableH = Math.max(420, H - bottomReserve - y);
+  const headerH = 62;
+  const count = Math.max(1, legsToShow.length);
+  const rawRowH = Math.floor((availableTableH - headerH - 14) / count);
+  const rowH = Math.max(66, Math.min(104, rawRowH));
+  const tableH = headerH + count * rowH + 12;
 
   drawRoundedRect(ctx, padX, y, innerW, tableH, 6);
   ctx.fillStyle = '#0F172A';
@@ -189,27 +366,31 @@ export function renderLockScreenCanvas(
   ctx.fillStyle = '#1E293B';
   ctx.fill();
 
-  // Balanced column anchors preventing multi-day ETA ("05:33 +1d") from colliding with KM
+  // Race-essential 5 columns: CHECKPOINT | KM | +D | ETA | COT
   const colX = {
-    wp: padX + 24,
-    wpMaxW: 325,
-    km: padX + 462,
-    eta: padX + 686,
-    rest: padX + 800,
-    cot: W - padX - 24,
+    wp: padX + 22,
+    wpMaxW: 320,
+    km: padX + 448,
+    gain: padX + 572,
+    eta: padX + 786,
+    cot: W - padX - 22,
   };
 
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '600 21px "IBM Plex Mono", monospace';
+  ctx.font = '600 20px "IBM Plex Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('CHECKPOINT', colX.wp, y + 46);
+  ctx.fillText('CHECKPOINT', colX.wp, y + 40);
   ctx.textAlign = 'right';
-  ctx.fillText('KM', colX.km, y + 46);
-  ctx.fillText('ETA', colX.eta, y + 46);
-  ctx.fillText('REST', colX.rest, y + 46);
-  ctx.fillText('COT', colX.cot, y + 46);
+  ctx.fillText('KM', colX.km, y + 40);
+  ctx.fillText('+D', colX.gain, y + 40);
+  ctx.fillText('ETA', colX.eta, y + 40);
+  ctx.fillText('COT', colX.cot, y + 40);
 
-  const legsToShow = data.result.legs.slice(0, maxRows);
+  const dense = rowH < 78;
+  const nameFont = dense ? '600 24px "IBM Plex Sans", sans-serif' : '600 27px "IBM Plex Sans", sans-serif';
+  const numFont = dense ? '500 23px "IBM Plex Mono", monospace' : '500 26px "IBM Plex Mono", monospace';
+  const etaFont = dense ? '600 25px "IBM Plex Mono", monospace' : '600 28px "IBM Plex Mono", monospace';
+
   legsToShow.forEach((leg, idx) => {
     const ry = y + headerH + idx * rowH;
 
@@ -217,79 +398,122 @@ export function renderLockScreenCanvas(
       ctx.strokeStyle = '#1E293B';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(padX + 20, ry);
-      ctx.lineTo(W - padX - 20, ry);
+      ctx.moveTo(padX + 18, ry);
+      ctx.lineTo(W - padX - 18, ry);
       ctx.stroke();
+    }
+
+    const isPeak = leg.index === summitLegIdx;
+    if (isPeak) {
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.08)';
+      ctx.fillRect(padX + 2, ry + 1, innerW - 4, rowH - 2);
+      ctx.fillStyle = '#F97316';
+      ctx.fillRect(padX + 2, ry + 1, 6, rowH - 2);
     }
 
     const midY = ry + rowH * 0.62;
     const rawName = leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '').trim();
+    const displayName = isPeak ? `▲ ${rawName}` : rawName;
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = '600 28px "IBM Plex Sans", sans-serif';
-    ctx.fillText(truncateTextToWidth(ctx, rawName, colX.wpMaxW), colX.wp, midY);
+    ctx.fillStyle = isPeak ? '#FDBA74' : '#F8FAFC';
+    ctx.font = nameFont;
+    ctx.fillText(truncateTextToWidth(ctx, displayName, colX.wpMaxW), colX.wp, midY);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 27px "IBM Plex Mono", monospace';
+    ctx.font = numFont;
     ctx.fillText(formatMetric(leg.toKm, 1), colX.km, midY);
 
-    // Split multi-day ETA ("05:33 +1d") so day tag renders compactly without crowding KM
+    // +D elevation climb ahead (highlight big climbs >= +500m in soft amber)
+    const gainRounded = Math.round(leg.gainM);
+    ctx.fillStyle = gainRounded >= 500 ? '#FDBA74' : '#94A3B8';
+    ctx.font = numFont;
+    ctx.fillText(`+${gainRounded}`, colX.gain, midY);
+
+    // Split multi-day ETA ("05:33 +1d") cleanly
     const etaStr = formatClockTime(data.startTimeISO, leg.arrivalSec);
     const dayMatch = etaStr.match(/^(\d{2}:\d{2})\s*(\+\d+d)$/);
     if (dayMatch) {
-      ctx.font = '600 21px "IBM Plex Mono", monospace';
+      ctx.font = '600 19px "IBM Plex Mono", monospace';
       const dayTag = dayMatch[2]!;
       const dayTagW = ctx.measureText(dayTag).width;
       ctx.fillStyle = '#FB923C';
       ctx.fillText(dayTag, colX.eta, midY);
 
-      ctx.font = '600 28px "IBM Plex Mono", monospace';
+      ctx.font = etaFont;
       ctx.fillStyle = '#F8FAFC';
-      ctx.fillText(dayMatch[1]!, colX.eta - dayTagW - 8, midY);
+      ctx.fillText(dayMatch[1]!, colX.eta - dayTagW - 6, midY);
     } else {
-      ctx.font = '600 29px "IBM Plex Mono", monospace';
+      ctx.font = etaFont;
       ctx.fillStyle = '#F8FAFC';
       ctx.fillText(etaStr, colX.eta, midY);
     }
 
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 26px "IBM Plex Mono", monospace';
-    ctx.fillText(leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—', colX.rest, midY);
-
-    // COT margin badge
-    const pillText = formatCotMargin(leg.cotMarginSec);
-    const { fg, bg } = cotColorsDark(leg.cotStatus);
-    const pillW = 166;
-    const pillH = 50;
+    // COT badge showing margin (+ exact COT clock above when cut-off exists!)
+    const pillW = 202;
+    const pillH = dense ? 48 : 54;
     const pillX = colX.cot - pillW;
     const pillY = ry + (rowH - pillH) / 2;
+    const { fg, bg } = cotColorsDark(leg.cotStatus);
 
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 4);
     ctx.fillStyle = bg;
     ctx.fill();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = fg;
-    ctx.font = '600 26px "IBM Plex Mono", monospace';
-    ctx.fillText(pillText, pillX + pillW / 2, pillY + 34);
+    if (leg.cotSec !== null) {
+      const cotClock = formatClockTime(data.startTimeISO, leg.cotSec).replace(/\s*\+\d+d$/, '');
+      const marginTxt = formatCotMargin(leg.cotMarginSec);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+      ctx.font = '500 16px "IBM Plex Mono", monospace';
+      ctx.fillText(`COT ${cotClock}`, pillX + pillW / 2, pillY + 18);
+
+      ctx.fillStyle = fg;
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillText(marginTxt, pillX + pillW / 2, pillY + (dense ? 41 : 45));
+    } else {
+      ctx.fillStyle = fg;
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
+      ctx.fillText('—', pillX + pillW / 2, pillY + pillH * 0.66);
+    }
   });
 
-  if (data.result.legs.length > maxRows) {
+  if (omittedCount > 0) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.font = '500 20px "IBM Plex Mono", monospace';
     ctx.fillText(
-      `+${data.result.legs.length - maxRows} additional checkpoints (see A4 PDF roadbook)`,
+      `+${omittedCount} intermediate checkpoints (see A6 Vest Card / A4 PDF)`,
       W / 2,
-      y + tableH + 34,
+      y + tableH + 28,
     );
   }
 
-  // Footer subtle trailarc.run wordmark (clearing bottom swipe bar)
+  // Emergency SOS / ICE Safety Pill above bottom swipe bar
+  if (sosClean) {
+    const sosY = H - 190;
+    const sosH = 54;
+    drawRoundedRect(ctx, padX, sosY, innerW, sosH, 4);
+    ctx.fillStyle = '#3B0A0D';
+    ctx.fill();
+    ctx.strokeStyle = '#991B1B';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FCA5A5';
+    ctx.font = '600 24px "IBM Plex Mono", monospace';
+    ctx.fillText(
+      truncateTextToWidth(ctx, `SOS / ICE: ${sosClean}`, innerW - 36),
+      W / 2,
+      sosY + 36,
+    );
+  }
+
+  // Footer wordmark clearing bottom OS swipe bar
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-  ctx.font = '500 26px "IBM Plex Mono", monospace';
-  ctx.fillText('trailarc.run  ·  ULTRAMARATHON PACE TELEMETRY', W / 2, H - 110);
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+  ctx.font = '500 24px "IBM Plex Mono", monospace';
+  ctx.fillText('trailarc.run  ·  ULTRAMARATHON PACE TELEMETRY', W / 2, H - 96);
 }

@@ -108,17 +108,20 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
     assert.ok(lines[0]!.includes('ETA Clock') && lines[0]!.includes('COT Margin'));
     assert.ok(lines[1]!.includes('"Refill 2x500ml, salt"')); // properly CSV-quoted comma
 
-    // Round-trip GPX export -> parseGpxXml
+    // Round-trip GPX export -> parseGpxXml (including watch-friendly <=15 char names + carry desc)
     const gpxXml = buildEnrichedGpx({
       planName: 'Rinjani 36K Sub-9h',
       course,
       waypoints,
       result: solved,
       startTimeISO: '2027-05-15T06:00:00+08:00',
+      nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550, sodiumMgPerHr: 600, solidFoodShare: 0.3 },
     });
     const reparsed = parseGpxXml(gpxXml);
     assert.equal(reparsed.name, 'Rinjani 36K Sub-9h');
     assert.equal(reparsed.waypoints.length, 3);
+    assert.ok(reparsed.waypoints.every((w) => w.name.length <= 15));
+    assert.ok(gpxXml.includes('Carry '));
     assert.equal(reparsed.trackPoints.length, course.points.length);
   });
 
