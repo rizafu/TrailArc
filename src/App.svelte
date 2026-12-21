@@ -246,6 +246,7 @@
       {preloadedRace}
       profile={runnerProfileStore.profile}
       openExportSignal={exportRequestSeq}
+      globalModalOpen={readinessModalOpen || supportPromptStore.modalOpen}
       onBackToCalendar={() => (activeTab = 'calendar')}
       onConsumeExportSignal={() => (exportRequestSeq = 0)}
       onClearPreload={() => (preloadedRace = null)}

@@ -145,10 +145,12 @@
                   {shortCpName(leg.toName)}
                 </button>
               </div>
-              <div class="mt-0.5 flex items-center gap-1 font-mono text-[10px] tabular-nums text-ink-muted pl-5 min-w-0">
-                <span class="truncate">{formatElevation(leg.gainM, { signed: true, unit: false })}m</span>
-                <span class="hidden sm:inline" aria-hidden="true">·</span>
-                <span class="hidden sm:inline">{formatPace(leg.avgPaceSecPerKm, false)}</span>
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-[10px] tabular-nums text-ink-muted pl-5 min-w-0">
+                <span>+{formatMetric(leg.distKm, 1)}k</span>
+                <span aria-hidden="true">·</span>
+                <span>{formatElevation(leg.gainM, { signed: true, unit: false })}m</span>
+                <span aria-hidden="true">·</span>
+                <span class="font-semibold text-ink">{formatPace(leg.avgPaceSecPerKm, false)}/k</span>
                 {#if isSummit}
                   <span class="shrink-0 font-semibold uppercase text-summit-orange">· PEAK</span>
                 {/if}

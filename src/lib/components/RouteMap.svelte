@@ -24,7 +24,7 @@
     maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
   }
 
-  type MapBasemapStyle = 'topo' | 'satellite' | 'clean';
+  type MapBasemapStyle = 'topo' | 'satellite';
 
   interface Props {
     points: ResampledPoint[];
@@ -57,13 +57,11 @@
   let mapReady = $state(false);
   let viewMode = $state<'2d' | '3d'>('2d');
   let basemapStyle = $state<MapBasemapStyle>('topo');
-  let addPinMode = $state(false);
   let lastCourseSignature = '';
 
   const BASEMAP_OPTIONS: Array<{ id: MapBasemapStyle; label: string; title: string }> = [
     { id: 'topo', label: 'TOPO', title: 'OpenTopoMap contours & relief (free, no API key)' },
     { id: 'satellite', label: 'SAT', title: 'Esri World Imagery satellite (free, no API key)' },
-    { id: 'clean', label: 'MAP', title: 'CARTO Voyager / Dark Matter clean vector-style tiles (free, no API key)' },
   ];
 
   const hoveredSample = $derived.by(() => {
@@ -86,6 +84,25 @@
     }
     return intervals[lo]?.paceSecPerKm ?? null;
   });
+
+  function collapseAttributionBalloon() {
+    if (!containerEl) return;
+    const attrib = containerEl.querySelector('.maplibregl-ctrl-attrib');
+    if (attrib) {
+      attrib.classList.remove('maplibregl-compact-show');
+      attrib.removeAttribute('open');
+    }
+  }
+
+  function openAddCheckpointPopup() {
+    if (points.length < 2) return;
+    const totalKm = points[points.length - 1]!.cumDistMeters / 1000;
+    const targetKm =
+      hoveredKm !== null && hoveredKm > 0.1 && hoveredKm < totalKm - 0.1
+        ? hoveredKm
+        : totalKm / 2;
+    onAddWaypointAtKm(Number(targetKm.toFixed(1)));
+  }
 
   function clearCheckpointMarkers() {
     for (const marker of checkpointMarkers) {
@@ -199,28 +216,6 @@
           maxzoom: 18,
           attribution: 'Imagery &copy; Esri — Esri, Maxar, Earthstar Geographics',
         },
-        'basemap-clean-light': {
-          type: 'raster',
-          tiles: [
-            'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-            'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-            'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-          ],
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: '&copy; OpenStreetMap contributors, &copy; CARTO',
-        },
-        'basemap-clean-dark': {
-          type: 'raster',
-          tiles: [
-            'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-            'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-            'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-          ],
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: '&copy; OpenStreetMap contributors, &copy; CARTO',
-        },
         'terrarium-terrain': {
           type: 'raster-dem',
           tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -252,20 +247,6 @@
           paint: { 'raster-opacity': 1 },
         },
         {
-          id: 'basemap-clean-light-layer',
-          type: 'raster',
-          source: 'basemap-clean-light',
-          layout: { visibility: 'none' },
-          paint: { 'raster-opacity': 1 },
-        },
-        {
-          id: 'basemap-clean-dark-layer',
-          type: 'raster',
-          source: 'basemap-clean-dark',
-          layout: { visibility: 'none' },
-          paint: { 'raster-opacity': 1 },
-        },
-        {
           id: 'terrain-hillshade',
           type: 'hillshade',
           source: 'terrarium-hillshade',
@@ -279,11 +260,9 @@
     };
   }
 
-  function applyBasemapStyle(instance: maplibregl.Map, style: MapBasemapStyle, dark: boolean) {
+  function applyBasemapStyle(instance: maplibregl.Map, style: MapBasemapStyle) {
     const showTopo = style === 'topo';
     const showSat = style === 'satellite';
-    const showCleanLight = style === 'clean' && !dark;
-    const showCleanDark = style === 'clean' && dark;
 
     if (instance.getLayer('basemap-topo-layer')) {
       instance.setLayoutProperty('basemap-topo-layer', 'visibility', showTopo ? 'visible' : 'none');
@@ -291,34 +270,11 @@
     if (instance.getLayer('basemap-satellite-layer')) {
       instance.setLayoutProperty('basemap-satellite-layer', 'visibility', showSat ? 'visible' : 'none');
     }
-    if (instance.getLayer('basemap-clean-light-layer')) {
-      instance.setLayoutProperty(
-        'basemap-clean-light-layer',
-        'visibility',
-        showCleanLight ? 'visible' : 'none',
-      );
-    }
-    if (instance.getLayer('basemap-clean-dark-layer')) {
-      instance.setLayoutProperty(
-        'basemap-clean-dark-layer',
-        'visibility',
-        showCleanDark ? 'visible' : 'none',
-      );
-    }
     if (instance.getLayer('terrain-hillshade')) {
-      instance.setLayoutProperty(
-        'terrain-hillshade',
-        'visibility',
-        showSat || showCleanDark ? 'none' : 'visible',
-      );
+      instance.setLayoutProperty('terrain-hillshade', 'visibility', showSat ? 'none' : 'visible');
     }
     if (instance.getLayer('route-line')) {
-      // Bright emerald over dark satellite/dark-map tiles for high visual contrast
-      instance.setPaintProperty(
-        'route-line',
-        'line-color',
-        showSat || showCleanDark ? '#22C55E' : '#15803D',
-      );
+      instance.setPaintProperty('route-line', 'line-color', showSat ? '#22C55E' : '#15803D');
     }
   }
 
@@ -429,7 +385,7 @@
   function setBasemap(style: MapBasemapStyle) {
     basemapStyle = style;
     if (map && mapReady) {
-      applyBasemapStyle(map, style, isDark);
+      applyBasemapStyle(map, style);
     }
   }
 
@@ -458,8 +414,8 @@
         { layers: ['route-line', 'route-casing'] },
       );
 
-      if (routeFeatures.length > 0 || addPinMode) {
-        instance.getCanvas().style.cursor = addPinMode ? 'crosshair' : 'pointer';
+      if (routeFeatures.length > 0) {
+        instance.getCanvas().style.cursor = 'pointer';
         const nearest = findNearestKmOnTrack(e.lngLat.lat, e.lngLat.lng, points);
         if (nearest) {
           onHoverKm(nearest.km);
@@ -484,10 +440,9 @@
         { layers: ['route-line', 'route-casing'] },
       );
 
-      if (addPinMode || routeFeatures.length > 0) {
+      if (routeFeatures.length > 0) {
         const nearest = findNearestKmOnTrack(e.lngLat.lat, e.lngLat.lng, points);
         if (nearest) {
-          addPinMode = false;
           onAddWaypointAtKm(Number(nearest.km.toFixed(2)));
         }
       }
@@ -513,20 +468,24 @@
       maxPitch: 75,
       // Single-finger vertical page scroll passes through cleanly; 2 fingers pan/zoom the map
       cooperativeGestures: true,
-      attributionControl: { compact: true },
+      attributionControl: false,
     });
 
+    instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     instance.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-right');
+    collapseAttributionBalloon();
 
     instance.on('load', () => {
       map = instance;
       mapReady = true;
       ensureRouteLayers(instance);
-      applyBasemapStyle(instance, basemapStyle, isDark);
+      applyBasemapStyle(instance, basemapStyle);
       syncCheckpointMarkers(instance);
       setupInteractions(instance);
       applyTerrainMode(viewMode, false);
       fitRouteBounds(false);
+      collapseAttributionBalloon();
+      requestAnimationFrame(() => collapseAttributionBalloon());
     });
 
     resizeObserver = new ResizeObserver(() => {
@@ -547,15 +506,16 @@
     mapReady = false;
   });
 
-  // Trigger MapLibre resize cleanly whenever visibility changes
   $effect(() => {
     if (!isVisible || !map) return;
     const instance = map;
     const raf = requestAnimationFrame(() => {
       instance.resize();
+      collapseAttributionBalloon();
     });
     const timer = setTimeout(() => {
       instance.resize();
+      collapseAttributionBalloon();
     }, 80);
     return () => {
       cancelAnimationFrame(raf);
@@ -583,12 +543,10 @@
     }
   });
 
-  // Sync basemap theme (for clean light/dark CARTO layer) + checkpoint markers
   $effect(() => {
     const style = basemapStyle;
-    const dark = isDark;
     if (!map || !mapReady) return;
-    applyBasemapStyle(map, style, dark);
+    applyBasemapStyle(map, style);
   });
 
   $effect(() => {
@@ -617,18 +575,17 @@
     aria-label="Interactive 2D and 3D GPX topographic map"
   ></div>
 
-  <!-- Top-Left Compact Utility Controls (Add Pin + Recenter) -->
+  <!-- Top-Left Compact Utility Controls (Add CP Popup + Recenter) -->
   <div class="pointer-events-auto absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
     <button
       type="button"
-      onclick={() => (addPinMode = !addPinMode)}
-      class="flex items-center gap-1 rounded-[2px] border border-ink px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {addPinMode
-        ? 'bg-summit-orange text-white border-summit-orange'
-        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
-      title="Click anywhere on the map to snap a new aid station onto the route"
+      disabled={points.length < 2}
+      onclick={openAddCheckpointPopup}
+      class="flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      title="Open Add Checkpoint popup (or click directly on the green route line)"
     >
       <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_location_alt</span>
-      <span class="hidden sm:inline">{addPinMode ? 'Click Track' : 'Add CP'}</span>
+      <span>Add CP</span>
     </button>
 
     <button
@@ -668,7 +625,7 @@
     </button>
   </div>
 
-  <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT | MAP — zero API keys) -->
+  <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT — zero API keys) -->
   <div
     class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
     role="group"
@@ -679,7 +636,7 @@
         type="button"
         title={opt.title}
         onclick={() => setBasemap(opt.id)}
-        class="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {basemapStyle === opt.id
+        class="px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {basemapStyle === opt.id
           ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
           : 'bg-sheet text-ink hover:bg-sheet-alt'}"
       >

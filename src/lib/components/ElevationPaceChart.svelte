@@ -9,6 +9,7 @@
     MarkLineComponent,
     MarkPointComponent,
     TooltipComponent,
+    VisualMapPiecewiseComponent,
   } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
   import type {
@@ -34,6 +35,7 @@
     MarkPointComponent,
     MarkAreaComponent,
     AxisPointerComponent,
+    VisualMapPiecewiseComponent,
     CanvasRenderer,
   ]);
 
@@ -45,6 +47,7 @@
     isDark: boolean;
     hoveredKm: number | null;
     isVisible?: boolean;
+    suppressTooltip?: boolean;
     onHoverKm: (km: number | null) => void;
     onAddWaypointAtKm: (km: number) => void;
     onEditWaypoint: (waypointId: string) => void;
@@ -58,6 +61,7 @@
     isDark,
     hoveredKm,
     isVisible = true,
+    suppressTooltip = false,
     onHoverKm,
     onAddWaypointAtKm,
     onEditWaypoint,
@@ -69,6 +73,15 @@
   let pointerInsideChart = false;
   let markPointClickedAt = 0;
   let isCompact = $state(typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
+  let showSlopeColors = $state(false);
+
+  const SLOPE_LEGEND = [
+    { label: '<-12%', color: '#6366F1' },
+    { label: '-12..-5%', color: '#0284C7' },
+    { label: '±5%', color: '#15803D' },
+    { label: '+5..12%', color: '#F97316' },
+    { label: '>+12%', color: '#DC2626' },
+  ];
 
   const totalDistKm = $derived(
     points.length > 0 ? points[points.length - 1]!.cumDistMeters / 1000 : 0,
@@ -101,6 +114,48 @@
       slow: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.96))]!,
     };
   });
+
+  function slopeColorForGrade(grade: number, dark: boolean): string {
+    if (grade >= 0.12) return '#DC2626';
+    if (grade >= 0.05) return '#F97316';
+    if (grade > -0.05) return dark ? '#22C55E' : '#15803D';
+    if (grade > -0.12) return '#0284C7';
+    return '#6366F1';
+  }
+
+  function buildSlopeVisualPieces(
+    pts: ResampledPoint[],
+    dark: boolean,
+  ): Array<{ gte: number; lte: number; color: string }> {
+    if (pts.length < 2) return [];
+    const pieces: Array<{ gte: number; lte: number; color: string }> = [];
+    let spanStartKm = 0;
+    let currentColor = slopeColorForGrade(pts[0]!.grade, dark);
+
+    for (let i = 1; i < pts.length; i++) {
+      const pt = pts[i]!;
+      const km = Number((pt.cumDistMeters / 1000).toFixed(3));
+      const color = slopeColorForGrade(pt.grade, dark);
+      if (color !== currentColor) {
+        if (km > spanStartKm) {
+          pieces.push({ gte: spanStartKm, lte: km, color: currentColor });
+        }
+        spanStartKm = km;
+        currentColor = color;
+      }
+    }
+    const endKm = Number((pts[pts.length - 1]!.cumDistMeters / 1000).toFixed(3));
+    if (endKm >= spanStartKm) {
+      pieces.push({ gte: spanStartKm, lte: endKm, color: currentColor });
+    }
+    return pieces;
+  }
+
+  function hideChartTooltip(instance: echarts.ECharts | null) {
+    if (!instance) return;
+    instance.dispatchAction({ type: 'hideTip' });
+    instance.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
+  }
 
   function formatShortAlt(meters: number): string {
     if (meters >= 1000) {
@@ -186,6 +241,7 @@
   function buildOption(): echarts.EChartsCoreOption {
     const dark = isDark;
     const compact = isCompact;
+    const slopeOn = showSlopeColors;
     const textMuted = dark ? '#94A3B8' : '#475569';
     const gridLine = dark ? '#263244' : '#E2E8F0';
     const primaryLine = dark ? '#22C55E' : '#15803D';
@@ -267,7 +323,6 @@
       });
     }
 
-    // Hide busy numbered pin boxes on mobile or dense ultra courses (> 10 CPs) to keep the profile clear
     const showPinLabels = !compact && waypoints.length <= 10;
 
     const markPointData = waypoints.map((wp, idx) => {
@@ -327,12 +382,88 @@
       },
     ]);
 
-    return {
+    const slopePieces = slopeOn ? buildSlopeVisualPieces(points, dark) : [];
+
+    const series: Record<string, unknown>[] = [];
+
+    // Colored slope-grade area fill rendered cleanly underneath the green elevation line
+    if (slopeOn && slopePieces.length > 0) {
+      series.push({
+        name: 'Slope Grade',
+        type: 'line',
+        yAxisIndex: 0,
+        showSymbol: false,
+        smooth: false,
+        silent: true,
+        tooltip: { show: false },
+        data: eleData,
+        lineStyle: {
+          width: 0,
+          opacity: 0,
+        },
+        areaStyle: {
+          opacity: dark ? 0.36 : 0.32,
+        },
+      });
+    }
+
+    // Crisp green elevation line always rendered on top
+    series.push({
+      name: 'Elevation',
+      type: 'line',
+      yAxisIndex: 0,
+      showSymbol: false,
+      smooth: false,
+      sampling: slopeOn ? undefined : 'lttb',
+      data: eleData,
+      lineStyle: {
+        color: primaryLine,
+        width: 2,
+      },
+      areaStyle: slopeOn
+        ? undefined
+        : {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: primaryFillTop },
+              { offset: 1, color: primaryFillBottom },
+            ]),
+          },
+      markLine: {
+        silent: true,
+        symbol: ['none', 'none'],
+        data: markLineData,
+      },
+      markPoint: {
+        data: markPointData,
+      },
+      markArea: {
+        silent: true,
+        data: markAreaData,
+      },
+    });
+
+    series.push({
+      name: 'Target Pace',
+      type: 'line',
+      yAxisIndex: 1,
+      step: 'end',
+      showSymbol: false,
+      data: paceData,
+      lineStyle: {
+        color: paceLineColor,
+        width: 1.25,
+        type: 'dashed',
+        opacity: 0.78,
+      },
+    });
+
+    const option: echarts.EChartsCoreOption = {
       animation: false,
       grid: compact
         ? { left: 8, right: 8, top: 10, bottom: 20 }
-        : { left: 38, right: 34, top: 20, bottom: 24 },
+        : { left: 38, right: 34, top: 18, bottom: 24 },
       tooltip: {
+        show: !suppressTooltip,
         trigger: 'axis',
         confine: true,
         backgroundColor: tooltipBg,
@@ -427,54 +558,20 @@
           },
         },
       ],
-      series: [
-        {
-          name: 'Elevation',
-          type: 'line',
-          yAxisIndex: 0,
-          showSymbol: false,
-          smooth: false,
-          sampling: 'lttb',
-          data: eleData,
-          lineStyle: {
-            color: primaryLine,
-            width: 2,
-          },
-          areaStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: primaryFillTop },
-              { offset: 1, color: primaryFillBottom },
-            ]),
-          },
-          markLine: {
-            silent: true,
-            symbol: ['none', 'none'],
-            data: markLineData,
-          },
-          markPoint: {
-            data: markPointData,
-          },
-          markArea: {
-            silent: true,
-            data: markAreaData,
-          },
-        },
-        {
-          name: 'Target Pace',
-          type: 'line',
-          yAxisIndex: 1,
-          step: 'end',
-          showSymbol: false,
-          data: paceData,
-          lineStyle: {
-            color: paceLineColor,
-            width: 1.25,
-            type: 'dashed',
-            opacity: 0.78,
-          },
-        },
-      ],
+      series,
     };
+
+    if (slopeOn && slopePieces.length > 0) {
+      option.visualMap = {
+        type: 'piecewise',
+        show: false,
+        dimension: 0,
+        seriesIndex: 0,
+        pieces: slopePieces,
+      };
+    }
+
+    return option;
   }
 
   onMount(() => {
@@ -490,7 +587,7 @@
     chart = instance;
 
     instance.on('updateAxisPointer', (event: unknown) => {
-      if (!pointerInsideChart) return;
+      if (!pointerInsideChart || suppressTooltip) return;
       const ev = event as { axesInfo?: Array<{ value?: number }> };
       const val = ev.axesInfo?.[0]?.value;
       if (typeof val === 'number' && Number.isFinite(val)) {
@@ -507,13 +604,18 @@
       const p = params as { componentType?: string; data?: { waypointId?: string } };
       if (p.componentType === 'markPoint' && typeof p.data?.waypointId === 'string') {
         markPointClickedAt = Date.now();
+        pointerInsideChart = false;
+        hideChartTooltip(instance);
+        onHoverKm(null);
         onEditWaypoint(p.data.waypointId);
       }
     });
 
     const zr = instance.getZr();
     zr.on('mousemove', () => {
-      pointerInsideChart = true;
+      if (!suppressTooltip) {
+        pointerInsideChart = true;
+      }
     });
     zr.on('click', (params: { offsetX: number; offsetY: number }) => {
       if (Date.now() - markPointClickedAt < 150) return;
@@ -521,7 +623,7 @@
 
       const pointInPixel = [params.offsetX, params.offsetY];
       if (!instance.containPixel('grid', pointInPixel)) return;
-      const coord = instance.convertFromPixel({ seriesIndex: 0 }, pointInPixel);
+      const coord = instance.convertFromPixel({ seriesIndex: showSlopeColors ? 1 : 0 }, pointInPixel);
       if (!Array.isArray(coord)) return;
       const clickedKm = coord[0];
       if (
@@ -530,6 +632,9 @@
         clickedKm > 0.1 &&
         clickedKm < totalDistKm - 0.1
       ) {
+        pointerInsideChart = false;
+        hideChartTooltip(instance);
+        onHoverKm(null);
         onAddWaypointAtKm(Number(clickedKm.toFixed(2)));
       }
     });
@@ -567,6 +672,14 @@
     };
   });
 
+  // Immediately close floating tooltip whenever any popup/modal opens
+  $effect(() => {
+    if (suppressTooltip && chart) {
+      pointerInsideChart = false;
+      hideChartTooltip(chart);
+    }
+  });
+
   $effect(() => {
     void points;
     void waypoints;
@@ -574,17 +687,22 @@
     void startTimeISO;
     void isDark;
     void isCompact;
+    void showSlopeColors;
+    void suppressTooltip;
     void nightBands;
     if (!chart) return;
     chart.setOption(buildOption(), true);
+    if (suppressTooltip) {
+      hideChartTooltip(chart);
+    }
   });
 
   // External hover sync (Map -> Chart)
   $effect(() => {
     const km = hoveredKm;
-    if (!chart || pointerInsideChart) return;
+    if (!chart || pointerInsideChart || suppressTooltip) return;
     if (km === null || points.length === 0) {
-      chart.dispatchAction({ type: 'hideTip' });
+      hideChartTooltip(chart);
       return;
     }
 
@@ -598,7 +716,7 @@
     }
     chart.dispatchAction({
       type: 'showTip',
-      seriesIndex: 0,
+      seriesIndex: showSlopeColors ? 1 : 0,
       dataIndex: lo,
     });
   });
@@ -607,43 +725,71 @@
 <section
   class="w-full overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border"
 >
-  <!-- Compact Telemetry Legend Strip (replaces bulky Y-axis columns on mobile & keeps desktop sleek) -->
-  <div
-    class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/20 bg-sheet-alt px-3 py-1.5 lg:border-ink lg:px-4 lg:py-2"
-  >
-    <div class="flex items-baseline gap-2">
-      <h2 class="hidden lg:inline font-display text-base font-bold uppercase tracking-wide text-ink">
-        Elevation &amp; Pace
-      </h2>
-      <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-muted">
-        <span class="h-2 w-2 rounded-full bg-trail-emerald"></span>
-        {#if elevationBounds}
-          <span>{elevationBounds.min.toLocaleString()}–{elevationBounds.max.toLocaleString()}m</span>
-        {:else}
-          <span>ELEV</span>
-        {/if}
-      </span>
-    </div>
-
-    <div class="flex items-center gap-3 font-mono text-[10px] tabular-nums text-ink-muted">
-      <span class="inline-flex items-center gap-1">
-        <span class="h-2 w-2 rounded-full bg-summit-orange"></span>
-        <span>CP</span>
-      </span>
-      <span class="inline-flex items-center gap-1.5">
-        <span class="h-0.5 w-3 border-t border-dashed border-ink-muted"></span>
-        {#if paceBounds}
-          <span>{formatPace(paceBounds.fast, false)}–{formatPace(paceBounds.slow, false)}/k</span>
-        {:else}
-          <span>PACE</span>
-        {/if}
-      </span>
-    </div>
-  </div>
-
   <div
     bind:this={chartEl}
     class="h-[196px] w-full cursor-crosshair lg:h-[240px]"
     aria-label="Interactive elevation and stepped target pace chart"
   ></div>
+
+  <!-- Elevation & Pace Info Bar Below Graph + Colored Slope Segments Toggle -->
+  <div
+    class="border-t border-ink/20 bg-sheet-alt px-3 py-2 lg:border-ink lg:px-4"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] tabular-nums text-ink-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-trail-emerald"></span>
+          {#if elevationBounds}
+            <span>{elevationBounds.min.toLocaleString()}–{elevationBounds.max.toLocaleString()}m</span>
+          {:else}
+            <span>ELEV</span>
+          {/if}
+        </span>
+
+        <span class="inline-flex items-center gap-1">
+          <span class="h-2 w-2 rounded-full bg-summit-orange"></span>
+          <span>CP</span>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-0.5 w-3 border-t border-dashed border-ink-muted"></span>
+          {#if paceBounds}
+            <span>{formatPace(paceBounds.fast, false)}–{formatPace(paceBounds.slow, false)}/k</span>
+          {:else}
+            <span>PACE</span>
+          {/if}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={showSlopeColors}
+        onclick={() => (showSlopeColors = !showSlopeColors)}
+        class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
+          ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+        title="Toggle colored slope grade segments below the elevation line"
+      >
+        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
+        <span>SLOPE</span>
+      </button>
+    </div>
+
+    {#if showSlopeColors}
+      <div
+        class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-dashed border-ink/20 pt-1.5 font-mono text-[9px] tabular-nums text-ink-muted"
+      >
+        {#each SLOPE_LEGEND as item (item.label)}
+          <span class="inline-flex items-center gap-1">
+            <span
+              class="inline-block h-2 w-2 rounded-[1px]"
+              style={`background-color: ${item.color};`}
+            ></span>
+            <span>{item.label}</span>
+          </span>
+        {/each}
+      </div>
+    {/if}
+  </div>
 </section>
