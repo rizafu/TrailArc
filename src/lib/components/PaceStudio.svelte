@@ -33,6 +33,7 @@
     mergeCourseWaypoints,
     resolveStudioStartTimeISO,
     seedTargetSecondsForCategory,
+    type EditablePlanSharePayload,
     type RacePreloadPayload,
     type RouteWeatherResult,
     type RunnerReadinessProfile,
@@ -64,11 +65,13 @@
   interface Props {
     isDark: boolean;
     preloadedRace?: RacePreloadPayload | null;
+    restoredPlanShare?: EditablePlanSharePayload | null;
     profile?: RunnerReadinessProfile | null;
     openExportSignal?: number;
     globalModalOpen?: boolean;
     onBackToCalendar?: () => void;
     onConsumeExportSignal?: () => void;
+    onConsumeRestoredPlan?: () => void;
     onClearPreload?: () => void;
     onSyncActivePlan?: (plan: PacePlan | null) => void;
   }
@@ -76,11 +79,13 @@
   let {
     isDark,
     preloadedRace = null,
+    restoredPlanShare = null,
     profile = null,
     openExportSignal = 0,
     globalModalOpen = false,
     onBackToCalendar,
     onConsumeExportSignal,
+    onConsumeRestoredPlan,
     onClearPreload,
     onSyncActivePlan,
   }: Props = $props();
@@ -88,7 +93,11 @@
   let activeRaceContext = $state<RacePreloadPayload | null>(null);
   let customUploadName = $state<string | null>(null);
   let catalogGpxOptions = $state<CatalogGpxOption[]>([]);
+  let catalogLoaded = $state(false);
   let lastAppliedPreloadKey = '';
+  let lastAppliedRestoredPlanKey = '';
+  let pendingPlanHydration = $state<EditablePlanSharePayload | null>(null);
+  let restoredPlanNotice = $state<string | null>(null);
   let isParsing = $state(false);
   let parseError = $state<string | null>(null);
   let solveMs = $state<number | null>(null);
@@ -113,7 +122,8 @@
   let targetTotalSec = $state(9 * 3600);
   let baselineTargetSec = $state<number | null>(null);
   let fatigueDrift = $state(0.08);
-  let flagOffTime = $state('06:00');
+  let flagOffTime = $state('00:00');
+  let flagOffUnset = $state(true);
   let customRaceDate = $state<string | null>(null);
   let nutritionTargets = $state<NutritionTargets>({ ...DEFAULT_NUTRITION_TARGETS });
   let result = $state<PaceStrategyResult | null>(null);
@@ -419,12 +429,42 @@
     activeRaceContext = null;
     customUploadName = null;
     customRaceDate = null;
+    flagOffTime = '00:00';
+    flagOffUnset = true;
+    pendingPlanHydration = null;
+    restoredPlanNotice = null;
     hoveredKm = null;
     selectedLegIndex = null;
     parseError = null;
     mobileCoursePickerOpen = false;
     onClearPreload?.();
     onSyncActivePlan?.(null);
+  }
+
+  function applyHydrationOverlay(plan: EditablePlanSharePayload, distKm: number) {
+    targetTotalSec = Math.max(600, Math.min(96 * 3600, plan.targetTotalSec));
+    fatigueDrift = plan.fatigueDrift;
+    flagOffTime = plan.flagOffTime;
+    flagOffUnset = plan.flagOffTime === '00:00' && !activeRaceContext?.category.flagOffTime;
+    customRaceDate = plan.raceDateISO;
+    runnerProfileStore.setAltitudeAcclimatization(plan.altitudeAcclimatization);
+    nutritionTargets = { ...DEFAULT_NUTRITION_TARGETS, ...plan.nutritionTargets };
+    if (plan.waypoints.length > 0) {
+      waypoints = plan.waypoints
+        .filter((w) => Number.isFinite(w.km) && w.km > 0 && w.km <= distKm + 1.0)
+        .map((w) => ({
+          ...w,
+          km: Number(Math.min(distKm, w.km).toFixed(2)),
+        }))
+        .sort((a, b) => a.km - b.km);
+    }
+    segmentOverrides = plan.segmentOverrides
+      .filter((s) => s.toKm > s.fromKm && s.fromKm < distKm)
+      .map((s) => ({
+        ...s,
+        fromKm: Math.max(0, s.fromKm),
+        toKm: Math.min(distKm, s.toKm),
+      }));
   }
 
   function resetTargetToBaseline() {
@@ -461,10 +501,12 @@
   async function loadGpxXml(
     xml: string,
     presets?: {
-      flagOff?: string;
+      flagOff?: string | null;
+      flagOffUnset?: boolean;
       targetSec?: number;
       raceContext?: RacePreloadPayload | null;
       uploadName?: string | null;
+      hydratePlan?: EditablePlanSharePayload | null;
     },
   ) {
     if (!workerClient) return;
@@ -498,12 +540,19 @@
         overallCotMinutes: ctx?.category.overallCotMinutes ?? null,
       });
 
-      if (presets?.flagOff) {
-        flagOffTime = presets.flagOff;
-      } else if (ctx?.category.flagOffTime) {
-        flagOffTime = ctx.category.flagOffTime;
+      const resolvedFlagOff =
+        presets?.flagOff && /^\d{2}:\d{2}$/.test(presets.flagOff)
+          ? presets.flagOff
+          : ctx?.category.flagOffTime && /^\d{2}:\d{2}$/.test(ctx.category.flagOffTime)
+            ? ctx.category.flagOffTime
+            : null;
+
+      if (resolvedFlagOff) {
+        flagOffTime = resolvedFlagOff;
+        flagOffUnset = presets?.flagOffUnset ?? false;
       } else {
-        flagOffTime = '06:00';
+        flagOffTime = '00:00';
+        flagOffUnset = true;
       }
 
       if (presets?.targetSec) {
@@ -524,6 +573,12 @@
         targetTotalSec = Math.max(1800, Math.min(72 * 3600, estimatedSec));
       }
       baselineTargetSec = targetTotalSec;
+
+      if (presets?.hydratePlan) {
+        applyHydrationOverlay(presets.hydratePlan, parsed.distanceKm);
+        pendingPlanHydration = null;
+        restoredPlanNotice = `Restored editable plan for ${presets.hydratePlan.planName}`;
+      }
     } catch (err) {
       parseError = err instanceof Error ? err.message : 'Unable to parse GPX file.';
     } finally {
@@ -531,13 +586,20 @@
     }
   }
 
-  async function applyPreloadedRace(payload: RacePreloadPayload) {
+  async function applyPreloadedRace(
+    payload: RacePreloadPayload,
+    hydratePlan: EditablePlanSharePayload | null = null,
+  ) {
     activeRaceContext = payload;
-    customRaceDate = null;
+    customRaceDate = hydratePlan?.raceDateISO ?? null;
     customUploadName = null;
-    if (payload.category.flagOffTime) {
-      flagOffTime = payload.category.flagOffTime;
-    }
+    restoredPlanNotice = null;
+    const officialFlagOff =
+      payload.category.flagOffTime && /^\d{2}:\d{2}$/.test(payload.category.flagOffTime)
+        ? payload.category.flagOffTime
+        : null;
+    flagOffTime = officialFlagOff ?? '00:00';
+    flagOffUnset = !officialFlagOff;
 
     if (payload.category.gpxUrl) {
       isParsing = true;
@@ -547,9 +609,11 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const xml = await res.text();
         await loadGpxXml(xml, {
-          flagOff: payload.category.flagOffTime ?? '06:00',
+          flagOff: officialFlagOff,
+          flagOffUnset: !officialFlagOff,
           targetSec: payload.seededTargetSec,
           raceContext: payload,
+          hydratePlan,
         });
         return;
       } catch (err) {
@@ -564,13 +628,53 @@
     waypoints = [];
     segmentOverrides = [];
     result = null;
-    targetTotalSec = payload.seededTargetSec;
+    targetTotalSec = hydratePlan?.targetTotalSec ?? payload.seededTargetSec;
+    if (hydratePlan) {
+      pendingPlanHydration = hydratePlan;
+    }
+  }
+
+  async function applyRestoredPlanShare(plan: EditablePlanSharePayload) {
+    restoredPlanNotice = null;
+    if (plan.raceId && plan.categoryId) {
+      const opt = catalogGpxOptions.find(
+        (o) => o.race.id === plan.raceId && o.category.id === plan.categoryId,
+      );
+      if (opt) {
+        const seededTargetSec = seedTargetSecondsForCategory(opt.category, profile);
+        await applyPreloadedRace(
+          {
+            race: opt.race,
+            category: opt.category,
+            seededTargetSec,
+          },
+          plan,
+        );
+        onConsumeRestoredPlan?.();
+        return;
+      }
+    }
+
+    // Local / unhosted GPX plan — hold edits until the user drops their .GPX file
+    activeRaceContext = null;
+    course = null;
+    result = null;
+    pendingPlanHydration = plan;
+    targetTotalSec = plan.targetTotalSec;
+    fatigueDrift = plan.fatigueDrift;
+    flagOffTime = plan.flagOffTime;
+    flagOffUnset = plan.flagOffTime === '00:00';
+    customRaceDate = plan.raceDateISO;
+    runnerProfileStore.setAltitudeAcclimatization(plan.altitudeAcclimatization);
+    nutritionTargets = { ...DEFAULT_NUTRITION_TARGETS, ...plan.nutritionTargets };
+    onConsumeRestoredPlan?.();
   }
 
   async function handleSelectRouteKey(key: string) {
     if (!key.startsWith('catalog:')) return;
     const opt = catalogGpxOptions.find((o) => o.key === key);
     if (!opt) return;
+    pendingPlanHydration = null;
     const seededTargetSec = seedTargetSecondsForCategory(opt.category, profile);
     await applyPreloadedRace({
       race: opt.race,
@@ -592,11 +696,17 @@
       onClearPreload?.();
     }
 
+    const officialFlagOff = fillingMissingRaceGpx
+      ? activeRaceContext?.category.flagOffTime ?? null
+      : null;
+
     await loadGpxXml(text, {
       raceContext: fillingMissingRaceGpx ? activeRaceContext : null,
-      flagOff: fillingMissingRaceGpx ? (activeRaceContext?.category.flagOffTime ?? '06:00') : '06:00',
+      flagOff: officialFlagOff,
+      flagOffUnset: !officialFlagOff,
       targetSec: fillingMissingRaceGpx ? activeRaceContext?.seededTargetSec : undefined,
       uploadName: cleanName,
+      hydratePlan: pendingPlanHydration,
     });
   }
 
@@ -776,6 +886,8 @@
       catalogGpxOptions = opts;
     } catch {
       parseError = 'Unable to load official race GPX catalog. You can still upload any local .GPX file.';
+    } finally {
+      catalogLoaded = true;
     }
   }
 
@@ -829,6 +941,17 @@
   });
 
   $effect(() => {
+    const plan = restoredPlanShare;
+    if (!workerReady || !plan) return;
+    // Wait for catalog lookup if the shared plan targets a hosted race
+    if (plan.raceId && plan.categoryId && !catalogLoaded) return;
+    const key = JSON.stringify([plan.raceId, plan.categoryId, plan.planName, plan.targetTotalSec, plan.flagOffTime, plan.waypoints.length]);
+    if (key === lastAppliedRestoredPlanKey) return;
+    lastAppliedRestoredPlanKey = key;
+    void applyRestoredPlanShare(plan);
+  });
+
+  $effect(() => {
     if (!onSyncActivePlan || !course) return;
     onSyncActivePlan({
       raceId: activeRaceContext?.race.id ?? null,
@@ -855,14 +978,14 @@
   });
 </script>
 
-<!-- Drag-and-drop Single-Page GPX Pace Studio -->
+<!-- Drag-and-drop Single-Page GPX Pace Studio (hidden during @media print so ExportStudioModal prints cleanly) -->
 <div
   role="region"
   aria-label="GPX Pace Studio workspace"
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
   ondrop={handleDrop}
-  class="relative flex min-h-[100dvh] flex-col bg-sheet lg:block lg:min-h-0 lg:bg-transparent"
+  class="ta-no-print relative flex min-h-[100dvh] flex-col bg-sheet lg:block lg:min-h-0 lg:bg-transparent"
 >
   {#if isDraggingFile}
     <div
@@ -1007,7 +1130,9 @@
               {courseShapeLabel}
             </span>
           {/if}
-          <span>{startTimeInfo.dateISO} · {flagOffTime} {startTimeInfo.tzLabel}</span>
+          <span class={flagOffUnset ? 'text-status-caution font-semibold' : ''}>
+            {startTimeInfo.dateISO} · {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (UNSET)' : ''}
+          </span>
           {#if solveMs !== null}
             <span>· {solveMs.toFixed(1)} ms</span>
           {/if}
@@ -1064,6 +1189,39 @@
       {/if}
     </div>
   </section>
+
+  {#if restoredPlanNotice}
+    <div
+      role="status"
+      class="flex items-center justify-between gap-2 border-b border-trail-emerald bg-status-safe-bg px-3 py-2 font-sans text-xs text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined shrink-0 text-[17px]" aria-hidden="true">link</span>
+        <span class="truncate font-medium">{restoredPlanNotice} — all splits, strategy &amp; fueling inputs restored for editing.</span>
+      </div>
+      <button type="button" onclick={() => (restoredPlanNotice = null)} class="underline font-semibold shrink-0">
+        Dismiss
+      </button>
+    </div>
+  {/if}
+
+  {#if pendingPlanHydration && !course}
+    <div
+      role="status"
+      class="flex items-center justify-between gap-2 border-b border-summit-orange bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">restore</span>
+        <span>
+          <strong>Shared editable plan ready ({pendingPlanHydration.planName}):</strong>
+          drop or upload your local <code class="font-mono">.GPX</code> file below to apply your saved target ({formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategy, checkpoints, and fueling.
+        </span>
+      </div>
+      <button type="button" onclick={() => (pendingPlanHydration = null)} class="underline font-semibold shrink-0">
+        Cancel
+      </button>
+    </div>
+  {/if}
 
   {#if parseError}
     <div
@@ -1605,8 +1763,8 @@
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              {flagOffTime} {startTimeInfo.tzLabel} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
+            <span class="font-mono text-[11px] tabular-nums {flagOffUnset ? 'font-semibold text-status-caution' : 'text-ink-muted'}">
+              {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (SET START)' : ''} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
             </span>
             <span
               class="material-symbols-outlined text-[20px] text-ink transition-transform duration-150 {strategyOpen
@@ -1627,6 +1785,7 @@
             {fatigueDrift}
             altitudeAcclimatization={runnerProfileStore.altitudeAcclimatization}
             {flagOffTime}
+            {flagOffUnset}
             raceDateISO={startTimeInfo.dateISO}
             tzLabel={startTimeInfo.tzLabel}
             {startTimeISO}
@@ -1634,7 +1793,10 @@
             onUpdateOverallCotMin={updateOverallCotMin}
             onUpdateFatigueDrift={(drift) => (fatigueDrift = drift)}
             onUpdateAltitudeAcclimatization={(mode) => runnerProfileStore.setAltitudeAcclimatization(mode)}
-            onUpdateFlagOffTime={(hhmm) => (flagOffTime = hhmm)}
+            onUpdateFlagOffTime={(hhmm) => {
+              flagOffTime = hhmm;
+              flagOffUnset = false;
+            }}
             onUpdateRaceDate={(isoDate) => (customRaceDate = isoDate || null)}
           />
         {/if}
@@ -1844,6 +2006,14 @@
     ? `${startTimeInfo.dateISO} · ${activeRaceContext.race.location}`
     : `${startTimeInfo.dateISO} · Flag-Off ${flagOffTime} ${startTimeInfo.tzLabel}`}
   tzLabel={startTimeInfo.tzLabel}
+  raceId={activeRaceContext?.race.id ?? null}
+  categoryId={activeRaceContext?.category.id ?? null}
+  raceDateISO={startTimeInfo.dateISO}
+  {flagOffTime}
+  {flagOffUnset}
+  {fatigueDrift}
+  altitudeAcclimatization={runnerProfileStore.altitudeAcclimatization}
+  {segmentOverrides}
   {startTimeISO}
   {course}
   {waypoints}

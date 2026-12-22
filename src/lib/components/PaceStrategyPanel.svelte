@@ -13,6 +13,7 @@
     fatigueDrift: number;
     altitudeAcclimatization: AltitudeAcclimatization;
     flagOffTime: string;
+    flagOffUnset?: boolean;
     raceDateISO: string;
     tzLabel: string;
     startTimeISO: string;
@@ -31,6 +32,7 @@
     fatigueDrift,
     altitudeAcclimatization,
     flagOffTime,
+    flagOffUnset = false,
     raceDateISO,
     tzLabel,
     startTimeISO,
@@ -71,15 +73,29 @@
           />
         </label>
 
-        <label class="rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-2">
-          <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            Flag-Off ({tzLabel})
+        <label
+          class="rounded-[2px] border px-2.5 py-2 {flagOffUnset
+            ? 'border-summit-orange bg-status-caution-bg/50'
+            : 'border-grid-line bg-sheet-alt'}"
+        >
+          <span class="flex items-center justify-between gap-1 font-sans text-[10px] font-semibold uppercase tracking-wider {flagOffUnset ? 'text-status-caution' : 'text-ink-muted'}">
+            <span>Flag-Off ({tzLabel})</span>
+            {#if flagOffUnset}
+              <span
+                class="rounded-[2px] border border-summit-orange/60 bg-sheet px-1 py-0.25 font-mono text-[8.5px] font-bold text-summit-orange"
+                title="Official flag-off time not in catalog yet — set your wave start time"
+              >
+                SET START
+              </span>
+            {/if}
           </span>
           <input
             type="time"
             value={flagOffTime}
             oninput={(e) => onUpdateFlagOffTime((e.currentTarget as HTMLInputElement).value)}
-            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+            class="mt-1 w-full rounded-[2px] border bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none {flagOffUnset
+              ? 'border-summit-orange'
+              : 'border-ink/40'}"
           />
         </label>
       </div>

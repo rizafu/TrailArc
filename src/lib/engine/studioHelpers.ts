@@ -184,7 +184,7 @@ export function resolveStudioStartTimeISO(params: {
   flagOffTime: string;
   now?: Date;
 }): StudioStartTimeResult {
-  const safeTime = /^\d{2}:\d{2}$/.test(params.flagOffTime) ? params.flagOffTime : '06:00';
+  const safeTime = /^\d{2}:\d{2}$/.test(params.flagOffTime) ? params.flagOffTime : '00:00';
   const fallbackDate = getLocalTodayISO(params.now);
   const customDate =
     params.customDateISO && /^\d{4}-\d{2}-\d{2}$/.test(params.customDateISO)

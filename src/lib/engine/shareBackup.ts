@@ -1,16 +1,21 @@
 import LZString from 'lz-string';
 import type {
+  AltitudeAcclimatization,
   CotStatus,
   NutritionTargets,
   PacePlan,
+  PlanWaypoint,
   RunnerProfile,
   SeasonRace,
+  SegmentOverride,
   TrailArcBackup,
+  WaypointType,
 } from '../types/domain.ts';
 
 import { normalizeAcclimatization } from './altitude.ts';
 
 export const CREW_HASH_PREFIX = '#crew=';
+export const PLAN_HASH_PREFIX = '#plan=';
 
 export interface CrewShareLeg {
   name: string;
@@ -21,6 +26,7 @@ export interface CrewShareLeg {
   cotSec: number | null;
   marginSec: number | null;
   status: CotStatus;
+  carry?: string;
   note?: string;
 }
 
@@ -34,8 +40,26 @@ export interface CrewSharePayload {
   totalRestSec: number;
   baseFlatPaceSecPerKm: number | null;
   bibNumber?: string;
+  sosContact?: string;
+  raceId?: string | null;
+  categoryId?: string | null;
   nutritionTargets: NutritionTargets;
   legs: CrewShareLeg[];
+}
+
+export interface EditablePlanSharePayload {
+  v: 1;
+  raceId: string | null;
+  categoryId: string | null;
+  planName: string;
+  raceDateISO: string | null;
+  flagOffTime: string;
+  targetTotalSec: number;
+  fatigueDrift: number;
+  altitudeAcclimatization: AltitudeAcclimatization;
+  nutritionTargets: NutritionTargets;
+  waypoints: PlanWaypoint[];
+  segmentOverrides: SegmentOverride[];
 }
 
 /**
@@ -69,6 +93,148 @@ export function decodeCrewShareHash(hash: string): CrewSharePayload | null {
       return null;
     }
     return parsed as CrewSharePayload;
+  } catch {
+    return null;
+  }
+}
+
+const VALID_WP_TYPES = new Set<WaypointType>(['water', 'aid', 'drop_bag', 'crew', 'checkpoint']);
+
+/**
+ * Compresses an editable Pace Studio state snapshot into a zero-backend URL hash (#plan=...)
+ * so runners can bookmark or share a link that re-opens directly in Pace Studio with all
+ * target, strategy, checkpoint, fueling, and segment override edits intact.
+ */
+export function encodePlanShareHash(payload: EditablePlanSharePayload): string {
+  const json = JSON.stringify(payload);
+  const compressed = LZString.compressToEncodedURIComponent(json);
+  return `${PLAN_HASH_PREFIX}${compressed}`;
+}
+
+/**
+ * Decodes a #plan=... URL hash back into a validated EditablePlanSharePayload (or null if invalid).
+ */
+export function decodePlanShareHash(hash: string): EditablePlanSharePayload | null {
+  if (!hash || !hash.startsWith(PLAN_HASH_PREFIX)) return null;
+  const raw = hash.slice(PLAN_HASH_PREFIX.length).trim();
+  if (!raw) return null;
+
+  try {
+    const decompressed = LZString.decompressFromEncodedURIComponent(raw);
+    if (!decompressed) return null;
+    const p = JSON.parse(decompressed) as Partial<EditablePlanSharePayload>;
+    if (
+      p.v !== 1 ||
+      typeof p.planName !== 'string' ||
+      typeof p.targetTotalSec !== 'number' ||
+      !Number.isFinite(p.targetTotalSec) ||
+      p.targetTotalSec <= 0
+    ) {
+      return null;
+    }
+
+    const flagOffTime =
+      typeof p.flagOffTime === 'string' && /^\d{2}:\d{2}$/.test(p.flagOffTime)
+        ? p.flagOffTime
+        : '00:00';
+
+    const raceDateISO =
+      typeof p.raceDateISO === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.raceDateISO)
+        ? p.raceDateISO
+        : null;
+
+    const rawNu = p.nutritionTargets as Partial<NutritionTargets> | undefined;
+    const nutritionTargets: NutritionTargets = {
+      carbsPerHr:
+        typeof rawNu?.carbsPerHr === 'number' && Number.isFinite(rawNu.carbsPerHr)
+          ? rawNu.carbsPerHr
+          : 65,
+      fluidsMlPerHr:
+        typeof rawNu?.fluidsMlPerHr === 'number' && Number.isFinite(rawNu.fluidsMlPerHr)
+          ? rawNu.fluidsMlPerHr
+          : 550,
+      sodiumMgPerHr:
+        typeof rawNu?.sodiumMgPerHr === 'number' && Number.isFinite(rawNu.sodiumMgPerHr)
+          ? rawNu.sodiumMgPerHr
+          : 600,
+      solidFoodShare:
+        typeof rawNu?.solidFoodShare === 'number' && Number.isFinite(rawNu.solidFoodShare)
+          ? Math.min(0.7, Math.max(0, rawNu.solidFoodShare))
+          : 0,
+    };
+
+    const waypoints: PlanWaypoint[] = Array.isArray(p.waypoints)
+      ? p.waypoints
+          .filter(
+            (w): w is PlanWaypoint =>
+              Boolean(w) &&
+              typeof w === 'object' &&
+              typeof w.id === 'string' &&
+              typeof w.name === 'string' &&
+              typeof w.km === 'number' &&
+              Number.isFinite(w.km),
+          )
+          .map((w) => ({
+            id: w.id,
+            name: w.name,
+            km: w.km,
+            type: VALID_WP_TYPES.has(w.type) ? w.type : 'aid',
+            restSec:
+              typeof w.restSec === 'number' && Number.isFinite(w.restSec)
+                ? Math.max(0, w.restSec)
+                : 0,
+            cotMin:
+              typeof w.cotMin === 'number' && Number.isFinite(w.cotMin) && w.cotMin > 0
+                ? w.cotMin
+                : null,
+            note: typeof w.note === 'string' && w.note.trim().length > 0 ? w.note : undefined,
+          }))
+      : [];
+
+    const segmentOverrides: SegmentOverride[] = Array.isArray(p.segmentOverrides)
+      ? p.segmentOverrides
+          .filter(
+            (s): s is SegmentOverride =>
+              Boolean(s) &&
+              typeof s === 'object' &&
+              typeof s.fromKm === 'number' &&
+              typeof s.toKm === 'number' &&
+              Number.isFinite(s.fromKm) &&
+              Number.isFinite(s.toKm) &&
+              s.toKm > s.fromKm,
+          )
+          .map((s) => ({
+            fromKm: s.fromKm,
+            toKm: s.toKm,
+            terrainMult:
+              typeof s.terrainMult === 'number' && Number.isFinite(s.terrainMult)
+                ? s.terrainMult
+                : 1,
+            lockedPaceSecPerKm:
+              typeof s.lockedPaceSecPerKm === 'number' && Number.isFinite(s.lockedPaceSecPerKm)
+                ? s.lockedPaceSecPerKm
+                : null,
+          }))
+      : [];
+
+    return {
+      v: 1,
+      raceId: typeof p.raceId === 'string' && p.raceId.trim().length > 0 ? p.raceId : null,
+      categoryId:
+        typeof p.categoryId === 'string' && p.categoryId.trim().length > 0 ? p.categoryId : null,
+      planName: p.planName,
+      raceDateISO,
+      flagOffTime,
+      targetTotalSec: Math.round(p.targetTotalSec),
+      fatigueDrift:
+        typeof p.fatigueDrift === 'number' && Number.isFinite(p.fatigueDrift)
+          ? p.fatigueDrift
+          : 0.08,
+      altitudeAcclimatization: normalizeAcclimatization(p.altitudeAcclimatization),
+      nutritionTargets,
+      waypoints,
+      segmentOverrides,
+    };
   } catch {
     return null;
   }

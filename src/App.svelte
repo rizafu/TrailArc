@@ -7,7 +7,9 @@
   } from './lib/types/domain.ts';
   import {
     decodeCrewShareHash,
+    decodePlanShareHash,
     type CrewSharePayload,
+    type EditablePlanSharePayload,
     type RacePreloadPayload,
   } from './lib/engine/index.ts';
   import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
@@ -30,6 +32,7 @@
   let seasonRaces = $state<SeasonRace[]>([]);
   let activePlanSnapshot = $state<PacePlan | null>(null);
   let preloadedRace = $state<RacePreloadPayload | null>(null);
+  let restoredPlanShare = $state<EditablePlanSharePayload | null>(null);
   let sharedCrewPlan = $state<CrewSharePayload | null>(null);
   let exportRequestSeq = $state(0);
   let readinessModalOpen = $state(false);
@@ -76,6 +79,7 @@
 
   function handlePlanRace(payload: RacePreloadPayload) {
     preloadedRace = payload;
+    restoredPlanShare = null;
     activeTab = 'studio';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -87,15 +91,54 @@
     }
   }
 
+  function openCrewPlanInStudio(payload: CrewSharePayload) {
+    if (!payload.raceId || !payload.categoryId) return;
+    const flagOffMatch = payload.startTimeISO.match(/T(\d{2}:\d{2})/);
+    const dateMatch = payload.startTimeISO.match(/^(\d{4}-\d{2}-\d{2})/);
+    restoredPlanShare = {
+      v: 1,
+      raceId: payload.raceId,
+      categoryId: payload.categoryId,
+      planName: payload.planName,
+      raceDateISO: dateMatch ? dateMatch[1]! : null,
+      flagOffTime: flagOffMatch ? flagOffMatch[1]! : '00:00',
+      targetTotalSec: payload.targetTotalSec,
+      fatigueDrift: 0.08,
+      altitudeAcclimatization: runnerProfileStore.altitudeAcclimatization,
+      nutritionTargets: payload.nutritionTargets,
+      waypoints: payload.legs.map((leg, idx) => ({
+        id: `crew-wp-${idx + 1}`,
+        name: leg.name,
+        km: leg.km,
+        type: idx === payload.legs.length - 1 ? 'checkpoint' : 'aid',
+        restSec: leg.restSec,
+        cotMin: leg.cotSec !== null ? Math.round(leg.cotSec / 60) : null,
+        note: leg.note,
+      })),
+      segmentOverrides: [],
+    };
+    dismissCrewView();
+    activeTab = 'studio';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleLocationHash() {
     const hash = window.location.hash;
     if (hash === '#calendar' || hash === '#studio' || hash === '#season') {
       activeTab = hash.slice(1) as NavTab;
       return;
     }
-    const decoded = decodeCrewShareHash(hash);
-    if (decoded) {
-      sharedCrewPlan = decoded;
+    const decodedPlan = decodePlanShareHash(hash);
+    if (decodedPlan) {
+      sharedCrewPlan = null;
+      preloadedRace = null;
+      restoredPlanShare = decodedPlan;
+      activeTab = 'studio';
+      return;
+    }
+    const decodedCrew = decodeCrewShareHash(hash);
+    if (decodedCrew) {
+      sharedCrewPlan = decodedCrew;
     }
   }
 
@@ -222,51 +265,56 @@
 </header>
 
 <main
-  class={activeTab === 'studio'
+  class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'
     ? 'w-full p-0 lg:mx-auto lg:max-w-[1440px]'
-    : 'mx-auto max-w-[1440px] px-4 pt-3 pb-24 md:px-6 md:py-6'}
+    : 'mx-auto max-w-[1440px] px-4 pt-3 pb-24 md:px-6 md:py-6'}"
 >
-  {#if sharedCrewPlan}
-    <div class={activeTab === 'studio' ? 'p-4' : ''}>
-      <CrewShareView payload={sharedCrewPlan} onDismiss={dismissCrewView} />
-    </div>
-  {/if}
-
   {#if activeTab === 'calendar'}
-    <RaceCalendar
-      profile={runnerProfileStore.profile}
-      {seasonRaces}
-      onOpenReadiness={() => (readinessModalOpen = true)}
-      onToggleSeasonRace={toggleSeasonRace}
-      onPlanRace={handlePlanRace}
-    />
+    <div class="ta-no-print">
+      <RaceCalendar
+        profile={runnerProfileStore.profile}
+        {seasonRaces}
+        onOpenReadiness={() => (readinessModalOpen = true)}
+        onToggleSeasonRace={toggleSeasonRace}
+        onPlanRace={handlePlanRace}
+      />
+    </div>
   {:else if activeTab === 'studio'}
     <PaceStudio
       {isDark}
       {preloadedRace}
+      {restoredPlanShare}
       profile={runnerProfileStore.profile}
       openExportSignal={exportRequestSeq}
-      globalModalOpen={readinessModalOpen || supportPromptStore.modalOpen}
+      globalModalOpen={readinessModalOpen || supportPromptStore.modalOpen || Boolean(sharedCrewPlan)}
       onBackToCalendar={() => (activeTab = 'calendar')}
       onConsumeExportSignal={() => (exportRequestSeq = 0)}
+      onConsumeRestoredPlan={() => {
+        restoredPlanShare = null;
+        if (window.location.hash.startsWith('#plan=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }}
       onClearPreload={() => (preloadedRace = null)}
       onSyncActivePlan={(plan) => (activePlanSnapshot = plan)}
     />
   {:else}
-    <SeasonArc
-      {seasonRaces}
-      profile={runnerProfileStore.profile}
-      backupProfile={runnerProfileStore.backupProfile}
-      activePlan={activePlanSnapshot}
-      onUpdateSeasonRaces={updateSeasonRaces}
-      onImportBackup={handleImportBackup}
-      onPlanRace={handlePlanRace}
-    />
+    <div class="ta-no-print">
+      <SeasonArc
+        {seasonRaces}
+        profile={runnerProfileStore.profile}
+        backupProfile={runnerProfileStore.backupProfile}
+        activePlan={activePlanSnapshot}
+        onUpdateSeasonRaces={updateSeasonRaces}
+        onImportBackup={handleImportBackup}
+        onPlanRace={handlePlanRace}
+      />
+    </div>
   {/if}
 </main>
 
 <footer
-  class="border-t border-ink bg-sheet-alt pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
+  class="ta-no-print border-t border-ink bg-sheet-alt pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
     ? 'hidden lg:block'
     : 'mt-6'}"
 >
@@ -371,6 +419,16 @@
       </span>
     </button>
   </nav>
+{/if}
+
+{#if sharedCrewPlan}
+  <CrewShareView
+    payload={sharedCrewPlan}
+    onDismiss={dismissCrewView}
+    onOpenInStudio={sharedCrewPlan.raceId && sharedCrewPlan.categoryId
+      ? () => openCrewPlanInStudio(sharedCrewPlan!)
+      : undefined}
+  />
 {/if}
 
 <ReadinessModal

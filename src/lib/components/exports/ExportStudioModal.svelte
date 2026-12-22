@@ -1,10 +1,12 @@
 <script lang="ts">
   import type {
+    AltitudeAcclimatization,
     CotStatus,
     NutritionTargets,
     PaceStrategyResult,
     PlanWaypoint,
     PreprocessedCourse,
+    SegmentOverride,
   } from '../../types/domain.ts';
   import {
     buildEnrichedGpx,
@@ -13,14 +15,17 @@
     computeNutritionPlan,
     downloadTextFile,
     encodeCrewShareHash,
+    encodePlanShareHash,
     formatClockTime,
     formatCotMargin,
     formatDuration,
     formatElevation,
+    formatGrade,
     formatMetric,
     formatPace,
     interpolatePointAtKm,
     type CrewSharePayload,
+    type EditablePlanSharePayload,
   } from '../../engine/index.ts';
   import { renderLockScreenCanvas } from '../../engine/lockScreenCanvas.ts';
   import { supportPromptStore } from '../../stores/supportPromptStore.svelte.ts';
@@ -34,6 +39,14 @@
     planName: string;
     subtitle: string;
     tzLabel?: string;
+    raceId?: string | null;
+    categoryId?: string | null;
+    raceDateISO?: string | null;
+    flagOffTime?: string;
+    flagOffUnset?: boolean;
+    fatigueDrift?: number;
+    altitudeAcclimatization?: AltitudeAcclimatization;
+    segmentOverrides?: SegmentOverride[];
     startTimeISO: string;
     course: PreprocessedCourse | null;
     waypoints: PlanWaypoint[];
@@ -48,6 +61,14 @@
     planName,
     subtitle,
     tzLabel = '',
+    raceId = null,
+    categoryId = null,
+    raceDateISO = null,
+    flagOffTime = '00:00',
+    flagOffUnset = false,
+    fatigueDrift = 0.08,
+    altitudeAcclimatization = 'lowland',
+    segmentOverrides = [],
     startTimeISO,
     course,
     waypoints,
@@ -60,7 +81,8 @@
   let pocketFormat = $state<PocketFormat>('a6_card');
   let bibNumber = $state('1042');
   let sosContact = $state('Race HQ / ICE Contact');
-  let copySuccess = $state(false);
+  let copyCrewSuccess = $state(false);
+  let copyPlanSuccess = $state(false);
   let canvasEl: HTMLCanvasElement | null = $state(null);
 
   $effect(() => {
@@ -77,13 +99,91 @@
     waypoints.filter((wp) => Boolean(wp.note && wp.note.trim().length > 0)),
   );
 
+  const nightBands = $derived(
+    result && result.feasible ? computeNightBands(startTimeISO, result.intervals) : [],
+  );
+
+  function legTouchesNight(fromKm: number, toKm: number): boolean {
+    return nightBands.some((b) => b.toKm > fromKm + 0.05 && b.fromKm < toKm - 0.05);
+  }
+
+  const terrainSummary = $derived.by(() => {
+    const dist = course?.gradeDistribution ?? [];
+    let climbPct = 0;
+    let flatPct = 0;
+    let descentPct = 0;
+    for (const b of dist) {
+      if (b.id === 'gentle_climb' || b.id === 'climb' || b.id === 'steep_climb') {
+        climbPct += b.pct;
+      } else if (b.id === 'flat') {
+        flatPct += b.pct;
+      } else {
+        descentPct += b.pct;
+      }
+    }
+    const hasDist = dist.length > 0;
+    const topClimbs = (course?.topClimbs ?? []).slice(0, 3);
+    return {
+      hasDist,
+      climbPct: Math.round(climbPct),
+      flatPct: Math.round(flatPct),
+      descentPct: Math.round(descentPct),
+      topClimbs,
+    };
+  });
+
+  // For >12-leg ultras (e.g. BTS100 170K), auto-split the 210×28mm Pace Wristband across Part 1 & Part 2
+  const wristbandStrips = $derived.by(() => {
+    const legs = result?.legs ?? [];
+    if (legs.length === 0) return [];
+    if (legs.length > 12) {
+      const splitIdx = Math.ceil(legs.length / 2);
+      return [
+        {
+          id: 'part1',
+          caption: `WRISTBAND PART 1 OF 2 (LEGS 1–${splitIdx} · 210 × 28 MM)`,
+          anchorTag: `PT 1/2`,
+          legs: legs.slice(0, splitIdx),
+          totalLegs: legs.length,
+          offset: 0,
+        },
+        {
+          id: 'part2',
+          caption: `WRISTBAND PART 2 OF 2 (LEGS ${splitIdx + 1}–${legs.length} · 210 × 28 MM)`,
+          anchorTag: `PT 2/2`,
+          legs: legs.slice(splitIdx),
+          totalLegs: legs.length,
+          offset: splitIdx,
+        },
+      ];
+    }
+    return [
+      {
+        id: 'primary',
+        caption: 'WRISTBAND STRIP 1 · CUT ALONG DASHED OUTLINE (210 × 28 MM)',
+        anchorTag: `GO ${formatClockTime(startTimeISO, 0)}`,
+        legs,
+        totalLegs: legs.length,
+        offset: 0,
+      },
+      {
+        id: 'spare',
+        caption: 'WRISTBAND STRIP 2 · SPARE / 500ML FLASK WRAP (210 × 28 MM)',
+        anchorTag: `GO ${formatClockTime(startTimeISO, 0)}`,
+        legs,
+        totalLegs: legs.length,
+        offset: 0,
+      },
+    ];
+  });
+
   function cleanCpName(name: string): string {
     return name.replace(/\s*\(KM\s*[\d.]+\)/i, '').trim();
   }
 
-  function compactWristbandCp(name: string, index: number, total: number): string {
+  function compactWristbandCp(name: string, globalIndex: number, total: number): string {
     const cleaned = cleanCpName(name);
-    if (index === total - 1 || /^finish/i.test(cleaned)) return 'FIN';
+    if (globalIndex === total - 1 || /^finish/i.test(cleaned)) return 'FIN';
     const wsMatch = cleaned.match(/^(WS|CP|AS|DB)\s*(\d+)/i);
     if (wsMatch) return `${wsMatch[1]!.toUpperCase()}${wsMatch[2]}`;
     const words = cleaned.split(/[\s/\-_]+/).filter(Boolean);
@@ -152,7 +252,7 @@
     const y1500 =
       minEle < 1500 && maxEle > 1500 ? Number(yForEle(1500).toFixed(1)) : null;
 
-    const nightRects = computeNightBands(startTimeISO, result.intervals).map((band) => {
+    const nightRects = nightBands.map((band) => {
       const x1 = xForKm(band.fromKm);
       const x2 = xForKm(band.toKm);
       return {
@@ -206,21 +306,64 @@
       totalRestSec: result.totalRestSec,
       baseFlatPaceSecPerKm: result.baseFlatPaceSecPerKm,
       bibNumber: bibNumber.trim() || undefined,
+      sosContact: sosContact.trim() || undefined,
+      raceId,
+      categoryId,
       nutritionTargets,
-      legs: result.legs.map((leg) => ({
-        name: leg.toName,
-        km: Number(leg.toKm.toFixed(1)),
-        etaSec: Math.round(leg.arrivalSec),
-        restSec: Math.round(leg.restSec),
-        etdSec: Math.round(leg.departureSec),
-        cotSec: leg.cotSec !== null ? Math.round(leg.cotSec) : null,
-        marginSec: leg.cotMarginSec !== null ? Math.round(leg.cotMarginSec) : null,
-        status: leg.cotStatus,
-        note: leg.waypointId ? noteById.get(leg.waypointId) : undefined,
-      })),
+      legs: result.legs.map((leg, i) => {
+        const nut = nutritionSummary?.legs[i];
+        const carry = nut
+          ? `${nut.gelsCount}g${nut.solidServings > 0 ? `+${nut.solidServings}s` : ''} · ${nut.flasksCount}×500ml · ${nut.saltCapsCount}Na`
+          : undefined;
+        return {
+          name: leg.toName,
+          km: Number(leg.toKm.toFixed(1)),
+          etaSec: Math.round(leg.arrivalSec),
+          restSec: Math.round(leg.restSec),
+          etdSec: Math.round(leg.departureSec),
+          cotSec: leg.cotSec !== null ? Math.round(leg.cotSec) : null,
+          marginSec: leg.cotMarginSec !== null ? Math.round(leg.cotMarginSec) : null,
+          status: leg.cotStatus,
+          carry,
+          note: leg.waypointId ? noteById.get(leg.waypointId) : undefined,
+        };
+      }),
     };
     const base = `${window.location.origin}${window.location.pathname}`;
     return `${base}${encodeCrewShareHash(payload)}`;
+  });
+
+  const editablePlanUrl = $derived.by(() => {
+    if (!result || !result.feasible || typeof window === 'undefined') return '';
+    const payload: EditablePlanSharePayload = {
+      v: 1,
+      raceId,
+      categoryId,
+      planName,
+      raceDateISO,
+      flagOffTime,
+      targetTotalSec: Math.round(result.targetTotalSec),
+      fatigueDrift,
+      altitudeAcclimatization,
+      nutritionTargets,
+      waypoints: waypoints.map((wp) => ({
+        id: wp.id,
+        name: wp.name,
+        km: Number(wp.km.toFixed(2)),
+        type: wp.type,
+        restSec: Math.round(wp.restSec),
+        cotMin: wp.cotMin,
+        note: wp.note?.trim() || undefined,
+      })),
+      segmentOverrides: segmentOverrides.map((ov) => ({
+        fromKm: Number(ov.fromKm.toFixed(2)),
+        toKm: Number(ov.toKm.toFixed(2)),
+        terrainMult: ov.terrainMult,
+        lockedPaceSecPerKm: ov.lockedPaceSecPerKm,
+      })),
+    };
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}${encodePlanShareHash(payload)}`;
   });
 
   function printCotTextClass(status: CotStatus): string {
@@ -243,6 +386,7 @@
       planName,
       subtitle,
       startTimeISO,
+      flagOffUnset,
       bibNumber,
       sosContact,
       points: course?.points ?? [],
@@ -267,6 +411,7 @@
       planName,
       subtitle,
       startTimeISO,
+      flagOffUnset,
       bibNumber,
       sosContact,
       points: course?.points ?? [],
@@ -291,6 +436,7 @@
       result,
       waypoints,
       nutritionTargets,
+      course,
     });
     downloadTextFile(`${slugify(planName)}-roadbook.csv`, csv, 'text/csv;charset=utf-8');
     supportPromptStore.notifyExport('Roadbook CSV');
@@ -318,10 +464,21 @@
     if (!crewShareUrl) return;
     try {
       await navigator.clipboard.writeText(crewShareUrl);
-      copySuccess = true;
-      setTimeout(() => (copySuccess = false), 2500);
+      copyCrewSuccess = true;
+      setTimeout(() => (copyCrewSuccess = false), 2500);
     } catch {
-      copySuccess = false;
+      copyCrewSuccess = false;
+    }
+  }
+
+  async function copyPlanLink() {
+    if (!editablePlanUrl) return;
+    try {
+      await navigator.clipboard.writeText(editablePlanUrl);
+      copyPlanSuccess = true;
+      setTimeout(() => (copyPlanSuccess = false), 2500);
+    } catch {
+      copyPlanSuccess = false;
     }
   }
 
@@ -382,7 +539,7 @@
                 id="export-studio-title"
                 class="truncate font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-ink"
               >
-                Race-Day Exports &amp; Print
+                Race-Day Exports &amp; Share
               </h2>
               <p class="truncate font-sans text-[11px] text-ink-muted">{planName}</p>
             </div>
@@ -408,7 +565,7 @@
             { id: 'lockscreen', short: 'PNG', full: 'Lock-Screen PNG', icon: 'smartphone' },
             { id: 'credit_card', short: 'Vest/Band', full: 'Vest Card / Band', icon: 'badge' },
             { id: 'a4_sheet', short: 'A4/CSV', full: 'A4 PDF / CSV', icon: 'description' },
-            { id: 'gpx_crew', short: 'GPX/Crew', full: 'Watch GPX & Crew', icon: 'share' },
+            { id: 'gpx_crew', short: 'Links/GPX', full: 'Links & Watch GPX', icon: 'share' },
           ] as tab (tab.id)}
             <button
               type="button"
@@ -429,13 +586,13 @@
         </div>
       </div>
 
-      <!-- Context-Aware Bib / SOS / Download Bar (Hidden on Watch GPX & Crew tab where cards own their actions) -->
+      <!-- Context-Aware Bib / SOS + Action Bar (Buttons cleanly stacked BELOW Bib & SOS on mobile!) -->
       {#if activeTab !== 'gpx_crew'}
         <div
-          class="ta-no-print flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2 sm:px-5"
+          class="ta-no-print flex flex-col gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-2"
         >
-          <div class="flex flex-1 flex-wrap items-center gap-2 sm:flex-initial sm:gap-3">
-            <label class="flex items-center gap-1.5 font-sans text-xs font-medium text-ink-muted">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <label class="flex shrink-0 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted">
               <span>Bib</span>
               <input
                 type="text"
@@ -445,7 +602,7 @@
               />
             </label>
 
-            <label class="flex min-w-[140px] flex-1 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted sm:flex-initial">
+            <label class="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted sm:flex-initial">
               <span class="shrink-0">SOS</span>
               <input
                 type="text"
@@ -456,33 +613,35 @@
             </label>
           </div>
 
-          <div class="flex shrink-0 items-center gap-1.5">
+          <div class="w-full sm:w-auto sm:shrink-0">
             {#if activeTab === 'lockscreen'}
               <button
                 type="button"
                 onclick={downloadLockScreenPng}
-                class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+                class="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
                 <span>Download PNG</span>
               </button>
             {:else}
-              <button
-                type="button"
-                onclick={downloadCsv}
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
-              >
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">table_view</span>
-                <span>CSV</span>
-              </button>
-              <button
-                type="button"
-                onclick={triggerPrint}
-                class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
-              >
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
-                <span>Print / PDF</span>
-              </button>
+              <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5">
+                <button
+                  type="button"
+                  onclick={downloadCsv}
+                  class="inline-flex items-center justify-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">table_view</span>
+                  <span>CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onclick={triggerPrint}
+                  class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+                  <span>Print / PDF</span>
+                </button>
+              </div>
             {/if}
           </div>
         </div>
@@ -511,7 +670,7 @@
                 Rendered on OLED Abyssal Navy (<code class="font-mono text-ink">#060E20</code>) with top OS-clock safe clearance and bottom swipe-bar padding for zero-glare dawn checks.
               </p>
               <ul class="list-disc space-y-1.5 pl-5 text-xs">
-                <li><strong>Mini elevation profile</strong> with checkpoint dots, 1,500m line, and summit peak callout</li>
+                <li><strong>Mini elevation profile</strong> with dusk/night headlamp bands, checkpoint dots, 1,500m line, and summit peak callout</li>
                 <li><strong>Dynamic splits table</strong> fitting up to 18 legs through Finish (<span class="font-mono">CP · KM · +D · ETA · COT clock &amp; margin</span>)</li>
                 <li>
                   <strong>Unclipped fueling &amp; cadence bar</strong> (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr}g/h · {nutritionTargets.fluidsMlPerHr}ml/h · {nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h</span>)
@@ -552,6 +711,8 @@
               <p class="font-sans text-[11px] text-ink-muted">
                 {#if pocketFormat === 'a6_card'}
                   Prints at true <strong>105 × 148 mm</strong> (¼ A4) with dashed cut/fold lines — fits any vest pocket or zip-lock bag.
+                {:else if result.legs.length > 12}
+                  Auto-split across <strong>2× 210 × 28 mm</strong> strips (Part 1 &amp; Part 2) so all {result.legs.length} checkpoints stay legible.
                 {:else}
                   Prints 2× true <strong>210 × 28 mm</strong> cut-out strips (1 wrist/flask + 1 spare) — seal with clear packing tape.
                 {/if}
@@ -650,8 +811,12 @@
                       </thead>
                       <tbody class="divide-y divide-dashed divide-[#0F172A]/25">
                         {#each result.legs as leg (leg.index)}
+                          {@const isNight = legTouchesNight(leg.fromKm, leg.toKm)}
                           <tr>
                             <td class="max-w-[125px] truncate py-0.5 pr-1.5 font-sans font-medium leading-tight">
+                              {#if isNight}
+                                <span class="mr-0.5 font-mono text-[8px] font-bold text-[#475569]" title="Night / headlamp leg">☾</span>
+                              {/if}
                               <span>{cleanCpName(leg.toName)}</span>
                               {#if leg.restSec > 0}
                                 <span class="ml-1 font-mono text-[8.5px] text-[#475569]">
@@ -687,13 +852,13 @@
                   </div>
                 </div>
 
-                <!-- BACK SIDE: Fueling, Intake Cadence, Drop-Bag & SOS -->
+                <!-- BACK SIDE: Fueling, Intake Cadence, Top Climbs, Drop-Bag & SOS -->
                 <div class="ta-print-card ta-print-a6-card flex flex-col justify-between rounded-[2px] border-2 border-dashed border-[#0F172A] bg-white p-3.5 text-[#0F172A]">
                   <div>
                     <div class="flex items-baseline justify-between gap-2 border-b border-[#0F172A] pb-1.5">
                       <div class="min-w-0">
                         <div class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#15803D]">
-                          BACK · FUELING, CADENCE &amp; SOS
+                          BACK · FUELING, CLIMBS &amp; SOS
                         </div>
                         <div class="font-mono text-[12px] font-semibold tabular-nums">
                           {formatMetric(result.totalDistKm, 1, ' KM')} · {formatElevation(result.totalGainM, { signed: true })} · {formatPace(result.baseFlatPaceSecPerKm)}
@@ -718,12 +883,17 @@
                         <div class="font-mono text-[12px] font-bold tabular-nums">{nutritionTargets.sodiumMgPerHr ?? 600}mg</div>
                       </div>
                       <div>
-                        <div class="font-sans text-[8.5px] uppercase text-[#475569]">Total</div>
-                        <div class="font-mono text-[11px] font-bold tabular-nums">
+                        <div class="font-sans text-[8.5px] uppercase text-[#475569]">Total / Max</div>
+                        <div class="font-mono text-[10px] font-bold tabular-nums leading-tight">
                           {#if nutritionSummary}
-                            {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0
-                              ? `+${nutritionSummary.totalSolidServings}s`
-                              : ''} · {nutritionSummary.totalSaltCaps}Na
+                            <div>
+                              {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0
+                                ? `+${nutritionSummary.totalSolidServings}s`
+                                : ''} · {nutritionSummary.totalSaltCaps}Na
+                            </div>
+                            <div class="text-[8.5px] font-medium text-[#475569]">
+                              {(nutritionSummary.totalFluidsMl / 1000).toFixed(1)}L · max {nutritionSummary.maxFlasksPerLeg}×500
+                            </div>
                           {:else}
                             —
                           {/if}
@@ -747,20 +917,40 @@
                       </div>
                     {/if}
 
-                    <div class="mt-3">
-                      <div class="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#475569]">
+                    {#if terrainSummary.topClimbs.length > 0}
+                      <div class="mt-2.5">
+                        <div class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#C2410C]">
+                          Key Climbs (T1–T{terrainSummary.topClimbs.length})
+                        </div>
+                        <div class="mt-1 space-y-0.5 font-mono text-[9.5px] tabular-nums">
+                          {#each terrainSummary.topClimbs as climb (climb.rank)}
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-semibold text-[#0F172A]">
+                                T{climb.rank} · KM {climb.fromKm.toFixed(1)}→{climb.toKm.toFixed(1)}
+                              </span>
+                              <span class="text-[#475569]">
+                                +{Math.round(climb.gainM)}m · {formatGrade(climb.avgGrade)} · {climb.distKm.toFixed(1)}k
+                              </span>
+                            </div>
+                          {/each}
+                        </div>
+                      </div>
+                    {/if}
+
+                    <div class="mt-2.5">
+                      <div class="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#475569]">
                         Drop-Bag &amp; Aid-Station Notes
                       </div>
                       {#if gearNotes.length > 0}
-                        <ul class="mt-1 space-y-1 text-[10.5px] leading-snug">
-                          {#each gearNotes.slice(0, 8) as wp (wp.id)}
+                        <ul class="mt-1 space-y-0.5 text-[10px] leading-snug">
+                          {#each gearNotes.slice(0, 6) as wp (wp.id)}
                             <li>
                               <strong class="font-mono tabular-nums">KM {wp.km.toFixed(1)}</strong> ({cleanCpName(wp.name)}): {wp.note}
                             </li>
                           {/each}
                         </ul>
                       {:else}
-                        <p class="mt-1 text-[10.5px] text-[#475569]">
+                        <p class="mt-1 text-[10px] text-[#475569]">
                           Add checkpoint notes in GPX Pace Studio to print drop-bag, headlamp, and mandatory gear reminders here.
                         </p>
                       {/if}
@@ -785,47 +975,44 @@
                 </div>
               </div>
             {:else}
-              <!-- TRUE-SCALE PACE WRISTBAND (210 × 28 mm, 2 strips per sheet: Primary + Spare) -->
+              <!-- TRUE-SCALE PACE WRISTBAND (210 × 28 mm, auto-split Part 1 & Part 2 if >12 legs) -->
               <div class="space-y-4">
-                {#each [0, 1] as stripIdx (stripIdx)}
+                {#each wristbandStrips as strip (strip.id)}
                   <div class="space-y-1">
                     <div class="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-[#475569]">
-                      <span>
-                        {stripIdx === 0
-                          ? 'WRISTBAND STRIP 1 · CUT ALONG DASHED OUTLINE (210 × 28 MM)'
-                          : 'WRISTBAND STRIP 2 · SPARE / 500ML FLASK WRAP (210 × 28 MM)'}
-                      </span>
+                      <span>{strip.caption}</span>
                       <span>WRAP WITH CLEAR TAPE</span>
                     </div>
 
                     <div class="overflow-x-auto pb-1 ta-print-overflow-visible">
                       <div class="ta-print-wristband flex min-w-[790px] items-stretch divide-x divide-[#0F172A]/40 border-2 border-dashed border-[#0F172A] bg-white text-[#0F172A]">
                         <!-- Left Anchor: Race + Goal + Bib -->
-                        <div class="flex w-[106px] shrink-0 flex-col justify-between bg-[#0F172A] px-2 py-1 text-white">
-                          <div class="truncate font-display text-[12px] font-extrabold uppercase leading-tight">
+                        <div class="flex w-[100px] shrink-0 flex-col justify-between bg-[#0F172A] px-2 py-1 text-white">
+                          <div class="truncate font-display text-[11.5px] font-extrabold uppercase leading-tight">
                             {planName}
                           </div>
                           <div class="font-mono text-[11px] font-bold tabular-nums text-[#4ADE80]">
                             {formatDuration(result.projectedTotalSec, { compact: true })}
                           </div>
                           <div class="flex items-center justify-between font-mono text-[8px] tabular-nums text-[#CBD5E1]">
-                            <span>GO {formatClockTime(startTimeISO, 0)}</span>
+                            <span>{strip.anchorTag}</span>
                             <span>#{bibNumber || '—'}</span>
                           </div>
                         </div>
 
                         <!-- Checkpoint Columns -->
-                        {#each result.legs as leg, idx (leg.index)}
-                          {@const isFinish = idx === result.legs.length - 1}
+                        {#each strip.legs as leg, idx (leg.index)}
+                          {@const globalIdx = strip.offset + idx}
+                          {@const isFinish = globalIdx === strip.totalLegs - 1}
                           <div
-                            class="flex min-w-[38px] flex-1 flex-col justify-between px-1 py-1 text-center {isFinish
+                            class="flex min-w-[44px] flex-1 flex-col justify-between px-1 py-1 text-center {isFinish
                               ? 'bg-[#F0FDF4]'
                               : idx % 2 === 1
                                 ? 'bg-[#F8FAFC]'
                                 : 'bg-white'}"
                           >
                             <div class="truncate font-display text-[10px] font-extrabold uppercase leading-none {isFinish ? 'text-[#15803D]' : 'text-[#0F172A]'}">
-                              {compactWristbandCp(leg.toName, idx, result.legs.length)}
+                              {compactWristbandCp(leg.toName, globalIdx, strip.totalLegs)}
                             </div>
                             <div class="font-mono text-[8px] leading-none tabular-nums text-[#475569]">
                               {formatMetric(leg.toKm, 0)}k {formatElevation(leg.gainM, { signed: true, unit: false })}
@@ -844,7 +1031,7 @@
                         {/each}
 
                         <!-- Right End Tab: Fuel Cadence + SOS -->
-                        <div class="flex w-[92px] shrink-0 flex-col justify-between bg-[#FEF2F2] px-1.5 py-1 text-left">
+                        <div class="flex w-[88px] shrink-0 flex-col justify-between bg-[#FEF2F2] px-1.5 py-1 text-left">
                           <div class="font-mono text-[8px] font-bold uppercase text-[#DC2626]">
                             SOS / ICE
                           </div>
@@ -863,7 +1050,7 @@
             {/if}
           </div>
         {:else if activeTab === 'a4_sheet'}
-          <!-- Full A4 Printable Crew Roadbook (with inline Course Elevation SVG + COT Clock & Margin) -->
+          <!-- Full A4 Printable Crew Roadbook (with inline Course Elevation SVG, v3.1 Terrain/Climbs, -D/Duration, Night Cues, COT Clock & Margin, Drop-Bag Checklist) -->
           <div class="ta-print-sheet rounded-[2px] border border-[#0F172A] bg-white p-4 sm:p-6 text-[#0F172A]">
             <div class="flex flex-col gap-2 border-b-2 border-[#0F172A] pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
               <div class="min-w-0">
@@ -874,7 +1061,7 @@
                   {planName}
                 </h3>
                 <div class="font-sans text-[12px] text-[#475569]">
-                  {subtitle} · Start {formatClockTime(startTimeISO, 0)}{tzLabel ? ` ${tzLabel}` : ''} · Bib #{bibNumber || '—'} · SOS: {sosContact || '—'}
+                  {subtitle} · Start {formatClockTime(startTimeISO, 0)}{tzLabel ? ` ${tzLabel}` : ''}{flagOffUnset ? ' (UNSET)' : ''} · Bib #{bibNumber || '—'} · SOS: {sosContact || '—'}
                 </div>
               </div>
               <div class="shrink-0 sm:text-right">
@@ -889,7 +1076,7 @@
               <div class="mt-3 rounded-[2px] border border-[#0F172A]/25 bg-[#F8FAFC] p-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] uppercase text-[#475569]">
                   <span class="font-semibold text-[#0F172A]">
-                    COURSE ELEVATION PROFILE · {formatMetric(result.totalDistKm, 1, ' KM')} · {formatElevation(result.totalGainM, { signed: true })}
+                    COURSE ELEVATION PROFILE · {formatMetric(result.totalDistKm, 1, ' KM')} · {formatElevation(result.totalGainM, { signed: true })} / -{Math.round(result.totalLossM).toLocaleString('en-US')}m
                   </span>
                   <div class="flex flex-wrap items-center gap-3 tabular-nums">
                     <span>LOW {courseProfileSvg.minEle}m</span>
@@ -962,8 +1149,27 @@
               </div>
             {/if}
 
+            {#if terrainSummary.hasDist || terrainSummary.topClimbs.length > 0}
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[2px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[10px] tabular-nums text-[#0F172A]">
+                {#if terrainSummary.hasDist}
+                  <span>
+                    <strong class="text-[#475569]">TERRAIN:</strong>
+                    Climb {terrainSummary.climbPct}% · Flat {terrainSummary.flatPct}% · Desc {terrainSummary.descentPct}%
+                  </span>
+                {/if}
+                {#if terrainSummary.topClimbs.length > 0}
+                  <span class="text-[#C2410C]">
+                    <strong>KEY CLIMBS:</strong>
+                    {#each terrainSummary.topClimbs as c, ci (c.rank)}
+                      {ci > 0 ? ' · ' : ' '}T{c.rank} KM {c.fromKm.toFixed(1)}–{c.toKm.toFixed(1)} (+{Math.round(c.gainM)}m @ {formatGrade(c.avgGrade)})
+                    {/each}
+                  </span>
+                {/if}
+              </div>
+            {/if}
+
             {#if nutritionSummary}
-              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[10.5px] tabular-nums text-[#0F172A]">
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[10px] tabular-nums text-[#0F172A]">
                 <span>
                   <strong class="text-[#15803D]">FUEL:</strong>
                   {nutritionTargets.carbsPerHr}g/h · {nutritionTargets.fluidsMlPerHr}ml/h · {nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h
@@ -974,19 +1180,19 @@
                 </span>
                 <span>
                   <strong>TOTAL:</strong>
-                  {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0 ? `+${nutritionSummary.totalSolidServings}s` : ''} · {nutritionSummary.totalSaltCaps} Na
+                  {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0 ? `+${nutritionSummary.totalSolidServings}s` : ''} · {(nutritionSummary.totalFluidsMl / 1000).toFixed(1)}L · {nutritionSummary.totalSaltCaps} Na
                 </span>
               </div>
             {/if}
 
             <div class="mt-3 overflow-x-auto ta-print-overflow-visible">
-              <table class="w-full min-w-[660px] border-collapse text-left text-[12px]">
+              <table class="w-full min-w-[680px] border-collapse text-left text-[12px]">
                 <thead>
                   <tr class="border-b border-[#0F172A] bg-[#F8FAFC] font-mono text-[10px] uppercase text-[#475569]">
                     <th class="px-2 py-2">Leg / Checkpoint</th>
                     <th class="px-2 py-2 text-right">KM</th>
-                    <th class="px-2 py-2 text-right">+D</th>
-                    <th class="px-2 py-2 text-right">Pace</th>
+                    <th class="px-2 py-2 text-right">+D / -D</th>
+                    <th class="px-2 py-2 text-right">Pace / Dur</th>
                     <th class="px-2 py-2 text-right">ETA</th>
                     <th class="px-2 py-2 text-right">Rest</th>
                     <th class="px-2 py-2 text-right">ETD</th>
@@ -998,16 +1204,30 @@
                   {#each result.legs as leg, i (leg.index)}
                     {@const nut = nutritionSummary?.legs[i]}
                     {@const wpNote = waypoints.find((w) => w.id === leg.waypointId)?.note?.trim() ?? ''}
+                    {@const isNight = legTouchesNight(leg.fromKm, leg.toKm)}
                     <tr>
                       <td class="px-2 py-2">
-                        <div class="font-sans font-semibold">{leg.toName}</div>
+                        <div class="flex items-center gap-1.5 font-sans font-semibold">
+                          <span>{leg.toName}</span>
+                          {#if isNight}
+                            <span class="rounded-[2px] border border-[#0F172A]/30 bg-[#F1F5F9] px-1 py-0.25 font-mono text-[8.5px] font-bold uppercase text-[#0F172A]">
+                              NIGHT
+                            </span>
+                          {/if}
+                        </div>
                         <div class="font-mono text-[10px] text-[#475569]">
                           {formatMetric(leg.distKm, 1, ' km')}{wpNote ? ` · ${wpNote}` : ''}
                         </div>
                       </td>
                       <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatMetric(leg.toKm, 1)}</td>
-                      <td class="px-2 py-2 text-right font-mono tabular-nums">{formatElevation(leg.gainM, { signed: true, unit: false })}</td>
-                      <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums">{formatPace(leg.avgPaceSecPerKm, false)}</td>
+                      <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums leading-tight">
+                        <div>{formatElevation(leg.gainM, { signed: true, unit: false })}</div>
+                        <div class="text-[9.5px] text-[#475569]">-{Math.round(leg.lossM)}</div>
+                      </td>
+                      <td class="px-2 py-2 text-right font-mono tabular-nums leading-tight">
+                        <div class="font-semibold">{formatPace(leg.avgPaceSecPerKm, false)}</div>
+                        <div class="text-[9.5px] text-[#475569]">{formatDuration(leg.movingSec, { compact: true })}</div>
+                      </td>
                       <td class="px-2 py-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">{formatClockTime(startTimeISO, leg.arrivalSec)}</td>
                       <td class="px-2 py-2 text-right font-mono tabular-nums">{leg.restSec > 0 ? `${Math.round(leg.restSec / 60)}m` : '—'}</td>
                       <td class="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">{formatClockTime(startTimeISO, leg.departureSec)}</td>
@@ -1033,69 +1253,127 @@
                 </tbody>
               </table>
             </div>
+
+            {#if gearNotes.length > 0}
+              <div class="ta-print-card mt-4 rounded-[2px] border border-[#0F172A]/35 bg-[#F8FAFC] p-3">
+                <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F172A]">
+                  CREW &amp; DROP-BAG CHECKLIST
+                </div>
+                <div class="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-[11px]">
+                  {#each gearNotes as wp (wp.id)}
+                    <div class="flex items-start gap-1.5">
+                      <span class="mt-0.5 inline-block h-3 w-3 shrink-0 rounded-[1px] border border-[#0F172A]"></span>
+                      <span>
+                        <strong class="font-mono tabular-nums">KM {wp.km.toFixed(1)}</strong> ({cleanCpName(wp.name)}): {wp.note}
+                      </span>
+                    </div>
+                  {/each}
+                </div>
+              </div>
+            {/if}
           </div>
         {:else}
-          <!-- Watch GPX & Zero-Backend lz-string Crew Share (Single Watch GPX CTA, zero duplicate toolbar button) -->
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
-              <div class="flex items-center gap-2 text-trail-emerald">
-                <span class="material-symbols-outlined text-[20px]">watch</span>
-                <h3 class="font-display text-lg font-bold uppercase text-ink">
-                  Waypoint-Enriched GPX (Watches)
-                </h3>
+          <!-- Tab 4: Editable Pace Plan Link (#plan=), Read-Only Crew Link (#crew=), and Watch .GPX -->
+          <div class="space-y-4">
+            <!-- Card 1 (Full Width Featured): Editable Pace Studio State Link (#plan=...) -->
+            <div class="rounded-[2px] border-2 border-ink bg-sheet p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-trail-emerald">
+                  <span class="material-symbols-outlined text-[20px]">edit_note</span>
+                  <h3 class="font-display text-lg font-bold uppercase text-ink">
+                    Editable Pace Plan Link (Resume Editing)
+                  </h3>
+                </div>
+                <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                  {raceId && categoryId ? 'Auto-Loads Official GPX' : 'State Link (Re-drop Local GPX)'}
+                </span>
               </div>
               <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
-                Injects all {waypoints.length} checkpoints with <strong>watch-safe &le;15-char Up-Ahead names</strong>, plus ETA, Rest, COT margin, and leg carry (<span class="font-mono text-ink">gels/solids · 500ml flasks · Na</span>) in each waypoint description for <strong>COROS</strong>, <strong>Garmin</strong>, <strong>Suunto</strong>, and <strong>Polar</strong>.
-              </p>
-              <button
-                type="button"
-                onclick={downloadEnrichedGpx}
-                class="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
-              >
-                <span class="material-symbols-outlined text-[16px]">download</span>
-                Download Watch .GPX
-              </button>
-            </div>
-
-            <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
-              <div class="flex items-center gap-2 text-trail-emerald">
-                <span class="material-symbols-outlined text-[20px]">groups</span>
-                <h3 class="font-display text-lg font-bold uppercase text-ink">
-                  Zero-Backend Crew Share Link
-                </h3>
-              </div>
-              <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
-                Compresses your race splits, ETAs, ETDs, COT margins, and drop-bag notes into the URL hash via <code class="font-mono text-ink">lz-string</code> — no server or login required.
+                Saves your full Pace Studio editing state — <strong>target finish, flag-off time, fatigue drift, altitude mode, fueling targets, custom checkpoints/COTs/notes, and segment overrides</strong> — inside a zero-backend URL so you can resume editing on any device or share an editable template without exporting GPX.
               </p>
 
-              <div class="mt-3 flex items-center gap-2">
+              <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   type="text"
                   readonly
-                  value={crewShareUrl}
-                  aria-label="Shareable crew URL"
+                  value={editablePlanUrl}
+                  aria-label="Editable Pace Studio state URL"
                   class="w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                 />
                 <button
                   type="button"
-                  onclick={copyCrewLink}
-                  class="shrink-0 rounded-[2px] bg-ink px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+                  onclick={copyPlanLink}
+                  class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
                 >
-                  {copySuccess ? 'Copied!' : 'Copy'}
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                  <span>{copyPlanSuccess ? 'Copied Plan Link!' : 'Copy Plan Link'}</span>
                 </button>
               </div>
+            </div>
 
-              {#if crewShareUrl}
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`TrailArc Crew Plan — ${planName} (Goal ${formatDuration(result.projectedTotalSec, { compact: true })}): ${crewShareUrl}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-3 inline-flex items-center gap-1.5 rounded-[2px] border border-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <!-- Card 2: Read-Only Crew Share Link (#crew=...) -->
+              <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
+                <div class="flex items-center gap-2 text-trail-emerald">
+                  <span class="material-symbols-outlined text-[20px]">groups</span>
+                  <h3 class="font-display text-lg font-bold uppercase text-ink">
+                    Read-Only Crew Popup Link
+                  </h3>
+                </div>
+                <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
+                  Opens as a focused popup sheet for your crew with ETAs, ETDs, exact COT cut-off clocks, per-leg carry (<span class="font-mono text-ink">gels · flasks · Na</span>), drop-bag notes, and SOS contact.
+                </p>
+
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <input
+                    type="text"
+                    readonly
+                    value={crewShareUrl}
+                    aria-label="Shareable crew URL"
+                    class="w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
+                  />
+                  <button
+                    type="button"
+                    onclick={copyCrewLink}
+                    class="w-full shrink-0 rounded-[2px] bg-ink px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
+                  >
+                    {copyCrewSuccess ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+
+                {#if crewShareUrl}
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`TrailArc Crew Plan — ${planName} (Goal ${formatDuration(result.projectedTotalSec, { compact: true })}): ${crewShareUrl}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] border border-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt sm:w-auto"
+                  >
+                    <span class="material-symbols-outlined text-[15px]">send</span>
+                    Share via WhatsApp
+                  </a>
+                {/if}
+              </div>
+
+              <!-- Card 3: Watch-Ready Waypoint GPX -->
+              <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
+                <div class="flex items-center gap-2 text-trail-emerald">
+                  <span class="material-symbols-outlined text-[20px]">watch</span>
+                  <h3 class="font-display text-lg font-bold uppercase text-ink">
+                    Waypoint-Enriched GPX (Watches)
+                  </h3>
+                </div>
+                <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
+                  Injects all {waypoints.length} checkpoints with <strong>watch-safe &le;15-char Up-Ahead names</strong>, plus ETA, Rest, COT margin, and leg carry (<span class="font-mono text-ink">gels/solids · 500ml flasks · Na</span>) for <strong>COROS</strong>, <strong>Garmin</strong>, <strong>Suunto</strong>, and <strong>Polar</strong>.
+                </p>
+                <button
+                  type="button"
+                  onclick={downloadEnrichedGpx}
+                  class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
                 >
-                  <span class="material-symbols-outlined text-[15px]">send</span>
-                  Share via WhatsApp
-                </a>
-              {/if}
+                  <span class="material-symbols-outlined text-[16px]">download</span>
+                  Download Watch .GPX
+                </button>
+              </div>
             </div>
           </div>
         {/if}

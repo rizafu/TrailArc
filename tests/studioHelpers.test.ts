@@ -107,5 +107,11 @@ describe('Pace Studio Helpers (mergeCourseWaypoints, slider bounds, timezone)', 
     });
     assert.equal(standalone.iso, '2026-12-20T06:00:00+07:00');
     assert.equal(standalone.dateISO, '2026-12-20');
+
+    const unsetFlagOff = resolveStudioStartTimeISO({
+      race: { startDate: '2027-05-07', region: 'indonesia', province: 'West Nusa Tenggara' },
+      flagOffTime: '',
+    });
+    assert.equal(unsetFlagOff.iso, '2027-05-07T00:00:00+08:00');
   });
 });

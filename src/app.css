@@ -183,8 +183,8 @@ select {
 /* Race-Day Print / PDF Roadbook formatting */
 @media print {
   header,
-  main,
   footer,
+  nav,
   .ta-no-print {
     display: none !important;
   }
@@ -193,13 +193,27 @@ select {
     background: #ffffff !important;
     background-image: none !important;
     color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  main {
+    display: block !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .ta-print-modal-root {
     position: static !important;
+    inset: auto !important;
     background: #ffffff !important;
     padding: 0 !important;
     display: block !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .ta-print-modal-root > div,
@@ -207,6 +221,7 @@ select {
   .ta-print-overflow-visible {
     max-height: none !important;
     max-width: none !important;
+    width: 100% !important;
     border: none !important;
     overflow: visible !important;
     padding: 0 !important;

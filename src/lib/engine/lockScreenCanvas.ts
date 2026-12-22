@@ -12,13 +12,14 @@ import {
   formatMetric,
   formatPace,
 } from './format.ts';
-import { interpolatePointAtKm } from './geoHelpers.ts';
+import { computeNightBands, interpolatePointAtKm } from './geoHelpers.ts';
 import { computeNutritionPlan } from './logistics.ts';
 
 export interface LockScreenCardData {
   planName: string;
   subtitle: string;
   startTimeISO: string;
+  flagOffUnset?: boolean;
   bibNumber: string;
   sosContact?: string;
   points?: ResampledPoint[];
@@ -150,13 +151,16 @@ export function renderLockScreenCanvas(
   y += 44;
 
   // Distance + Gain + Peak + Flag-Off strip
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = data.flagOffUnset ? '#FDBA74' : '#94A3B8';
   ctx.font = '500 25px "IBM Plex Mono", monospace';
   const peakPart = maxEle !== null ? ` · PEAK ${Math.round(maxEle).toLocaleString('en-US')}M` : '';
+  const startLabel = data.flagOffUnset
+    ? `START ${formatClockTime(data.startTimeISO, 0)} (UNSET)`
+    : `START ${formatClockTime(data.startTimeISO, 0)}`;
   ctx.fillText(
     truncateTextToWidth(
       ctx,
-      `${formatMetric(data.result.totalDistKm, 1, ' KM')} · ${formatElevation(data.result.totalGainM, { signed: true })}${peakPart} · START ${formatClockTime(data.startTimeISO, 0)}`,
+      `${formatMetric(data.result.totalDistKm, 1, ' KM')} · ${formatElevation(data.result.totalGainM, { signed: true })}${peakPart} · ${startLabel}`,
       innerW,
     ),
     padX,
@@ -252,7 +256,19 @@ export function renderLockScreenCanvas(
     const pW = pRight - pLeft;
     const pH = pBottom - pTop;
     const totalM = Math.max(1, points[points.length - 1]!.cumDistMeters);
+    const totalKm = totalM / 1000;
     const spanEle = Math.max(50, maxEle - minEle);
+
+    // Subtle dusk/night headlamp bands along the silhouette
+    const nightBands = computeNightBands(data.startTimeISO, data.result.intervals);
+    if (nightBands.length > 0) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      for (const band of nightBands) {
+        const bx1 = pLeft + Math.max(0, Math.min(1, band.fromKm / totalKm)) * pW;
+        const bx2 = pLeft + Math.max(0, Math.min(1, band.toKm / totalKm)) * pW;
+        ctx.fillRect(bx1, pTop, Math.max(3, bx2 - bx1), pH);
+      }
+    }
 
     // Optional 1,500m hypoxia reference line
     if (maxEle > 1500 && minEle < 1500) {
@@ -321,11 +337,14 @@ export function renderLockScreenCanvas(
       ctx.stroke();
     }
 
-    // Min & Peak elevation micro captions
+    // Min, Night & Peak elevation micro captions
     ctx.textAlign = 'left';
     ctx.fillStyle = '#94A3B8';
     ctx.font = '600 19px "IBM Plex Mono", monospace';
-    ctx.fillText(`LOW ${Math.round(minEle).toLocaleString('en-US')}m`, pLeft, y + 22);
+    const lowCaption = nightBands.length > 0
+      ? `LOW ${Math.round(minEle).toLocaleString('en-US')}m · ■ NIGHT`
+      : `LOW ${Math.round(minEle).toLocaleString('en-US')}m`;
+    ctx.fillText(lowCaption, pLeft, y + 22);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#FB923C';

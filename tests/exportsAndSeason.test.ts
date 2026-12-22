@@ -11,8 +11,10 @@ import {
   computeNutritionPlan,
   computeSeasonSummary,
   decodeCrewShareHash,
+  decodePlanShareHash,
   describeWmoWeatherCode,
   encodeCrewShareHash,
+  encodePlanShareHash,
   isWithinForecastWindow,
   parseAndPreprocessGpx,
   parseGpxXml,
@@ -20,6 +22,7 @@ import {
   serializeTrailArcBackup,
   solvePaceStrategy,
   type CrewSharePayload,
+  type EditablePlanSharePayload,
 } from '../src/lib/engine/index.ts';
 import { buildDemoMountain36kGpx } from '../src/lib/demo/demoRoute.ts';
 
@@ -81,8 +84,8 @@ describe('Module 4 Logistics: Nutrition & Weather Helpers', () => {
   });
 });
 
-describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share & Backup JSON', () => {
-  it('exports valid RFC-4180 CSV roadbook and round-trip watch-ready enriched GPX 1.1', () => {
+describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew & Editable Plan Share & Backup JSON', () => {
+  it('exports valid RFC-4180 CSV roadbook (with altitude & night leg) and round-trip watch-ready enriched GPX 1.1', () => {
     const course = parseAndPreprocessGpx(buildDemoMountain36kGpx());
     const waypoints: PlanWaypoint[] = [
       { id: 'w1', name: 'WS 1 Pos 2', km: 11.5, type: 'water', restSec: 180, cotMin: 270, note: 'Refill 2x500ml, salt' },
@@ -97,15 +100,18 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
 
     const csv = buildRoadbookCsv({
       planName: 'Rinjani 36K Sub-9h',
-      startTimeISO: '2027-05-15T06:00:00+08:00',
+      startTimeISO: '2027-05-15T04:00:00+08:00',
       result: solved,
       waypoints,
       nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550 },
+      course,
     });
 
     const lines = csv.trim().split('\r\n');
     assert.equal(lines.length, 4); // header + 3 legs
     assert.ok(lines[0]!.includes('ETA Clock') && lines[0]!.includes('COT Margin'));
+    assert.ok(lines[0]!.includes('CP Altitude (m)') && lines[0]!.includes('Night Leg'));
+    assert.ok(lines[1]!.includes(',YES,')); // 04:00 pre-dawn start crosses night window
     assert.ok(lines[1]!.includes('"Refill 2x500ml, salt"')); // properly CSV-quoted comma
 
     // Round-trip GPX export -> parseGpxXml (including watch-friendly <=15 char names + carry desc)
@@ -146,7 +152,10 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
       totalRestSec: 2400,
       baseFlatPaceSecPerKm: 540,
       bibNumber: '1042',
-      nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550 },
+      sosContact: 'Race HQ +62 812-0000-1111',
+      raceId: 'bts100-2026',
+      categoryId: 'bts100-2026-100k',
+      nutritionTargets: { carbsPerHr: 65, fluidsMlPerHr: 550, sodiumMgPerHr: 600 },
       legs: [
         {
           name: 'WS 2 Ranupane 1',
@@ -157,6 +166,7 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
           cotSec: 19800,
           marginSec: 6360,
           status: 'safe',
+          carry: '6g · 2×500ml · 8Na',
           note: 'Dry socks & electrolytes',
         },
       ],
@@ -164,12 +174,58 @@ describe('Module 5 Race-Day Exports: CSV, Watch GPX, ICS, lz-string Crew Share &
 
     const hash = encodeCrewShareHash(payload);
     assert.ok(hash.startsWith('#crew='));
-    assert.ok(hash.length < 600); // compact for WhatsApp links
+    assert.ok(hash.length < 700); // compact for WhatsApp links
 
     const decoded = decodeCrewShareHash(hash);
     assert.deepEqual(decoded, payload);
     assert.equal(decodeCrewShareHash('#other=123'), null);
     assert.equal(decodeCrewShareHash('#crew=corrupted!!!'), null);
+  });
+
+  it('round-trips lz-string Editable Plan Share URL hash (#plan=...) and rejects invalid payloads', () => {
+    const planPayload: EditablePlanSharePayload = {
+      v: 1,
+      raceId: 'rinjani100-2027',
+      categoryId: 'rinjani100-2027-60k',
+      planName: 'Rinjani100 Marvelous Trail 2027 — 60K',
+      raceDateISO: '2027-05-07',
+      flagOffTime: '05:30',
+      targetTotalSec: 16 * 3600 + 30 * 60,
+      fatigueDrift: 0.1,
+      altitudeAcclimatization: 'acclimatized',
+      nutritionTargets: {
+        carbsPerHr: 70,
+        fluidsMlPerHr: 600,
+        sodiumMgPerHr: 800,
+        solidFoodShare: 0.3,
+      },
+      waypoints: [
+        {
+          id: 'wp-1',
+          name: 'W1 Senaru Rim',
+          km: 11.5,
+          type: 'aid',
+          restSec: 300,
+          cotMin: 360,
+          note: 'Jacket + headlamp',
+        },
+      ],
+      segmentOverrides: [
+        {
+          fromKm: 11.5,
+          toKm: 25.6,
+          terrainMult: 1.25,
+          lockedPaceSecPerKm: null,
+        },
+      ],
+    };
+
+    const hash = encodePlanShareHash(planPayload);
+    assert.ok(hash.startsWith('#plan='));
+    const decoded = decodePlanShareHash(hash);
+    assert.deepEqual(decoded, planPayload);
+    assert.equal(decodePlanShareHash('#crew=abc'), null);
+    assert.equal(decodePlanShareHash('#plan=corrupted!!!'), null);
   });
 
   it('serializes and validates portable v2 .trailarc.json backups with legacy altitude fallback', () => {

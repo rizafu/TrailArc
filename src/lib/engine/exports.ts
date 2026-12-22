@@ -15,7 +15,7 @@ import {
   formatMetric,
   formatPace,
 } from './format.ts';
-import { interpolatePointAtKm } from './geoHelpers.ts';
+import { computeNightBands, interpolatePointAtKm } from './geoHelpers.ts';
 import { computeNutritionPlan } from './logistics.ts';
 
 function escapeCsvCell(value: string | number | null | undefined): string {
@@ -53,7 +53,7 @@ function waypointSymbolForWatch(type: PlanWaypoint['type']): string {
 
 /**
  * Generates an RFC-4180 CSV Pace Roadbook with leg-by-leg splits, ETA, ETD,
- * COT margin, nutrition carry targets, and checkpoint gear notes (PLAN.md Module 5).
+ * COT margin, altitude, night-leg cues, nutrition carry targets, and checkpoint gear notes (PLAN.md Module 5).
  */
 export function buildRoadbookCsv(params: {
   planName: string;
@@ -61,9 +61,11 @@ export function buildRoadbookCsv(params: {
   result: PaceStrategyResult;
   waypoints: PlanWaypoint[];
   nutritionTargets: NutritionTargets;
+  course?: PreprocessedCourse | null;
 }): string {
-  const { startTimeISO, result, waypoints, nutritionTargets } = params;
+  const { startTimeISO, result, waypoints, nutritionTargets, course } = params;
   const nutrition = computeNutritionPlan(result.legs, nutritionTargets);
+  const nightBands = computeNightBands(startTimeISO, result.intervals);
   const noteById = new Map<string, string>();
   for (const wp of waypoints) {
     if (wp.note) noteById.set(wp.id, wp.note);
@@ -79,11 +81,13 @@ export function buildRoadbookCsv(params: {
     'Leg Dist (km)',
     'Gain +D (m)',
     'Loss -D (m)',
+    'CP Altitude (m)',
     'Avg Grade',
     'Target Pace (/km)',
     'Moving Time',
     'ETA Clock',
     'ETA Elapsed',
+    'Night Leg',
     'Rest (min)',
     'ETD Clock',
     'COT Clock',
@@ -105,6 +109,11 @@ export function buildRoadbookCsv(params: {
     const leg = result.legs[i]!;
     const nut = nutrition.legs[i];
     const note = leg.waypointId ? (noteById.get(leg.waypointId) ?? '') : '';
+    const cpPt = course && course.points.length > 0 ? interpolatePointAtKm(course.points, leg.toKm) : null;
+    const cpAlt = cpPt?.ele !== null && cpPt?.ele !== undefined ? String(Math.round(cpPt.ele)) : '—';
+    const touchesNight = nightBands.some(
+      (b) => b.toKm > leg.fromKm + 0.05 && b.fromKm < leg.toKm - 0.05,
+    );
 
     rows.push([
       String(leg.index + 1),
@@ -116,11 +125,13 @@ export function buildRoadbookCsv(params: {
       leg.distKm.toFixed(2),
       String(Math.round(leg.gainM)),
       String(Math.round(leg.lossM)),
+      cpAlt,
       formatGrade(leg.avgGrade),
       formatPace(leg.avgPaceSecPerKm, false),
       formatDuration(leg.movingSec),
       formatClockTime(startTimeISO, leg.arrivalSec),
       formatDuration(leg.arrivalSec),
+      touchesNight ? 'YES' : 'NO',
       String(Math.round(leg.restSec / 60)),
       formatClockTime(startTimeISO, leg.departureSec),
       leg.cotSec !== null ? formatClockTime(startTimeISO, leg.cotSec) : '—',
