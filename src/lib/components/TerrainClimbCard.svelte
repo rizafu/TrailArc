@@ -1,12 +1,15 @@
 <script lang="ts">
   import type { CourseShape, GradeDistributionBucket, ItraCategory, TopClimb } from '../types/domain.ts';
   import { formatElevation, formatGrade, formatMetric } from '../engine/index.ts';
+  import { itraPointColor } from './calendar/calendarBadges.ts';
 
   interface Props {
     gradeDistribution: GradeDistributionBucket[];
     topClimbs: TopClimb[];
     minElevationM: number | null;
     maxElevationM: number | null;
+    itraPoints?: number | null;
+    itraPointsEstimated?: boolean;
     itraCategory: ItraCategory | null;
     courseShape?: CourseShape | null;
     embedded?: boolean;
@@ -19,6 +22,8 @@
     topClimbs,
     minElevationM,
     maxElevationM,
+    itraPoints = null,
+    itraPointsEstimated = false,
     itraCategory,
     courseShape = null,
     embedded = false,
@@ -83,12 +88,21 @@
         </h2>
       </div>
       <div class="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
-        {#if itraCategory}
+        {#if itraPoints !== null}
+          {@const itraColor = itraPointColor(itraPoints)}
           <span
-            class="rounded-[2px] border border-trail-emerald bg-status-safe-bg px-1.5 py-0.5 text-trail-emerald"
-            title="Auto-derived ITRA distance category from Effort-KM"
+            class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+            title={itraPointsEstimated
+              ? `Estimated ~${itraPoints} ITRA pts${itraCategory ? ` (Cat. ${itraCategory})` : ''} from GPX km-effort`
+              : `Official ITRA ${itraPoints} pts${itraCategory ? ` (Cat. ${itraCategory})` : ''}`}
           >
-            ITRA {itraCategory}
+            <span class="tracking-tight text-white/90">{itraPointsEstimated ? '~ITRA' : 'ITRA'}</span>
+            <span
+              class="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] text-[9px] font-bold leading-none"
+              style="border-color: {itraColor}; color: {itraColor};"
+            >
+              {itraPoints}
+            </span>
           </span>
         {/if}
         {#if shapeLabel}

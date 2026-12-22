@@ -14,6 +14,7 @@ import {
   estimateEquivalent10kSeconds,
   findPeakPoint,
   itraCategoryFromEffortKm,
+  itraPointsFromEffortKm,
   parseAndPreprocessGpx,
   parseGpxXml,
   resampleTrack,
@@ -37,16 +38,25 @@ function makeStraightTrack(
 }
 
 describe('v3.1 Terrain & Climb Intelligence', () => {
-  it('derives official ITRA distance category letters (XXS..XXL) from Effort-KM', () => {
+  it('derives official ITRA categories (XXS..XXL) and endurance points (0..6) from Effort-KM', () => {
     assert.equal(itraCategoryFromEffortKm(18), 'XXS');
+    assert.equal(itraPointsFromEffortKm(18), 0);
     assert.equal(itraCategoryFromEffortKm(36), 'XS');
+    assert.equal(itraPointsFromEffortKm(36), 1);
     assert.equal(itraCategoryFromEffortKm(66), 'S');
+    assert.equal(itraPointsFromEffortKm(66), 2);
     assert.equal(itraCategoryFromEffortKm(95), 'M');
+    assert.equal(itraPointsFromEffortKm(95), 3);
     assert.equal(itraCategoryFromEffortKm(151.5), 'L');
+    assert.equal(itraPointsFromEffortKm(151.5), 4);
     assert.equal(itraCategoryFromEffortKm(180), 'XL');
+    assert.equal(itraPointsFromEffortKm(180), 5);
     assert.equal(itraCategoryFromEffortKm(240), 'XXL');
+    assert.equal(itraPointsFromEffortKm(240), 6);
     assert.equal(itraCategoryFromEffortKm(null), null);
+    assert.equal(itraPointsFromEffortKm(null), null);
     assert.equal(itraCategoryFromEffortKm(0), null);
+    assert.equal(itraPointsFromEffortKm(0), null);
   });
 
   it('computes 7-bucket grade distribution summing to 100% of track distance', () => {

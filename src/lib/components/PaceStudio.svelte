@@ -29,6 +29,7 @@
     formatPace,
     interpolatePointAtKm,
     itraCategoryFromEffortKm,
+    itraPointsFromEffortKm,
     mergeCourseWaypoints,
     resolveStudioStartTimeISO,
     seedTargetSecondsForCategory,
@@ -38,6 +39,7 @@
   } from '../engine/index.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
+  import { itraPointColor } from './calendar/calendarBadges.ts';
   import RouteMap, { type SelectedMapCheckpoint } from './RouteMap.svelte';
   import ElevationPaceChart from './ElevationPaceChart.svelte';
   import PaceStrategyPanel from './PaceStrategyPanel.svelte';
@@ -239,6 +241,15 @@
   });
 
   const itraCategory = $derived(itraCategoryFromEffortKm(derivedMetrics?.effortKm));
+
+  const itraPointsInfo = $derived.by<{ points: number; estimated: boolean } | null>(() => {
+    const official = activeRaceContext?.category.itraPoints;
+    if (official !== null && official !== undefined && Number.isFinite(official)) {
+      return { points: Math.max(0, Math.min(6, Math.round(official))), estimated: false };
+    }
+    const est = itraPointsFromEffortKm(derivedMetrics?.effortKm);
+    return est !== null ? { points: est, estimated: true } : null;
+  });
 
   const courseShapeLabel = $derived.by(() => {
     if (course?.courseShape === 'loop') return 'Loop';
@@ -971,9 +982,21 @@
           <span>{formatMetric(course.distanceKm, 1, ' km')}</span>
           <span>{formatElevation(course.elevationGainM, { signed: true })}</span>
           <span>E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
-          {#if itraCategory}
-            <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1 py-0.25 text-[10px] font-semibold text-trail-emerald">
-              ITRA {itraCategory}
+          {#if itraPointsInfo}
+            {@const itraColor = itraPointColor(itraPointsInfo.points)}
+            <span
+              class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+              title={itraPointsInfo.estimated
+                ? `Estimated ~${itraPointsInfo.points} ITRA pts${itraCategory ? ` (Cat. ${itraCategory})` : ''} from GPX km-effort`
+                : `Official ITRA ${itraPointsInfo.points} pts${itraCategory ? ` (Cat. ${itraCategory})` : ''}`}
+            >
+              <span class="tracking-tight text-white/90">{itraPointsInfo.estimated ? '~ITRA' : 'ITRA'}</span>
+              <span
+                class="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] text-[9px] font-bold leading-none"
+                style="border-color: {itraColor}; color: {itraColor};"
+              >
+                {itraPointsInfo.points}
+              </span>
             </span>
           {/if}
           {#if course.maxElevationM !== null}
@@ -1531,7 +1554,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              {#if itraCategory}ITRA {itraCategory} · {/if}{(course?.topClimbs ?? []).length} climbs{course?.maxElevationM !== null && course?.maxElevationM !== undefined
+              {#if itraPointsInfo}{itraPointsInfo.estimated ? `~${itraPointsInfo.points}` : `${itraPointsInfo.points}`} ITRA · {/if}{(course?.topClimbs ?? []).length} climbs{course?.maxElevationM !== null && course?.maxElevationM !== undefined
                 ? ` · Peak ${Math.round(course.maxElevationM).toLocaleString('en-US')}m`
                 : ''}
             </span>
@@ -1553,6 +1576,8 @@
             topClimbs={course?.topClimbs ?? []}
             minElevationM={course?.minElevationM ?? null}
             maxElevationM={course?.maxElevationM ?? null}
+            itraPoints={itraPointsInfo?.points ?? null}
+            itraPointsEstimated={itraPointsInfo?.estimated ?? false}
             {itraCategory}
             courseShape={course?.courseShape ?? null}
             onHoverKm={(km) => (hoveredKm = km)}

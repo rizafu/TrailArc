@@ -38,6 +38,23 @@ export function itraCategoryFromEffortKm(
 }
 
 /**
+ * Estimates ITRA Endurance Points (0–6 scale) from Effort-KM using the official ITRA bands:
+ * 0 (<25), 1 (25–44.9), 2 (45–74.9), 3 (75–114.9), 4 (115–154.9), 5 (155–209.9), 6 (>=210).
+ */
+export function itraPointsFromEffortKm(
+  effortKmValue: number | null | undefined,
+): number | null {
+  if (!isFiniteNumber(effortKmValue) || effortKmValue <= 0) return null;
+  if (effortKmValue < 25) return 0;
+  if (effortKmValue < 45) return 1;
+  if (effortKmValue < 75) return 2;
+  if (effortKmValue < 115) return 3;
+  if (effortKmValue < 155) return 4;
+  if (effortKmValue < 210) return 5;
+  return 6;
+}
+
+/**
  * Effort per Hour (COT Tightness) = effortKm / (overallCotMinutes / 60).
  * Safely returns null instead of Infinity/NaN when COT is missing or <= 0.
  */
