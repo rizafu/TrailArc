@@ -1,4 +1,9 @@
-import type { ResampledPoint, SolvedInterval } from '../types/domain.ts';
+import type {
+  FixedIntervalSplit,
+  ResampledPoint,
+  SolvedInterval,
+  SolvedLeg,
+} from '../types/domain.ts';
 import { isFiniteNumber } from './format.ts';
 import { haversineMeters } from './trackPreprocessor.ts';
 
@@ -325,4 +330,159 @@ export function computeNightBands(
   }
 
   return bands;
+}
+
+export type DaylightTransition = 'sunrise' | 'sunset';
+
+/**
+ * Detects which solved legs cross sunrise (~05:45) or sunset (~18:15) in local race time,
+ * supporting multi-day ultras cleanly so the roadbook can flag headlamp on/off legs.
+ */
+export function computeLegDaylightTransitions(
+  startTimeISO: string | null | undefined,
+  legs: SolvedLeg[],
+  options?: { sunsetHour?: number; sunriseHour?: number },
+): Map<number, DaylightTransition[]> {
+  const result = new Map<number, DaylightTransition[]>();
+  const startSec = parseLocalStartSec(startTimeISO);
+  if (startSec === null || legs.length === 0) return result;
+
+  const sunsetSec = (options?.sunsetHour ?? 18.25) * 3600;
+  const sunriseSec = (options?.sunriseHour ?? 5.75) * 3600;
+  const DAY = 86_400;
+
+  let prevDepartSec = 0;
+  for (const leg of legs) {
+    const legStartAbs = startSec + prevDepartSec;
+    const legEndAbs = startSec + leg.arrivalSec;
+    prevDepartSec = leg.departureSec;
+
+    if (!Number.isFinite(legEndAbs) || legEndAbs <= legStartAbs) continue;
+
+    const events: Array<{ at: number; kind: DaylightTransition }> = [];
+    const startDay = Math.floor(legStartAbs / DAY);
+    const endDay = Math.floor(legEndAbs / DAY);
+
+    for (let day = startDay; day <= endDay; day++) {
+      const sr = day * DAY + sunriseSec;
+      const ss = day * DAY + sunsetSec;
+      if (sr > legStartAbs && sr <= legEndAbs) {
+        events.push({ at: sr, kind: 'sunrise' });
+      }
+      if (ss > legStartAbs && ss <= legEndAbs) {
+        events.push({ at: ss, kind: 'sunset' });
+      }
+    }
+
+    if (events.length > 0) {
+      events.sort((a, b) => a.at - b.at);
+      result.set(
+        leg.index,
+        events.map((e) => e.kind),
+      );
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Aggregates solved pace intervals into fixed horizontal splits (default 5 km)
+ * with exact elevation gain/loss, average grade, split duration, cumulative elapsed time, and pace.
+ */
+export function computeFixedIntervalSplits(
+  intervals: SolvedInterval[],
+  points: ResampledPoint[],
+  intervalKm = 5,
+): FixedIntervalSplit[] {
+  if (intervals.length === 0 || !Number.isFinite(intervalKm) || intervalKm <= 0) {
+    return [];
+  }
+
+  const bucketMeters = intervalKm * 1000;
+  const totalMeters = intervals[intervals.length - 1]!.toMeters;
+  if (totalMeters <= 1e-6) return [];
+
+  const splits: FixedIntervalSplit[] = [];
+  let bucketIdx = 0;
+  let bucketStartM = 0;
+  let bucketEndM = Math.min(totalMeters, bucketMeters);
+
+  let accDistM = 0;
+  let accTimeSec = 0;
+  let accGainM = 0;
+  let accLossM = 0;
+  let lastCumElapsed = 0;
+
+  const flushBucket = (actualEndM: number) => {
+    if (accDistM <= 1e-3) return;
+    const distKm = accDistM / 1000;
+    const avgGrade = Math.max(-0.45, Math.min(0.45, (accGainM - accLossM) / accDistM));
+    splits.push({
+      index: splits.length,
+      fromKm: Number((bucketStartM / 1000).toFixed(2)),
+      toKm: Number((actualEndM / 1000).toFixed(2)),
+      distKm: Number(distKm.toFixed(2)),
+      gainM: Math.round(accGainM),
+      lossM: Math.round(accLossM),
+      avgGrade,
+      splitSec: Math.round(accTimeSec),
+      cumElapsedSec: Math.round(lastCumElapsed),
+      avgPaceSecPerKm: distKm > 1e-4 ? accTimeSec / distKm : null,
+    });
+  };
+
+  for (let i = 0; i < intervals.length; i++) {
+    const iv = intervals[i]!;
+    if (iv.distMeters <= 0) continue;
+
+    // Elevation delta across this interval from points[i] -> points[i + 1]
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    let ivGain = 0;
+    let ivLoss = 0;
+    if (p0 && p1 && isFiniteNumber(p0.ele) && isFiniteNumber(p1.ele)) {
+      const delta = p1.ele - p0.ele;
+      if (delta > 0) ivGain = delta;
+      else ivLoss = -delta;
+    }
+
+    let segStart = iv.fromMeters;
+    const segEnd = iv.toMeters;
+    const ivStartElapsed = iv.cumElapsedSec - iv.timeSec;
+
+    while (segStart < segEnd - 1e-6) {
+      const chunkEnd = Math.min(segEnd, bucketEndM);
+      const chunkLen = chunkEnd - segStart;
+      const frac = chunkLen / iv.distMeters;
+      const chunkTime = iv.timeSec * frac;
+
+      accDistM += chunkLen;
+      accTimeSec += chunkTime;
+      accGainM += ivGain * frac;
+      accLossM += ivLoss * frac;
+
+      const endFracFromIvStart = (chunkEnd - iv.fromMeters) / iv.distMeters;
+      lastCumElapsed = ivStartElapsed + iv.timeSec * endFracFromIvStart;
+
+      segStart = chunkEnd;
+
+      if (bucketEndM - segStart <= 1e-3) {
+        flushBucket(bucketEndM);
+        bucketIdx++;
+        bucketStartM = bucketEndM;
+        bucketEndM = Math.min(totalMeters, (bucketIdx + 1) * bucketMeters);
+        accDistM = 0;
+        accTimeSec = 0;
+        accGainM = 0;
+        accLossM = 0;
+      }
+    }
+  }
+
+  if (accDistM > 1) {
+    flushBucket(totalMeters);
+  }
+
+  return splits;
 }

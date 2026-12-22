@@ -17,6 +17,7 @@
     PaceStrategyResult,
     PlanWaypoint,
     ResampledPoint,
+    TopClimb,
   } from '../types/domain.ts';
   import {
     computeNightBands,
@@ -42,6 +43,7 @@
   interface Props {
     points: ResampledPoint[];
     waypoints: PlanWaypoint[];
+    topClimbs?: TopClimb[];
     paceResult: PaceStrategyResult | null;
     startTimeISO: string | null;
     isDark: boolean;
@@ -56,6 +58,7 @@
   let {
     points,
     waypoints,
+    topClimbs = [],
     paceResult,
     startTimeISO,
     isDark,
@@ -74,6 +77,7 @@
   let markPointClickedAt = 0;
   let isCompact = $state(typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
   let showSlopeColors = $state(false);
+  let showTopClimbs = $state(true);
 
   const SLOPE_LEGEND = [
     { label: '<-12%', color: '#6366F1' },
@@ -360,7 +364,7 @@
       };
     });
 
-    const markAreaData = nightBands.map((band) => [
+    const markAreaData: Array<Array<Record<string, unknown>>> = nightBands.map((band) => [
       {
         xAxis: Number(band.fromKm.toFixed(2)),
         name: 'NIGHT',
@@ -381,6 +385,32 @@
         xAxis: Number(band.toKm.toFixed(2)),
       },
     ]);
+
+    if (showTopClimbs && topClimbs.length > 0) {
+      for (const climb of topClimbs) {
+        markAreaData.push([
+          {
+            xAxis: Number(climb.fromKm.toFixed(2)),
+            name: climb.tag,
+            itemStyle: {
+              color: dark ? 'rgba(249, 115, 22, 0.13)' : 'rgba(249, 115, 22, 0.10)',
+            },
+            label: {
+              show: true,
+              position: 'insideTop' as const,
+              distance: compact ? 2 : 4,
+              color: '#EA580C',
+              fontFamily: '"IBM Plex Mono", monospace',
+              fontSize: compact ? 8 : 9,
+              fontWeight: 700,
+            },
+          },
+          {
+            xAxis: Number(climb.toKm.toFixed(2)),
+          },
+        ]);
+      }
+    }
 
     const slopePieces = slopeOn ? buildSlopeVisualPieces(points, dark) : [];
 
@@ -683,11 +713,13 @@
   $effect(() => {
     void points;
     void waypoints;
+    void topClimbs;
     void paceResult;
     void startTimeISO;
     void isDark;
     void isCompact;
     void showSlopeColors;
+    void showTopClimbs;
     void suppressTooltip;
     void nightBands;
     if (!chart) return;
@@ -731,7 +763,7 @@
     aria-label="Interactive elevation and stepped target pace chart"
   ></div>
 
-  <!-- Elevation & Pace Info Bar Below Graph + Colored Slope Segments Toggle -->
+  <!-- Elevation & Pace Info Bar Below Graph + Climb Bands & Colored Slope Toggles -->
   <div
     class="border-t border-ink/20 bg-sheet-alt px-3 py-2 lg:border-ink lg:px-4"
   >
@@ -761,19 +793,37 @@
         </span>
       </div>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={showSlopeColors}
-        onclick={() => (showSlopeColors = !showSlopeColors)}
-        class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
-          ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
-          : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
-        title="Toggle colored slope grade segments below the elevation line"
-      >
-        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
-        <span>SLOPE</span>
-      </button>
+      <div class="flex items-center gap-1.5">
+        {#if topClimbs.length > 0}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showTopClimbs}
+            onclick={() => (showTopClimbs = !showTopClimbs)}
+            class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showTopClimbs
+              ? 'border-summit-orange bg-status-caution-bg text-summit-orange'
+              : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+            title="Toggle T1–T5 hardest climb bands on the elevation chart"
+          >
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">landscape</span>
+            <span>T1–T{topClimbs.length}</span>
+          </button>
+        {/if}
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showSlopeColors}
+          onclick={() => (showSlopeColors = !showSlopeColors)}
+          class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
+            ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+          title="Toggle colored slope grade segments below the elevation line"
+        >
+          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
+          <span>SLOPE</span>
+        </button>
+      </div>
     </div>
 
     {#if showSlopeColors}

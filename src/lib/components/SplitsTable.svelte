@@ -1,21 +1,34 @@
 <script lang="ts">
-  import type { CotStatus, PaceStrategyResult } from '../types/domain.ts';
+  import type {
+    CotStatus,
+    PaceStrategyResult,
+    ResampledPoint,
+  } from '../types/domain.ts';
   import {
+    computeFixedIntervalSplits,
+    computeLegDaylightTransitions,
     formatClockTime,
     formatCotMargin,
+    formatDuration,
     formatElevation,
+    formatGrade,
     formatMetric,
     formatPace,
+    interpolatePointAtKm,
+    type LegWeatherBadge,
   } from '../engine/index.ts';
 
   interface Props {
     result: PaceStrategyResult | null;
+    points?: ResampledPoint[];
+    legWeather?: LegWeatherBadge[];
     startTimeISO: string;
     isParsing: boolean;
     summitLegIndex?: number | null;
     selectedLegIndex?: number | null;
     onSelectLeg?: (legIndex: number, km: number) => void;
     onUpdateRest: (waypointId: string, restMinutes: number) => void;
+    onBulkUpdateRest?: (restMinutes: number) => void;
     onAddCheckpoint: () => void;
     onEditCheckpoint: (waypointId: string, focusCot?: boolean) => void;
     onEditFinishCot: () => void;
@@ -26,12 +39,15 @@
 
   let {
     result,
+    points = [],
+    legWeather = [],
     startTimeISO,
     isParsing,
     summitLegIndex = null,
     selectedLegIndex = null,
     onSelectLeg,
     onUpdateRest,
+    onBulkUpdateRest,
     onAddCheckpoint,
     onEditCheckpoint,
     onEditFinishCot,
@@ -39,6 +55,39 @@
     onExportLockScreen,
     onPrintRoadbook,
   }: Props = $props();
+
+  let splitMode = $state<'checkpoints' | '5km'>('checkpoints');
+  let bulkRestOpen = $state(false);
+
+  const daylightByLeg = $derived.by(() => {
+    if (!result?.feasible) return new Map<number, ('sunrise' | 'sunset')[]>();
+    return computeLegDaylightTransitions(startTimeISO, result.legs);
+  });
+
+  const weatherByLeg = $derived.by(() => {
+    const map = new Map<number, LegWeatherBadge>();
+    for (const item of legWeather) {
+      map.set(item.legIndex, item);
+    }
+    return map;
+  });
+
+  const fixed5kSplits = $derived.by(() => {
+    if (!result?.feasible || result.intervals.length === 0) return [];
+    return computeFixedIntervalSplits(result.intervals, points, 5);
+  });
+
+  const max5kSplitSec = $derived.by(() => {
+    if (fixed5kSplits.length === 0) return 1;
+    return Math.max(1, ...fixed5kSplits.map((s) => s.splitSec));
+  });
+
+  const hasEditableRestWaypoints = $derived.by(() => {
+    if (!result?.feasible) return false;
+    return result.legs.some(
+      (leg, idx) => Boolean(leg.waypointId) && idx < result.legs.length - 1,
+    );
+  });
 
   function cotTextClass(status: CotStatus): string {
     switch (status) {
@@ -56,197 +105,433 @@
   function shortCpName(name: string): string {
     return name.replace(/\s*\(KM\s*[\d.]+\)/i, '').trim();
   }
+
+  function elevationAtKm(km: number): number | null {
+    if (points.length === 0) return null;
+    const sample = interpolatePointAtKm(points, km);
+    return sample?.ele !== null && sample?.ele !== undefined && Number.isFinite(sample.ele)
+      ? Math.round(sample.ele)
+      : null;
+  }
+
+  function splitBarColor(grade: number): string {
+    if (grade >= 0.12) return '#DC2626';
+    if (grade >= 0.04) return '#F97316';
+    if (grade <= -0.1) return '#0284C7';
+    if (grade <= -0.04) return '#38BDF8';
+    return '#94A3B8';
+  }
 </script>
 
 <section
-  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[754px] lg:rounded-[2px] lg:border lg:border-ink"
+  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[790px] lg:rounded-[2px] lg:border lg:border-ink"
 >
-  <!-- Desktop Roadbook Header (mobile uses the parent accordion header) -->
+  <!-- Desktop Roadbook Header (mobile uses parent accordion + compact mode strip) -->
   <div
     class="hidden lg:flex items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 shrink-0"
   >
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 min-w-0">
       <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
         CHECKPOINT ROADBOOK
       </h2>
       {#if result && result.feasible}
         <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-          {result.legs.length} {result.legs.length === 1 ? 'leg' : 'legs'}
+          {splitMode === 'checkpoints'
+            ? `${result.legs.length} ${result.legs.length === 1 ? 'leg' : 'legs'}`
+            : `${fixed5kSplits.length} splits`}
         </span>
       {/if}
     </div>
 
-    <button
-      type="button"
-      onclick={onAddCheckpoint}
-      class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-    >
-      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
-      <span>Add CP</span>
-    </button>
-  </div>
-
-  <!-- Sticky 5-Column Header: CP | KM | ETA | REST | COT MARGIN -->
-  <div
-    class="sticky top-12 z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
-  >
-    <div>CP</div>
-    <div class="text-right">KM</div>
-    <div class="text-right">ETA</div>
-    <div class="text-right">REST</div>
-    <div class="text-right">
-      <span class="lg:hidden">COT</span>
-      <span class="hidden lg:inline">COT MARGIN</span>
-    </div>
-  </div>
-
-  <!-- Scrollable Dashed Checkpoint Rows -->
-  <div class="flex-1 lg:overflow-y-auto">
-    {#if result && result.feasible}
-      <div class="divide-y divide-dashed divide-ink/20">
-        {#each result.legs as leg (leg.index)}
-          {@const isFinishRow = leg.index === result.legs.length - 1}
-          {@const isSummit = summitLegIndex !== null && leg.index === summitLegIndex}
-          {@const isSelected = selectedLegIndex !== null && leg.index === selectedLegIndex}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div
-            onclick={() => onSelectLeg?.(leg.index, leg.toKm)}
-            onmouseenter={() => onHoverKm(leg.toKm)}
-            onmouseleave={() => onHoverKm(null)}
-            class="grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 px-2.5 py-2.5 lg:px-3 transition-colors duration-100 cursor-pointer {isSummit
-              ? 'border-l-[3px] border-l-summit-orange bg-summit-orange/5 pl-[7px] lg:pl-[9px]'
-              : isSelected
-                ? 'bg-sheet-alt'
-                : 'hover:bg-sheet-alt/70'}"
-          >
-            <!-- CP Name + compact sub-telemetry -->
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span
-                  class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold text-white {isFinishRow
-                    ? 'bg-ink dark:bg-white dark:text-slate-950'
-                    : isSummit
-                      ? 'bg-summit-orange'
-                      : 'bg-summit-orange/85'}"
-                >
-                  {isFinishRow ? 'F' : leg.index + 1}
-                </span>
-                <button
-                  type="button"
-                  onclick={(e) => {
-                    e.stopPropagation();
-                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, false);
-                    else onEditFinishCot();
-                  }}
-                  class="truncate text-left font-sans text-xs font-semibold text-ink hover:text-trail-emerald"
-                  title={`${leg.toName} · Click to edit`}
-                >
-                  {shortCpName(leg.toName)}
-                </button>
-              </div>
-              <div class="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-[10px] tabular-nums text-ink-muted pl-5 min-w-0">
-                <span>+{formatMetric(leg.distKm, 1)}k</span>
-                <span aria-hidden="true">·</span>
-                <span>{formatElevation(leg.gainM, { signed: true, unit: false })}m</span>
-                <span aria-hidden="true">·</span>
-                <span class="font-semibold text-ink">{formatPace(leg.avgPaceSecPerKm, false)}/k</span>
-                {#if isSummit}
-                  <span class="shrink-0 font-semibold uppercase text-summit-orange">· PEAK</span>
-                {/if}
-              </div>
-            </div>
-
-            <!-- KM -->
-            <div class="text-right font-mono text-[11px] sm:text-xs font-medium tabular-nums text-ink">
-              {formatMetric(leg.toKm, 1)}
-            </div>
-
-            <!-- ETA -->
-            <div class="text-right font-mono text-[11px] sm:text-xs font-semibold tabular-nums text-ink">
-              {formatClockTime(startTimeISO, leg.arrivalSec)}
-            </div>
-
-            <!-- REST -->
-            <div class="text-right font-mono text-[11px] sm:text-xs tabular-nums text-ink-muted">
-              {#if leg.waypointId && !isFinishRow}
-                <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  max="180"
-                  step="1"
-                  value={Math.round(leg.restSec / 60)}
-                  onclick={(e) => e.stopPropagation()}
-                  oninput={(e) =>
-                    onUpdateRest(
-                      leg.waypointId!,
-                      Number((e.currentTarget as HTMLInputElement).value),
-                    )}
-                  aria-label={`Rest minutes at ${leg.toName}`}
-                  class="w-9 sm:w-11 rounded-[2px] border border-ink/30 bg-sheet px-1 py-0.5 text-center font-mono text-[11px] sm:text-xs tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-ink focus:outline-none"
-                />
-              {:else}
-                <span>—</span>
-              {/if}
-            </div>
-
-            <!-- COT MARGIN -->
-            <div class="text-right">
-              {#if leg.cotStatus !== 'none' && leg.cotSec !== null}
-                <button
-                  type="button"
-                  onclick={(e) => {
-                    e.stopPropagation();
-                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
-                    else onEditFinishCot();
-                  }}
-                  title={`Cut-off ${formatClockTime(startTimeISO, leg.cotSec)} · Click to edit`}
-                  class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums hover:underline {cotTextClass(leg.cotStatus)}"
-                >
-                  {formatCotMargin(leg.cotMarginSec)}
-                </button>
-              {:else}
-                <button
-                  type="button"
-                  onclick={(e) => {
-                    e.stopPropagation();
-                    if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
-                    else onEditFinishCot();
-                  }}
-                  class="rounded-[2px] border border-dashed border-ink/30 px-1 py-0.5 font-mono text-[10px] text-ink-muted hover:border-ink hover:text-ink"
-                >
-                  +COT
-                </button>
-              {/if}
-            </div>
-          </div>
-        {/each}
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div
+        class="inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+        role="tablist"
+        aria-label="Splits view mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={splitMode === 'checkpoints'}
+          onclick={() => (splitMode = 'checkpoints')}
+          class="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {splitMode === 'checkpoints'
+            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'text-ink-muted hover:text-ink'}"
+        >
+          CPs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={splitMode === '5km'}
+          onclick={() => (splitMode = '5km')}
+          class="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {splitMode === '5km'
+            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'text-ink-muted hover:text-ink'}"
+        >
+          5 km
+        </button>
       </div>
 
-      <!-- Mobile-only inline + Add Checkpoint strip at bottom of split sheet -->
-      <div class="lg:hidden border-t border-dashed border-ink/20 px-2.5 py-2.5">
+      {#if splitMode === 'checkpoints'}
         <button
           type="button"
           onclick={onAddCheckpoint}
-          class="flex w-full items-center justify-center gap-1 rounded-[2px] border border-dashed border-ink/50 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+          class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
         >
-          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_location_alt</span>
-          <span>Add Checkpoint</span>
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+          <span>Add CP</span>
+        </button>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Sub-toolbar: Mobile CPs|5km toggle + Bulk Rest Shortcut -->
+  {#if result && result.feasible}
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/25 bg-sheet px-2.5 py-1.5 lg:px-3 shrink-0"
+    >
+      <!-- Mobile-only CPs | 5 km switcher -->
+      <div
+        class="lg:hidden inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+        role="tablist"
+        aria-label="Splits view mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={splitMode === 'checkpoints'}
+          onclick={() => (splitMode = 'checkpoints')}
+          class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider {splitMode === 'checkpoints'
+            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'text-ink-muted'}"
+        >
+          CPs ({result.legs.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={splitMode === '5km'}
+          onclick={() => (splitMode = '5km')}
+          class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider {splitMode === '5km'
+            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'text-ink-muted'}"
+        >
+          Every 5 km
         </button>
       </div>
-    {:else}
-      <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
-        {#if isParsing}
-          Preprocessing GPX track in Web Worker…
-        {:else if result && !result.feasible}
-          {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
-        {:else}
-          Select an official race course or upload a .gpx file to compute pace splits.
+
+      {#if splitMode === 'checkpoints'}
+        <div class="flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-muted">
+          <span>TOTAL REST <strong class="text-ink">{formatDuration(result.totalRestSec, { compact: true })}</strong></span>
+        </div>
+
+        {#if onBulkUpdateRest && hasEditableRestWaypoints}
+          <div class="flex items-center gap-1">
+            {#if bulkRestOpen}
+              {#each [0, 3, 5, 10] as mins (mins)}
+                <button
+                  type="button"
+                  onclick={() => {
+                    onBulkUpdateRest(mins);
+                    bulkRestOpen = false;
+                  }}
+                  class="rounded-[2px] border border-ink/40 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink hover:border-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+                  title={mins === 0 ? 'Reset all checkpoint rests to 0 min' : `Set all checkpoints to ${mins} min rest`}
+                >
+                  {mins === 0 ? '0m' : `${mins}m`}
+                </button>
+              {/each}
+              <button
+                type="button"
+                onclick={() => (bulkRestOpen = false)}
+                aria-label="Close bulk rest menu"
+                class="rounded-[2px] px-1 text-ink-muted hover:text-ink"
+              >
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+              </button>
+            {:else}
+              <button
+                type="button"
+                onclick={() => (bulkRestOpen = true)}
+                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/35 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+                title="Apply same rest time to all checkpoints or reset all to 0"
+              >
+                <span class="material-symbols-outlined text-[12px]" aria-hidden="true">timer</span>
+                <span>All Rest</span>
+              </button>
+            {/if}
+          </div>
         {/if}
+      {:else}
+        <div class="font-mono text-[10px] tabular-nums text-ink-muted">
+          Moving splits every 5 km · color-coded by net grade
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if splitMode === 'checkpoints'}
+    <!-- Sticky 5-Column Header: CP | KM | ETA | REST | COT MARGIN -->
+    <div
+      class="sticky top-12 z-10 grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
+    >
+      <div>CP</div>
+      <div class="text-right">KM</div>
+      <div class="text-right">ETA</div>
+      <div class="text-right">REST</div>
+      <div class="text-right">
+        <span class="lg:hidden">COT</span>
+        <span class="hidden lg:inline">COT MARGIN</span>
       </div>
-    {/if}
-  </div>
+    </div>
+
+    <!-- Scrollable Dashed Checkpoint Rows -->
+    <div class="flex-1 lg:overflow-y-auto">
+      {#if result && result.feasible}
+        <div class="divide-y divide-dashed divide-ink/20">
+          {#each result.legs as leg (leg.index)}
+            {@const isFinishRow = leg.index === result.legs.length - 1}
+            {@const isSummit = summitLegIndex !== null && leg.index === summitLegIndex}
+            {@const isSelected = selectedLegIndex !== null && leg.index === selectedLegIndex}
+            {@const daylightEvents = daylightByLeg.get(leg.index) ?? []}
+            {@const legWx = weatherByLeg.get(leg.index) ?? null}
+            {@const cpEle = elevationAtKm(leg.toKm)}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div
+              onclick={() => onSelectLeg?.(leg.index, leg.toKm)}
+              onmouseenter={() => onHoverKm(leg.toKm)}
+              onmouseleave={() => onHoverKm(null)}
+              class="grid grid-cols-[minmax(0,1fr)_40px_44px_38px_56px] sm:grid-cols-[minmax(0,1fr)_48px_52px_46px_74px] items-center gap-1.5 px-2.5 py-2.5 lg:px-3 transition-colors duration-100 cursor-pointer {isSummit
+                ? 'border-l-[3px] border-l-summit-orange bg-summit-orange/5 pl-[7px] lg:pl-[9px]'
+                : isSelected
+                  ? 'bg-sheet-alt'
+                  : 'hover:bg-sheet-alt/70'}"
+            >
+              <!-- CP Name + compact sub-telemetry + daylight/weather cues -->
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span
+                    class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full font-mono text-[9px] font-semibold text-white {isFinishRow
+                      ? 'bg-ink dark:bg-white dark:text-slate-950'
+                      : isSummit
+                        ? 'bg-summit-orange'
+                        : 'bg-summit-orange/85'}"
+                  >
+                    {isFinishRow ? 'F' : leg.index + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (leg.waypointId) onEditCheckpoint(leg.waypointId, false);
+                      else onEditFinishCot();
+                    }}
+                    class="truncate text-left font-sans text-xs font-semibold text-ink hover:text-trail-emerald"
+                    title={`${leg.toName} · Click to edit`}
+                  >
+                    {shortCpName(leg.toName)}
+                  </button>
+
+                  {#each daylightEvents as ev, eIdx (`${ev}-${eIdx}`)}
+                    <span
+                      title={ev === 'sunrise' ? 'Sunrise on this leg (~05:45) — stow headlamp' : 'Sunset on this leg (~18:15) — headlamp required'}
+                      class="inline-flex shrink-0 items-center gap-0.5 rounded-[2px] border px-1 py-0.5 font-mono text-[9px] font-semibold uppercase leading-none {ev === 'sunrise'
+                        ? 'border-summit-orange/50 bg-status-caution-bg text-summit-orange'
+                        : 'border-indigo-400/50 bg-indigo-950/15 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'}"
+                    >
+                      <span class="material-symbols-outlined text-[11px]" aria-hidden="true">
+                        {ev === 'sunrise' ? 'wb_twilight' : 'bedtime'}
+                      </span>
+                    </span>
+                  {/each}
+
+                  {#if legWx && legWx.temperatureC !== null}
+                    <span
+                      title={`${legWx.condition} · ${legWx.temperatureC}°C${legWx.precipitationProbPct !== null ? ` · Rain ${legWx.precipitationProbPct}%` : ''}`}
+                      class="hidden sm:inline-flex shrink-0 items-center gap-0.5 rounded-[2px] border border-ink/20 bg-sheet-alt px-1 py-0.5 font-mono text-[9px] tabular-nums text-ink-muted leading-none"
+                    >
+                      <span class="material-symbols-outlined text-[11px] text-trail-emerald" aria-hidden="true">
+                        {legWx.icon}
+                      </span>
+                      <span>{Math.round(legWx.temperatureC)}°</span>
+                    </span>
+                  {/if}
+                </div>
+
+                <div class="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-[10px] tabular-nums text-ink-muted pl-5 min-w-0">
+                  <span>+{formatMetric(leg.distKm, 1)}k</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{formatDuration(leg.movingSec, { compact: true })}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {formatElevation(leg.gainM, { signed: true, unit: false })}/{leg.lossM > 0 ? `−${Math.round(leg.lossM)}` : '0'}m
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span class="font-semibold text-ink">{formatPace(leg.avgPaceSecPerKm, false)}/k</span>
+                  {#if cpEle !== null}
+                    <span aria-hidden="true">·</span>
+                    <span>{cpEle.toLocaleString('en-US')}m</span>
+                  {/if}
+                  {#if isSummit}
+                    <span class="shrink-0 font-semibold uppercase text-summit-orange">· PEAK</span>
+                  {/if}
+                </div>
+              </div>
+
+              <!-- KM -->
+              <div class="text-right font-mono text-[11px] sm:text-xs font-medium tabular-nums text-ink">
+                {formatMetric(leg.toKm, 1)}
+              </div>
+
+              <!-- ETA -->
+              <div class="text-right font-mono text-[11px] sm:text-xs font-semibold tabular-nums text-ink">
+                {formatClockTime(startTimeISO, leg.arrivalSec)}
+              </div>
+
+              <!-- REST -->
+              <div class="text-right font-mono text-[11px] sm:text-xs tabular-nums text-ink-muted">
+                {#if leg.waypointId && !isFinishRow}
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="180"
+                    step="1"
+                    value={Math.round(leg.restSec / 60)}
+                    onclick={(e) => e.stopPropagation()}
+                    oninput={(e) =>
+                      onUpdateRest(
+                        leg.waypointId!,
+                        Number((e.currentTarget as HTMLInputElement).value),
+                      )}
+                    aria-label={`Rest minutes at ${leg.toName}`}
+                    class="w-9 sm:w-11 rounded-[2px] border border-ink/30 bg-sheet px-1 py-0.5 text-center font-mono text-[11px] sm:text-xs tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-ink focus:outline-none"
+                  />
+                {:else}
+                  <span>—</span>
+                {/if}
+              </div>
+
+              <!-- COT MARGIN -->
+              <div class="text-right">
+                {#if leg.cotStatus !== 'none' && leg.cotSec !== null}
+                  <button
+                    type="button"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
+                      else onEditFinishCot();
+                    }}
+                    title={`Cut-off ${formatClockTime(startTimeISO, leg.cotSec)} · Click to edit`}
+                    class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums hover:underline {cotTextClass(leg.cotStatus)}"
+                  >
+                    {formatCotMargin(leg.cotMarginSec)}
+                  </button>
+                {:else}
+                  <button
+                    type="button"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
+                      else onEditFinishCot();
+                    }}
+                    class="rounded-[2px] border border-dashed border-ink/30 px-1 py-0.5 font-mono text-[10px] text-ink-muted hover:border-ink hover:text-ink"
+                  >
+                    +COT
+                  </button>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+
+        <!-- Mobile-only inline + Add Checkpoint strip at bottom of split sheet -->
+        <div class="lg:hidden border-t border-dashed border-ink/20 px-2.5 py-2.5">
+          <button
+            type="button"
+            onclick={onAddCheckpoint}
+            class="flex w-full items-center justify-center gap-1 rounded-[2px] border border-dashed border-ink/50 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_location_alt</span>
+            <span>Add Checkpoint</span>
+          </button>
+        </div>
+      {:else}
+        <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
+          {#if isParsing}
+            Preprocessing GPX track in Web Worker…
+          {:else if result && !result.feasible}
+            {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
+          {:else}
+            Select an official race course or upload a .gpx file to compute pace splits.
+          {/if}
+        </div>
+      {/if}
+    </div>
+  {:else}
+    <!-- Fixed 5 km Horizontal Split Bars View -->
+    <div
+      class="sticky top-12 z-10 grid grid-cols-[44px_minmax(0,1fr)_42px_54px_56px] items-center gap-2 border-b border-ink bg-sheet-alt px-2.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
+    >
+      <div>KM</div>
+      <div>GRADE / EFFORT</div>
+      <div class="text-right">GRD</div>
+      <div class="text-right">SPLIT</div>
+      <div class="text-right">ELAPSED</div>
+    </div>
+
+    <div class="flex-1 lg:overflow-y-auto">
+      {#if result && result.feasible && fixed5kSplits.length > 0}
+        <div class="divide-y divide-dashed divide-ink/15">
+          {#each fixed5kSplits as split (split.index)}
+            {@const barPct = Math.max(8, Math.round((split.splitSec / max5kSplitSec) * 100))}
+            <div
+              role="group"
+              onmouseenter={() => onHoverKm((split.fromKm + split.toKm) / 2)}
+              onmouseleave={() => onHoverKm(null)}
+              class="grid grid-cols-[44px_minmax(0,1fr)_42px_54px_56px] items-center gap-2 px-2.5 py-2 hover:bg-sheet-alt/70 lg:px-3 transition-colors duration-100"
+            >
+              <div class="font-mono text-xs font-semibold tabular-nums text-ink">
+                {split.toKm % 1 === 0 ? split.toKm.toFixed(0) : split.toKm.toFixed(1)}
+              </div>
+
+              <div class="min-w-0">
+                <div class="h-2.5 w-full overflow-hidden rounded-[2px] bg-sheet-alt border border-ink/15">
+                  <div
+                    class="h-full rounded-[1px]"
+                    style={`width: ${barPct}%; background-color: ${splitBarColor(split.avgGrade)};`}
+                    title={`KM ${split.fromKm}–${split.toKm}: +${split.gainM}m / -${split.lossM}m · ${formatPace(split.avgPaceSecPerKm)}`}
+                  ></div>
+                </div>
+                <div class="mt-0.5 flex items-center justify-between font-mono text-[9px] tabular-nums text-ink-muted">
+                  <span>+{split.gainM}/−{split.lossM}m</span>
+                  <span>{formatPace(split.avgPaceSecPerKm, false)}/k</span>
+                </div>
+              </div>
+
+              <div class="text-right font-mono text-[11px] tabular-nums text-ink-muted">
+                {formatGrade(split.avgGrade, 0)}
+              </div>
+
+              <div class="text-right font-mono text-xs font-semibold tabular-nums text-ink">
+                {formatDuration(split.splitSec, { compact: true })}
+              </div>
+
+              <div class="text-right font-mono text-[11px] tabular-nums text-ink-muted">
+                {formatDuration(split.cumElapsedSec, { compact: true })}
+              </div>
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
+          Load a GPX route to view 5 km splits.
+        </div>
+      {/if}
+    </div>
+  {/if}
 
   <!-- Desktop Bottom Export Footer Bar -->
   <div

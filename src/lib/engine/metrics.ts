@@ -1,4 +1,5 @@
 import type {
+  ItraCategory,
   RaceCategory,
   ReadinessLevel,
   RunnerProfile,
@@ -17,6 +18,23 @@ export function effortKm(
   if (!isFiniteNumber(distanceKm) || !isFiniteNumber(elevationGainM)) return null;
   if (distanceKm <= 0 || elevationGainM < 0) return null;
   return distanceKm + elevationGainM / 100;
+}
+
+/**
+ * Derives the official ITRA distance category letter (XXS..XXL) from Effort-KM.
+ * Thresholds: XXS <25, XS 25–44.9, S 45–74.9, M 75–114.9, L 115–154.9, XL 155–209.9, XXL >=210.
+ */
+export function itraCategoryFromEffortKm(
+  effortKmValue: number | null | undefined,
+): ItraCategory | null {
+  if (!isFiniteNumber(effortKmValue) || effortKmValue <= 0) return null;
+  if (effortKmValue < 25) return 'XXS';
+  if (effortKmValue < 45) return 'XS';
+  if (effortKmValue < 75) return 'S';
+  if (effortKmValue < 115) return 'M';
+  if (effortKmValue < 155) return 'L';
+  if (effortKmValue < 210) return 'XL';
+  return 'XXL';
 }
 
 /**

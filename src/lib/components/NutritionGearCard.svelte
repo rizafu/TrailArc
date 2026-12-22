@@ -1,11 +1,26 @@
 <script lang="ts">
-  import type { NutritionTargets, PlanWaypoint, SolvedLeg } from '../types/domain.ts';
-  import { computeNutritionPlan, formatMetric } from '../engine/index.ts';
+  import type {
+    FuelingClimatePreset,
+    NutritionTargets,
+    PlanWaypoint,
+    SolvedLeg,
+  } from '../types/domain.ts';
+  import {
+    computeHourlyFuelingSchedule,
+    computeNutritionPlan,
+    formatMetric,
+    FUELING_CLIMATE_PRESETS,
+    suggestClimatePresetFromWeather,
+    type RouteWeatherResult,
+  } from '../engine/index.ts';
 
   interface Props {
     legs: SolvedLeg[];
     waypoints: PlanWaypoint[];
     nutritionTargets: NutritionTargets;
+    startTimeISO?: string | null;
+    totalDurationSec?: number | null;
+    routeWeather?: RouteWeatherResult | null;
     embedded?: boolean;
     onUpdateTargets: (targets: NutritionTargets) => void;
     onEditWaypoint: (waypointId: string) => void;
@@ -15,6 +30,9 @@
     legs,
     waypoints,
     nutritionTargets,
+    startTimeISO = null,
+    totalDurationSec = null,
+    routeWeather = null,
     embedded = false,
     onUpdateTargets,
     onEditWaypoint,
@@ -26,15 +44,47 @@
     { value: 0.5, label: '50/50 SOLID', title: 'Half gels + half real solid food at Aid Stations' },
   ];
 
-  const SODIUM_PRESETS = [400, 600, 800];
+  let scheduleView = $state<'legs' | 'hourly'>('legs');
 
   const currentSodium = $derived(nutritionTargets.sodiumMgPerHr ?? 600);
   const currentSolidShare = $derived(nutritionTargets.solidFoodShare ?? 0);
 
+  const activeClimatePreset = $derived.by<FuelingClimatePreset | null>(() => {
+    for (const p of FUELING_CLIMATE_PRESETS) {
+      if (
+        Math.abs(nutritionTargets.fluidsMlPerHr - p.fluidsMlPerHr) <= 25 &&
+        Math.abs(currentSodium - p.sodiumMgPerHr) <= 25
+      ) {
+        return p.id;
+      }
+    }
+    return null;
+  });
+
+  const weatherClimateHint = $derived(suggestClimatePresetFromWeather(routeWeather));
+
   const summary = $derived(computeNutritionPlan(legs, nutritionTargets));
+  const hourlySchedule = $derived.by(() => {
+    const durSec =
+      totalDurationSec && totalDurationSec > 0
+        ? totalDurationSec
+        : summary.totalMovingHours * 3600;
+    return computeHourlyFuelingSchedule(durSec, nutritionTargets, startTimeISO);
+  });
+
   const gearNotes = $derived(
     waypoints.filter((wp) => Boolean(wp.note && wp.note.trim().length > 0)),
   );
+
+  function applyClimatePreset(presetId: FuelingClimatePreset) {
+    const spec = FUELING_CLIMATE_PRESETS.find((p) => p.id === presetId);
+    if (!spec) return;
+    onUpdateTargets({
+      ...nutritionTargets,
+      fluidsMlPerHr: spec.fluidsMlPerHr,
+      sodiumMgPerHr: spec.sodiumMgPerHr,
+    });
+  }
 </script>
 
 <div
@@ -60,8 +110,54 @@
       </span>
     </div>
 
+    <!-- Climate Presets (COOL / WARM / HOT) + Open-Meteo Auto-Hint -->
+    <div class="mt-3">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Climate Preset (Fluids &amp; Sodium)
+        </span>
+        {#if weatherClimateHint}
+          <button
+            type="button"
+            onclick={() => applyClimatePreset(weatherClimateHint.preset)}
+            class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tabular-nums text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
+            title={`Based on fetched Open-Meteo alpine forecast (avg ${weatherClimateHint.avgTempC}°C)`}
+          >
+            <span class="material-symbols-outlined text-[11px]" aria-hidden="true">thermostat</span>
+            <span>Forecast {weatherClimateHint.avgTempC}°C → {weatherClimateHint.preset.toUpperCase()}</span>
+          </button>
+        {/if}
+      </div>
+
+      <div
+        class="mt-1.5 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt"
+        role="radiogroup"
+        aria-label="Climate fueling preset"
+      >
+        {#each FUELING_CLIMATE_PRESETS as preset (preset.id)}
+          {@const isSelected = activeClimatePreset === preset.id}
+          {@const isSuggested = weatherClimateHint?.preset === preset.id}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            title={`${preset.note} (${preset.fluidsMlPerHr} ml/h · ${preset.sodiumMgPerHr} mg Na/h)`}
+            onclick={() => applyClimatePreset(preset.id)}
+            class="px-2 py-1.5 text-center transition-colors duration-100 {isSelected
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'bg-sheet text-ink-muted hover:text-ink'}"
+          >
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider">
+              {preset.label}{isSuggested && !isSelected ? ' ★' : ''}
+            </div>
+            <div class="font-mono text-[9px] opacity-80">{preset.tempLabel}</div>
+          </button>
+        {/each}
+      </div>
+    </div>
+
     <!-- 3 Target Inputs: Carbs, Fluids, Sodium -->
-    <div class="mt-3 grid grid-cols-3 gap-2">
+    <div class="mt-2.5 grid grid-cols-3 gap-2">
       <label class="rounded-[2px] border border-grid-line bg-sheet-alt p-2">
         <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Carbs (g/h)
@@ -120,28 +216,12 @@
       </label>
     </div>
 
-    <!-- Solid Food Substitution + Sodium Tropical Presets -->
+    <!-- Solid Food Substitution -->
     <div class="mt-2.5 space-y-2">
       <div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            Carb Mix (Aid-Station Solid Substitution)
-          </span>
-          <div class="flex items-center gap-1">
-            {#each SODIUM_PRESETS as mg (mg)}
-              <button
-                type="button"
-                onclick={() => onUpdateTargets({ ...nutritionTargets, sodiumMgPerHr: mg })}
-                class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[9px] font-semibold tabular-nums transition-colors duration-100 {currentSodium === mg
-                  ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
-                  : 'border-ink/30 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
-                title={`Set sodium target to ${mg} mg/hr`}
-              >
-                {mg}mg
-              </button>
-            {/each}
-          </div>
-        </div>
+        <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Carb Mix (Aid-Station Solid Substitution)
+        </span>
 
         <div
           class="mt-1.5 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt"
@@ -201,20 +281,70 @@
       </div>
     </div>
 
-    <!-- Per-Leg Carry Quantities -->
-    {#if summary.legs.length > 0}
-      <div class="mt-3 max-h-[210px] overflow-y-auto divide-y divide-dashed divide-ink/20">
-        {#each summary.legs as leg (leg.legIndex)}
-          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
-            <span class="truncate font-sans text-ink">
-              Leg {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
-            </span>
-            <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
-              {leg.gelsCount}g{leg.solidServings > 0 ? `+${leg.solidServings}s` : ''} · {leg.flasksCount}×500ml · {leg.saltCapsCount} Na
-            </span>
-          </div>
-        {/each}
+    <!-- Per-Leg Carry vs. Hour-by-Hour Timeline Switcher -->
+    {#if summary.legs.length > 0 || hourlySchedule.length > 0}
+      <div class="mt-3 flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2">
+        <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          {scheduleView === 'legs' ? 'Carry Leaving Each Aid Station' : `Hourly Intake Schedule (${hourlySchedule.length}h)`}
+        </span>
+        <div
+          class="inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+          role="tablist"
+          aria-label="Fueling breakdown view"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scheduleView === 'legs'}
+            onclick={() => (scheduleView = 'legs')}
+            class="px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider {scheduleView === 'legs'
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'text-ink-muted hover:text-ink'}"
+          >
+            Per Leg
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scheduleView === 'hourly'}
+            onclick={() => (scheduleView = 'hourly')}
+            class="px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider {scheduleView === 'hourly'
+              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+              : 'text-ink-muted hover:text-ink'}"
+          >
+            Hourly
+          </button>
+        </div>
       </div>
+
+      {#if scheduleView === 'legs'}
+        <div class="mt-1.5 max-h-[210px] overflow-y-auto pr-2 divide-y divide-dashed divide-ink/20">
+          {#each summary.legs as leg (leg.legIndex)}
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
+              <span class="truncate font-sans text-ink">
+                Leg {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
+              </span>
+              <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
+                {leg.gelsCount}g{leg.solidServings > 0 ? `+${leg.solidServings}s` : ''} · {leg.flasksCount}×500ml · {leg.saltCapsCount} Na
+              </span>
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <div class="mt-1.5 max-h-[210px] overflow-y-auto pr-2 divide-y divide-dashed divide-ink/20">
+          {#each hourlySchedule as slot (slot.hourIndex)}
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
+              <span class="font-mono text-[11px] tabular-nums text-ink">
+                <strong>Hr {slot.hourIndex}</strong>{#if slot.clockLabel}{' '}<span class="text-ink-muted">({slot.clockLabel})</span>{/if}
+              </span>
+              <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
+                {slot.gelsCount}g{slot.solidServings > 0 ? `+${slot.solidServings}s` : ''} ({slot.carbsGrams}g) · {slot.fluidsMl}ml · {slot.saltCapsCount} Na
+              </span>
+            </div>
+          {/each}
+        </div>
+      {/if}
+
       <div class="mt-1 font-mono text-[9px] uppercase tracking-wider text-ink-muted">
         Legend: g = 25g gel · s = 25g WS solid serving · Na = SaltStick cap (~215mg)
       </div>

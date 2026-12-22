@@ -251,12 +251,82 @@ export interface CourseSegment {
   avgGrade: number;
 }
 
+export type ItraCategory = 'XXS' | 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+
+export type CourseShape = 'loop' | 'out_and_back' | 'point_to_point';
+
+export type GradeBucketId =
+  | 'steep_descent'
+  | 'descent'
+  | 'gentle_descent'
+  | 'flat'
+  | 'gentle_climb'
+  | 'climb'
+  | 'steep_climb';
+
+export interface GradeDistributionBucket {
+  id: GradeBucketId;
+  label: string;
+  shortLabel: string;
+  rangeLabel: string;
+  color: string;
+  distKm: number;
+  pct: number;
+}
+
+export interface TopClimb {
+  rank: number;
+  tag: string;
+  fromKm: number;
+  toKm: number;
+  distKm: number;
+  gainM: number;
+  lossM: number;
+  avgGrade: number;
+  startElevationM: number | null;
+  peakElevationM: number | null;
+}
+
+export interface FixedIntervalSplit {
+  index: number;
+  fromKm: number;
+  toKm: number;
+  distKm: number;
+  gainM: number;
+  lossM: number;
+  avgGrade: number;
+  splitSec: number;
+  cumElapsedSec: number;
+  avgPaceSecPerKm: number | null;
+}
+
+export type FuelingClimatePreset = 'cool' | 'warm' | 'hot';
+
+export interface HourlyFuelingSlot {
+  hourIndex: number;
+  fromMin: number;
+  toMin: number;
+  clockLabel: string | null;
+  carbsGrams: number;
+  gelsCount: number;
+  solidServings: number;
+  fluidsMl: number;
+  sodiumMg: number;
+  saltCapsCount: number;
+  cumCarbsGrams: number;
+  cumFluidsMl: number;
+  cumSodiumMg: number;
+}
+
 export interface PreprocessedCourse {
   name: string;
   description: string | null;
   points: ResampledPoint[];
   waypoints: ExtractedGpxWaypoint[];
   segments: CourseSegment[];
+  gradeDistribution?: GradeDistributionBucket[];
+  topClimbs?: TopClimb[];
+  courseShape?: CourseShape;
   distanceKm: number;
   elevationGainM: number;
   elevationLossM: number;

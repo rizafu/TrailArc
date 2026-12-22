@@ -12,9 +12,10 @@
     legs: SolvedLeg[];
     startTimeISO: string;
     embedded?: boolean;
+    onWeatherChange?: (weather: RouteWeatherResult | null) => void;
   }
 
-  let { points, legs, startTimeISO, embedded = false }: Props = $props();
+  let { points, legs, startTimeISO, embedded = false, onWeatherChange }: Props = $props();
 
   let loading = $state(false);
   let weather = $state<RouteWeatherResult | null>(null);
@@ -24,12 +25,14 @@
     if (points.length < 2) return;
     loading = true;
     previewToday = usePreviewToday;
-    weather = await fetchRouteWeather({
+    const next = await fetchRouteWeather({
       points,
       legs,
       startTimeISO,
       previewToday: usePreviewToday,
     });
+    weather = next;
+    onWeatherChange?.(next.status === 'ok' ? next : null);
     loading = false;
   }
 
@@ -44,6 +47,7 @@
       lastSig = sig;
       weather = null;
       previewToday = false;
+      onWeatherChange?.(null);
     }
   });
 </script>

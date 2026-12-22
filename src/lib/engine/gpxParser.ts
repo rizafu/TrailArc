@@ -245,6 +245,97 @@ export function snapWaypointToTrack(
   return { km: bestKm, snapDistMeters: minSnapDist };
 }
 
+/**
+ * Finds all distinct track passes near a coordinate (lat, lon) separated by at least
+ * `minPassSeparationKm` along the route. Used for out-and-back and figure-8 courses
+ * (e.g., Rinjani100 36K, BTS100 100K) where runners visit the same aid station multiple times.
+ */
+export function findWaypointPasses(
+  lat: number,
+  lon: number,
+  trackPoints: RawTrackPoint[],
+  cumDistancesMeters: number[],
+  options?: { maxSnapMeters?: number; minPassSeparationKm?: number },
+): Array<{ km: number; snapDistMeters: number }> {
+  if (trackPoints.length < 2) return [];
+
+  const maxSnapMeters = options?.maxSnapMeters ?? 120;
+  const minPassSeparationKm = options?.minPassSeparationKm ?? 1.8;
+
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  const px = lon * cosLat;
+  const py = lat;
+  const approxLimitDeg = (maxSnapMeters + 40) / 111_000;
+  const approxLimitSq = approxLimitDeg * approxLimitDeg;
+
+  const hits: Array<{ km: number; snapDistMeters: number }> = [];
+
+  for (let i = 0; i < trackPoints.length - 1; i++) {
+    const a = trackPoints[i]!;
+    const b = trackPoints[i + 1]!;
+    const ax = a.lon * cosLat;
+    const ay = a.lat;
+    const bx = b.lon * cosLat;
+    const by = b.lat;
+
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    const t =
+      lenSq > 1e-18
+        ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq))
+        : 0;
+
+    const projX = ax + dx * t;
+    const projY = ay + dy * t;
+    const distSq = (px - projX) * (px - projX) + (py - projY) * (py - projY);
+    if (distSq > approxLimitSq) continue;
+
+    const projLat = a.lat + (b.lat - a.lat) * t;
+    const projLon = a.lon + (b.lon - a.lon) * t;
+    const snapDist = haversineMeters(lat, lon, projLat, projLon);
+    if (snapDist <= maxSnapMeters) {
+      const km =
+        (cumDistancesMeters[i]! + (cumDistancesMeters[i + 1]! - cumDistancesMeters[i]!) * t) /
+        1000;
+      hits.push({ km, snapDistMeters: snapDist });
+    }
+  }
+
+  if (hits.length === 0) return [];
+
+  // Cluster consecutive hits separated by < minPassSeparationKm and pick the closest snap in each cluster
+  const passes: Array<{ km: number; snapDistMeters: number }> = [];
+  let clusterBest = hits[0]!;
+  let clusterLastKm = hits[0]!.km;
+
+  for (let i = 1; i < hits.length; i++) {
+    const h = hits[i]!;
+    if (h.km - clusterLastKm <= minPassSeparationKm) {
+      if (h.snapDistMeters < clusterBest.snapDistMeters) {
+        clusterBest = h;
+      }
+      clusterLastKm = h.km;
+    } else {
+      passes.push(clusterBest);
+      clusterBest = h;
+      clusterLastKm = h.km;
+    }
+  }
+  passes.push(clusterBest);
+
+  return passes;
+}
+
+function extractStationOrderNumber(name: string): number {
+  const m = name.match(/\b(?:ws|as|cp|w|pos)\s*(\d+(?:\.\d+)?)/i) ?? name.match(/(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+function isSingleVisitOnlyLabel(name: string): boolean {
+  return /\b(start|finish|turnaround|summit|peak|puncak|bracelet|gerbang\s+finish)\b/i.test(name);
+}
+
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0
     ? value.trim()
@@ -275,7 +366,8 @@ function parseCoordinateTuple(
 /**
  * Parses a GPX XML string using @tmcw/togeojson + @xmldom/xmldom (works identically
  * in browser main thread, Web Workers, and Node.js unit tests).
- * Automatically extracts trackpoints and embedded <wpt> water/aid stations snapped to course km.
+ * Automatically extracts trackpoints and embedded <wpt> water/aid stations snapped to course km,
+ * including multi-pass out-and-back / figure-8 disambiguation.
  */
 export function parseGpxXml(xmlString: string): ParsedGpx {
   const trimmed = xmlString.replace(/^\uFEFF/, '').trim();
@@ -389,36 +481,120 @@ export function parseGpxXml(xmlString: string): ParsedGpx {
   const rawDistanceKm = cumDist[cumDist.length - 1]! / 1000;
   const hasElevation = trackPoints.some((p) => isFiniteNumber(p.ele));
 
-  const waypoints: ExtractedGpxWaypoint[] = rawWaypoints
-    .map((wp, idx) => {
-      const kmHint = extractKmHint(`${wp.name} ${wp.desc ?? ''}`);
-      const snapped = snapWaypointToTrack(
-        wp.lat,
-        wp.lon,
-        trackPoints,
-        cumDist,
-        kmHint,
-      );
-      const type = classifyWaypointType(wp.name, wp.sym, wp.desc);
-      const defaultRestSec = defaultRestSecondsForType(type);
-      const cotMin = extractCotMinutesFromText(`${wp.name} ${wp.desc ?? ''}`);
+  // Precompute passes & group co-located raw waypoints (e.g., "WS2 Ranupane 1" and "WS4 Ranupane 2")
+  const analyzed = rawWaypoints.map((wp, idx) => {
+    const kmHint = extractKmHint(`${wp.name} ${wp.desc ?? ''}`);
+    const singleSnap = snapWaypointToTrack(wp.lat, wp.lon, trackPoints, cumDist, kmHint);
+    const passes =
+      kmHint === null && rawDistanceKm >= 5
+        ? findWaypointPasses(wp.lat, wp.lon, trackPoints, cumDist, {
+            maxSnapMeters: Math.max(85, Math.min(160, singleSnap.snapDistMeters + 45)),
+            minPassSeparationKm: Math.max(1.5, Math.min(2.5, rawDistanceKm * 0.04)),
+          })
+        : [singleSnap];
 
-      return {
-        id: `gpx-wpt-${idx + 1}`,
-        name: wp.name,
-        desc: wp.desc,
-        sym: wp.sym,
-        lat: wp.lat,
-        lon: wp.lon,
-        ele: wp.ele,
-        km: snapped.km,
-        snapDistMeters: snapped.snapDistMeters,
+    return { wp, idx, kmHint, singleSnap, passes };
+  });
+
+  // Group co-located waypoints without KM hints so separate pass labels get distinct pass KMs
+  const assignedPassByIdx = new Map<number, { km: number; snapDistMeters: number }>();
+  const handledCoLocated = new Set<number>();
+
+  for (let i = 0; i < analyzed.length; i++) {
+    const a = analyzed[i]!;
+    if (handledCoLocated.has(a.idx) || a.kmHint !== null) continue;
+
+    const cluster = [a];
+    for (let j = i + 1; j < analyzed.length; j++) {
+      const b = analyzed[j]!;
+      if (handledCoLocated.has(b.idx) || b.kmHint !== null) continue;
+      if (haversineMeters(a.wp.lat, a.wp.lon, b.wp.lat, b.wp.lon) <= 180) {
+        cluster.push(b);
+      }
+    }
+
+    if (cluster.length >= 2) {
+      for (const item of cluster) handledCoLocated.add(item.idx);
+      const passes = cluster[0]!.passes;
+      if (passes.length >= cluster.length) {
+        const sortedCluster = [...cluster].sort((x, y) => {
+          const ox = extractStationOrderNumber(x.wp.name);
+          const oy = extractStationOrderNumber(y.wp.name);
+          return ox !== oy ? ox - oy : x.idx - y.idx;
+        });
+        sortedCluster.forEach((item, k) => {
+          assignedPassByIdx.set(item.idx, passes[k]!);
+        });
+      }
+    }
+  }
+
+  // First pass: resolve primary snapped position for every raw waypoint
+  const primaryWaypoints: ExtractedGpxWaypoint[] = analyzed.map((item) => {
+    const snapped = assignedPassByIdx.get(item.idx) ?? item.singleSnap;
+    const type = classifyWaypointType(item.wp.name, item.wp.sym, item.wp.desc);
+    const defaultRestSec = defaultRestSecondsForType(type);
+    const cotMin = extractCotMinutesFromText(`${item.wp.name} ${item.wp.desc ?? ''}`);
+
+    return {
+      id: `gpx-wpt-${item.idx + 1}`,
+      name: item.wp.name,
+      desc: item.wp.desc,
+      sym: item.wp.sym,
+      lat: item.wp.lat,
+      lon: item.wp.lon,
+      ele: item.wp.ele,
+      km: snapped.km,
+      snapDistMeters: snapped.snapDistMeters,
+      type,
+      defaultRestSec,
+      cotMin,
+    };
+  });
+
+  // Second pass: for single-entry aid stations on out-and-back/figure-8 tracks passed multiple times
+  // closely (<= 75m), emit return passes unless another waypoint already sits near that pass KM.
+  const allWaypoints: ExtractedGpxWaypoint[] = [...primaryWaypoints];
+  const minEdgeKm = Math.min(0.6, rawDistanceKm * 0.03);
+
+  for (const item of analyzed) {
+    if (item.kmHint !== null || handledCoLocated.has(item.idx)) continue;
+    if (isSingleVisitOnlyLabel(item.wp.name)) continue;
+    if (item.passes.length < 2) continue;
+
+    const primaryKm = (assignedPassByIdx.get(item.idx) ?? item.singleSnap).km;
+    const type = classifyWaypointType(item.wp.name, item.wp.sym, item.wp.desc);
+    const defaultRestSec = defaultRestSecondsForType(type);
+
+    let extraPassNum = 2;
+    for (const pass of item.passes) {
+      if (Math.abs(pass.km - primaryKm) < 1.2) continue;
+      if (pass.snapDistMeters > 75) continue;
+      if (pass.km <= minEdgeKm || pass.km >= rawDistanceKm - minEdgeKm) continue;
+
+      const collidesExisting = allWaypoints.some((existing) => Math.abs(existing.km - pass.km) < 0.6);
+      if (collidesExisting) continue;
+
+      const suffix = extraPassNum === 2 ? ' (Return)' : ` (Pass ${extraPassNum})`;
+      allWaypoints.push({
+        id: `gpx-wpt-${item.idx + 1}-p${extraPassNum}`,
+        name: `${item.wp.name}${suffix}`,
+        desc: item.wp.desc,
+        sym: item.wp.sym,
+        lat: item.wp.lat,
+        lon: item.wp.lon,
+        ele: item.wp.ele,
+        km: pass.km,
+        snapDistMeters: pass.snapDistMeters,
         type,
         defaultRestSec,
-        cotMin,
-      };
-    })
-    .sort((a, b) => a.km - b.km);
+        cotMin: null,
+      });
+      extraPassNum++;
+    }
+  }
+
+  const waypoints = allWaypoints.sort((a, b) => a.km - b.km);
 
   return {
     name: trackName,

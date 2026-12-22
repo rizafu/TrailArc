@@ -186,3 +186,59 @@
 2. **Milestone 2 — 2D/3D Map & Pace Studio:** Build MapLibre GL JS 2D/3D toggle canvas, synced ECharts elevation + stepped pace chart, click-to-add aid stations, rest timers, COT alerts, and per-segment overrides.
 3. **Milestone 3 — Trail Race Calendar & Finder:** Build `races.json` directory with the streamlined chronological Card Feed, multi-axis filters + collapsible mobile filter bar, horizontal month scrubber, "Am I Ready?" readiness filter, Event Detail & Reality Check drawer, and "Plan This Race" pre-loader.
 4. **Milestone 4 — Race-Day Exports, V2 Logistics & `trailarc.run` Deploy:** Add lock-screen PNG card generator, print/CSV roadbook, waypoint-enriched GPX export, portable JSON + `lz-string` crew links, 12-month season timeline, Open-Meteo route weather, and GitHub Actions CI/CD deploying to `https://trailarc.run`.
+
+---
+
+## 7. Prioritized Evolution Roadmap (Post-Benchmark: v3.1 → v4.0)
+
+Compiled from benchmarking TrailArc against **COROS Pace Strategy**, **Larinesia**, **LuhurTrail / Race Planner LTC**, **PlanYourTrail**, and **RuteGPX** (tested on `BTS100-100Km`), reconciled against `main` (`d8dc7a7`). Every adopted item preserves TrailArc’s **100% static, zero-backend, zero-login** architecture.
+
+### Already Shipped Ahead of Competitors *(Reconciled at `d8dc7a7`)*
+- ✅ **Sodium (`mg/hr`, `400/600/800 mg` presets, SaltStick caps), Solid Food Substitution (`100%` / `70/30` / `50/50`), & Dynamic Intake Cadence Guide** (`logistics.ts`, `NutritionGearCard.svelte`)
+- ✅ **Direct WhatsApp Crew Share (`wa.me`)** alongside `lz-string` crew link (`ExportStudioModal.svelte`)
+- ✅ **Export Studio v2**: Lock-Screen v2 PNG, true-mm **A6 Vest Card** & **Printable Pace Wristband**, **A4 Roadbook with embedded Elevation/Night/1,500m SVG**, and **Watch-Safe GPX** (`≤15-char` Up-Ahead names + ETA/Rest/COT/Carry in `<desc>`)
+- ✅ **Map CP Pointer Sync, Smooth Auto-Pan, Active CP Callout Pill & Quick-Pick Course Loader** (`RouteMap.svelte`, `PaceStudio.svelte`)
+
+### Release v3.1 — DO NOW *(Remaining High-ROI Pace Studio & Map Polish)*
+*Zero new external dependencies; directly leverages data already computed by TrailArc’s GPX preprocessor, GAP solver, readiness engine, and Open-Meteo weather.*
+
+| Priority | Feature | Source Benchmark | Target Files / Modules |
+| :--- | :--- | :--- | :--- |
+| **P0** | **7-Bucket Grade Distribution Bar (`Steep Descent` → `Steep Climb` km & `%`)** | Larinesia, LuhurTrail, PlanYourTrail, RuteGPX | `src/lib/engine/trackPreprocessor.ts`, `PaceStudio.svelte` |
+| **P0** | **Top 5 Hardest Climbs (`T1`–`T5`, ≥80m gain / ≤30m dip tolerance) + Chart Shading** | Larinesia, LuhurTrail | `src/lib/engine/trackPreprocessor.ts`, `ElevationPaceChart.svelte`, `CourseSegmentsGrid.svelte` |
+| **P0** | **Auto ITRA Category (`XXS`–`XXL`), Peak/Low Elevation & Loop/P2P Badge on any GPX** | Larinesia, PlanYourTrail, RuteGPX | `src/lib/engine/metrics.ts`, `PaceStudio.svelte` |
+| **P0** | **Roadbook Enrichments: Sunrise/Sunset Headlamp Cues, Leg Duration, `-D` Loss, CP Altitude & Inline Leg Weather/Temp** | COROS, Larinesia | `src/lib/components/SplitsTable.svelte`, `PaceStudio.svelte` |
+| **P0** | **Readiness-Annotated Target Time Slider (Predicted Tick, Hatched Stretch/Risk Zone, `Reset`, Avg vs. Effort Pace, 10K Equivalent Sanity Check & Realistic Range)** | COROS, Larinesia, LuhurTrail | `src/lib/components/PaceStudio.svelte`, `PaceStrategyPanel.svelte`, `readiness.ts` |
+| **P0** | **Splits Mode Toggle (`By Checkpoints` \| `Every 5 km` horizontal bars) + Bulk Rest Reset/Apply** | COROS, Larinesia | `src/lib/components/SplitsTable.svelte`, `PaceStudio.svelte` |
+| **P0** | **Map Polish: 5 km / 10 km Track Markers, Highest-Point Pin (`Peak X m`), Scale Bar & Fullscreen Toggle** | RuteGPX, PlanYourTrail, LuhurTrail | `src/lib/components/RouteMap.svelte` |
+| **P0** | **Out-and-Back Multi-Pass `<wpt>` Handling (for figure-8 / out-and-back courses like BTS100)** | PlanYourTrail | `src/lib/engine/gpxParser.ts` |
+| **P1** | **Fueling Climate Presets (`Cool / Warm / Hot` auto-hinted from Open-Meteo) + Collapsible Hour-by-Hour Timeline** *(builds on existing Sodium/Solid/Cadence engine)* | Larinesia, LTC | `src/lib/engine/logistics.ts`, `NutritionGearCard.svelte` |
+
+### Release v3.2 — NEXT VERSION *(Route Comparison, Watch Formats & Mobile Chart UX)*
+*Medium scope; introduces dedicated comparison/inspection flows and client-side binary/compressed watch file parsing in the Web Worker.*
+
+| Priority | Feature | Source Benchmark | Target Files / Modules |
+| :--- | :--- | :--- | :--- |
+| **P1** | **Compare 2 Races / GPX Routes Side-by-Side (`Distance`, `D+`, `Effort-KM`, `Steepness %`, `COT Tightness`, overlaid elevation profiles)** | RuteGPX | New `RouteCompareModal.svelte` / `src/lib/engine/compare.ts` |
+| **P1** | **Similar Courses (`Jalur Serupa`) Recommendations in Event Detail Drawer (matched by Effort-KM & Vertical Density)** | RuteGPX | `src/lib/engine/calendar.ts`, `RaceDetailDrawer.svelte` |
+| **P1** | **Multi-Format Watch Intake (`.fit`, `.tcx`, `.gz`, `.zip` Garmin/Strava exports) in Web Worker** | Larinesia, LuhurTrail | `src/lib/engine/gpxParser.ts`, new `watchFileParser.ts`, `gpxWorker.ts` |
+| **P1** | **Recorded Activity Telemetry: Moving vs. Elapsed Time, Actual GAP, Climbing VAM (`m/hr` on ≥8% climbs) & Descent `m/hr`** | Larinesia, LuhurTrail | New `src/lib/engine/activityStats.ts` *(reuses `<time>` already parsed in `gpxParser.ts`)* |
+| **P2** | **Chart Leg Stepper (`<` `>` zoom to single leg) + Mobile Fullscreen/Landscape Chart Mode** | COROS | `ElevationPaceChart.svelte`, `RouteMap.svelte`, `PaceStudio.svelte` |
+| **P2** | **Additional Free Map Layer (`Hybrid` Satellite + Labels)** | RuteGPX | `src/lib/components/RouteMap.svelte` |
+
+### Release v4.0 — FUTURE MAJOR *(Full Plan → Race → Debrief → Calibrate Loop)*
+*New standalone workflows that extend TrailArc into race-day execution and post-race learning while remaining 100% client-side.*
+
+| Priority | Feature | Source Benchmark | Architectural Notes |
+| :--- | :--- | :--- | :--- |
+| **P2** | **Post-Race "Plan vs. Actual" Debrief (`Bedah Hasil`) + Deterministic Rule-Based Insights** | Race Planner LTC | Compare uploaded race `.fit`/`.gpx` against saved `.trailarc.json`: per-leg delta, actual vs. planned rest time, VAM decay, and rule-based pacing takeaways (no LLM/backend). |
+| **P2** | **Personal Grade & VAM Curve Calibration (`Kurva Kakimu Sendiri`)** | Race Planner LTC | Derive personal uphill VAM, downhill braking, and ultra fade from 1–3 past trail recordings; persist in `localStorage` (`runnerProfileStore`). |
+| **P2** | **Offline Race-Day Companion Mode (`Mode Hari H`) + `.ics` Fueling/CP Reminders** | Race Planner LTC | Battery-friendly high-contrast PWA check-in view (live elapsed clock, next WS countdown, tap check-in ahead/behind plan delta, works offline via `sw.js`). |
+| **P3** | **3D Terrain Route Flythrough (& Optional Client-Side WebM Clip Export)** | RuteGPX, TrailArc V2 | MapLibre 3D camera sweep along course ridge with telemetry HUD + browser `MediaRecorder` export. |
+
+### Explicitly Out of Scope *(Architectural Guardrails)*
+- **Login Walls / Paid Membership Gates** *(LTC)* — All planning, analytics, and exports stay free and zero-login.
+- **Server-Side AI Coach / LLM Backend** *(LTC)* — Violates 100% static GitHub Pages architecture; replaced by deterministic client-side post-race analysis in `v4.0`.
+- **Open User-Uploaded Community GPX Library & Race Results Database** *(RuteGPX, Larinesia)* — Requires backend storage and moderation; TrailArc maintains curated official organizer GPX files + Google Form / GitHub PR intake.
+- **Generic Road-Running Calculator Suite (`VO2max/VDOT`, `HR Zones`)** *(Larinesia, LTC)* — Keeps TrailArc focused strictly on trail & ultramarathon planning and execution.
+

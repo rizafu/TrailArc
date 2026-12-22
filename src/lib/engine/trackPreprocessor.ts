@@ -1,11 +1,15 @@
 import type {
   CourseSegment,
+  CourseShape,
   ExtractedGpxWaypoint,
+  GradeBucketId,
+  GradeDistributionBucket,
   ParsedGpx,
   PreprocessedCourse,
   RawTrackPoint,
   ResampledPoint,
   SegmentKind,
+  TopClimb,
 } from '../types/domain.ts';
 import { isFiniteNumber } from './format.ts';
 
@@ -360,9 +364,253 @@ export function detectCourseSegments(
   });
 }
 
+const GRADE_BUCKET_SPECS: Array<{
+  id: GradeBucketId;
+  label: string;
+  shortLabel: string;
+  rangeLabel: string;
+  color: string;
+}> = [
+  { id: 'steep_descent', label: 'Steep Descent', shortLabel: 'Steep Desc', rangeLabel: '< −20%', color: '#1D4ED8' },
+  { id: 'descent', label: 'Descent', shortLabel: 'Descent', rangeLabel: '−20 to −8%', color: '#0284C7' },
+  { id: 'gentle_descent', label: 'Gentle Descent', shortLabel: 'Gentle Desc', rangeLabel: '−8 to −3%', color: '#38BDF8' },
+  { id: 'flat', label: 'Flat / Rolling', shortLabel: 'Flat', rangeLabel: '−3 to +3%', color: '#94A3B8' },
+  { id: 'gentle_climb', label: 'Gentle Climb', shortLabel: 'Gentle Climb', rangeLabel: '+3 to +8%', color: '#FB923C' },
+  { id: 'climb', label: 'Climb', shortLabel: 'Climb', rangeLabel: '+8 to +20%', color: '#EA580C' },
+  { id: 'steep_climb', label: 'Steep Climb', shortLabel: 'Steep Climb', rangeLabel: '> +20%', color: '#DC2626' },
+];
+
+function classifyGradeBucket(grade: number): GradeBucketId {
+  if (!Number.isFinite(grade)) return 'flat';
+  if (grade < -0.2) return 'steep_descent';
+  if (grade < -0.08) return 'descent';
+  if (grade < -0.03) return 'gentle_descent';
+  if (grade <= 0.03) return 'flat';
+  if (grade <= 0.08) return 'gentle_climb';
+  if (grade <= 0.2) return 'climb';
+  return 'steep_climb';
+}
+
+/**
+ * Computes a 7-bucket trail grade distribution (Steep Descent -> Steep Climb)
+ * in km and percentage of total course distance from resampled trackpoints.
+ */
+export function computeGradeDistribution(
+  points: ResampledPoint[],
+): GradeDistributionBucket[] {
+  const metersByBucket = new Map<GradeBucketId, number>();
+  for (const spec of GRADE_BUCKET_SPECS) {
+    metersByBucket.set(spec.id, 0);
+  }
+
+  let totalMeters = 0;
+  for (let i = 1; i < points.length; i++) {
+    const pt = points[i]!;
+    if (!Number.isFinite(pt.distMeters) || pt.distMeters <= 0) continue;
+    const id = classifyGradeBucket(pt.grade);
+    metersByBucket.set(id, (metersByBucket.get(id) ?? 0) + pt.distMeters);
+    totalMeters += pt.distMeters;
+  }
+
+  return GRADE_BUCKET_SPECS.map((spec) => {
+    const m = metersByBucket.get(spec.id) ?? 0;
+    const distKm = Number((m / 1000).toFixed(2));
+    const pct = totalMeters > 0 ? Number(((m / totalMeters) * 100).toFixed(1)) : 0;
+    return {
+      ...spec,
+      distKm,
+      pct,
+    };
+  });
+}
+
+/**
+ * Detects the top sustained climbs (default: ≥80 m net climb without dropping >30 m),
+ * selects up to `maxCount` (default 5) hardest climbs, and labels them T1..T5 chronologically.
+ */
+export function detectTopClimbs(
+  points: ResampledPoint[],
+  options?: { minGainM?: number; maxDipM?: number; maxCount?: number },
+): TopClimb[] {
+  if (points.length < 2) return [];
+  const minGainM = options?.minGainM ?? 80;
+  const maxDipM = options?.maxDipM ?? 30;
+  const maxCount = options?.maxCount ?? 5;
+
+  const validIndices: number[] = [];
+  for (let i = 0; i < points.length; i++) {
+    if (isFiniteNumber(points[i]!.ele)) validIndices.push(i);
+  }
+  if (validIndices.length < 2) return [];
+
+  interface RawClimbCandidate {
+    startIdx: number;
+    peakIdx: number;
+    netGainM: number;
+    gainM: number;
+    lossM: number;
+    distKm: number;
+    avgGrade: number;
+    score: number;
+  }
+
+  const candidates: RawClimbCandidate[] = [];
+
+  const recordCandidate = (startIdx: number, peakIdx: number) => {
+    if (peakIdx <= startIdx) return;
+    const startPt = points[startIdx]!;
+    const peakPt = points[peakIdx]!;
+    if (!isFiniteNumber(startPt.ele) || !isFiniteNumber(peakPt.ele)) return;
+
+    const netGainM = peakPt.ele - startPt.ele;
+    const distMeters = peakPt.cumDistMeters - startPt.cumDistMeters;
+    if (netGainM < minGainM || distMeters < 150) return;
+
+    let gainM = 0;
+    let lossM = 0;
+    for (let k = startIdx + 1; k <= peakIdx; k++) {
+      const e0 = points[k - 1]!.ele;
+      const e1 = points[k]!.ele;
+      if (isFiniteNumber(e0) && isFiniteNumber(e1)) {
+        const d = e1 - e0;
+        if (d > 0) gainM += d;
+        else lossM += -d;
+      }
+    }
+
+    const avgGrade = clampGrade(netGainM / distMeters);
+    const score = gainM * (1 + Math.max(0, avgGrade) * 2.5);
+    candidates.push({
+      startIdx,
+      peakIdx,
+      netGainM,
+      gainM,
+      lossM,
+      distKm: distMeters / 1000,
+      avgGrade,
+      score,
+    });
+  };
+
+  let startIdx = validIndices[0]!;
+  let startEle = points[startIdx]!.ele as number;
+  let peakIdx = startIdx;
+  let peakEle = startEle;
+  let troughSincePeakIdx = startIdx;
+  let troughSincePeakEle = startEle;
+
+  for (let vi = 1; vi < validIndices.length; vi++) {
+    const idx = validIndices[vi]!;
+    const ele = points[idx]!.ele as number;
+
+    if (ele > peakEle) {
+      peakEle = ele;
+      peakIdx = idx;
+      troughSincePeakIdx = idx;
+      troughSincePeakEle = ele;
+    } else {
+      if (ele < troughSincePeakEle) {
+        troughSincePeakEle = ele;
+        troughSincePeakIdx = idx;
+      }
+
+      // If we haven't climbed meaningfully yet and drop below startEle, slide the base forward
+      if (peakEle - startEle < minGainM && ele < startEle) {
+        startIdx = idx;
+        startEle = ele;
+        peakIdx = idx;
+        peakEle = ele;
+        troughSincePeakIdx = idx;
+        troughSincePeakEle = ele;
+      } else if (peakEle - ele > maxDipM) {
+        // Sustained descent breaks the climb -> finalize and restart from the lowest point
+        recordCandidate(startIdx, peakIdx);
+        startIdx = troughSincePeakIdx;
+        startEle = troughSincePeakEle;
+        peakIdx = idx;
+        peakEle = ele;
+        troughSincePeakIdx = idx;
+        troughSincePeakEle = ele;
+      }
+    }
+  }
+  recordCandidate(startIdx, peakIdx);
+
+  if (candidates.length === 0) return [];
+
+  // Select top hardest climbs by score, then order chronologically along the course as T1..T5
+  const topSelected = [...candidates]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxCount)
+    .sort((a, b) => a.startIdx - b.startIdx);
+
+  return topSelected.map((c, i) => {
+    const startPt = points[c.startIdx]!;
+    const peakPt = points[c.peakIdx]!;
+    return {
+      rank: i + 1,
+      tag: `T${i + 1}`,
+      fromKm: Number((startPt.cumDistMeters / 1000).toFixed(1)),
+      toKm: Number((peakPt.cumDistMeters / 1000).toFixed(1)),
+      distKm: Number(c.distKm.toFixed(1)),
+      gainM: Math.round(c.gainM),
+      lossM: Math.round(c.lossM),
+      avgGrade: c.avgGrade,
+      startElevationM: startPt.ele !== null ? Math.round(startPt.ele) : null,
+      peakElevationM: peakPt.ele !== null ? Math.round(peakPt.ele) : null,
+    };
+  });
+}
+
+/**
+ * Classifies a course geometry as Loop, Out-and-Back, or Point-to-Point.
+ */
+export function classifyCourseShape(points: ResampledPoint[]): CourseShape {
+  if (points.length < 4) return 'point_to_point';
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
+  const totalMeters = last.cumDistMeters;
+  if (totalMeters < 200) return 'point_to_point';
+
+  const startEndDist = haversineMeters(first.lat, first.lon, last.lat, last.lon);
+  const loopThreshold = Math.min(1500, Math.max(350, totalMeters * 0.03));
+  if (startEndDist > loopThreshold) return 'point_to_point';
+
+  // Distinguish Out-and-Back vs Loop by checking whether symmetric outbound/return points overlap
+  const sampleAtFraction = (frac: number): ResampledPoint =>
+    points[Math.min(points.length - 1, Math.max(0, Math.round((points.length - 1) * frac)))]!;
+
+  const p20 = sampleAtFraction(0.2);
+  const p80 = sampleAtFraction(0.8);
+  const p30 = sampleAtFraction(0.3);
+  const p70 = sampleAtFraction(0.7);
+
+  const d20 = haversineMeters(p20.lat, p20.lon, p80.lat, p80.lon);
+  const d30 = haversineMeters(p30.lat, p30.lon, p70.lat, p70.lon);
+  if (d20 <= 250 && d30 <= 250) {
+    return 'out_and_back';
+  }
+  return 'loop';
+}
+
+/**
+ * Returns the highest-elevation resampled point on the course (or null if elevation is unavailable).
+ */
+export function findPeakPoint(points: ResampledPoint[]): ResampledPoint | null {
+  let best: ResampledPoint | null = null;
+  for (const pt of points) {
+    if (isFiniteNumber(pt.ele)) {
+      if (!best || pt.ele > (best.ele as number)) {
+        best = pt;
+      }
+    }
+  }
+  return best;
+}
+
 /**
  * Runs the full preprocessing pipeline on a ParsedGpx object:
- * 100m resampling -> 200m elevation smoothing -> summary stats -> segment detection.
+ * 100m resampling -> 200m elevation smoothing -> summary stats -> segment, grade & climb detection.
  */
 export function preprocessParsedGpx(
   parsed: ParsedGpx,
@@ -407,6 +655,9 @@ export function preprocessParsedGpx(
       : 0;
 
   const segments = detectCourseSegments(smoothed);
+  const gradeDistribution = computeGradeDistribution(smoothed);
+  const topClimbs = detectTopClimbs(smoothed);
+  const courseShape = classifyCourseShape(smoothed);
 
   const waypoints: ExtractedGpxWaypoint[] = parsed.waypoints.map((wp) => ({
     ...wp,
@@ -419,6 +670,9 @@ export function preprocessParsedGpx(
     points: smoothed,
     waypoints,
     segments,
+    gradeDistribution,
+    topClimbs,
+    courseShape,
     distanceKm,
     elevationGainM,
     elevationLossM,

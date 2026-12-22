@@ -13,6 +13,7 @@
     buildGradeGeoJson,
     computeBounds,
     findNearestKmOnTrack,
+    findPeakPoint,
     formatElevation,
     formatGrade,
     formatMetric,
@@ -63,6 +64,7 @@
     onEditWaypoint,
   }: Props = $props();
 
+  let sectionEl: HTMLElement | null = null;
   let containerEl: HTMLDivElement | null = null;
   let map: maplibregl.Map | null = null;
   let resizeObserver: ResizeObserver | null = null;
@@ -74,9 +76,13 @@
     active: boolean;
     marker: maplibregl.Marker;
   }> = [];
+  let kmDistanceMarkers: maplibregl.Marker[] = [];
+  let peakMarker: maplibregl.Marker | null = null;
   let mapReady = $state(false);
   let viewMode = $state<'2d' | '3d'>('2d');
   let basemapStyle = $state<MapBasemapStyle>('topo');
+  let showKmMarkers = $state(true);
+  let isExpanded = $state(false);
   let lastCourseSignature = '';
 
   const BASEMAP_OPTIONS: Array<{ id: MapBasemapStyle; label: string; title: string }> = [
@@ -131,6 +137,92 @@
       item.marker.remove();
     }
     checkpointMarkers = [];
+  }
+
+  function clearDistanceAndPeakMarkers() {
+    for (const m of kmDistanceMarkers) {
+      m.remove();
+    }
+    kmDistanceMarkers = [];
+    if (peakMarker) {
+      peakMarker.remove();
+      peakMarker = null;
+    }
+  }
+
+  function syncDistanceAndPeakMarkers(instance: maplibregl.Map) {
+    clearDistanceAndPeakMarkers();
+    if (points.length < 2) return;
+
+    const totalKm = points[points.length - 1]!.cumDistMeters / 1000;
+
+    // 1. Highest-Point Summit Pin
+    const peak = findPeakPoint(points);
+    if (peak && peak.ele !== null && Number.isFinite(peak.ele)) {
+      const wrapper = document.createElement('div');
+      wrapper.style.zIndex = '6';
+      const badge = document.createElement('div');
+      badge.className =
+        'pointer-events-none flex items-center gap-0.5 rounded-[2px] border border-white/80 bg-[#0F172A]/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold leading-none tabular-nums text-white whitespace-nowrap';
+      badge.textContent = `▲ ${Math.round(peak.ele).toLocaleString('en-US')}m`;
+      wrapper.appendChild(badge);
+      peakMarker = new maplibregl.Marker({ element: wrapper, anchor: 'bottom', offset: [0, -14] })
+        .setLngLat([peak.lon, peak.lat])
+        .addTo(instance);
+    }
+
+    // 2. 5 km / 10 km Track Distance Markers (skipped near waypoints/endpoints to stay uncluttered)
+    if (!showKmMarkers || totalKm < 8) return;
+    const stepKm = totalKm > 65 ? 10 : 5;
+    const peakKm = peak ? peak.cumDistMeters / 1000 : -999;
+
+    for (let km = stepKm; km < totalKm - stepKm * 0.4; km += stepKm) {
+      const nearWaypoint = waypoints.some((wp) => Math.abs(wp.km - km) < 0.75);
+      if (nearWaypoint || Math.abs(peakKm - km) < 0.6) continue;
+
+      const sample = interpolatePointAtKm(points, km);
+      if (!sample) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.style.zIndex = '2';
+      const pill = document.createElement('div');
+      pill.className =
+        'pointer-events-none rounded-[2px] border border-[#0F172A]/75 bg-white/95 px-1 py-0.5 font-mono text-[9px] font-semibold leading-none tabular-nums text-[#0F172A]';
+      pill.textContent = `${km}`;
+      wrapper.appendChild(pill);
+
+      const m = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
+        .setLngLat([sample.lon, sample.lat])
+        .addTo(instance);
+      kmDistanceMarkers.push(m);
+    }
+  }
+
+  async function toggleFullscreen() {
+    if (typeof document === 'undefined') return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+      isExpanded = false;
+      requestAnimationFrame(() => map?.resize());
+      return;
+    }
+    if (isExpanded) {
+      isExpanded = false;
+      requestAnimationFrame(() => map?.resize());
+      return;
+    }
+    if (sectionEl && typeof sectionEl.requestFullscreen === 'function') {
+      try {
+        await sectionEl.requestFullscreen();
+        isExpanded = true;
+        requestAnimationFrame(() => map?.resize());
+        return;
+      } catch {
+        // Fall back to viewport-fixed expansion when native fullscreen is unavailable
+      }
+    }
+    isExpanded = true;
+    requestAnimationFrame(() => map?.resize());
   }
 
   function applyActiveMarkerHighlight() {
@@ -527,6 +619,7 @@
 
     instance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     instance.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-right');
+    instance.addControl(new maplibregl.ScaleControl({ maxWidth: 96, unit: 'metric' }), 'bottom-right');
     collapseAttributionBalloon();
 
     instance.on('load', () => {
@@ -535,12 +628,28 @@
       ensureRouteLayers(instance);
       applyBasemapStyle(instance, basemapStyle);
       syncCheckpointMarkers(instance);
+      syncDistanceAndPeakMarkers(instance);
       setupInteractions(instance);
       applyTerrainMode(viewMode, false);
       fitRouteBounds(false);
       collapseAttributionBalloon();
       requestAnimationFrame(() => collapseAttributionBalloon());
     });
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        isExpanded = false;
+      }
+      requestAnimationFrame(() => instance.resize());
+    };
+    const handleKeydown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && isExpanded && !document.fullscreenElement) {
+        isExpanded = false;
+        requestAnimationFrame(() => instance.resize());
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    window.addEventListener('keydown', handleKeydown);
 
     resizeObserver = new ResizeObserver(() => {
       if (containerEl && containerEl.clientWidth > 0 && containerEl.clientHeight > 0) {
@@ -550,11 +659,17 @@
     resizeObserver.observe(containerEl);
 
     map = instance;
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      window.removeEventListener('keydown', handleKeydown);
+    };
   });
 
   onDestroy(() => {
     resizeObserver?.disconnect();
     clearCheckpointMarkers();
+    clearDistanceAndPeakMarkers();
     map?.remove();
     map = null;
     mapReady = false;
@@ -586,6 +701,7 @@
     gradeSrc?.setData(buildGradeGeoJson(pts));
     endSrc?.setData(buildEndpointsGeoJson());
     syncCheckpointMarkers(map);
+    syncDistanceAndPeakMarkers(map);
 
     const sig =
       pts.length > 0
@@ -607,8 +723,10 @@
     void waypoints;
     void paceResult;
     void isDark;
+    void showKmMarkers;
     if (!map || !mapReady) return;
     syncCheckpointMarkers(map);
+    syncDistanceAndPeakMarkers(map);
   });
 
   // Synced hover / selected checkpoint cursor ring + highlighted DOM marker
@@ -635,15 +753,20 @@
 </script>
 
 <section
-  class="relative overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border"
+  bind:this={sectionEl}
+  class="relative overflow-hidden bg-sheet {isExpanded
+    ? 'fixed inset-0 z-50 border-0 rounded-none'
+    : 'border-b border-ink lg:rounded-[2px] lg:border'}"
 >
   <div
     bind:this={containerEl}
-    class="h-[34vh] min-h-[220px] max-h-[320px] w-full lg:h-[380px] lg:max-h-none"
+    class="w-full {isExpanded
+      ? 'h-full min-h-[100dvh]'
+      : 'h-[34vh] min-h-[220px] max-h-[320px] lg:h-[380px] lg:max-h-none'}"
     aria-label="Interactive 2D and 3D GPX topographic map"
   ></div>
 
-  <!-- Top-Left Compact Utility Controls (Add CP Popup + Recenter) -->
+  <!-- Top-Left Compact Utility Controls (Add CP Popup + Recenter + Fullscreen) -->
   <div class="pointer-events-auto absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
     <button
       type="button"
@@ -664,6 +787,18 @@
       title="Recenter route"
     >
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
+    </button>
+
+    <button
+      type="button"
+      onclick={() => void toggleFullscreen()}
+      class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
+      aria-label={isExpanded ? 'Exit fullscreen map' : 'Expand map fullscreen'}
+      title={isExpanded ? 'Exit fullscreen' : 'Fullscreen map'}
+    >
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+        {isExpanded ? 'fullscreen_exit' : 'fullscreen'}
+      </span>
     </button>
   </div>
 
@@ -722,24 +857,39 @@
     </div>
   {/if}
 
-  <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT — zero API keys) -->
-  <div
-    class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
-    role="group"
-    aria-label="Map basemap style"
-  >
-    {#each BASEMAP_OPTIONS as opt (opt.id)}
-      <button
-        type="button"
-        title={opt.title}
-        onclick={() => setBasemap(opt.id)}
-        class="px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {basemapStyle === opt.id
-          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-          : 'bg-sheet text-ink hover:bg-sheet-alt'}"
-      >
-        {opt.label}
-      </button>
-    {/each}
+  <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT) + KM Markers Toggle -->
+  <div class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5">
+    <div
+      class="inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+      role="group"
+      aria-label="Map basemap style"
+    >
+      {#each BASEMAP_OPTIONS as opt (opt.id)}
+        <button
+          type="button"
+          title={opt.title}
+          onclick={() => setBasemap(opt.id)}
+          class="px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {basemapStyle === opt.id
+            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+            : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+        >
+          {opt.label}
+        </button>
+      {/each}
+    </div>
+
+    <button
+      type="button"
+      role="switch"
+      aria-checked={showKmMarkers}
+      onclick={() => (showKmMarkers = !showKmMarkers)}
+      title="Toggle 5 km / 10 km track distance markers"
+      class="rounded-[2px] border border-ink px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showKmMarkers
+        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+        : 'bg-sheet text-ink-muted hover:text-ink'}"
+    >
+      KM
+    </button>
   </div>
 
   <!-- Synced Live Hover Telemetry Readout (Desktop, when hovering without selected callout overlap) -->

@@ -14,11 +14,13 @@
   import {
     assessRaceReadiness,
     computeEffortSliderBounds,
+    computeFinishTimeRange,
     computeNutritionPlan,
     computeTrailMetrics,
     DEFAULT_NUTRITION_TARGETS,
     defaultRestSecondsForType,
     estimateCourseAltitudeMultiplier,
+    estimateEquivalent10kSeconds,
     formatClockTime,
     formatCotMargin,
     formatDuration,
@@ -26,10 +28,12 @@
     formatMetric,
     formatPace,
     interpolatePointAtKm,
+    itraCategoryFromEffortKm,
     mergeCourseWaypoints,
     resolveStudioStartTimeISO,
     seedTargetSecondsForCategory,
     type RacePreloadPayload,
+    type RouteWeatherResult,
     type RunnerReadinessProfile,
   } from '../engine/index.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
@@ -39,6 +43,7 @@
   import PaceStrategyPanel from './PaceStrategyPanel.svelte';
   import SplitsTable from './SplitsTable.svelte';
   import CourseSegmentsGrid from './CourseSegmentsGrid.svelte';
+  import TerrainClimbCard from './TerrainClimbCard.svelte';
   import WaypointModal from './WaypointModal.svelte';
   import RouteWeatherCard from './RouteWeatherCard.svelte';
   import NutritionGearCard from './NutritionGearCard.svelte';
@@ -93,6 +98,7 @@
   let mobileCoursePickerOpen = $state(false);
   let exactGoalOpen = $state(false);
   let splitsOpen = $state(true);
+  let terrainOpen = $state(false);
   let strategyOpen = $state(false);
   let nutritionOpen = $state(false);
   let weatherOpen = $state(false);
@@ -103,11 +109,13 @@
   let waypoints = $state<PlanWaypoint[]>([]);
   let segmentOverrides = $state<SegmentOverride[]>([]);
   let targetTotalSec = $state(9 * 3600);
+  let baselineTargetSec = $state<number | null>(null);
   let fatigueDrift = $state(0.08);
   let flagOffTime = $state('06:00');
   let customRaceDate = $state<string | null>(null);
   let nutritionTargets = $state<NutritionTargets>({ ...DEFAULT_NUTRITION_TARGETS });
   let result = $state<PaceStrategyResult | null>(null);
+  let routeWeather = $state<RouteWeatherResult | null>(null);
 
   $effect(() => {
     if (openExportSignal > 0 && result && result.feasible) {
@@ -230,6 +238,63 @@
     });
   });
 
+  const itraCategory = $derived(itraCategoryFromEffortKm(derivedMetrics?.effortKm));
+
+  const courseShapeLabel = $derived.by(() => {
+    if (course?.courseShape === 'loop') return 'Loop';
+    if (course?.courseShape === 'out_and_back') return 'Out & Back';
+    if (course?.courseShape === 'point_to_point') return 'Point-to-Point';
+    return null;
+  });
+
+  const profilePredictedSec = $derived.by<number | null>(() => {
+    if (!profile || !course) return null;
+    const assessment = assessRaceReadiness(
+      profile,
+      {
+        distanceKm: course.distanceKm,
+        elevationGainM: course.elevationGainM,
+        summitElevationM: course.maxElevationM,
+        baseElevationM: course.minElevationM,
+        overallCotMinutes,
+      },
+      {
+        gpxAltitudeMultiplier: result?.courseAltitudeMultiplier ?? null,
+        altitudeAcclimatization: runnerProfileStore.altitudeAcclimatization,
+      },
+    );
+    return assessment.predictedFinishSec;
+  });
+
+  const sliderReferenceSec = $derived(profilePredictedSec ?? baselineTargetSec);
+
+  const sliderZoneGeometry = $derived.by(() => {
+    const span = Math.max(1, maxSliderSec - minSliderSec);
+    const pctOf = (sec: number) => Math.max(0, Math.min(100, ((sec - minSliderSec) / span) * 100));
+
+    const refSec = sliderReferenceSec;
+    const refPct = refSec !== null ? pctOf(refSec) : null;
+    const stretchEndPct = refSec !== null ? pctOf(refSec * 0.88) : null;
+    const cotSec = overallCotMinutes !== null && overallCotMinutes > 0 ? overallCotMinutes * 60 : null;
+    const cotStartPct = cotSec !== null && cotSec < maxSliderSec ? pctOf(cotSec) : null;
+
+    return { refPct, stretchEndPct, cotStartPct };
+  });
+
+  const canResetTarget = $derived(
+    sliderReferenceSec !== null && Math.abs(targetTotalSec - sliderReferenceSec) >= 60,
+  );
+
+  const equivalent10kSec = $derived.by(() => {
+    if (!course) return null;
+    return estimateEquivalent10kSeconds(targetTotalSec, course.distanceKm, course.elevationGainM, {
+      altitudeMultiplier: result?.courseAltitudeMultiplier ?? null,
+      experience: profile?.roadPr?.experience ?? 'occasional-trail',
+    });
+  });
+
+  const finishRange = $derived(computeFinishTimeRange(targetTotalSec));
+
   const nutritionSummary = $derived(
     computeNutritionPlan(result?.legs ?? [], nutritionTargets),
   );
@@ -338,6 +403,8 @@
     waypoints = [];
     segmentOverrides = [];
     result = null;
+    routeWeather = null;
+    baselineTargetSec = null;
     activeRaceContext = null;
     customUploadName = null;
     customRaceDate = null;
@@ -347,6 +414,12 @@
     mobileCoursePickerOpen = false;
     onClearPreload?.();
     onSyncActivePlan?.(null);
+  }
+
+  function resetTargetToBaseline() {
+    if (sliderReferenceSec === null) return;
+    const rounded = Math.round(sliderReferenceSec / 300) * 300;
+    targetTotalSec = Math.max(1800, Math.min(72 * 3600, rounded));
   }
 
   function openExportStudio(tab: ExportTab) {
@@ -388,6 +461,7 @@
     parseError = null;
     hoveredKm = null;
     selectedLegIndex = null;
+    routeWeather = null;
     try {
       const parsed = await workerClient.parseGpx(xml);
       course = parsed;
@@ -438,6 +512,7 @@
         const estimatedSec = Math.round((((eKm / 5.5) * 3600) * altMult) / 300) * 300;
         targetTotalSec = Math.max(1800, Math.min(72 * 3600, estimatedSec));
       }
+      baselineTargetSec = targetTotalSec;
     } catch (err) {
       parseError = err instanceof Error ? err.message : 'Unable to parse GPX file.';
     } finally {
@@ -644,6 +719,14 @@
     const safeMin = Number.isFinite(restMinutes) ? Math.max(0, Math.min(180, restMinutes)) : 0;
     waypoints = waypoints.map((wp) =>
       wp.id === id ? { ...wp, restSec: Math.round(safeMin * 60) } : wp,
+    );
+  }
+
+  function bulkUpdateWaypointRest(restMinutes: number) {
+    const safeMin = Number.isFinite(restMinutes) ? Math.max(0, Math.min(180, restMinutes)) : 0;
+    const finishThreshold = course ? Math.max(0, course.distanceKm - 0.15) : Infinity;
+    waypoints = waypoints.map((wp) =>
+      wp.km >= finishThreshold ? { ...wp, restSec: 0 } : { ...wp, restSec: Math.round(safeMin * 60) },
     );
   }
 
@@ -888,6 +971,19 @@
           <span>{formatMetric(course.distanceKm, 1, ' km')}</span>
           <span>{formatElevation(course.elevationGainM, { signed: true })}</span>
           <span>E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
+          {#if itraCategory}
+            <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1 py-0.25 text-[10px] font-semibold text-trail-emerald">
+              ITRA {itraCategory}
+            </span>
+          {/if}
+          {#if course.maxElevationM !== null}
+            <span>Peak {Math.round(course.maxElevationM).toLocaleString('en-US')}m</span>
+          {/if}
+          {#if courseShapeLabel}
+            <span class="rounded-[2px] border border-ink/25 bg-sheet px-1 py-0.25 text-[10px] uppercase">
+              {courseShapeLabel}
+            </span>
+          {/if}
           <span>{startTimeInfo.dateISO} · {flagOffTime} {startTimeInfo.tzLabel}</span>
           {#if solveMs !== null}
             <span>· {solveMs.toFixed(1)} ms</span>
@@ -1163,6 +1259,7 @@
         <ElevationPaceChart
           points={course?.points ?? []}
           {waypoints}
+          topClimbs={course?.topClimbs ?? []}
           paceResult={result}
           {startTimeISO}
           {isDark}
@@ -1174,7 +1271,7 @@
           onEditWaypoint={openEditWaypoint}
         />
 
-        <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (With Readiness State + Xh Ym) -->
+        <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (Readiness-Annotated Slider + Reset + 10K Benchmark) -->
         <section
           aria-label="Target finish time control"
           class="w-full border-b border-ink bg-sheet-alt px-3.5 py-3 lg:rounded-[2px] lg:border lg:px-4"
@@ -1195,6 +1292,18 @@
             </div>
 
             <div class="flex items-center gap-1.5">
+              {#if canResetTarget}
+                <button
+                  type="button"
+                  onclick={resetTargetToBaseline}
+                  title={`Reset target to ${profilePredictedSec !== null ? 'your predicted baseline' : 'initial seeded estimate'} (${formatDuration(sliderReferenceSec, { compact: true })})`}
+                  class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+                >
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">restart_alt</span>
+                  <span>Reset</span>
+                </button>
+              {/if}
+
               {#if profile}
                 <button
                   type="button"
@@ -1249,19 +1358,77 @@
             </div>
           {/if}
 
-          <input
-            type="range"
-            min={minSliderSec}
-            max={maxSliderSec}
-            step={300}
-            value={Math.max(minSliderSec, Math.min(maxSliderSec, targetTotalSec))}
-            oninput={(e) => (targetTotalSec = Number((e.currentTarget as HTMLInputElement).value))}
-            aria-label="Target finish time slider"
-            class="ta-slider mt-2.5 w-full"
-          />
+          <div class="mt-2.5">
+            <input
+              type="range"
+              min={minSliderSec}
+              max={maxSliderSec}
+              step={300}
+              value={Math.max(minSliderSec, Math.min(maxSliderSec, targetTotalSec))}
+              oninput={(e) => (targetTotalSec = Number((e.currentTarget as HTMLInputElement).value))}
+              aria-label="Target finish time slider"
+              class="ta-slider w-full"
+            />
 
-          <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
-            <span>BASE <strong class="text-ink">{formatPace(result?.baseFlatPaceSecPerKm)}</strong></span>
+            <!-- Readiness-Annotated Effort Zone Bar (Fast Stretch / Baseline Tick / Over-COT Risk) -->
+            <div
+              class="relative mt-1 h-1.5 w-full overflow-hidden rounded-[1px] bg-trail-emerald/20"
+              aria-hidden="true"
+            >
+              {#if sliderZoneGeometry.stretchEndPct !== null && sliderZoneGeometry.stretchEndPct > 0}
+                <div
+                  class="absolute inset-y-0 left-0"
+                  style={`width: ${sliderZoneGeometry.stretchEndPct}%; background: repeating-linear-gradient(135deg, rgba(249,115,22,0.45) 0 3px, rgba(249,115,22,0.16) 3px 6px);`}
+                  title="Fast stretch zone (>12% faster than predicted baseline)"
+                ></div>
+              {/if}
+              {#if sliderZoneGeometry.cotStartPct !== null && sliderZoneGeometry.cotStartPct < 100}
+                <div
+                  class="absolute inset-y-0 right-0"
+                  style={`left: ${sliderZoneGeometry.cotStartPct}%; background: repeating-linear-gradient(135deg, rgba(220,38,38,0.55) 0 3px, rgba(220,38,38,0.18) 3px 6px);`}
+                  title="Exceeds overall Cut-Off Time (COT)"
+                ></div>
+              {/if}
+              {#if sliderZoneGeometry.refPct !== null}
+                <div
+                  class="absolute inset-y-0 w-0.5 bg-ink dark:bg-white"
+                  style={`left: ${sliderZoneGeometry.refPct}%;`}
+                  title={`Baseline reference: ${formatDuration(sliderReferenceSec, { compact: true })}`}
+                ></div>
+              {/if}
+            </div>
+
+            <div class="mt-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-ink-muted">
+              <span>Faster / Stretch</span>
+              {#if sliderReferenceSec !== null}
+                <span>
+                  {profilePredictedSec !== null ? 'Predicted' : 'Seeded'} {formatDuration(sliderReferenceSec, { compact: true })}
+                </span>
+              {/if}
+              <span>Conservative{overallCotMinutes ? ` · COT ${formatDuration(overallCotMinutes * 60, { compact: true })}` : ''}</span>
+            </div>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dashed border-ink/20 pt-2 font-mono text-[11px] tabular-nums text-ink-muted">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span title="Flat-equivalent Effort Pace (Grade-Adjusted Pace)">
+                EFFORT <strong class="text-ink">{formatPace(result?.baseFlatPaceSecPerKm)}</strong>
+              </span>
+              <span title="Overall average pace including climbs, descents & aid-station rests">
+                AVG <strong class="text-ink">{formatPace(result?.avgOverallPaceSecPerKm)}</strong>
+              </span>
+              {#if finishRange}
+                <span title="Realistic race-day spread (-8% A-day to +14% ultra fatigue)">
+                  RANGE <strong class="text-ink">{formatDuration(finishRange.fastSec, { compact: true })}–{formatDuration(finishRange.slowSec, { compact: true })}</strong>
+                </span>
+              {/if}
+              {#if equivalent10kSec !== null}
+                <span title="Approximate flat 10K road fitness equivalent for this target time">
+                  ≈ 10K <strong class="text-ink">{formatDuration(equivalent10kSec)}</strong>
+                </span>
+              {/if}
+            </div>
+
             {#if result && result.feasible && result.highAltitudePct > 0}
               <span
                 class="rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
@@ -1274,9 +1441,6 @@
                     : ''}
               </span>
             {/if}
-            <span>
-              AVG <strong class="text-ink">{formatPace(result?.avgOverallPaceSecPerKm)}</strong>
-            </span>
           </div>
         </section>
       </div>
@@ -1319,6 +1483,8 @@
         <div class="{splitsOpen ? 'block' : 'hidden'} lg:block">
           <SplitsTable
             {result}
+            points={course?.points ?? []}
+            legWeather={routeWeather?.legSlots ?? []}
             {startTimeISO}
             {isParsing}
             {summitLegIndex}
@@ -1327,6 +1493,7 @@
               selectedLegIndex = selectedLegIndex === legIndex ? null : legIndex;
             }}
             onUpdateRest={updateWaypointRest}
+            onBulkUpdateRest={bulkUpdateWaypointRest}
             onAddCheckpoint={() =>
               openAddWaypointAtKm(course ? Number((course.distanceKm / 2).toFixed(1)) : 10)}
             onEditCheckpoint={openEditWaypoint}
@@ -1341,10 +1508,60 @@
 
     <!-- ═══════════════════════════════════════════════════════════════════════
          PRIORITIZED COLLAPSIBLE ACCORDIONS (Single Page on Mobile & Desktop)
-         Order: 2. Race Strategy -> 3. Nutrition & Drop-Bag -> 4. Route Weather -> 5. Course Segments & Overrides
+         Order: 2. Terrain & Climbs -> 3. Race Strategy -> 4. Nutrition & Drop-Bag -> 5. Route Weather -> 6. Course Segments & Overrides
          ═══════════════════════════════════════════════════════════════════════ -->
     <div class="w-full lg:px-4 lg:pb-8 lg:space-y-3">
-      <!-- Accordion #2: RACE STRATEGY & PACING -->
+      <!-- Accordion #2: TERRAIN & TOP CLIMBS (Grade Distribution + T1-T5) -->
+      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+        <button
+          type="button"
+          onclick={() => (terrainOpen = !terrainOpen)}
+          aria-expanded={terrainOpen}
+          class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {terrainOpen
+            ? 'border-b border-ink'
+            : ''}"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">
+              stacked_bar_chart
+            </span>
+            <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
+              Terrain &amp; Top Climbs
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-[11px] tabular-nums text-ink-muted">
+              {#if itraCategory}ITRA {itraCategory} · {/if}{(course?.topClimbs ?? []).length} climbs{course?.maxElevationM !== null && course?.maxElevationM !== undefined
+                ? ` · Peak ${Math.round(course.maxElevationM).toLocaleString('en-US')}m`
+                : ''}
+            </span>
+            <span
+              class="material-symbols-outlined text-[20px] text-ink transition-transform duration-150 {terrainOpen
+                ? 'rotate-180'
+                : ''}"
+              aria-hidden="true"
+            >
+              expand_more
+            </span>
+          </div>
+        </button>
+
+        {#if terrainOpen}
+          <TerrainClimbCard
+            embedded={true}
+            gradeDistribution={course?.gradeDistribution ?? []}
+            topClimbs={course?.topClimbs ?? []}
+            minElevationM={course?.minElevationM ?? null}
+            maxElevationM={course?.maxElevationM ?? null}
+            {itraCategory}
+            courseShape={course?.courseShape ?? null}
+            onHoverKm={(km) => (hoveredKm = km)}
+            onSelectClimb={(climb) => (hoveredKm = (climb.fromKm + climb.toKm) / 2)}
+          />
+        {/if}
+      </section>
+
+      <!-- Accordion #3: RACE STRATEGY & PACING -->
       <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
         <button
           type="button"
@@ -1398,7 +1615,7 @@
         {/if}
       </section>
 
-      <!-- Accordion #3: NUTRITION & DROP-BAG -->
+      <!-- Accordion #4: NUTRITION & DROP-BAG -->
       <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
         <button
           type="button"
@@ -1441,13 +1658,16 @@
             legs={result?.legs ?? []}
             {waypoints}
             {nutritionTargets}
+            {startTimeISO}
+            totalDurationSec={result?.projectedTotalSec ?? targetTotalSec}
+            {routeWeather}
             onUpdateTargets={(next) => (nutritionTargets = next)}
             onEditWaypoint={(id) => openEditWaypoint(id, false)}
           />
         {/if}
       </section>
 
-      <!-- Accordion #4: ROUTE WEATHER (OPEN-METEO) -->
+      <!-- Accordion #5: ROUTE WEATHER (OPEN-METEO) -->
       <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
         <button
           type="button"
@@ -1467,7 +1687,11 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              Open-Meteo · {startTimeInfo.dateISO}
+              {#if routeWeather?.status === 'ok' && routeWeather.slots.length > 0}
+                Loaded · {routeWeather.forecastDate}
+              {:else}
+                Open-Meteo · {startTimeInfo.dateISO}
+              {/if}
             </span>
             <span
               class="material-symbols-outlined text-[20px] text-ink transition-transform duration-150 {weatherOpen
@@ -1486,6 +1710,7 @@
             points={course?.points ?? []}
             legs={result?.legs ?? []}
             {startTimeISO}
+            onWeatherChange={(w) => (routeWeather = w)}
           />
         {/if}
       </section>

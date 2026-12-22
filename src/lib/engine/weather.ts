@@ -16,12 +16,22 @@ export interface WeatherForecastSlot {
   icon: string;
 }
 
+export interface LegWeatherBadge {
+  legIndex: number;
+  km: number;
+  temperatureC: number | null;
+  precipitationProbPct: number | null;
+  condition: string;
+  icon: string;
+}
+
 export interface RouteWeatherResult {
   status: 'ok' | 'out_of_window' | 'error';
   message: string | null;
   forecastDate: string;
   isPreviewDate: boolean;
   slots: WeatherForecastSlot[];
+  legSlots?: LegWeatherBadge[];
 }
 
 export function describeWmoWeatherCode(code: number | null): { condition: string; icon: string } {
@@ -75,6 +85,7 @@ export async function fetchRouteWeather(params: {
       forecastDate: '',
       isPreviewDate: false,
       slots: [],
+      legSlots: [],
     };
   }
 
@@ -89,6 +100,7 @@ export async function fetchRouteWeather(params: {
       forecastDate: raceDate,
       isPreviewDate: false,
       slots: [],
+      legSlots: [],
     };
   }
 
@@ -148,9 +160,9 @@ export async function fetchRouteWeather(params: {
     const baseDateIndex = times.findIndex((t) => t.startsWith(queryDate));
     const day0Idx = baseDateIndex >= 0 ? baseDateIndex : 0;
 
-    const slots: WeatherForecastSlot[] = sampleDefs.map((def) => {
-      const samplePt = interpolatePointAtKm(points, def.km);
-      const hourOffset = Math.round(startHourFloat + def.arrivalSec / 3600);
+    const sampleAtKmAndTime = (km: number, arrivalSec: number) => {
+      const samplePt = interpolatePointAtKm(points, km);
+      const hourOffset = Math.round(startHourFloat + arrivalSec / 3600);
       const idx = Math.max(0, Math.min(times.length - 1, day0Idx + hourOffset));
 
       let temp = data.hourly?.temperature_2m?.[idx] ?? null;
@@ -167,19 +179,44 @@ export async function fetchRouteWeather(params: {
 
       const code = data.hourly?.weather_code?.[idx] ?? null;
       const { condition, icon } = describeWmoWeatherCode(code);
+      return {
+        samplePt,
+        temp,
+        precipProb: data.hourly?.precipitation_probability?.[idx] ?? null,
+        precipMm: data.hourly?.precipitation?.[idx] ?? null,
+        windKmh: data.hourly?.wind_speed_10m?.[idx] ?? null,
+        code,
+        condition,
+        icon,
+      };
+    };
 
+    const slots: WeatherForecastSlot[] = sampleDefs.map((def) => {
+      const s = sampleAtKmAndTime(def.km, def.arrivalSec);
       return {
         label: def.label,
         km: def.km,
-        elevationM: samplePt?.ele ?? null,
+        elevationM: s.samplePt?.ele ?? null,
         arrivalClock: formatClockTime(startTimeISO, def.arrivalSec),
-        temperatureC: temp,
-        precipitationProbPct: data.hourly?.precipitation_probability?.[idx] ?? null,
-        precipitationMm: data.hourly?.precipitation?.[idx] ?? null,
-        windKmh: data.hourly?.wind_speed_10m?.[idx] ?? null,
-        weatherCode: code,
-        condition,
-        icon,
+        temperatureC: s.temp,
+        precipitationProbPct: s.precipProb,
+        precipitationMm: s.precipMm,
+        windKmh: s.windKmh,
+        weatherCode: s.code,
+        condition: s.condition,
+        icon: s.icon,
+      };
+    });
+
+    const legSlots: LegWeatherBadge[] = legs.map((leg) => {
+      const s = sampleAtKmAndTime(leg.toKm, leg.arrivalSec);
+      return {
+        legIndex: leg.index,
+        km: leg.toKm,
+        temperatureC: s.temp,
+        precipitationProbPct: s.precipProb,
+        condition: s.condition,
+        icon: s.icon,
       };
     });
 
@@ -189,6 +226,7 @@ export async function fetchRouteWeather(params: {
       forecastDate: queryDate,
       isPreviewDate: !inWindow,
       slots,
+      legSlots,
     };
   } catch (err) {
     return {
@@ -197,6 +235,7 @@ export async function fetchRouteWeather(params: {
       forecastDate: queryDate,
       isPreviewDate: !inWindow,
       slots: [],
+      legSlots: [],
     };
   }
 }

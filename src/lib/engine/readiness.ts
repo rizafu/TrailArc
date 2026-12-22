@@ -381,3 +381,61 @@ export function assessRaceReadiness(
     reasons: readyReasons,
   };
 }
+
+/**
+ * Algebraic inverse of assessRaceReadiness + estimateProfileFromRoadPr:
+ * estimates the equivalent flat 10K road fitness time (seconds) needed to hit `targetFinishSec`
+ * on a course with given distance, elevation gain, and optional altitude multiplier.
+ * Returns null if inputs are missing or outside realistic human bounds (25:00–1:45:00 10K).
+ */
+export function estimateEquivalent10kSeconds(
+  targetFinishSec: number | null | undefined,
+  distanceKm: number | null | undefined,
+  elevationGainM: number | null | undefined,
+  options?: {
+    altitudeMultiplier?: number | null;
+    experience?: TrailExperience;
+  },
+): number | null {
+  const eKm = computeEffortKm(distanceKm, elevationGainM);
+  if (eKm === null || !isFiniteNumber(targetFinishSec) || targetFinishSec <= 0) {
+    return null;
+  }
+
+  const fDur = getDurationDecayFactor(eKm);
+  const altMult =
+    isFiniteNumber(options?.altitudeMultiplier) && (options?.altitudeMultiplier ?? 0) >= 1.0
+      ? (options!.altitudeMultiplier as number)
+      : 1.0;
+  const kTrail =
+    TRAIL_EXPERIENCE_MULTIPLIERS[options?.experience ?? 'occasional-trail'] ??
+    TRAIL_EXPERIENCE_MULTIPLIERS['occasional-trail'];
+
+  const reqEffortPerHr = eKm / (targetFinishSec / 3600);
+  const seaLevelEffortPerHr = reqEffortPerHr * altMult;
+  const baseEffortPerHr = seaLevelEffortPerHr * (BASELINE_DURATION_FACTOR / fDur);
+  if (!Number.isFinite(baseEffortPerHr) || baseEffortPerHr <= 0) return null;
+
+  const marathonEqMin =
+    (MARATHON_KM * kTrail * BASELINE_DURATION_FACTOR * 60) / baseEffortPerHr;
+  const tenKMin = marathonEqMin / Math.pow(MARATHON_KM / 10, RIEGEL_EXPONENT);
+  const tenKSec = Math.round(tenKMin * 60);
+
+  if (!Number.isFinite(tenKSec) || tenKSec < 1500 || tenKSec > 7200) {
+    return null;
+  }
+  return tenKSec;
+}
+
+/**
+ * Computes an asymmetric realistic trail finish-time range around a center target
+ * (-8% fast/A-day execution to +14% conservative/ultra-fatigue margin), rounded to whole minutes.
+ */
+export function computeFinishTimeRange(
+  centerSec: number | null | undefined,
+): { fastSec: number; slowSec: number } | null {
+  if (!isFiniteNumber(centerSec) || centerSec <= 0) return null;
+  const fastSec = Math.max(600, Math.round((centerSec * 0.92) / 60) * 60);
+  const slowSec = Math.max(fastSec + 60, Math.round((centerSec * 1.14) / 60) * 60);
+  return { fastSec, slowSec };
+}
