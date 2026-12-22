@@ -26,7 +26,8 @@
     "audit:races": "node scripts/audit-races.mjs",
     "build:gpx-profiles": "node scripts/build-gpx-profiles.mjs",
     "export:races-csv": "node scripts/sync-race-sources.mjs export-csv",
-    "check:race-links": "node scripts/sync-race-sources.mjs check-links"
+    "check:race-links": "node scripts/sync-race-sources.mjs check-links",
+    "sync:weekly": "node --experimental-strip-types scripts/weekly-sync.mjs"
   },
   "dependencies": {
     "@tmcw/togeojson": "^6.0.0",

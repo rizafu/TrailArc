@@ -2760,7 +2760,7 @@
     "id": "roof-of-tulungagung-2026",
     "name": "Roof of Tulungagung 2026",
     "region": "indonesia",
-    "status": "closed",
+    "status": "done",
     "startDate": "2026-12-19",
     "endDate": "2026-12-20",
     "location": "Tulungagung",
@@ -2782,7 +2782,7 @@
       }
     ],
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Confirmed Dec 19-20, 2026 (sold out) on ITRA calendar & ayolari.id; exact elevation gain and COT pending verification from organizer.",
     "categories": [
       {
@@ -3298,9 +3298,9 @@
     "registrationUrl": "https://trailruntahura.com/",
     "instagramUrl": "https://www.instagram.com/tahuratrailrunning",
     "itraUrl": "https://itra.run/Races/RaceDetails/113478",
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/68102.tahuratrailrunracespeed10k.2027",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "12th Edition (Jan 30-31, 2027). All categories, distances, D+, flag-off times, COTs, and fees verified directly from trailruntahura.com; Mt. Level 6 & ITRA/UTMB cross-checked via ITRA & Komparasi Race 2027.",
     "categories": [
       {
@@ -3318,7 +3318,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://trailruntahura.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68096.tahuratrailrunraceultimate42k.2027"
       },
       {
         "id": "tahura-trail-2027-25k",
@@ -3335,7 +3336,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://trailruntahura.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68098.tahuratrailrunracechallenge25k.2027"
       },
       {
         "id": "tahura-trail-2027-17k",
@@ -3352,7 +3354,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://trailruntahura.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68100.tahuratrailrunraceexplorer17k.2027"
       },
       {
         "id": "tahura-trail-2027-10k",
@@ -3369,7 +3372,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://trailruntahura.com/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68102.tahuratrailrunracespeed10k.2027"
       }
     ]
   },
@@ -3390,9 +3394,9 @@
     "registrationUrl": "https://ayolari.id/en/events/detail/merumatta-coast-trail-2027/",
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/41966.merumattacoasttrailmerumatta50k.2027",
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Confirmed Jan 31, 2027 (registration closes Dec 31, 2026); 50K Ultra (+2,781m, 15h COT) verified on ayolari.id. 25K/15K/8K exact D+ and per-category fees pending. Official 50K & 25K Drive GPX files attached from merumattacoasttrail.com/map-graphics-xFJZJ.",
     "categories": [
       {
@@ -3412,13 +3416,14 @@
         "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
         "officialWaypoints": [],
         "summitElevationM": 612,
-        "baseElevationM": 0
+        "baseElevationM": 0,
+        "utmbUrl": "https://utmb.world/utmb-index/races/41966.merumattacoasttrailmerumatta50k.2027"
       },
       {
         "id": "merumatta-2027-25k",
         "label": "25K",
         "distanceKm": 25,
-        "elevationGainM": null,
+        "elevationGainM": 1590,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3431,7 +3436,8 @@
         "gpxSourceUrl": "https://merumattacoasttrail.com/map-graphics-xFJZJ",
         "officialWaypoints": [],
         "summitElevationM": 591,
-        "baseElevationM": 0
+        "baseElevationM": 0,
+        "utmbUrl": "https://utmb.world/utmb-index/races/35686.merumattacoasttrailmerumatta25k.2027"
       }
     ],
     "sources": [
@@ -3579,7 +3585,7 @@
     "registrationUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/56674.dalatultratrailthelune-160km-.2027",
     "sources": [
       {
         "type": "official",
@@ -3593,14 +3599,14 @@
       }
     ],
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-20",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Open for registration (Oct 6, 2026 - Feb 28, 2027; VND 800k - 6.85M across 5K-160K) on vietnammtbseries.com. New 160K (14:00 start, 48h COT) and 110K (20:00 start) added for 2027; exact elevation gains and official GPX files pending organizer release.",
     "categories": [
       {
         "id": "dut-2027-160k",
         "label": "160K (100M)",
         "distanceKm": 160,
-        "elevationGainM": null,
+        "elevationGainM": 7123,
         "flagOffTime": "14:00",
         "overallCotMinutes": 2880,
         "mtLevel": null,
@@ -3611,13 +3617,14 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/56674.dalatultratrailthelune-160km-.2027"
       },
       {
         "id": "dut-2027-110k",
         "label": "110K",
         "distanceKm": 110,
-        "elevationGainM": null,
+        "elevationGainM": 4348,
         "flagOffTime": "20:00",
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3628,13 +3635,14 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/42194.dalatultratrailthestar-110km-.2027"
       },
       {
         "id": "dut-2027-75k",
         "label": "75K",
         "distanceKm": 75,
-        "elevationGainM": null,
+        "elevationGainM": 3414,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3645,7 +3653,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/37850.dalatultratrailthesun-75km-.2027"
       },
       {
         "id": "dut-2027-50k",
@@ -3666,13 +3675,14 @@
         },
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/39036.dalatultratrailthemountain-50km-.2027"
       },
       {
         "id": "dut-2027-21k",
         "label": "21K",
         "distanceKm": 21,
-        "elevationGainM": null,
+        "elevationGainM": 1331,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3683,7 +3693,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/39038.dalatultratrailtheforest-21km--day1.2027"
       }
     ]
   },
@@ -3704,7 +3715,7 @@
     "registrationUrl": null,
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/68862.butterflynightracebutterflyultra.2027",
     "sources": [
       {
         "type": "community",
@@ -3713,14 +3724,14 @@
       }
     ],
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Confirmed Mar 20-21, 2027 (8K/22K/50K, ITRA 1-3 & UTMB Index, from IDR 230k) on ayolari.id; exact D+, COT, and category fees pending verification.",
     "categories": [
       {
         "id": "butterfly-2027-50k",
         "label": "50K",
         "distanceKm": 50,
-        "elevationGainM": null,
+        "elevationGainM": 2958,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3731,13 +3742,14 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": null,
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68862.butterflynightracebutterflyultra.2027"
       },
       {
         "id": "butterfly-2027-22k",
         "label": "22K",
         "distanceKm": 22,
-        "elevationGainM": null,
+        "elevationGainM": 1027,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -3748,7 +3760,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": null,
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/68864.butterflynightracebutterflyera.2027"
       }
     ]
   },
@@ -3882,7 +3895,7 @@
     "registrationUrl": "https://stridein.id/events/forest-adventure-trail",
     "instagramUrl": null,
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/65260.forestadventuretrailforestadventuretrail50k.2027",
     "sources": [
       {
         "type": "registration",
@@ -3896,7 +3909,7 @@
       }
     ],
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Confirmed Apr 4, 2027 on stridein.id/events/forest-adventure-trail. 50K (51.53km +4,000m, 18h COT, IDR 1.3M) & 30K (31.53km +2,892m, 13h COT, IDR 1.0M) specs and official GPX files verified directly from StrideIn.",
     "categories": [
       {
@@ -3916,7 +3929,8 @@
         "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
         "officialWaypoints": [],
         "summitElevationM": 3251,
-        "baseElevationM": 857
+        "baseElevationM": 857,
+        "utmbUrl": "https://utmb.world/utmb-index/races/65260.forestadventuretrailforestadventuretrail50k.2027"
       },
       {
         "id": "forest-adventure-2027-30k",
@@ -3939,7 +3953,8 @@
         "gpxSourceUrl": "https://stridein.id/events/forest-adventure-trail",
         "officialWaypoints": [],
         "summitElevationM": 3251,
-        "baseElevationM": 1059
+        "baseElevationM": 1059,
+        "utmbUrl": "https://utmb.world/utmb-index/races/65254.forestadventuretrailforestadventuretrail30k.2027"
       }
     ]
   },
@@ -4326,7 +4341,7 @@
     "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
     "utmbUrl": "https://utmb.world/utmb-index/races/31243.rinjani100162km.2026",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "14th Edition (May 7-9, 2027). Dates, categories (12K-162K), D+, and COTs verified via fonesport.id/rinjani100, ayolari.id, and ITRA/UTMB 2026 references. WNI fees for 60K/100K/162K to be confirmed. Official Drive GPX files attached from fonesport.id/rinjani100/course-map-* (note: organizer's 100K GPX currently lacks trackpoint <ele> elevation tags).",
     "categories": [
       {
@@ -4367,7 +4382,8 @@
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.100.Km/2026/110822",
         "officialWaypoints": [],
         "summitElevationM": 1478,
-        "baseElevationM": 1470
+        "baseElevationM": 1470,
+        "utmbUrl": "https://utmb.world/utmb-index/races/5095.rinjani100100km.2027"
       },
       {
         "id": "rinjani100-2027-60k",
@@ -4386,7 +4402,8 @@
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-60km",
         "officialWaypoints": [],
         "summitElevationM": 3572,
-        "baseElevationM": 571
+        "baseElevationM": 571,
+        "utmbUrl": "https://utmb.world/utmb-index/races/4799.rinjani10060km.2027"
       },
       {
         "id": "rinjani100-2027-36k",
@@ -4406,7 +4423,8 @@
         "itraUrl": "https://itra.run/Races/RaceDetails/Rinjani.100.36.Km/2026/110820",
         "officialWaypoints": [],
         "summitElevationM": 3634,
-        "baseElevationM": 1164
+        "baseElevationM": 1164,
+        "utmbUrl": "https://utmb.world/utmb-index/races/4800.rinjani10036km-day.2027"
       },
       {
         "id": "rinjani100-2027-27k",
@@ -4425,7 +4443,8 @@
         "gpxSourceUrl": "https://fonesport.id/rinjani100/course-map-27km",
         "officialWaypoints": [],
         "summitElevationM": 2668,
-        "baseElevationM": 1164
+        "baseElevationM": 1164,
+        "utmbUrl": "https://utmb.world/utmb-index/races/4802.rinjani10027km.2027"
       }
     ]
   },
@@ -4522,9 +4541,9 @@
     "registrationUrl": "https://merbabu-skyrace.com/",
     "instagramUrl": "https://www.instagram.com/merbabuskyrace",
     "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/39770.merbabuskyrace50k.2027",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "5th Edition (Jun 5-6, 2027; reg closes May 7, 2027). Distances, D+, flag-off times, and COTs verified from merbabu-skyrace.com & ITRA. Fees shown are published Expat tier (WNI tier to be verified).",
     "categories": [
       {
@@ -4545,7 +4564,8 @@
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyUltra./2026/106467",
         "officialWaypoints": [],
         "summitElevationM": 3122,
-        "baseElevationM": 1262
+        "baseElevationM": 1262,
+        "utmbUrl": "https://utmb.world/utmb-index/races/39770.merbabuskyrace50k.2027"
       },
       {
         "id": "merbabu-skyrace-2027-40k",
@@ -4584,7 +4604,8 @@
         "itraUrl": "https://itra.run/Races/RaceDetails/Merbabu.SkyRace.Merbabu.SkyRace.20K/2026/106465",
         "officialWaypoints": [],
         "summitElevationM": 3116,
-        "baseElevationM": 1259
+        "baseElevationM": 1259,
+        "utmbUrl": "https://utmb.world/utmb-index/races/35778.merbabuskyrace20k.2027"
       },
       {
         "id": "merbabu-skyrace-2027-10k",
@@ -4603,7 +4624,8 @@
         "gpxSourceUrl": "https://merbabu-skyrace.com/",
         "officialWaypoints": [],
         "summitElevationM": 2840,
-        "baseElevationM": 1534
+        "baseElevationM": 1534,
+        "utmbUrl": "https://utmb.world/utmb-index/races/35776.merbabuskyrace10k.2027"
       }
     ]
   },
@@ -4626,14 +4648,14 @@
     "itraUrl": null,
     "utmbUrl": "https://laketoba.utmb.world/",
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-15",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "Official 2027 GPX tracks (Caldera Crown 100K, Ultimate Expedition 60K, King's Ascent 25K) verified and downloaded directly from laketoba.utmb.world.",
     "categories": [
       {
         "id": "totk-toba-2027-100k",
         "label": "Caldera Crown 100K",
         "distanceKm": 101.2,
-        "elevationGainM": null,
+        "elevationGainM": 4197,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -4653,7 +4675,7 @@
         "id": "totk-toba-2027-60k",
         "label": "Ultimate Expedition 60K",
         "distanceKm": 64,
-        "elevationGainM": null,
+        "elevationGainM": 3236,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -4673,7 +4695,7 @@
         "id": "totk-toba-2027-28k",
         "label": "King's Ascent 28K",
         "distanceKm": 23.6,
-        "elevationGainM": null,
+        "elevationGainM": 1293,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -5276,7 +5298,7 @@
     "registrationUrl": "https://vietnamtrailseries.com/mountain-marathon/",
     "instagramUrl": "https://www.instagram.com/vietnammountainmarathon",
     "itraUrl": null,
-    "utmbUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/16209.vietnamtrailmarathonultra70km.2027",
     "sources": [
       {
         "type": "official",
@@ -5290,7 +5312,7 @@
       }
     ],
     "verificationStatus": "verified",
-    "lastVerifiedAt": "2026-12-20",
+    "lastVerifiedAt": "2026-12-22",
     "verificationNote": "2027 dates confirmed Sep 23-26, 2027 on vietnamtrailseries.com (World Trail Majors; 100 Miles returns biennially in 2028). Entry opening & 2027 VND fees pending Topas announcement; official GPX distributed to entrants prior to race week.",
     "categories": [
       {
@@ -5325,7 +5347,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/70km-ultra-trail/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/16209.vietnamtrailmarathonultra70km.2027"
       },
       {
         "id": "vmm-2027-50k",
@@ -5342,13 +5365,14 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/vmm-50k-ultra-trail/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/16207.vietnamtrailmarathonultra50km.2027"
       },
       {
         "id": "vmm-2027-21k",
         "label": "21K",
         "distanceKm": 21,
-        "elevationGainM": null,
+        "elevationGainM": 1200,
         "flagOffTime": null,
         "overallCotMinutes": null,
         "mtLevel": null,
@@ -5359,7 +5383,8 @@
         "prevYearStats": null,
         "gpxUrl": null,
         "gpxSourceUrl": "https://vietnamtrailseries.com/mountain-marathon/21km-trail-run/",
-        "officialWaypoints": []
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/26611.vietnamtrailmarathon21km.2027"
       }
     ]
   },

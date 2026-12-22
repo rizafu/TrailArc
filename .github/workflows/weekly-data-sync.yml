@@ -1,0 +1,99 @@
+name: Weekly Race Data Sync
+
+on:
+  schedule:
+    # Runs every Monday at 02:00 UTC (09:00 WIB)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (log findings without opening a PR)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-race-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run weekly public API & official GPX sync
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            npm run sync:weekly -- --dry-run
+          else
+            npm run sync:weekly
+          fi
+
+      - name: Rebuild derived GPX profiles & review docs when catalog changed
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if [ -n "$(git status --porcelain public/data/races.json public/gpx/)" ]; then
+            npm run build:gpx-profiles
+            npm run audit:races
+            npm run export:races-csv
+          fi
+
+      - name: Validate catalog, typecheck, test, and build
+        run: |
+          npm run validate:races
+          npm run check
+          npm test
+          npm run build
+
+      - name: Open or update weekly sync Pull Request
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain public/ docs/)" ]; then
+            echo "No catalog or report changes detected — skipping PR."
+            exit 0
+          fi
+
+          BRANCH="chore/weekly-data-sync"
+          TODAY="$(date -u +%Y-%m-%d)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin "$BRANCH" 2>/dev/null || true
+          git checkout -B "$BRANCH"
+          git add public/data/races.json public/data/gpx-profiles.json public/gpx/ docs/DATA_REVIEW.md docs/races-export.csv docs/WEEKLY_SYNC_REPORT.md
+          git commit -m "chore(data): weekly public API & official GPX sync (${TODAY})"
+          git push --force-with-lease origin "$BRANCH"
+
+          PR_TITLE="chore(data): weekly race catalog sync (${TODAY})"
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file docs/WEEKLY_SYNC_REPORT.md
+            echo "Updated existing PR #${EXISTING_PR}"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file docs/WEEKLY_SYNC_REPORT.md
+          fi
