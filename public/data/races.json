@@ -5657,5 +5657,1718 @@
         "officialWaypoints": []
       }
     ]
+  },
+  {
+    "id": "posrunners-cisadon-100-2026",
+    "name": "Posrunners Cisadon 100 2026",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2026-12-26",
+    "endDate": "2026-12-26",
+    "location": "BOGOR",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.5964,
+      106.7973
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://posrunners.com",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/49502.posrunnerscisadon100cisadon100k.2026",
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "UTMB Index race page",
+        "url": "https://utmb.world/utmb-index/races/49502.posrunnerscisadon100cisadon100k.2026"
+      },
+      {
+        "type": "official",
+        "label": "Official website",
+        "url": "https://posrunners.com"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the UTMB Index public search API (distance & D+ from UTMB). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "Cisadon 100k",
+        "distanceKm": 98,
+        "elevationGainM": 3500,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/49502.posrunnerscisadon100cisadon100k.2026",
+        "id": "posrunners-cisadon-100-2026-98k"
+      }
+    ]
+  },
+  {
+    "id": "kerinci100-2027",
+    "name": "Kerinci100 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2027-04-03",
+    "endDate": "2027-04-04",
+    "location": "Kerinci",
+    "province": "Jambi",
+    "coords": [
+      -2.0633,
+      101.6001
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://fonesport.id/kerinci100",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/61280.kerinci100100km.2027",
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "UTMB Index race page",
+        "url": "https://utmb.world/utmb-index/races/61280.kerinci100100km.2027"
+      },
+      {
+        "type": "official",
+        "label": "Official website",
+        "url": "https://fonesport.id/kerinci100"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the UTMB Index public search API (distance & D+ from UTMB). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "100 KM",
+        "distanceKm": 102.5,
+        "elevationGainM": 5210,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/61280.kerinci100100km.2027",
+        "id": "kerinci100-2027-103k"
+      },
+      {
+        "label": "70 KM",
+        "distanceKm": 75.4,
+        "elevationGainM": 3778,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "100K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/61278.kerinci10070km.2027",
+        "id": "kerinci100-2027-75k"
+      },
+      {
+        "label": "30 KM",
+        "distanceKm": 29.6,
+        "elevationGainM": 2300,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/61276.kerinci10030km.2027",
+        "id": "kerinci100-2027-30k"
+      },
+      {
+        "label": "12 KM",
+        "distanceKm": 12.8,
+        "elevationGainM": 190,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/61274.kerinci10012km.2027",
+        "id": "kerinci100-2027-13k"
+      }
+    ]
+  },
+  {
+    "id": "tabanga-trailrun-2027",
+    "name": "Tabanga Trailrun 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2027-04-04",
+    "endDate": "2027-04-04",
+    "location": "Gowa",
+    "province": "Sulawesi Selatan",
+    "coords": [
+      -5.3291,
+      119.766
+    ],
+    "currency": "IDR",
+    "registrationUrl": null,
+    "instagramUrl": "https://www.instagram.com/tabangatrailrun/",
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/66750.tabangatrailrunthetrail.2027",
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "UTMB Index race page",
+        "url": "https://utmb.world/utmb-index/races/66750.tabangatrailrunthetrail.2027"
+      },
+      {
+        "type": "instagram",
+        "label": "Official Instagram",
+        "url": "https://www.instagram.com/tabangatrailrun/"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the UTMB Index public search API (distance & D+ from UTMB). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "The Trail",
+        "distanceKm": 25.9,
+        "elevationGainM": 1302,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/66750.tabangatrailrunthetrail.2027",
+        "id": "tabanga-trailrun-2027-26k"
+      },
+      {
+        "label": "The Fun",
+        "distanceKm": 10.9,
+        "elevationGainM": 458,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/66752.tabangatrailrunthefun.2027",
+        "id": "tabanga-trailrun-2027-11k"
+      }
+    ]
+  },
+  {
+    "id": "merapi-merbabu-de-trail-2027",
+    "name": "Merapi Merbabu de Trail 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2027-08-07",
+    "endDate": "2027-08-08",
+    "location": "Selo - Boyolali",
+    "province": "Jawa Tengah",
+    "coords": [
+      -6.8823,
+      110.7341
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://merapimerbabudetrail.com/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": "https://utmb.world/utmb-index/races/44174.merapimerbabudetrail30k.2027",
+    "sources": [
+      {
+        "type": "utmb",
+        "label": "UTMB Index race page",
+        "url": "https://utmb.world/utmb-index/races/44174.merapimerbabudetrail30k.2027"
+      },
+      {
+        "type": "official",
+        "label": "Official website",
+        "url": "https://merapimerbabudetrail.com/"
+      }
+    ],
+    "verificationStatus": "partial",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the UTMB Index public search API (distance & D+ from UTMB). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "30k",
+        "distanceKm": 30,
+        "elevationGainM": 3222,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "50K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/44174.merapimerbabudetrail30k.2027",
+        "id": "merapi-merbabu-de-trail-2027-30k"
+      },
+      {
+        "label": "15k",
+        "distanceKm": 16.5,
+        "elevationGainM": 1650,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": "20K",
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/44172.merapimerbabudetrail15k.2027",
+        "id": "merapi-merbabu-de-trail-2027-17k"
+      },
+      {
+        "label": "5k",
+        "distanceKm": 5.7,
+        "elevationGainM": 575,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "utmbUrl": "https://utmb.world/utmb-index/races/44170.merapimerbabudetrail5k.2027",
+        "id": "merapi-merbabu-de-trail-2027-6k"
+      }
+    ]
+  },
+  {
+    "id": "road-to-fat-x-tahura-mangkunagoro-2026",
+    "name": "Road To Fat X Tahura Mangkunagoro 2026",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2026-12-27",
+    "endDate": "2026-12-27",
+    "location": "Tahura Mangkunagoro I, Karanganyar",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.6197,
+      111.0698
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://stridein.id/events/road-to-fat-x-tahura-mangkunagoro",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "registration",
+        "label": "StrideIn registration",
+        "url": "https://stridein.id/events/road-to-fat-x-tahura-mangkunagoro"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the StrideIn public events API. Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "Test Rute Fat",
+        "distanceKm": 8,
+        "elevationGainM": 574,
+        "flagOffTime": "06:00",
+        "overallCotMinutes": 180,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 50000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "road-to-fat-x-tahura-mangkunagoro-2026-8k"
+      }
+    ]
+  },
+  {
+    "id": "wirokerten-trace-fun-trail-run-2026",
+    "name": "Wirokerten Trace Fun Trail Run 2026",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2026-12-26",
+    "endDate": "2026-12-26",
+    "location": "Kawasan Timur Kampung Glondong, Bantul",
+    "province": "DI Yogyakarta",
+    "coords": [
+      -7.8983,
+      110.3856
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://festival365immg.netlify.app/daftar-trace/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/wirokerten-trace-2026/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://festival365immg.netlify.app/daftar-trace/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Ikatan Muda-Mudi Glondong). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "10K",
+        "distanceKm": 10,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 150000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wirokerten-trace-fun-trail-run-2026-10k"
+      }
+    ]
+  },
+  {
+    "id": "no-mercy-latber-dtr-x-slove-vol-2-2027",
+    "name": "No Mercy: Latber DTR x Slove Vol. 2 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-01-03",
+    "endDate": "2027-01-03",
+    "location": "D'alas Coffee Sumber Awan, Malang",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.9771,
+      112.634
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://latberdtrxsloveteamvol2.netlify.app/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/no-mercy-latber-dtr-x-slove-vol-2-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://latberdtrxsloveteamvol2.netlify.app/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar. Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "12K",
+        "distanceKm": 12,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 75000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "no-mercy-latber-dtr-x-slove-vol-2-2027-12k"
+      }
+    ]
+  },
+  {
+    "id": "society-trail-run-2027",
+    "name": "Society Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "closed",
+    "startDate": "2027-01-10",
+    "endDate": "2027-01-10",
+    "location": "Gunung Sanggabuana, Karawang",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.5781,
+      107.2488
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://forms.gle/ZubcwyxnYHhop9Xv6",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/society-trail-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://forms.gle/ZubcwyxnYHhop9Xv6"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Step Outside Society). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "9K",
+        "distanceKm": 9,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 175000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "society-trail-run-2027-9k"
+      }
+    ]
+  },
+  {
+    "id": "hpl-infinity-trail-run-2027",
+    "name": "HPL Infinity Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-01-17",
+    "endDate": "2027-01-17",
+    "location": "Hutan Pinus Limpakuwus, Baturraden, Banyumas",
+    "province": "Jawa Tengah",
+    "coords": [
+      -7.4551,
+      109.1167
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://hplfest.sobat.id/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/hpl-infinity-trail-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://hplfest.sobat.id/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: HPL Infinity Fest). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "15K",
+        "distanceKm": 15,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "hpl-infinity-trail-run-2027-15k"
+      },
+      {
+        "label": "8K",
+        "distanceKm": 8,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "hpl-infinity-trail-run-2027-8k"
+      }
+    ]
+  },
+  {
+    "id": "saujana-nagari-trail-run-2027",
+    "name": "Saujana Nagari Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-01-24",
+    "endDate": "2027-01-24",
+    "location": "Simarasok, Agam",
+    "province": "Sumatera Barat",
+    "coords": [
+      -0.2622,
+      100.4855
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://event.atourin.com/saujana-nagari-trail-run",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/saujana-nagari-trail-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://event.atourin.com/saujana-nagari-trail-run"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Kage Sumbar). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "12K",
+        "distanceKm": 12,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "saujana-nagari-trail-run-2027-12k"
+      },
+      {
+        "label": "7K",
+        "distanceKm": 7,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "saujana-nagari-trail-run-2027-7k"
+      }
+    ]
+  },
+  {
+    "id": "raw-and-run-cirebon-fun-trail-run-2027",
+    "name": "RAW AND RUN Cirebon Fun Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-01-30",
+    "endDate": "2027-01-30",
+    "location": "Keandra Sky View, Cirebon",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.7137,
+      108.5608
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://nusatix.com/event/raw-and-run-cirebon-fun-trail-run",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/raw-and-run-cirebon-fun-trail-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://nusatix.com/event/raw-and-run-cirebon-fun-trail-run"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Raw and Run by Tulus Asih Group). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "5K",
+        "distanceKm": 5,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 200000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "raw-and-run-cirebon-fun-trail-run-2027-5k"
+      }
+    ]
+  },
+  {
+    "id": "fitbar-ambalat-trail-run-vol-2-2027",
+    "name": "Fitbar Ambalat Trail Run Vol. 2 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2027-02-07",
+    "endDate": "2027-02-07",
+    "location": "Vila Ambalat 119, Balikpapan",
+    "province": "Kalimantan Timur",
+    "coords": [
+      -1.2399,
+      116.8593
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://ayolari.id/events/detail/fitbar-ambalat-trail-run-vol-2-2027/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/fitbar-ambalat-trail-run-vol-2-2027/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar. Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "8K",
+        "distanceKm": 8,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 120000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "fitbar-ambalat-trail-run-vol-2-2027-8k"
+      }
+    ]
+  },
+  {
+    "id": "sentul-ultra-lebarun-2027",
+    "name": "Sentul Ultra Lebarun 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-03-20",
+    "endDate": "2027-03-20",
+    "location": "The HD Land, Bogor",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.5964,
+      106.7973
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://www.sentulultratrailrunningacademy.com/lebarun2024.php",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/sentul-ultra-lebarun-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://www.sentulultratrailrunningacademy.com/lebarun2024.php"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Sentul Ultra Trail Running Academy). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "26.5K",
+        "distanceKm": 26.5,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 150000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "sentul-ultra-lebarun-2027-27k"
+      }
+    ]
+  },
+  {
+    "id": "carabao-mountain-run-2027",
+    "name": "Carabao Mountain Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-03-28",
+    "endDate": "2027-03-28",
+    "location": "Taman Rekreasi Selecta, Batu",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.8191,
+      112.526
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://carabaorun.com/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/carabao-mountain-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://carabaorun.com/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Saesa Sports). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "15K",
+        "distanceKm": 15,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "carabao-mountain-run-2027-15k"
+      },
+      {
+        "label": "7K",
+        "distanceKm": 7,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "carabao-mountain-run-2027-7k"
+      }
+    ]
+  },
+  {
+    "id": "wujil-semarang-mountain-race-2027",
+    "name": "Wujil Semarang Mountain Race 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-04-09",
+    "endDate": "2027-04-11",
+    "location": "The Wujil Resort & Conventions, Semarang",
+    "province": "Jawa Tengah",
+    "coords": [
+      -6.9904,
+      110.4229
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://semarangmountainrace.meteraiku.co.id/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/wujil-semarang-mountain-race-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://semarangmountainrace.meteraiku.co.id/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Relasee). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "82K",
+        "distanceKm": 82,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wujil-semarang-mountain-race-2027-82k"
+      },
+      {
+        "label": "52K",
+        "distanceKm": 52,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wujil-semarang-mountain-race-2027-52k"
+      },
+      {
+        "label": "30K",
+        "distanceKm": 30,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wujil-semarang-mountain-race-2027-30k"
+      },
+      {
+        "label": "17K",
+        "distanceKm": 17,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wujil-semarang-mountain-race-2027-17k"
+      },
+      {
+        "label": "7K",
+        "distanceKm": 7,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wujil-semarang-mountain-race-2027-7k"
+      }
+    ]
+  },
+  {
+    "id": "menoreh-international-trail-run-2027",
+    "name": "Menoreh International Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "unclear",
+    "startDate": "2027-04-11",
+    "endDate": "2027-04-11",
+    "location": "Kulon Progo, Kulon Progo",
+    "province": "DI Yogyakarta",
+    "coords": [
+      -7.858,
+      110.1601
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://ayolari.id/events/detail/menoreh-international-trail-run-2027/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/menoreh-international-trail-run-2027/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: MyEndura). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "50K",
+        "distanceKm": 50,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "menoreh-international-trail-run-2027-50k"
+      },
+      {
+        "label": "30K",
+        "distanceKm": 30,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "menoreh-international-trail-run-2027-30k"
+      }
+    ]
+  },
+  {
+    "id": "malabar-trail-run-2027",
+    "name": "Malabar Trail Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-04-18",
+    "endDate": "2027-04-18",
+    "location": "Gunung Puntang, Bandung",
+    "province": "Jawa Barat",
+    "coords": [
+      -7.1214,
+      107.6213
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://malabartrailrun.id/register",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/malabar-trail-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://malabartrailrun.id/register"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Banjarun Bandung). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "42K",
+        "distanceKm": 42,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "malabar-trail-run-2027-42k"
+      },
+      {
+        "label": "25K",
+        "distanceKm": 25,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "malabar-trail-run-2027-25k"
+      },
+      {
+        "label": "15K",
+        "distanceKm": 15,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "malabar-trail-run-2027-15k"
+      },
+      {
+        "label": "7K",
+        "distanceKm": 7,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "malabar-trail-run-2027-7k"
+      }
+    ]
+  },
+  {
+    "id": "ala-ala-trail-2027",
+    "name": "Ala Ala Trail 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-04-24",
+    "endDate": "2027-04-24",
+    "location": "Sentul Ultra HD Land, Bogor",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.5964,
+      106.7973
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://www.sentulultratrailrunningacademy.com/regisa2t.php",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/ala-ala-trail-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://www.sentulultratrailrunningacademy.com/regisa2t.php"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Sentul Ultra Trail Running Academy). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "20K",
+        "distanceKm": 20,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": 1000000,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "ala-ala-trail-2027-20k"
+      }
+    ]
+  },
+  {
+    "id": "wanitrail-2027",
+    "name": "Wanitrail 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-04-25",
+    "endDate": "2027-04-25",
+    "location": "Agrowisata Gunung Mas, Bogor",
+    "province": "Jawa Barat",
+    "coords": [
+      -6.5964,
+      106.7973
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://wanitrail.com/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/wanitrail-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://wanitrail.com/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: WANITRAIL INDONESIA). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "42K",
+        "distanceKm": 42,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wanitrail-2027-42k"
+      },
+      {
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wanitrail-2027-21k"
+      },
+      {
+        "label": "10K",
+        "distanceKm": 10,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wanitrail-2027-10k"
+      },
+      {
+        "label": "6K",
+        "distanceKm": 6,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "wanitrail-2027-6k"
+      }
+    ]
+  },
+  {
+    "id": "batu-ridge-run-2027",
+    "name": "Batu Ridge Run 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-05-09",
+    "endDate": "2027-05-09",
+    "location": "Jambuluwuk Batu, Batu",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.8712,
+      112.5269
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://batu.ridgerun.id/registration/",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/batu-ridge-run-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://batu.ridgerun.id/registration/"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Galanesia). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "30K",
+        "distanceKm": 30,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "batu-ridge-run-2027-30k"
+      },
+      {
+        "label": "15K",
+        "distanceKm": 15,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "batu-ridge-run-2027-15k"
+      },
+      {
+        "label": "7K",
+        "distanceKm": 7,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "batu-ridge-run-2027-7k"
+      }
+    ]
+  },
+  {
+    "id": "the-bali-hope-ultra-2027",
+    "name": "The Bali Hope Ultra 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-05-22",
+    "endDate": "2027-05-23",
+    "location": "Start The Lovina, finish Munggu Beach, Seseh, Buleleng",
+    "province": "Bali",
+    "coords": [
+      -8.2222,
+      114.995
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://www.bali-hope.com/register/p/the-bali-hope-ultra",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/the-bali-hope-ultra-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://www.bali-hope.com/register/p/the-bali-hope-ultra"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Bali Hope). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "80K",
+        "distanceKm": 80,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "the-bali-hope-ultra-2027-80k"
+      }
+    ]
+  },
+  {
+    "id": "gede-pangrango-ultra-marathon-2027",
+    "name": "Gede Pangrango Ultra Marathon 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-06-05",
+    "endDate": "2027-06-05",
+    "location": "Selabintana Conference Resort, Sukabumi",
+    "province": "Jawa Barat",
+    "coords": [
+      -7.0765,
+      106.7347
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://www.gedepangrangoultra.com/regis.php",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/gede-pangrango-ultra-marathon-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://www.gedepangrangoultra.com/regis.php"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Sentul Ultra Trail Running Academy). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "60K",
+        "distanceKm": 60,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "gede-pangrango-ultra-marathon-2027-60k"
+      },
+      {
+        "label": "47K",
+        "distanceKm": 47,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "gede-pangrango-ultra-marathon-2027-47k"
+      },
+      {
+        "label": "27K",
+        "distanceKm": 27,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "gede-pangrango-ultra-marathon-2027-27k"
+      }
+    ]
+  },
+  {
+    "id": "bromo-marathon-2027",
+    "name": "Bromo Marathon 2027",
+    "region": "indonesia",
+    "series": null,
+    "status": "open",
+    "startDate": "2027-09-05",
+    "endDate": "2027-09-05",
+    "location": "Plataran Bromo, Tosari, Pasuruan",
+    "province": "Jawa Timur",
+    "coords": [
+      -7.7508,
+      112.8185
+    ],
+    "currency": "IDR",
+    "registrationUrl": "https://reg.galanesia.id/bromo-marathon-2027",
+    "instagramUrl": null,
+    "itraUrl": null,
+    "utmbUrl": null,
+    "sources": [
+      {
+        "type": "community",
+        "label": "Ayolari.id listing",
+        "url": "https://ayolari.id/events/detail/bromo-marathon-2027/"
+      },
+      {
+        "type": "registration",
+        "label": "Registration link",
+        "url": "https://reg.galanesia.id/bromo-marathon-2027"
+      }
+    ],
+    "verificationStatus": "unverified",
+    "lastVerifiedAt": "2026-12-25",
+    "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Bromo Marathon). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
+    "categories": [
+      {
+        "label": "42K",
+        "distanceKm": 42,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "bromo-marathon-2027-42k"
+      },
+      {
+        "label": "21K",
+        "distanceKm": 21,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "bromo-marathon-2027-21k"
+      },
+      {
+        "label": "10K",
+        "distanceKm": 10,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "bromo-marathon-2027-10k"
+      },
+      {
+        "label": "5K",
+        "distanceKm": 5,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "bromo-marathon-2027-5k"
+      },
+      {
+        "label": "2.5K",
+        "distanceKm": 2.5,
+        "elevationGainM": null,
+        "flagOffTime": null,
+        "overallCotMinutes": null,
+        "mtLevel": null,
+        "itraPoints": null,
+        "utmbIndex": null,
+        "fee": null,
+        "minItraScore": null,
+        "prevYearStats": null,
+        "gpxUrl": null,
+        "gpxSourceUrl": null,
+        "officialWaypoints": [],
+        "id": "bromo-marathon-2027-3k"
+      }
+    ]
   }
 ]

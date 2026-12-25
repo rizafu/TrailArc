@@ -67,6 +67,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -f docs/WEEKLY_SYNC_REPORT.md ]; then
+            cat docs/WEEKLY_SYNC_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
           if [ -z "$(git status --porcelain public/ docs/)" ]; then
             echo "No catalog or report changes detected — skipping PR."
             exit 0
@@ -91,9 +95,11 @@ jobs:
             gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file docs/WEEKLY_SYNC_REPORT.md
             echo "Updated existing PR #${EXISTING_PR}"
           else
-            gh pr create \
+            if ! gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "$PR_TITLE" \
-              --body-file docs/WEEKLY_SYNC_REPORT.md
+              --body-file docs/WEEKLY_SYNC_REPORT.md; then
+              echo "::warning::Branch '${BRANCH}' was pushed, but GitHub Actions is not permitted to open PRs. Enable 'Allow GitHub Actions to create and approve pull requests' under Settings -> Actions -> General, or open manually: https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            fi
           fi

@@ -172,8 +172,27 @@ async function fetchAyolariTrailEvents() {
   return extractAyolariItemList(html);
 }
 
-/** Check if an existing catalog race matches a normalized external event title + year. */
-export function findMatchingCatalogRace(races, externalName, externalYear) {
+/** Substring match that requires the shorter key to cover a meaningful share of the longer key. */
+function coveredSubstring(a, b, minRatio) {
+  if (!a || !b) return false;
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  return longer.includes(shorter) && shorter.length / longer.length >= minRatio;
+}
+
+/** Days between two ISO YYYY-MM-DD dates (absolute), or null when either is invalid. */
+function daysApart(aIso, bIso) {
+  const a = Date.parse(`${aIso}T00:00:00Z`);
+  const b = Date.parse(`${bIso}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return Math.abs(a - b) / 86_400_000;
+}
+
+/**
+ * Check if an existing catalog race matches a normalized external event title + year.
+ * When externalDateIso is given, races starting more than 75 days apart never match
+ * (prevents e.g. a small "Road to FAT x Tahura" fun run matching Tahura Trail).
+ */
+export function findMatchingCatalogRace(races, externalName, externalYear, externalDateIso = null) {
   const normExt = normalizeName(externalName);
   if (!normExt || normExt.length < 3) return null;
   const normExtCompact = normExt.replace(/\s+/g, "");
@@ -181,20 +200,26 @@ export function findMatchingCatalogRace(races, externalName, externalYear) {
 
   for (const race of races) {
     if (externalYear && !race.startDate.startsWith(String(externalYear))) continue;
+    if (externalDateIso) {
+      const gap = daysApart(race.startDate, externalDateIso);
+      if (gap != null && gap > 75) continue;
+    }
     const normCat = normalizeName(race.name);
     if (!normCat) continue;
     const normCatCompact = normCat.replace(/\s+/g, "");
+    const catTokens = new Set(normCat.split(" "));
     if (
       normCat === normExt ||
-      normCat.includes(normExt) ||
-      normExt.includes(normCat) ||
-      (normExtCompact.length >= 6 &&
-        (normCatCompact.includes(normExtCompact) || normExtCompact.includes(normCatCompact)))
+      normCatCompact === normExtCompact ||
+      coveredSubstring(normCat, normExt, 0.4) ||
+      (Math.min(normCatCompact.length, normExtCompact.length) >= 5 &&
+        coveredSubstring(normCatCompact, normExtCompact, 0.4)) ||
+      (normExt.length >= 4 && !normExt.includes(" ") && catTokens.has(normExt)) ||
+      (normCat.length >= 4 && !normCat.includes(" ") && extTokens.includes(normCat))
     ) {
       return race;
     }
     if (extTokens.length >= 2) {
-      const catTokens = new Set(normCat.split(" "));
       const overlap = extTokens.filter((t) => catTokens.has(t)).length;
       if (overlap >= Math.min(extTokens.length, 2) && overlap / extTokens.length >= 0.65) {
         return race;
@@ -220,7 +245,7 @@ function enrichFromUtmbApi(races, utmbRows, todayIso) {
       ? `https://utmb.world/utmb-index/races/${row.uriResults}`
       : null;
 
-    const matchedRace = findMatchingCatalogRace(races, row.eventName, year);
+    const matchedRace = findMatchingCatalogRace(races, row.eventName, year, startIso);
     if (matchedRace) {
       // Try matching a category by distance within 18% tolerance
       let matchedCat = null;
@@ -269,12 +294,18 @@ function enrichFromUtmbApi(races, utmbRows, todayIso) {
       const key = `${normalizeName(row.eventName)}::${startIso.slice(0, 7)}`;
       const entry = discoveredMap.get(key) ?? {
         eventName: row.eventName,
+        year,
         startDate: startIso,
+        endDate: startIso,
         startPlace: row.startPlace ?? "Indonesia",
         url: row.url ?? utmbRaceUrl ?? null,
         level: row.level ?? "qualifier",
         categories: [],
+        rows: [],
       };
+      if (startIso < entry.startDate) entry.startDate = startIso;
+      if (startIso > entry.endDate) entry.endDate = startIso;
+      entry.rows.push(row);
       if (Number.isFinite(distKm) && distKm > 0) {
         entry.categories.push(
           `${row.name} (${Math.round(distKm)}K${elevM ? ` +${elevM}m` : ""})`
@@ -292,6 +323,335 @@ function enrichFromUtmbApi(races, utmbRows, todayIso) {
   };
 }
 
+/* ── Auto-add newly discovered events (unverified catalog entries) ─────────── */
+
+const GEOCODER_HEADERS = {
+  "User-Agent": "TrailArc-weekly-sync/1.0 (+https://trailarc.run; https://github.com/rizafu/TrailArc)",
+  Accept: "application/json",
+  "Accept-Language": "id,en;q=0.8",
+};
+
+/** URL-safe slug used for auto-generated race/category IDs. */
+export function slugify(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+/** Title-case shouty ALL-CAPS organizer names ("POSRUNNERS CISADON 100" -> "Posrunners Cisadon 100"). */
+export function tidyEventName(name) {
+  const trimmed = String(name ?? "").replace(/\s+/g, " ").trim();
+  const letters = trimmed.replace(/[^A-Za-z]/g, "");
+  if (letters.length >= 4 && letters === letters.toUpperCase()) {
+    return trimmed.toLowerCase().replace(/(^|[\s\-(/])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+  }
+  return trimmed;
+}
+
+/** Ensure the event name carries its edition year exactly once. */
+function withYear(name, year) {
+  const clean = String(name).replace(/\b20\d{2}\b/g, "").replace(/\s+/g, " ").trim();
+  return `${clean} ${year}`;
+}
+
+/** Shift a UTC ISO timestamp to a WIB (UTC+7) calendar date. */
+export function toWibDate(isoTimestamp) {
+  const ms = Date.parse(String(isoTimestamp ?? ""));
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** Extract distance categories ("9K", "21 KM", "100K") from free text, largest first. */
+export function extractDistanceLabels(text) {
+  const found = new Set();
+  for (const m of String(text ?? "").matchAll(/(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:K|KM)\b/gi)) {
+    const km = Number.parseFloat(m[1].replace(",", "."));
+    if (Number.isFinite(km) && km > 0 && km <= 400) found.add(km);
+  }
+  return [...found].sort((a, b) => b - a);
+}
+
+/** Parse the Schema.org SportsEvent JSON-LD block from an Ayolari event detail page. */
+export function parseAyolariSportsEvent(html) {
+  for (const m of String(html ?? "").matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let parsed;
+    try {
+      parsed = JSON.parse(m[1].trim());
+    } catch {
+      continue;
+    }
+    const nodes = Array.isArray(parsed) ? parsed : [parsed];
+    for (const node of nodes) {
+      const type = node?.["@type"];
+      if (type !== "SportsEvent" && type !== "Event") continue;
+      const addr = node.location?.address ?? {};
+      const offers = Array.isArray(node.offers) ? node.offers[0] : node.offers;
+      return {
+        name: typeof node.name === "string" ? node.name.trim() : null,
+        startDate: typeof node.startDate === "string" ? node.startDate.slice(0, 10) : null,
+        endDate: typeof node.endDate === "string" ? node.endDate.slice(0, 10) : null,
+        venue: typeof node.location?.name === "string" ? node.location.name.trim() : null,
+        locality: typeof addr.addressLocality === "string" ? addr.addressLocality.trim() : null,
+        region: typeof addr.addressRegion === "string" ? addr.addressRegion.trim() : null,
+        country: typeof addr.addressCountry === "string" ? addr.addressCountry.trim() : null,
+        description: typeof node.description === "string" ? node.description : "",
+        organizer: typeof node.organizer?.name === "string" ? node.organizer.name.trim() : null,
+        eventStatus: typeof node.eventStatus === "string" ? node.eventStatus : null,
+        registrationUrl: typeof offers?.url === "string" ? offers.url : null,
+        price: typeof offers?.price === "number" ? offers.price : Number.parseFloat(offers?.price) || null,
+        availability: typeof offers?.availability === "string" ? offers.availability : null,
+        url: typeof node.url === "string" ? node.url : null,
+      };
+    }
+  }
+  return null;
+}
+
+function isHttp(url) {
+  return typeof url === "string" && /^https?:\/\/\S+$/i.test(url);
+}
+
+/** Polite OpenStreetMap Nominatim geocoder (≤ 1 req/s, cached per run). Returns null on failure. */
+function createGeocoder() {
+  const cache = new Map();
+  let lastCall = 0;
+  return async function geocode(queries) {
+    for (const q of queries.filter(Boolean)) {
+      const key = q.toLowerCase();
+      if (cache.has(key)) {
+        const hit = cache.get(key);
+        if (hit) return hit;
+        continue;
+      }
+      const wait = lastCall + 1100 - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      lastCall = Date.now();
+      let result = null;
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=id&q=${encodeURIComponent(q)}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 12000);
+        const res = await fetch(url, { headers: GEOCODER_HEADERS, signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const [hit] = await res.json();
+          const lat = Number.parseFloat(hit?.lat);
+          const lon = Number.parseFloat(hit?.lon);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            result = {
+              coords: [Number(lat.toFixed(4)), Number(lon.toFixed(4))],
+              province: hit.address?.state ?? hit.address?.region ?? null,
+            };
+          }
+        }
+      } catch {
+        result = null;
+      }
+      cache.set(key, result);
+      if (result) return result;
+    }
+    return null;
+  };
+}
+
+function uniqueRaceId(races, base) {
+  const ids = new Set(races.map((r) => r.id));
+  let id = base;
+  let n = 2;
+  while (ids.has(id)) id = `${base}-${n++}`;
+  return id;
+}
+
+function buildCategoryIds(raceId, cats) {
+  const used = new Set();
+  return cats.map((cat, i) => {
+    const base = cat.distanceKm != null ? `${raceId}-${Math.round(cat.distanceKm)}k` : `${raceId}-cat${i + 1}`;
+    let id = base;
+    let n = 2;
+    while (used.has(id)) id = `${base}-${n++}`;
+    used.add(id);
+    return { ...cat, id };
+  });
+}
+
+function blankCategory(overrides) {
+  return {
+    label: "Trail Run",
+    distanceKm: null,
+    elevationGainM: null,
+    flagOffTime: null,
+    overallCotMinutes: null,
+    mtLevel: null,
+    itraPoints: null,
+    utmbIndex: null,
+    fee: null,
+    minItraScore: null,
+    prevYearStats: null,
+    gpxUrl: null,
+    gpxSourceUrl: null,
+    officialWaypoints: [],
+    ...overrides,
+  };
+}
+
+function autoNote(sourceLabel) {
+  return `Auto-added by weekly sync from ${sourceLabel}. Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.`;
+}
+
+/** Build an unverified catalog race from a grouped UTMB Search API discovery. */
+export function buildRaceFromUtmb(entry, geo, todayIso, races = []) {
+  const name = withYear(tidyEventName(entry.eventName), entry.year);
+  const id = uniqueRaceId(races, slugify(name));
+  const seenCats = new Set();
+  const cats = [];
+  for (const row of [...entry.rows].sort((a, b) => Number.parseFloat(b.distance) - Number.parseFloat(a.distance))) {
+    const distanceKm = Number.parseFloat(row.distance);
+    const label = tidyEventName(row.name || `${Math.round(distanceKm)}K`);
+    const dedupeKey = `${label}::${distanceKm}`;
+    if (seenCats.has(dedupeKey)) continue;
+    seenCats.add(dedupeKey);
+    cats.push(
+      blankCategory({
+        label,
+        distanceKm: Number.isFinite(distanceKm) && distanceKm > 0 ? Number(distanceKm.toFixed(1)) : null,
+        elevationGainM: typeof row.elevationGain === "number" && row.elevationGain > 0 ? Math.round(row.elevationGain) : null,
+        utmbIndex: normalizeUtmbBucket(row.category),
+        utmbUrl: row.uriResults ? `https://utmb.world/utmb-index/races/${row.uriResults}` : null,
+      })
+    );
+  }
+  const officialUrl = isHttp(entry.url) ? entry.url : null;
+  const isInstagram = officialUrl && /instagram\.com/i.test(officialUrl);
+  const firstUtmb = cats.find((c) => c.utmbUrl)?.utmbUrl ?? null;
+  const sources = [];
+  if (firstUtmb) sources.push({ type: "utmb", label: "UTMB Index race page", url: firstUtmb });
+  if (officialUrl) sources.push({ type: isInstagram ? "instagram" : "official", label: isInstagram ? "Official Instagram" : "Official website", url: officialUrl });
+  return {
+    id,
+    name,
+    region: "indonesia",
+    series: null,
+    status: "unclear",
+    startDate: entry.startDate,
+    endDate: entry.endDate ?? entry.startDate,
+    location: entry.startPlace?.replace(/,\s*Indonesia$/i, "") || "Indonesia",
+    province: geo.province ?? "Indonesia",
+    coords: geo.coords,
+    currency: "IDR",
+    registrationUrl: officialUrl && !isInstagram ? officialUrl : null,
+    instagramUrl: isInstagram ? officialUrl : null,
+    itraUrl: null,
+    utmbUrl: firstUtmb,
+    sources,
+    verificationStatus: "partial",
+    lastVerifiedAt: todayIso,
+    verificationNote: autoNote("the UTMB Index public search API (distance & D+ from UTMB)"),
+    categories: buildCategoryIds(id, cats),
+  };
+}
+
+/** Build an unverified catalog race from a StrideIn public API event. */
+export function buildRaceFromStrideIn(ev, geo, todayIso, races = []) {
+  const startDate = toWibDate(ev.event_date);
+  const itemDates = (ev.items ?? []).map((it) => it.start_date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? ""));
+  const allDates = [startDate, ...itemDates].filter(Boolean).sort();
+  const name = withYear(tidyEventName(ev.name), (allDates[0] ?? todayIso).slice(0, 4));
+  const id = uniqueRaceId(races, slugify(name));
+  const cats = (ev.items ?? [])
+    .filter((it) => it.status !== "inactive")
+    .map((it) => {
+      const distanceKm = Number.parseFloat(it.distance_km);
+      const fee = Number.parseFloat(it.base_price);
+      const flag = typeof it.start_time === "string" ? it.start_time.slice(0, 5) : null;
+      return blankCategory({
+        label: tidyEventName(it.name) || "Trail Run",
+        distanceKm: Number.isFinite(distanceKm) && distanceKm > 0 ? distanceKm : null,
+        elevationGainM: Number.isFinite(it.elevation_gain_m) && it.elevation_gain_m >= 0 ? it.elevation_gain_m : null,
+        flagOffTime: flag && /^([01]\d|2[0-3]):[0-5]\d$/.test(flag) ? flag : null,
+        overallCotMinutes: Number.isFinite(it.cut_off_time_minutes) && it.cut_off_time_minutes > 0 ? it.cut_off_time_minutes : null,
+        fee: Number.isFinite(fee) && fee >= 0 ? fee : null,
+      });
+    })
+    .sort((a, b) => (b.distanceKm ?? 0) - (a.distanceKm ?? 0));
+  const now = Date.now();
+  const openAt = Date.parse(ev.registration_open_at ?? "");
+  const closeAt = Date.parse(ev.registration_close_at ?? "");
+  let status = "unclear";
+  if (Number.isFinite(closeAt) && now > closeAt) status = "closed";
+  else if (Number.isFinite(openAt) && now >= openAt) status = "open";
+  const regUrl = `https://stridein.id/events/${ev.slug}`;
+  const city = ev.city?.name?.replace(/^(Kabupaten|Kota)\s+/i, "") ?? null;
+  return {
+    id,
+    name,
+    region: "indonesia",
+    series: null,
+    status,
+    startDate: allDates[0] ?? startDate,
+    endDate: allDates[allDates.length - 1] ?? startDate,
+    location: [ev.venue_name?.trim(), city].filter(Boolean).join(", ") || "Indonesia",
+    province: ev.province?.name ?? geo.province ?? "Indonesia",
+    coords: geo.coords,
+    currency: "IDR",
+    registrationUrl: regUrl,
+    instagramUrl: null,
+    itraUrl: null,
+    utmbUrl: null,
+    sources: [{ type: "registration", label: "StrideIn registration", url: regUrl }],
+    verificationStatus: "unverified",
+    lastVerifiedAt: todayIso,
+    verificationNote: autoNote("the StrideIn public events API"),
+    categories: buildCategoryIds(id, cats.length > 0 ? cats : [blankCategory({})]),
+  };
+}
+
+/** Build an unverified catalog race from an Ayolari SportsEvent detail record. */
+export function buildRaceFromAyolari(evt, listingUrl, geo, todayIso, races = []) {
+  const name = withYear(tidyEventName(evt.name), evt.startDate.slice(0, 4));
+  const id = uniqueRaceId(races, slugify(name));
+  const distances = extractDistanceLabels(evt.description);
+  const cats =
+    distances.length > 0
+      ? distances.map((km) => blankCategory({ label: `${km}K`, distanceKm: km }))
+      : [blankCategory({})];
+  if (cats.length === 1 && Number.isFinite(evt.price) && evt.price > 0) cats[0].fee = evt.price;
+  let status = "unclear";
+  if (/Cancel/i.test(evt.eventStatus ?? "")) status = "canceled";
+  else if (/Rescheduled|Postponed/i.test(evt.eventStatus ?? "")) status = "rescheduled";
+  else if (/InStock|LimitedAvailability/i.test(evt.availability ?? "")) status = "open";
+  else if (/OutOfStock|SoldOut|Discontinued/i.test(evt.availability ?? "")) status = "closed";
+  const regUrl = isHttp(evt.registrationUrl) ? evt.registrationUrl : null;
+  const isInstagram = regUrl && /instagram\.com/i.test(regUrl);
+  const sources = [{ type: "community", label: "Ayolari.id listing", url: listingUrl }];
+  if (regUrl) sources.push({ type: isInstagram ? "instagram" : "registration", label: isInstagram ? "Instagram" : "Registration link", url: regUrl });
+  return {
+    id,
+    name,
+    region: "indonesia",
+    series: null,
+    status,
+    startDate: evt.startDate,
+    endDate: evt.endDate && evt.endDate >= evt.startDate ? evt.endDate : evt.startDate,
+    location: [evt.venue, evt.locality].filter(Boolean).join(", ") || "Indonesia",
+    province: evt.region ?? geo.province ?? "Indonesia",
+    coords: geo.coords,
+    currency: "IDR",
+    registrationUrl: regUrl && !isInstagram ? regUrl : listingUrl,
+    instagramUrl: isInstagram ? regUrl : null,
+    itraUrl: null,
+    utmbUrl: null,
+    sources,
+    verificationStatus: "unverified",
+    lastVerifiedAt: todayIso,
+    verificationNote: autoNote(`the Ayolari.id community calendar${evt.organizer ? ` (organizer: ${evt.organizer})` : ""}`),
+    categories: buildCategoryIds(id, cats),
+  };
+}
+
 /** Watch official organizer pages for categories currently missing GPX files. */
 async function watchOfficialGpxPages(races, { dryRun, skipGpxDownload, todayIso }) {
   const downloaded = [];
@@ -306,8 +666,8 @@ async function watchOfficialGpxPages(races, { dryRun, skipGpxDownload, todayIso 
       if (cat.gpxUrl) continue;
       const watchUrl = cat.gpxSourceUrl || race.registrationUrl;
       if (!watchUrl) continue;
-      // Skip non-downloadable aggregators & bot-challenged domains
-      if (/itra\.run|instagram\.com|facebook\.com|ayolari\.id|utmb\.world\/utmb-index|finishers\.com/i.test(watchUrl)) {
+      // Skip non-downloadable aggregators, forms & bot-challenged domains
+      if (/itra\.run|instagram\.com|facebook\.com|ayolari\.id|utmb\.world\/utmb-index|finishers\.com|forms\.gle|docs\.google\.com\/forms/i.test(watchUrl)) {
         continue;
       }
       const list = urlToCats.get(watchUrl) ?? [];
@@ -452,10 +812,9 @@ function renderReport({
   dryRun,
   statusChanges,
   utmbEnrichments,
+  autoAdded,
   gpxWatch,
-  discoveredIndonesiaUtmb,
-  discoveredStrideIn,
-  discoveredAyolari,
+  skippedDiscovery,
   manualQueue,
   sourceStatuses,
 }) {
@@ -463,7 +822,7 @@ function renderReport({
   lines.push("# TrailArc Weekly Data Sync Report");
   lines.push("");
   lines.push(`> Generated automatically on \`${todayIso}\`${dryRun ? " **(DRY RUN)**" : ""} via \`npm run sync:weekly\`.`);
-  lines.push("> Policy: Non-destructive deterministic sync from public APIs & official sites only. Instagram and ITRA (JS-challenged) are listed below for quick manual review.");
+  lines.push("> Policy: Non-destructive deterministic sync from public APIs & official sites only. Newly discovered upcoming Indonesian events are auto-added to `races.json` as `partial` (UTMB) or `unverified` (StrideIn/Ayolari) for review. Instagram and ITRA (JS-challenged) are listed below for quick manual review.");
   lines.push("");
 
   lines.push("## 1. Source Health");
@@ -480,6 +839,10 @@ function renderReport({
   lines.push(`- **Past races transitioned to \`done\`:** ${statusChanges.length}`);
   for (const c of statusChanges) {
     lines.push(`  - \`${c.id}\` (${c.name}, ended ${c.endDate}): \`${c.from}\` → \`${c.to}\``);
+  }
+  lines.push(`- **New upcoming events auto-added to \`races.json\`:** ${autoAdded.length}`);
+  for (const a of autoAdded) {
+    lines.push(`  - \`${a.id}\` — **${a.name}** (${a.startDate}, ${a.location}, ${a.categoriesCount} cat, \`${a.verificationStatus}\`, via ${a.source})`);
   }
   lines.push(`- **UTMB API non-destructive enrichments:** ${utmbEnrichments.length}`);
   for (const e of utmbEnrichments) {
@@ -501,37 +864,16 @@ function renderReport({
     lines.push("");
   }
 
-  lines.push("## 4. Newly Discovered Upcoming Events (Not Yet in `races.json`)");
+  lines.push("## 4. Discovered Events Needing Manual Entry (Could Not Auto-Add)");
   lines.push("");
-  lines.push(`### 4a. UTMB Index / World Series API — Indonesia (${discoveredIndonesiaUtmb.length})`);
-  if (discoveredIndonesiaUtmb.length === 0) {
-    lines.push("_No new upcoming Indonesian UTMB Index events discovered._");
+  if (skippedDiscovery.length === 0) {
+    lines.push("_All newly discovered upcoming events were auto-added cleanly._");
   } else {
-    lines.push("| Start Date | Event | Location | Categories | Link |");
-    lines.push("| :--- | :--- | :--- | :--- | :--- |");
-    for (const ev of discoveredIndonesiaUtmb.slice(0, 25)) {
-      const link = ev.url ? `[Source](${ev.url})` : "—";
-      lines.push(`| ${ev.startDate} | **${ev.eventName}** | ${ev.startPlace} | ${ev.categories.slice(0, 5).join(", ")} | ${link} |`);
-    }
-  }
-  lines.push("");
-
-  lines.push(`### 4b. StrideIn Public API — Indonesia Trail (${discoveredStrideIn.length})`);
-  if (discoveredStrideIn.length === 0) {
-    lines.push("_No new trail events discovered on StrideIn._");
-  } else {
-    for (const ev of discoveredStrideIn) {
-      lines.push(`- **${ev.name}** (${ev.date ?? "TBD"}) — https://stridein.id/events/${ev.slug}`);
-    }
-  }
-  lines.push("");
-
-  lines.push(`### 4c. Ayolari.id Trail Calendar (${discoveredAyolari.length})`);
-  if (discoveredAyolari.length === 0) {
-    lines.push("_No new upcoming trail events discovered on Ayolari.id._");
-  } else {
-    for (const ev of discoveredAyolari.slice(0, 25)) {
-      lines.push(`- **${ev.name}** — ${ev.url}`);
+    lines.push("| Source | Event | Reason | Link |");
+    lines.push("| :--- | :--- | :--- | :--- |");
+    for (const item of skippedDiscovery.slice(0, 30)) {
+      const link = item.url ? `[Source](${item.url})` : "—";
+      lines.push(`| ${item.source} | **${item.name}** | ${item.reason} | ${link} |`);
     }
   }
   lines.push("");
@@ -578,6 +920,10 @@ async function main() {
 
   const races = JSON.parse(fs.readFileSync(RACES_PATH, "utf-8"));
   const originalSerialized = JSON.stringify(races, null, 2) + "\n";
+  const geocode = createGeocoder();
+  const autoAdded = [];
+  const skippedDiscovery = [];
+
   const sourceStatuses = [
     {
       name: "ITRA (`itra.run`)",
@@ -596,7 +942,7 @@ async function main() {
 
   // 2. UTMB Search API (Indonesia + Asia Tier 1 countries)
   let utmbEnrichments = [];
-  let discoveredIndonesiaUtmb = [];
+  let utmbAddedCount = 0;
   try {
     const [idUtmb, asiaUtmb] = await Promise.all([
       fetchUtmbRaces(["ID"], todayIso),
@@ -604,11 +950,50 @@ async function main() {
     ]);
     const res = enrichFromUtmbApi(races, [...idUtmb, ...asiaUtmb], todayIso);
     utmbEnrichments = res.enrichments;
-    discoveredIndonesiaUtmb = res.discoveredIndonesiaUtmb;
+
+    for (const entry of res.discoveredIndonesiaUtmb) {
+      if (findMatchingCatalogRace(races, entry.eventName, entry.year, entry.startDate)) continue;
+      const placeClean = entry.startPlace?.replace(/,\s*Indonesia$/i, "").trim();
+      const geo = await geocode([
+        entry.startPlace,
+        placeClean ? `${placeClean}, Indonesia` : null,
+      ]);
+      if (!geo) {
+        skippedDiscovery.push({
+          source: "UTMB API",
+          name: `${entry.eventName} (${entry.startDate})`,
+          reason: `Could not geocode "${entry.startPlace}"`,
+          url: entry.url,
+        });
+        continue;
+      }
+      const newRace = buildRaceFromUtmb(entry, geo, todayIso, races);
+      if (newRace.categories.length === 0) {
+        skippedDiscovery.push({
+          source: "UTMB API",
+          name: `${entry.eventName} (${entry.startDate})`,
+          reason: "No valid categories",
+          url: entry.url,
+        });
+        continue;
+      }
+      races.push(newRace);
+      utmbAddedCount++;
+      autoAdded.push({
+        id: newRace.id,
+        name: newRace.name,
+        startDate: newRace.startDate,
+        location: newRace.location,
+        categoriesCount: newRace.categories.length,
+        verificationStatus: newRace.verificationStatus,
+        source: "UTMB API",
+      });
+    }
+
     sourceStatuses.unshift({
       name: "UTMB Search API (`api.utmb.world`)",
       ok: true,
-      detail: `${idUtmb.length} Indonesia + ${asiaUtmb.length} Asia upcoming races polled (${utmbEnrichments.length} fields enriched, ${discoveredIndonesiaUtmb.length} new ID events).`,
+      detail: `${idUtmb.length} Indonesia + ${asiaUtmb.length} Asia upcoming races polled (${utmbEnrichments.length} fields enriched, ${utmbAddedCount} auto-added).`,
     });
   } catch (err) {
     sourceStatuses.unshift({
@@ -619,25 +1004,53 @@ async function main() {
   }
 
   // 3. StrideIn Public API
-  let discoveredStrideIn = [];
+  let strideAddedCount = 0;
   try {
     const strideEvents = await fetchStrideInTrailEvents();
     for (const ev of strideEvents) {
-      const eventDate = ev.event_date ? String(ev.event_date).slice(0, 10) : null;
-      if (eventDate && eventDate < todayIso) continue;
-      const yr = eventDate ? Number(eventDate.slice(0, 4)) : null;
-      if (!findMatchingCatalogRace(races, ev.name, yr)) {
-        discoveredStrideIn.push({
-          name: ev.name,
-          slug: ev.slug,
-          date: eventDate,
+      const eventDate = toWibDate(ev.event_date);
+      if (!eventDate || eventDate < todayIso) continue;
+      const yr = Number(eventDate.slice(0, 4));
+      if (findMatchingCatalogRace(races, ev.name, yr, eventDate)) continue;
+
+      const lat = Number.parseFloat(ev.latitude);
+      const lon = Number.parseFloat(ev.longitude);
+      const city = ev.city?.name?.replace(/^(Kabupaten|Kota)\s+/i, "") ?? null;
+      const prov = ev.province?.name ?? null;
+      let geo =
+        Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0)
+          ? { coords: [Number(lat.toFixed(4)), Number(lon.toFixed(4))], province: prov }
+          : await geocode([
+              ev.venue_name && city ? `${ev.venue_name}, ${city}, Indonesia` : null,
+              city && prov ? `${city}, ${prov}, Indonesia` : null,
+              prov ? `${prov}, Indonesia` : null,
+            ]);
+      if (!geo) {
+        skippedDiscovery.push({
+          source: "StrideIn API",
+          name: `${ev.name} (${eventDate})`,
+          reason: "Could not geocode location",
+          url: `https://stridein.id/events/${ev.slug}`,
         });
+        continue;
       }
+      const newRace = buildRaceFromStrideIn(ev, geo, todayIso, races);
+      races.push(newRace);
+      strideAddedCount++;
+      autoAdded.push({
+        id: newRace.id,
+        name: newRace.name,
+        startDate: newRace.startDate,
+        location: newRace.location,
+        categoriesCount: newRace.categories.length,
+        verificationStatus: newRace.verificationStatus,
+        source: "StrideIn API",
+      });
     }
     sourceStatuses.unshift({
       name: "StrideIn API (`stridein.id`)",
       ok: true,
-      detail: `${strideEvents.length} trail events checked (${discoveredStrideIn.length} new upcoming).`,
+      detail: `${strideEvents.length} trail events checked (${strideAddedCount} auto-added).`,
     });
   } catch (err) {
     sourceStatuses.unshift({
@@ -647,23 +1060,81 @@ async function main() {
     });
   }
 
-  // 4. Ayolari.id Trail Calendar JSON-LD
-  let discoveredAyolari = [];
+  // 4. Ayolari.id Trail Calendar JSON-LD + detail page SportsEvent extraction
+  let ayolariAddedCount = 0;
   const currentYear = Number(todayIso.slice(0, 4));
+  const MAX_AYOLARI_DETAIL_FETCHES = 30;
   try {
     const ayoEvents = await fetchAyolariTrailEvents();
+    let fetchedDetails = 0;
     for (const ev of ayoEvents) {
       const yearMatch = ev.name.match(/\b(202[0-9])\b/);
       const yr = yearMatch ? Number(yearMatch[1]) : null;
       if (yr != null && yr < currentYear) continue;
-      if (!findMatchingCatalogRace(races, ev.name, yr)) {
-        discoveredAyolari.push(ev);
+      if (findMatchingCatalogRace(races, ev.name, yr)) continue;
+      if (fetchedDetails >= MAX_AYOLARI_DETAIL_FETCHES) {
+        skippedDiscovery.push({
+          source: "Ayolari.id",
+          name: ev.name,
+          reason: "Deferred to next run (per-run detail fetch cap)",
+          url: ev.url,
+        });
+        continue;
       }
+      fetchedDetails++;
+      let evt = null;
+      try {
+        const detailRes = await fetchWithTimeout(ev.url, 12000);
+        if (detailRes.ok) {
+          evt = parseAyolariSportsEvent(await detailRes.text());
+        }
+      } catch {
+        evt = null;
+      }
+      if (!evt || !evt.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(evt.startDate)) {
+        skippedDiscovery.push({
+          source: "Ayolari.id",
+          name: ev.name,
+          reason: "Detail page missing structured SportsEvent date",
+          url: ev.url,
+        });
+        continue;
+      }
+      if (evt.startDate < todayIso) continue;
+      const evtYear = Number(evt.startDate.slice(0, 4));
+      if (findMatchingCatalogRace(races, evt.name || ev.name, evtYear, evt.startDate)) continue;
+
+      const geo = await geocode([
+        evt.venue && evt.locality ? `${evt.venue}, ${evt.locality}, Indonesia` : null,
+        evt.locality && evt.region ? `${evt.locality}, ${evt.region}, Indonesia` : null,
+        evt.region ? `${evt.region}, Indonesia` : null,
+      ]);
+      if (!geo) {
+        skippedDiscovery.push({
+          source: "Ayolari.id",
+          name: `${evt.name || ev.name} (${evt.startDate})`,
+          reason: `Could not geocode "${[evt.venue, evt.locality, evt.region].filter(Boolean).join(", ")}"`,
+          url: ev.url,
+        });
+        continue;
+      }
+      const newRace = buildRaceFromAyolari(evt, ev.url, geo, todayIso, races);
+      races.push(newRace);
+      ayolariAddedCount++;
+      autoAdded.push({
+        id: newRace.id,
+        name: newRace.name,
+        startDate: newRace.startDate,
+        location: newRace.location,
+        categoriesCount: newRace.categories.length,
+        verificationStatus: newRace.verificationStatus,
+        source: "Ayolari.id",
+      });
     }
     sourceStatuses.unshift({
       name: "Ayolari Trail Calendar (`ayolari.id`)",
       ok: true,
-      detail: `${ayoEvents.length} trail listings parsed (${discoveredAyolari.length} not in catalog).`,
+      detail: `${ayoEvents.length} trail listings parsed (${fetchedDetails} detail pages checked, ${ayolariAddedCount} auto-added).`,
     });
   } catch (err) {
     sourceStatuses.unshift({
@@ -696,10 +1167,9 @@ async function main() {
     dryRun,
     statusChanges,
     utmbEnrichments,
+    autoAdded,
     gpxWatch,
-    discoveredIndonesiaUtmb,
-    discoveredStrideIn,
-    discoveredAyolari,
+    skippedDiscovery,
     manualQueue,
     sourceStatuses,
   });
@@ -709,7 +1179,7 @@ async function main() {
   }
 
   console.log(
-    `✅ Weekly sync ${dryRun ? "(DRY RUN) " : ""}complete: statusChanges=${statusChanges.length}, utmbEnrichments=${utmbEnrichments.length}, newGpx=${gpxWatch.downloaded.length}, newIdUtmb=${discoveredIndonesiaUtmb.length}, newStrideIn=${discoveredStrideIn.length}, newAyolari=${discoveredAyolari.length}, manualQueue=${manualQueue.length}, racesChanged=${racesChanged}`
+    `✅ Weekly sync ${dryRun ? "(DRY RUN) " : ""}complete: statusChanges=${statusChanges.length}, autoAdded=${autoAdded.length} (utmb=${utmbAddedCount}, stridein=${strideAddedCount}, ayolari=${ayolariAddedCount}), utmbEnrichments=${utmbEnrichments.length}, newGpx=${gpxWatch.downloaded.length}, skippedDiscovery=${skippedDiscovery.length}, manualQueue=${manualQueue.length}, racesChanged=${racesChanged}`
   );
 }
 
