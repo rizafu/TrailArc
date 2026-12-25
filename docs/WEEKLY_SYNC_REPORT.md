@@ -7,9 +7,9 @@
 
 | Source | Status | Details |
 | :--- | :--- | :--- |
-| Ayolari Trail Calendar (`ayolari.id`) | ✅ OK | 50 trail listings parsed (28 detail pages checked, 18 auto-added). |
-| StrideIn API (`stridein.id`) | ✅ OK | 3 trail events checked (1 auto-added). |
-| UTMB Search API (`api.utmb.world`) | ✅ OK | 40 Indonesia + 200 Asia upcoming races polled (0 fields enriched, 4 auto-added). |
+| Ayolari Trail Calendar (`ayolari.id`) | ✅ OK | 50 trail listings parsed (10 detail pages checked, 0 auto-added). |
+| StrideIn API (`stridein.id`) | ✅ OK | 3 trail events checked (0 auto-added). |
+| UTMB Search API (`api.utmb.world`) | ✅ OK | 40 Indonesia + 200 Asia upcoming races polled (0 fields enriched, 0 auto-added). |
 | ITRA (`itra.run`) | ⚠️ Notice | Protected by JS challenge (HTTP 202) — check ITRA links manually in Section 5. |
 | Instagram | ⚠️ Notice | Requires authenticated browser — check official IG links in Section 5 for latest posters/dates. |
 | Official Organizer GPX Watch | ✅ OK | 0 auto-downloaded, 2 multi-link detections, 0 unreachable URL(s). |
@@ -17,30 +17,7 @@
 ## 2. Automated Catalog Changes
 
 - **Past races transitioned to `done`:** 0
-- **New upcoming events auto-added to `races.json`:** 23
-  - `posrunners-cisadon-100-2026` — **Posrunners Cisadon 100 2026** (2026-12-26, BOGOR, 1 cat, `partial`, via UTMB API)
-  - `kerinci100-2027` — **Kerinci100 2027** (2027-04-03, Kerinci, 4 cat, `partial`, via UTMB API)
-  - `tabanga-trailrun-2027` — **Tabanga Trailrun 2027** (2027-04-04, Gowa, 2 cat, `partial`, via UTMB API)
-  - `merapi-merbabu-de-trail-2027` — **Merapi Merbabu de Trail 2027** (2027-08-07, Selo - Boyolali, 3 cat, `partial`, via UTMB API)
-  - `road-to-fat-x-tahura-mangkunagoro-2026` — **Road To Fat X Tahura Mangkunagoro 2026** (2026-12-27, Tahura Mangkunagoro I, Karanganyar, 1 cat, `unverified`, via StrideIn API)
-  - `wirokerten-trace-fun-trail-run-2026` — **Wirokerten Trace Fun Trail Run 2026** (2026-12-26, Kawasan Timur Kampung Glondong, Bantul, 1 cat, `unverified`, via Ayolari.id)
-  - `no-mercy-latber-dtr-x-slove-vol-2-2027` — **No Mercy: Latber DTR x Slove Vol. 2 2027** (2027-01-03, D'alas Coffee Sumber Awan, Malang, 1 cat, `unverified`, via Ayolari.id)
-  - `society-trail-run-2027` — **Society Trail Run 2027** (2027-01-10, Gunung Sanggabuana, Karawang, 1 cat, `unverified`, via Ayolari.id)
-  - `hpl-infinity-trail-run-2027` — **HPL Infinity Trail Run 2027** (2027-01-17, Hutan Pinus Limpakuwus, Baturraden, Banyumas, 2 cat, `unverified`, via Ayolari.id)
-  - `saujana-nagari-trail-run-2027` — **Saujana Nagari Trail Run 2027** (2027-01-24, Simarasok, Agam, 2 cat, `unverified`, via Ayolari.id)
-  - `raw-and-run-cirebon-fun-trail-run-2027` — **RAW AND RUN Cirebon Fun Trail Run 2027** (2027-01-30, Keandra Sky View, Cirebon, 1 cat, `unverified`, via Ayolari.id)
-  - `fitbar-ambalat-trail-run-vol-2-2027` — **Fitbar Ambalat Trail Run Vol. 2 2027** (2027-02-07, Vila Ambalat 119, Balikpapan, 1 cat, `unverified`, via Ayolari.id)
-  - `sentul-ultra-lebarun-2027` — **Sentul Ultra Lebarun 2027** (2027-03-20, The HD Land, Bogor, 1 cat, `unverified`, via Ayolari.id)
-  - `carabao-mountain-run-2027` — **Carabao Mountain Run 2027** (2027-03-28, Taman Rekreasi Selecta, Batu, 2 cat, `unverified`, via Ayolari.id)
-  - `wujil-semarang-mountain-race-2027` — **Wujil Semarang Mountain Race 2027** (2027-04-09, The Wujil Resort & Conventions, Semarang, 5 cat, `unverified`, via Ayolari.id)
-  - `menoreh-international-trail-run-2027` — **Menoreh International Trail Run 2027** (2027-04-11, Kulon Progo, Kulon Progo, 2 cat, `unverified`, via Ayolari.id)
-  - `malabar-trail-run-2027` — **Malabar Trail Run 2027** (2027-04-18, Gunung Puntang, Bandung, 4 cat, `unverified`, via Ayolari.id)
-  - `ala-ala-trail-2027` — **Ala Ala Trail 2027** (2027-04-24, Sentul Ultra HD Land, Bogor, 1 cat, `unverified`, via Ayolari.id)
-  - `wanitrail-2027` — **Wanitrail 2027** (2027-04-25, Agrowisata Gunung Mas, Bogor, 4 cat, `unverified`, via Ayolari.id)
-  - `batu-ridge-run-2027` — **Batu Ridge Run 2027** (2027-05-09, Jambuluwuk Batu, Batu, 3 cat, `unverified`, via Ayolari.id)
-  - `the-bali-hope-ultra-2027` — **The Bali Hope Ultra 2027** (2027-05-22, Start The Lovina, finish Munggu Beach, Seseh, Buleleng, 1 cat, `unverified`, via Ayolari.id)
-  - `gede-pangrango-ultra-marathon-2027` — **Gede Pangrango Ultra Marathon 2027** (2027-06-05, Selabintana Conference Resort, Sukabumi, 3 cat, `unverified`, via Ayolari.id)
-  - `bromo-marathon-2027` — **Bromo Marathon 2027** (2027-09-05, Plataran Bromo, Tosari, Pasuruan, 5 cat, `unverified`, via Ayolari.id)
+- **New upcoming events auto-added to `races.json`:** 0
 - **UTMB API non-destructive enrichments:** 0
 - **Official GPX auto-downloaded & verified:** 0
 
