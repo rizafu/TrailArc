@@ -5,6 +5,7 @@ import type {
   NutritionTargets,
   PacePlan,
   PlanWaypoint,
+  RacePriority,
   RunnerProfile,
   SeasonRace,
   SegmentOverride,
@@ -13,9 +14,17 @@ import type {
 } from '../types/domain.ts';
 
 import { normalizeAcclimatization } from './altitude.ts';
+import { sanitizeSavedPlans } from './savedPlans.ts';
 
 export const CREW_HASH_PREFIX = '#crew=';
 export const PLAN_HASH_PREFIX = '#plan=';
+export const SEASON_HASH_PREFIX = '#season=';
+
+export interface SeasonSharePayload {
+  v: 1;
+  year?: number | null;
+  races: SeasonRace[];
+}
 
 export interface CrewShareLeg {
   name: string;
@@ -240,6 +249,78 @@ export function decodePlanShareHash(hash: string): EditablePlanSharePayload | nu
   }
 }
 
+const VALID_PRIORITIES = new Set<RacePriority>(['A', 'B', 'C']);
+
+/**
+ * Compresses a Season Arc race list into a compact zero-backend URL hash (#season=...)
+ * for sharing or bookmarking a yearly trail season.
+ */
+export function encodeSeasonShareHash(payload: SeasonSharePayload): string {
+  const compact = {
+    v: 1,
+    ...(typeof payload.year === 'number' && Number.isFinite(payload.year)
+      ? { y: Math.round(payload.year) }
+      : {}),
+    r: payload.races.map((sr) => [sr.raceId, sr.categoryId, sr.priority]),
+  };
+  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
+  return `${SEASON_HASH_PREFIX}${compressed}`;
+}
+
+/**
+ * Decodes a #season=... URL hash back into a validated, deduplicated SeasonSharePayload.
+ */
+export function decodeSeasonShareHash(hash: string): SeasonSharePayload | null {
+  if (!hash || !hash.startsWith(SEASON_HASH_PREFIX)) return null;
+  const raw = hash.slice(SEASON_HASH_PREFIX.length).trim();
+  if (!raw) return null;
+
+  try {
+    const decompressed = LZString.decompressFromEncodedURIComponent(raw);
+    if (!decompressed) return null;
+    const parsed = JSON.parse(decompressed) as {
+      v?: unknown;
+      y?: unknown;
+      r?: unknown;
+    };
+    if (parsed.v !== 1 || !Array.isArray(parsed.r)) return null;
+
+    const seen = new Set<string>();
+    const races: SeasonRace[] = [];
+    for (const tuple of parsed.r) {
+      if (!Array.isArray(tuple) || tuple.length < 3) continue;
+      const [raceId, categoryId, priority] = tuple;
+      if (
+        typeof raceId !== 'string' ||
+        !raceId.trim() ||
+        typeof categoryId !== 'string' ||
+        !categoryId.trim() ||
+        typeof priority !== 'string' ||
+        !VALID_PRIORITIES.has(priority as RacePriority)
+      ) {
+        continue;
+      }
+      const key = `${raceId}:${categoryId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      races.push({
+        raceId: raceId.trim(),
+        categoryId: categoryId.trim(),
+        priority: priority as RacePriority,
+      });
+    }
+
+    const year =
+      typeof parsed.y === 'number' && Number.isFinite(parsed.y) && parsed.y >= 2020 && parsed.y <= 2100
+        ? Math.round(parsed.y)
+        : null;
+
+    return { v: 1, year, races };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Serializes a portable TrailArc v2 backup file (*.trailarc.json — PLAN.md Section 5B).
  */
@@ -348,13 +429,25 @@ export function parseTrailArcBackup(jsonString: string): TrailArcBackup {
         ),
         nutritionTargets: {
           carbsPerHr:
-            typeof p.nutritionTargets?.carbsPerHr === 'number'
+            typeof p.nutritionTargets?.carbsPerHr === 'number' &&
+            Number.isFinite(p.nutritionTargets.carbsPerHr)
               ? p.nutritionTargets.carbsPerHr
               : 65,
           fluidsMlPerHr:
-            typeof p.nutritionTargets?.fluidsMlPerHr === 'number'
+            typeof p.nutritionTargets?.fluidsMlPerHr === 'number' &&
+            Number.isFinite(p.nutritionTargets.fluidsMlPerHr)
               ? p.nutritionTargets.fluidsMlPerHr
               : 550,
+          sodiumMgPerHr:
+            typeof p.nutritionTargets?.sodiumMgPerHr === 'number' &&
+            Number.isFinite(p.nutritionTargets.sodiumMgPerHr)
+              ? p.nutritionTargets.sodiumMgPerHr
+              : 600,
+          solidFoodShare:
+            typeof p.nutritionTargets?.solidFoodShare === 'number' &&
+            Number.isFinite(p.nutritionTargets.solidFoodShare)
+              ? Math.min(0.7, Math.max(0, p.nutritionTargets.solidFoodShare))
+              : 0,
         },
         waypoints: Array.isArray(p.waypoints) ? p.waypoints : [],
         segmentOverrides: Array.isArray(p.segmentOverrides) ? p.segmentOverrides : [],
@@ -362,10 +455,13 @@ export function parseTrailArcBackup(jsonString: string): TrailArcBackup {
     }
   }
 
+  const savedPlans = Array.isArray(obj.savedPlans) ? sanitizeSavedPlans(obj.savedPlans) : [];
+
   return {
     version: 2,
     runnerProfile,
     activePlan,
     seasonRaces,
+    ...(savedPlans.length > 0 ? { savedPlans } : {}),
   };
 }

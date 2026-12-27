@@ -3,24 +3,32 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import type { PlanWaypoint, Race, TrailArcBackup } from '../src/lib/types/domain.ts';
+import type { PlanWaypoint, Race, SavedPacePlan, TrailArcBackup } from '../src/lib/types/domain.ts';
 import {
   buildEnrichedGpx,
   buildRaceIcs,
   buildRoadbookCsv,
+  buildSavedPlanId,
+  buildSeasonIcs,
   computeNutritionPlan,
   computeSeasonSummary,
   decodeCrewShareHash,
   decodePlanShareHash,
+  decodeSeasonShareHash,
   describeWmoWeatherCode,
   encodeCrewShareHash,
   encodePlanShareHash,
+  encodeSeasonShareHash,
   isWithinForecastWindow,
+  mergeSavedPlanLists,
   parseAndPreprocessGpx,
   parseGpxXml,
   parseTrailArcBackup,
+  sanitizeSavedPlans,
+  savedPlanToSharePayload,
   serializeTrailArcBackup,
   solvePaceStrategy,
+  upsertSavedPlanList,
   type CrewSharePayload,
   type EditablePlanSharePayload,
 } from '../src/lib/engine/index.ts';
@@ -299,5 +307,172 @@ describe('Module 6: 12-Month Season Arc Summary & Recovery Spacing', () => {
     assert.equal(thb?.amount, 3500);
     assert.equal(idr?.amount, 1_650_000 + 1_700_000);
     assert.ok(summary.totalEffortKm > 300);
+    assert.equal(summary.entries[2]!.recommendedMinDays, 28);
+  });
+
+  it('filters multi-year seasons by year, exposes availableYears, and flags date overlaps', () => {
+    const summaryAll = computeSeasonSummary(
+      [
+        { raceId: 'tahura-trail-2026', categoryId: 'tahura-trail-2026-42k', priority: 'B' },
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-36k', priority: 'A' },
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-60k', priority: 'B' },
+      ],
+      catalog,
+      'all',
+    );
+    assert.deepEqual(summaryAll.availableYears, [2026, 2027]);
+    assert.equal(summaryAll.raceCount, 3);
+    assert.equal(summaryAll.overlapCount, 1);
+    assert.equal(summaryAll.entries[2]!.recoveryStatus, 'overlap');
+
+    const summary2027 = computeSeasonSummary(
+      [
+        { raceId: 'tahura-trail-2026', categoryId: 'tahura-trail-2026-42k', priority: 'B' },
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-36k', priority: 'A' },
+      ],
+      catalog,
+      2027,
+    );
+    assert.deepEqual(summary2027.availableYears, [2026, 2027]);
+    assert.equal(summary2027.raceCount, 1);
+    assert.equal(summary2027.entries[0]!.race.id, 'rinjani100-2027');
+  });
+
+  it('encodes and decodes compact #season= share links with deduplication and validation', () => {
+    const hash = encodeSeasonShareHash({
+      v: 1,
+      year: 2027,
+      races: [
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-60k', priority: 'A' },
+        { raceId: 'merbabu-skyrace-2027', categoryId: 'merbabu-skyrace-2027-20k', priority: 'B' },
+        // Duplicate should be deduplicated on decode
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-60k', priority: 'C' },
+      ],
+    });
+    assert.ok(hash.startsWith('#season='));
+    assert.ok(hash.length < 240, `Expected compact #season= hash, got ${hash.length} chars`);
+
+    const decoded = decodeSeasonShareHash(hash);
+    assert.ok(decoded);
+    assert.equal(decoded.year, 2027);
+    assert.equal(decoded.races.length, 2);
+    assert.equal(decoded.races[0]!.priority, 'A');
+    assert.equal(decoded.races[1]!.raceId, 'merbabu-skyrace-2027');
+    assert.equal(decodeSeasonShareHash('#plan=abc'), null);
+    assert.equal(decodeSeasonShareHash('#season=corrupted!!!'), null);
+  });
+
+  it('builds a multi-event .ics calendar for a full Season Arc', () => {
+    const summary = computeSeasonSummary(
+      [
+        { raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-60k', priority: 'A' },
+        { raceId: 'merbabu-skyrace-2027', categoryId: 'merbabu-skyrace-2027-20k', priority: 'B' },
+      ],
+      catalog,
+    );
+    const ics = buildSeasonIcs(
+      summary.entries.map((e) => ({
+        race: e.race,
+        category: e.category,
+        priority: e.seasonRace.priority,
+      })),
+    );
+    assert.ok(ics.includes('BEGIN:VCALENDAR'));
+    assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 2);
+    assert.ok(ics.includes('SUMMARY:[A] Rinjani100'));
+    assert.ok(ics.includes('SUMMARY:[B] Merbabu'));
+  });
+});
+
+describe('Saved GPX Plans Storage Helpers & Backup v2 Compatibility', () => {
+  const samplePlan: SavedPacePlan = {
+    id: buildSavedPlanId({
+      raceId: 'rinjani100-2027',
+      categoryId: 'rinjani100-2027-60k',
+      planName: 'Rinjani 100 — 60K',
+    }),
+    source: 'hosted',
+    raceId: 'rinjani100-2027',
+    categoryId: 'rinjani100-2027-60k',
+    planName: 'Rinjani 100 — 60K',
+    gpxFileName: null,
+    distanceKm: 60.2,
+    elevationGainM: 4200,
+    raceDateISO: '2027-05-15',
+    flagOffTime: '00:00',
+    targetTotalSec: 54000,
+    fatigueDrift: 0.1,
+    altitudeAcclimatization: 'lowland',
+    nutritionTargets: { carbsPerHr: 70, fluidsMlPerHr: 600, sodiumMgPerHr: 650, solidFoodShare: 0.25 },
+    waypoints: [
+      { id: 'wp-1', name: 'Pelawangan', km: 14.5, type: 'aid', restSec: 420, cotMin: 360 },
+    ],
+    segmentOverrides: [{ fromKm: 0, toKm: 14.5, terrainMult: 1.25, lockedPaceSecPerKm: null }],
+    updatedAt: '2026-12-27T10:00:00.000Z',
+  };
+
+  it('generates deterministic plan IDs, upserts/merges by recency, and converts to #plan= payload', () => {
+    assert.equal(samplePlan.id, 'rinjani100-2027:rinjani100-2027-60k');
+    assert.equal(
+      buildSavedPlanId({
+        raceId: null,
+        categoryId: null,
+        gpxFileName: 'My Mt Prau Loop.gpx',
+        planName: 'Mt Prau',
+      }),
+      'custom:my-mt-prau-loop',
+    );
+
+    const updated = { ...samplePlan, targetTotalSec: 50400, updatedAt: '2026-12-27T11:00:00.000Z' };
+    const list = upsertSavedPlanList([samplePlan], updated);
+    assert.equal(list.length, 1);
+    assert.equal(list[0]!.targetTotalSec, 50400);
+
+    const customPlan: SavedPacePlan = {
+      ...samplePlan,
+      id: 'custom:mt-prau',
+      source: 'custom',
+      raceId: null,
+      categoryId: null,
+      planName: 'Mt Prau Loop',
+      updatedAt: '2026-12-27T12:00:00.000Z',
+    };
+    const merged = mergeSavedPlanLists(list, [customPlan]);
+    assert.equal(merged.length, 2);
+    assert.equal(merged[0]!.id, 'custom:mt-prau');
+
+    const sharePayload = savedPlanToSharePayload(samplePlan);
+    assert.equal(sharePayload.v, 1);
+    assert.equal(sharePayload.nutritionTargets.sodiumMgPerHr, 650);
+    assert.equal(sharePayload.nutritionTargets.solidFoodShare, 0.25);
+
+    assert.equal(sanitizeSavedPlans([null, { id: '' }, samplePlan]).length, 1);
+  });
+
+  it('preserves savedPlans and full nutritionTargets in .trailarc.json backup round-trip', () => {
+    const backup: TrailArcBackup = {
+      version: 2,
+      runnerProfile: { itraIndex: 480, comfortEffortPerHr: 5.5, altitudeAcclimatization: 'lowland' },
+      activePlan: {
+        raceId: samplePlan.raceId,
+        categoryId: samplePlan.categoryId,
+        planName: samplePlan.planName,
+        startTimeISO: '2027-05-15T00:00:00+07:00',
+        targetTotalSec: samplePlan.targetTotalSec,
+        fatigueDrift: samplePlan.fatigueDrift,
+        altitudeAcclimatization: samplePlan.altitudeAcclimatization,
+        nutritionTargets: samplePlan.nutritionTargets,
+        waypoints: samplePlan.waypoints,
+        segmentOverrides: samplePlan.segmentOverrides,
+      },
+      seasonRaces: [{ raceId: 'rinjani100-2027', categoryId: 'rinjani100-2027-60k', priority: 'A' }],
+      savedPlans: [samplePlan],
+    };
+
+    const parsed = parseTrailArcBackup(serializeTrailArcBackup(backup));
+    assert.equal(parsed.savedPlans?.length, 1);
+    assert.equal(parsed.savedPlans?.[0]?.id, samplePlan.id);
+    assert.equal(parsed.activePlan?.nutritionTargets.sodiumMgPerHr, 650);
+    assert.equal(parsed.activePlan?.nutritionTargets.solidFoodShare, 0.25);
   });
 });

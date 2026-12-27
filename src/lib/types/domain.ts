@@ -174,6 +174,27 @@ export interface PacePlan {
   segmentOverrides: SegmentOverride[];
 }
 
+export interface SavedPacePlan {
+  /** Deterministic key: hosted `${raceId}:${categoryId}` or custom `custom:${slug}` */
+  id: string;
+  source: 'hosted' | 'custom';
+  raceId: string | null;
+  categoryId: string | null;
+  planName: string;
+  gpxFileName?: string | null;
+  distanceKm: number | null;
+  elevationGainM: number | null;
+  raceDateISO: string | null;
+  flagOffTime: string;
+  targetTotalSec: number;
+  fatigueDrift: number;
+  altitudeAcclimatization: AltitudeAcclimatization;
+  nutritionTargets: NutritionTargets;
+  waypoints: PlanWaypoint[];
+  segmentOverrides: SegmentOverride[];
+  updatedAt: string;
+}
+
 export interface SeasonRace {
   raceId: string;
   categoryId: string;
@@ -185,6 +206,7 @@ export interface TrailArcBackup {
   runnerProfile: RunnerProfile;
   activePlan: PacePlan | null;
   seasonRaces: SeasonRace[];
+  savedPlans?: SavedPacePlan[];
 }
 
 /* ── GPX & Track Preprocessing Types ─────────────────────────────────── */

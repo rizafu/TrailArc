@@ -2,17 +2,22 @@
   import { onMount } from 'svelte';
   import type {
     PacePlan,
+    SavedPacePlan,
     SeasonRace,
     TrailArcBackup,
   } from './lib/types/domain.ts';
   import {
+    buildSavedPlanId,
     decodeCrewShareHash,
     decodePlanShareHash,
+    decodeSeasonShareHash,
     type CrewSharePayload,
     type EditablePlanSharePayload,
     type RacePreloadPayload,
+    type SeasonSharePayload,
   } from './lib/engine/index.ts';
   import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
+  import { savedPlansStore } from './lib/stores/savedPlans.svelte.ts';
   import { supportPromptStore } from './lib/stores/supportPromptStore.svelte.ts';
   import { pwaStore } from './lib/stores/pwaStore.svelte.ts';
   import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
@@ -33,6 +38,8 @@
   let activePlanSnapshot = $state<PacePlan | null>(null);
   let preloadedRace = $state<RacePreloadPayload | null>(null);
   let restoredPlanShare = $state<EditablePlanSharePayload | null>(null);
+  let resumeSavedPlan = $state<SavedPacePlan | null>(null);
+  let sharedSeasonPayload = $state<SeasonSharePayload | null>(null);
   let sharedCrewPlan = $state<CrewSharePayload | null>(null);
   let exportRequestSeq = $state(0);
   let readinessModalOpen = $state(false);
@@ -72,14 +79,55 @@
   function handleImportBackup(backup: TrailArcBackup) {
     runnerProfileStore.importFromBackup(backup.runnerProfile);
     updateSeasonRaces(backup.seasonRaces);
+    if (backup.savedPlans && backup.savedPlans.length > 0) {
+      savedPlansStore.importMany(backup.savedPlans);
+    }
     if (backup.activePlan) {
       activePlanSnapshot = backup.activePlan;
+      const p = backup.activePlan;
+      const flagOffMatch = p.startTimeISO?.match(/T(\d{2}:\d{2})/);
+      const dateMatch = p.startTimeISO?.match(/^(\d{4}-\d{2}-\d{2})/);
+      const planId = buildSavedPlanId({
+        raceId: p.raceId,
+        categoryId: p.categoryId,
+        gpxFileName: null,
+        planName: p.planName,
+      });
+      savedPlansStore.upsert({
+        id: planId,
+        source: p.raceId && p.categoryId ? 'hosted' : 'custom',
+        raceId: p.raceId,
+        categoryId: p.categoryId,
+        planName: p.planName,
+        gpxFileName: null,
+        distanceKm: null,
+        elevationGainM: null,
+        raceDateISO: dateMatch ? dateMatch[1]! : null,
+        flagOffTime: flagOffMatch ? flagOffMatch[1]! : '00:00',
+        targetTotalSec: Math.round(p.targetTotalSec),
+        fatigueDrift: p.fatigueDrift,
+        altitudeAcclimatization:
+          p.altitudeAcclimatization ?? runnerProfileStore.altitudeAcclimatization,
+        nutritionTargets: p.nutritionTargets,
+        waypoints: p.waypoints,
+        segmentOverrides: p.segmentOverrides,
+        updatedAt: new Date().toISOString(),
+      });
     }
   }
 
   function handlePlanRace(payload: RacePreloadPayload) {
     preloadedRace = payload;
     restoredPlanShare = null;
+    resumeSavedPlan = null;
+    activeTab = 'studio';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleResumeSavedPlan(plan: SavedPacePlan) {
+    preloadedRace = null;
+    restoredPlanShare = null;
+    resumeSavedPlan = plan;
     activeTab = 'studio';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -87,6 +135,13 @@
   function dismissCrewView() {
     sharedCrewPlan = null;
     if (window.location.hash.startsWith('#crew=')) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  function dismissSharedSeason() {
+    sharedSeasonPayload = null;
+    if (window.location.hash.startsWith('#season=')) {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }
@@ -128,10 +183,18 @@
       activeTab = hash.slice(1) as NavTab;
       return;
     }
+    const decodedSeason = decodeSeasonShareHash(hash);
+    if (decodedSeason) {
+      sharedCrewPlan = null;
+      sharedSeasonPayload = decodedSeason;
+      activeTab = 'season';
+      return;
+    }
     const decodedPlan = decodePlanShareHash(hash);
     if (decodedPlan) {
       sharedCrewPlan = null;
       preloadedRace = null;
+      resumeSavedPlan = null;
       restoredPlanShare = decodedPlan;
       activeTab = 'studio';
       return;
@@ -284,6 +347,7 @@
       {isDark}
       {preloadedRace}
       {restoredPlanShare}
+      {resumeSavedPlan}
       profile={runnerProfileStore.profile}
       openExportSignal={exportRequestSeq}
       globalModalOpen={readinessModalOpen || supportPromptStore.modalOpen || Boolean(sharedCrewPlan)}
@@ -295,6 +359,7 @@
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
       }}
+      onConsumeResumeSavedPlan={() => (resumeSavedPlan = null)}
       onClearPreload={() => (preloadedRace = null)}
       onSyncActivePlan={(plan) => (activePlanSnapshot = plan)}
     />
@@ -305,9 +370,13 @@
         profile={runnerProfileStore.profile}
         backupProfile={runnerProfileStore.backupProfile}
         activePlan={activePlanSnapshot}
+        {sharedSeasonPayload}
         onUpdateSeasonRaces={updateSeasonRaces}
         onImportBackup={handleImportBackup}
         onPlanRace={handlePlanRace}
+        onResumeSavedPlan={handleResumeSavedPlan}
+        onOpenStudio={() => (activeTab = 'studio')}
+        onDismissSharedSeason={dismissSharedSeason}
       />
     </div>
   {/if}

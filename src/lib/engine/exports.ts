@@ -249,12 +249,18 @@ export function buildEnrichedGpx(params: {
 /**
  * Generates a standard .ics iCalendar event file for a bookmarked race (PLAN.md Module 1 V2).
  */
-export function buildRaceIcs(race: Race, category: RaceCategory): string {
+function buildRaceVeventLines(
+  race: Race,
+  category: RaceCategory,
+  priority?: 'A' | 'B' | 'C',
+): string[] {
   const startDateCompact = race.startDate.replace(/-/g, '');
   const endDateCompact = race.endDate.replace(/-/g, '');
   const uid = `${race.id}-${category.id}@trailarc.run`;
-  const summary = `${race.name} — ${category.label}`;
+  const prioPrefix = priority ? `[${priority}] ` : '';
+  const summary = `${prioPrefix}${race.name} — ${category.label}`;
   const desc = [
+    priority ? `Priority: ${priority}-Race` : null,
     `Distance: ${formatMetric(category.distanceKm, 1, ' km')}`,
     `Elevation Gain: ${formatElevation(category.elevationGainM, { signed: true })}`,
     `Flag-Off: ${category.flagOffTime ?? 'TBD'}`,
@@ -285,9 +291,6 @@ export function buildRaceIcs(race: Race, category: RaceCategory): string {
   }
 
   return [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//TrailArc//Race Calendar//EN',
     'BEGIN:VEVENT',
     `UID:${uid}`,
     dtStartLine,
@@ -296,6 +299,36 @@ export function buildRaceIcs(race: Race, category: RaceCategory): string {
     `LOCATION:${race.location}, ${race.province}`,
     `DESCRIPTION:${desc}`,
     'END:VEVENT',
+  ];
+}
+
+export function buildRaceIcs(race: Race, category: RaceCategory): string {
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TrailArc//Race Calendar//EN',
+    ...buildRaceVeventLines(race, category),
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+}
+
+/**
+ * Generates a single .ics calendar containing all races in a Season Arc.
+ */
+export function buildSeasonIcs(
+  entries: Array<{ race: Race; category: RaceCategory; priority?: 'A' | 'B' | 'C' }>,
+): string {
+  const eventLines: string[] = [];
+  for (const item of entries) {
+    eventLines.push(...buildRaceVeventLines(item.race, item.category, item.priority));
+  }
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TrailArc//Season Arc//EN',
+    'X-WR-CALNAME:TrailArc Season Arc',
+    ...eventLines,
     'END:VCALENDAR',
     '',
   ].join('\r\n');

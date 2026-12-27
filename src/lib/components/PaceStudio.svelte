@@ -9,10 +9,12 @@
     PreprocessedCourse,
     Race,
     RaceCategory,
+    SavedPacePlan,
     SegmentOverride,
   } from '../types/domain.ts';
   import {
     assessRaceReadiness,
+    buildSavedPlanId,
     computeEffortSliderBounds,
     computeFinishTimeRange,
     computeNutritionPlan,
@@ -32,6 +34,7 @@
     itraPointsFromEffortKm,
     mergeCourseWaypoints,
     resolveStudioStartTimeISO,
+    savedPlanToSharePayload,
     seedTargetSecondsForCategory,
     type EditablePlanSharePayload,
     type RacePreloadPayload,
@@ -40,6 +43,8 @@
   } from '../engine/index.ts';
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
+  import { savedPlansStore } from '../stores/savedPlans.svelte.ts';
+  import { loadCustomGpxFromCache, saveCustomGpxToCache } from '../stores/gpxCache.ts';
   import { itraPointColor } from './calendar/calendarBadges.ts';
   import RouteMap, { type SelectedMapCheckpoint } from './RouteMap.svelte';
   import ElevationPaceChart from './ElevationPaceChart.svelte';
@@ -66,12 +71,14 @@
     isDark: boolean;
     preloadedRace?: RacePreloadPayload | null;
     restoredPlanShare?: EditablePlanSharePayload | null;
+    resumeSavedPlan?: SavedPacePlan | null;
     profile?: RunnerReadinessProfile | null;
     openExportSignal?: number;
     globalModalOpen?: boolean;
     onBackToCalendar?: () => void;
     onConsumeExportSignal?: () => void;
     onConsumeRestoredPlan?: () => void;
+    onConsumeResumeSavedPlan?: () => void;
     onClearPreload?: () => void;
     onSyncActivePlan?: (plan: PacePlan | null) => void;
   }
@@ -80,12 +87,14 @@
     isDark,
     preloadedRace = null,
     restoredPlanShare = null,
+    resumeSavedPlan = null,
     profile = null,
     openExportSignal = 0,
     globalModalOpen = false,
     onBackToCalendar,
     onConsumeExportSignal,
     onConsumeRestoredPlan,
+    onConsumeResumeSavedPlan,
     onClearPreload,
     onSyncActivePlan,
   }: Props = $props();
@@ -96,6 +105,7 @@
   let catalogLoaded = $state(false);
   let lastAppliedPreloadKey = '';
   let lastAppliedRestoredPlanKey = '';
+  let lastAppliedResumeKey = '';
   let pendingPlanHydration = $state<EditablePlanSharePayload | null>(null);
   let restoredPlanNotice = $state<string | null>(null);
   let isParsing = $state(false);
@@ -589,9 +599,18 @@
   async function applyPreloadedRace(
     payload: RacePreloadPayload,
     hydratePlan: EditablePlanSharePayload | null = null,
+    skipSavedResume = false,
   ) {
     activeRaceContext = payload;
-    customRaceDate = hydratePlan?.raceDateISO ?? null;
+    let effectiveHydratePlan = hydratePlan;
+    if (!effectiveHydratePlan && !skipSavedResume) {
+      const saved = savedPlansStore.findByRaceCategory(payload.race.id, payload.category.id);
+      if (saved) {
+        effectiveHydratePlan = savedPlanToSharePayload(saved);
+      }
+    }
+
+    customRaceDate = effectiveHydratePlan?.raceDateISO ?? null;
     customUploadName = null;
     restoredPlanNotice = null;
     const officialFlagOff =
@@ -613,7 +632,7 @@
           flagOffUnset: !officialFlagOff,
           targetSec: payload.seededTargetSec,
           raceContext: payload,
-          hydratePlan,
+          hydratePlan: effectiveHydratePlan,
         });
         return;
       } catch (err) {
@@ -628,13 +647,23 @@
     waypoints = [];
     segmentOverrides = [];
     result = null;
-    targetTotalSec = hydratePlan?.targetTotalSec ?? payload.seededTargetSec;
-    if (hydratePlan) {
-      pendingPlanHydration = hydratePlan;
+    targetTotalSec = effectiveHydratePlan?.targetTotalSec ?? payload.seededTargetSec;
+    if (effectiveHydratePlan) {
+      pendingPlanHydration = effectiveHydratePlan;
     }
   }
 
-  async function applyRestoredPlanShare(plan: EditablePlanSharePayload) {
+  async function resetActiveRaceToDefaults() {
+    if (!activeRaceContext) return;
+    const id = `${activeRaceContext.race.id}:${activeRaceContext.category.id}`;
+    savedPlansStore.remove(id);
+    await applyPreloadedRace(activeRaceContext, null, true);
+  }
+
+  async function applyRestoredPlanShare(
+    plan: EditablePlanSharePayload,
+    cachedGpxPlanId?: string,
+  ) {
     restoredPlanNotice = null;
     if (plan.raceId && plan.categoryId) {
       const opt = catalogGpxOptions.find(
@@ -649,13 +678,39 @@
             seededTargetSec,
           },
           plan,
+          true,
         );
         onConsumeRestoredPlan?.();
         return;
       }
     }
 
-    // Local / unhosted GPX plan — hold edits until the user drops their .GPX file
+    // Try IndexedDB cache for locally uploaded GPX files
+    const lookupId =
+      cachedGpxPlanId ??
+      buildSavedPlanId({
+        raceId: null,
+        categoryId: null,
+        gpxFileName: null,
+        planName: plan.planName,
+      });
+    const cachedXml = await loadCustomGpxFromCache(lookupId);
+    if (cachedXml) {
+      activeRaceContext = null;
+      customRaceDate = plan.raceDateISO;
+      await loadGpxXml(cachedXml, {
+        raceContext: null,
+        flagOff: plan.flagOffTime === '00:00' ? null : plan.flagOffTime,
+        flagOffUnset: plan.flagOffTime === '00:00',
+        targetSec: plan.targetTotalSec,
+        uploadName: plan.planName,
+        hydratePlan: plan,
+      });
+      onConsumeRestoredPlan?.();
+      return;
+    }
+
+    // Local / unhosted GPX plan not in cache — hold edits until the user drops their .GPX file
     activeRaceContext = null;
     course = null;
     result = null;
@@ -668,6 +723,11 @@
     runnerProfileStore.setAltitudeAcclimatization(plan.altitudeAcclimatization);
     nutritionTargets = { ...DEFAULT_NUTRITION_TARGETS, ...plan.nutritionTargets };
     onConsumeRestoredPlan?.();
+  }
+
+  async function applyResumeSavedPlan(saved: SavedPacePlan) {
+    await applyRestoredPlanShare(savedPlanToSharePayload(saved), saved.id);
+    onConsumeResumeSavedPlan?.();
   }
 
   async function handleSelectRouteKey(key: string) {
@@ -694,6 +754,13 @@
       activeRaceContext = null;
       customRaceDate = null;
       onClearPreload?.();
+      const customPlanId = buildSavedPlanId({
+        raceId: null,
+        categoryId: null,
+        gpxFileName: cleanName,
+        planName: cleanName,
+      });
+      void saveCustomGpxToCache(customPlanId, text);
     }
 
     const officialFlagOff = fillingMissingRaceGpx
@@ -952,19 +1019,74 @@
   });
 
   $effect(() => {
-    if (!onSyncActivePlan || !course) return;
-    onSyncActivePlan({
-      raceId: activeRaceContext?.race.id ?? null,
-      categoryId: activeRaceContext?.category.id ?? null,
-      planName: courseDisplayTitle,
+    const saved = resumeSavedPlan;
+    if (!workerReady || !saved) return;
+    if (saved.raceId && saved.categoryId && !catalogLoaded) return;
+    const key = `${saved.id}:${saved.updatedAt}`;
+    if (key === lastAppliedResumeKey) return;
+    lastAppliedResumeKey = key;
+    void applyResumeSavedPlan(saved);
+  });
+
+  $effect(() => {
+    if (!course || isParsing) return;
+    const raceId = activeRaceContext?.race.id ?? null;
+    const categoryId = activeRaceContext?.category.id ?? null;
+    const planName = courseDisplayTitle;
+    const gpxFileName = customUploadName;
+    const distKm = course.distanceKm;
+    const gainM = course.elevationGainM;
+    const raceDateISO = customRaceDate ?? activeRaceContext?.race.startDate ?? null;
+    const currentFlagOff = flagOffTime;
+    const currentTargetSec = targetTotalSec;
+    const currentDrift = fatigueDrift;
+    const currentAcclim = runnerProfileStore.altitudeAcclimatization;
+    const currentNutrition = $state.snapshot(nutritionTargets);
+    const currentWaypoints = $state.snapshot(waypoints);
+    const currentOverrides = $state.snapshot(segmentOverrides);
+
+    onSyncActivePlan?.({
+      raceId,
+      categoryId,
+      planName,
       startTimeISO,
-      targetTotalSec,
-      fatigueDrift,
-      altitudeAcclimatization: runnerProfileStore.altitudeAcclimatization,
-      nutritionTargets: $state.snapshot(nutritionTargets),
-      waypoints: $state.snapshot(waypoints),
-      segmentOverrides: $state.snapshot(segmentOverrides),
+      targetTotalSec: currentTargetSec,
+      fatigueDrift: currentDrift,
+      altitudeAcclimatization: currentAcclim,
+      nutritionTargets: currentNutrition,
+      waypoints: currentWaypoints,
+      segmentOverrides: currentOverrides,
     });
+
+    const timer = setTimeout(() => {
+      const id = buildSavedPlanId({
+        raceId,
+        categoryId,
+        gpxFileName,
+        planName,
+      });
+      savedPlansStore.upsert({
+        id,
+        source: raceId && categoryId ? 'hosted' : 'custom',
+        raceId,
+        categoryId,
+        planName,
+        gpxFileName,
+        distanceKm: distKm,
+        elevationGainM: gainM,
+        raceDateISO,
+        flagOffTime: currentFlagOff,
+        targetTotalSec: Math.round(currentTargetSec),
+        fatigueDrift: currentDrift,
+        altitudeAcclimatization: currentAcclim,
+        nutritionTargets: currentNutrition,
+        waypoints: currentWaypoints,
+        segmentOverrides: currentOverrides,
+        updatedAt: new Date().toISOString(),
+      });
+    }, 450);
+
+    return () => clearTimeout(timer);
   });
 
   onMount(() => {
@@ -1193,15 +1315,26 @@
   {#if restoredPlanNotice}
     <div
       role="status"
-      class="flex items-center justify-between gap-2 border-b border-trail-emerald bg-status-safe-bg px-3 py-2 font-sans text-xs text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-trail-emerald bg-status-safe-bg px-3 py-2 font-sans text-xs text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
     >
       <div class="flex items-center gap-2 min-w-0">
-        <span class="material-symbols-outlined shrink-0 text-[17px]" aria-hidden="true">link</span>
-        <span class="truncate font-medium">{restoredPlanNotice} — all splits, strategy &amp; fueling inputs restored for editing.</span>
+        <span class="material-symbols-outlined shrink-0 text-[17px]" aria-hidden="true">history</span>
+        <span class="truncate font-medium">{restoredPlanNotice} — splits, strategy &amp; fueling restored.</span>
       </div>
-      <button type="button" onclick={() => (restoredPlanNotice = null)} class="underline font-semibold shrink-0">
-        Dismiss
-      </button>
+      <div class="flex items-center gap-3 shrink-0">
+        {#if activeRaceContext}
+          <button
+            type="button"
+            onclick={() => void resetActiveRaceToDefaults()}
+            class="underline font-semibold hover:text-ink"
+          >
+            Reset defaults
+          </button>
+        {/if}
+        <button type="button" onclick={() => (restoredPlanNotice = null)} class="underline font-semibold">
+          Dismiss
+        </button>
+      </div>
     </div>
   {/if}
 
