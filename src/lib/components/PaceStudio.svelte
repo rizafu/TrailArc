@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import { localeStore } from '../stores/locale.svelte.ts';
   import type {
     CotStatus,
     NutritionTargets,
@@ -1377,7 +1378,7 @@
         progress_activity
       </span>
       <p class="mt-2 font-mono text-xs uppercase tracking-wider text-ink-muted">
-        Parsing GPX track &amp; aid stations…
+        {localeStore.t('Parsing GPX track & aid stations…', 'Memproses rute GPX & water station…')}
       </p>
     </div>
   {:else if !course}
@@ -1395,23 +1396,29 @@
           <div class="min-w-0">
             <h2 class="font-display text-2xl font-extrabold uppercase tracking-tight text-ink">
               {#if activeRaceContext}
-                No Hosted GPX for {activeRaceContext.race.name} ({activeRaceContext.category.label})
+                {localeStore.t('No Hosted GPX for', 'Belum Ada GPX Resmi untuk')} {activeRaceContext.race.name} ({activeRaceContext.category.label})
               {:else}
                 GPX Pace Studio
               {/if}
             </h2>
             <p class="mt-1 font-sans text-xs text-ink-muted">
               {#if activeRaceContext}
-                Upload the official organizer .GPX file to generate exact elevation splits, aid-station ETAs, and COT margins.
+                {localeStore.t(
+                  'Upload the official organizer .GPX file to generate exact elevation splits, aid-station ETAs, and COT margins.',
+                  'Unggah file .GPX resmi dari penyelenggara untuk menghitung split elevasi, ETA water station, dan margin COT.',
+                )}
               {:else}
-                Drop or upload any trail .GPX file, or pick from {catalogGpxOptions.length} official race courses to build grade-adjusted splits, fueling plans, and lock-screen pace cards.
+                {localeStore.t(
+                  `Drop or upload any trail .GPX file, or pick from ${catalogGpxOptions.length} official race courses to build grade-adjusted splits, fueling plans, and lock-screen pace cards.`,
+                  `Seret atau unggah file .GPX trail apa pun, atau pilih dari ${catalogGpxOptions.length} rute lomba resmi untuk menyusun split gradien, rencana nutrisi, dan kartu pace lock-screen.`,
+                )}
               {/if}
             </p>
           </div>
         </div>
 
         {#if activeRaceContext}
-          <div class="mt-4 grid grid-cols-3 divide-x divide-grid-line rounded-[2px] border border-ink/30 bg-sheet-alt text-center">
+          <div class="mt-4 grid grid-cols-3 divide-x divide-grid-line overflow-hidden rounded-md border border-outline-variant bg-sheet-alt text-center">
             <div class="px-2 py-2">
               <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
               <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
@@ -1437,16 +1444,21 @@
 
         <!-- Drop / Upload Zone -->
         <label
-          class="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[2px] border-2 border-dashed border-ink/50 bg-sheet-alt px-4 py-6 text-center hover:border-ink transition-colors duration-100"
+          class="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-outline-variant bg-sheet-alt px-4 py-6 text-center hover:border-trail-emerald transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[28px] text-trail-emerald" aria-hidden="true">
             upload_file
           </span>
           <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-            {activeRaceContext ? 'Upload Official .GPX File' : 'Upload or Drop .GPX File'}
+            {activeRaceContext
+              ? localeStore.t('Upload Official .GPX File', 'Unggah File .GPX Resmi')
+              : localeStore.t('Upload or Drop .GPX File', 'Unggah atau Seret File .GPX')}
           </span>
           <span class="font-mono text-[10px] text-ink-muted">
-            100% client-side · extracts &lt;wpt&gt; aid stations automatically
+            {localeStore.t(
+              '100% client-side · extracts <wpt> aid stations automatically',
+              '100% sisi klien · ekstrak <wpt> water station otomatis',
+            )}
           </span>
           <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
         </label>
@@ -1457,37 +1469,37 @@
               href={activeRaceContext.category.gpxSourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+              class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-3 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
-              <span>Organizer Source</span>
+              <span>{localeStore.t('Organizer Source', 'Sumber Penyelenggara')}</span>
             </a>
             <button
               type="button"
               onclick={clearActiveCourse}
-              class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
+              class="font-sans text-xs font-semibold text-ink-muted hover:text-ink"
             >
-              Clear Race
+              {localeStore.t('Clear Race', 'Hapus Lomba')}
             </button>
           </div>
         {/if}
 
         {#if catalogGpxOptions.length > 0}
-          <div class="mt-5 border-t border-dashed border-ink/25 pt-4 space-y-3">
+          <div class="mt-5 border-t border-grid-line pt-4 space-y-3">
             <div>
               <label
                 for="empty-catalog-select"
                 class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
               >
-                Or load an Official Race GPX ({catalogGpxOptions.length})
+                {localeStore.t('Or load an Official Race GPX', 'Atau muat GPX Lomba Resmi')} ({catalogGpxOptions.length})
               </label>
               <select
                 id="empty-catalog-select"
                 value=""
                 onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
-                class="mt-1.5 w-full rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+                class="mt-1.5 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
               >
-                <option value="" disabled>Select an official race course…</option>
+                <option value="" disabled>{localeStore.t('Select an official race course…', 'Pilih rute lomba resmi…')}</option>
                 {#each catalogGpxOptions as opt (opt.key)}
                   <option value={opt.key}>{opt.label}</option>
                 {/each}
@@ -1497,14 +1509,14 @@
             {#if featuredQuickPicks.length > 0}
               <div>
                 <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                  Popular Official Tracks
+                  {localeStore.t('Popular Official Tracks', 'Rute Resmi Populer')}
                 </div>
                 <div class="mt-1.5 flex flex-wrap gap-1.5">
                   {#each featuredQuickPicks as opt (opt.key)}
                     <button
                       type="button"
                       onclick={() => void handleSelectRouteKey(opt.key)}
-                      class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium text-ink hover:border-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+                      class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium text-ink hover:border-trail-emerald hover:bg-status-safe-bg hover:text-trail-emerald transition-colors duration-100"
                     >
                       {opt.shortLabel}
                     </button>

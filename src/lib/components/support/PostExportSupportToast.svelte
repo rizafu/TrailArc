@@ -1,5 +1,6 @@
 <script lang="ts">
   import { supportPromptStore } from '../../stores/supportPromptStore.svelte.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 </script>
 
 {#if supportPromptStore.toastVisible}
@@ -22,7 +23,7 @@
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-sans text-xs font-semibold text-ink">
-                Pace plan exported — have a strong race!
+                {localeStore.t('Pace plan exported — have a strong race!', 'Rencana pace diekspor — semoga sukses di race!')}
               </span>
               {#if supportPromptStore.lastExportLabel}
                 <span
@@ -33,7 +34,7 @@
               {/if}
             </div>
             <p class="mt-1 font-sans text-xs text-ink-muted">
-              TrailArc is 100% free &amp; open-source. Help keep <span class="font-mono font-medium text-ink">trailarc.run</span> online?
+              {localeStore.t('TrailArc is 100% free & open-source. Help keep', 'TrailArc 100% gratis & open-source. Bantu jaga')} <span class="font-mono font-medium text-ink">trailarc.run</span> {localeStore.t('online?', 'tetap online?')}
             </p>
             <div class="mt-2.5 flex flex-wrap items-center gap-2">
               <button
@@ -44,14 +45,14 @@
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                   volunteer_activism
                 </span>
-                <span>Support TrailArc</span>
+                <span>{localeStore.t('Support TrailArc', 'Dukung TrailArc')}</span>
               </button>
               <button
                 type="button"
                 onclick={() => supportPromptStore.dismissToast()}
                 class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
               >
-                Maybe later
+                {localeStore.t('Maybe later', 'Nanti saja')}
               </button>
             </div>
           </div>
@@ -60,7 +61,7 @@
         <button
           type="button"
           onclick={() => supportPromptStore.dismissToast()}
-          aria-label="Dismiss support message"
+          aria-label={localeStore.t('Dismiss support message', 'Tutup pesan dukungan')}
           class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>

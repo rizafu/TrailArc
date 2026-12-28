@@ -26,6 +26,7 @@
   import { utmbIndexDotColor, utmbIndexPillClasses } from './calendarBadges.ts';
   import RaceCardFeed from './RaceCardFeed.svelte';
   import RaceDetailDrawer from './RaceDetailDrawer.svelte';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 
   interface Props {
     profile: RunnerReadinessProfile | null;
@@ -401,11 +402,11 @@
   <!-- Clean Editorial Header -->
   <div class="flex items-baseline justify-between gap-x-2">
     <h1 class="min-w-0 truncate font-sans text-2xl sm:text-[28px] font-bold tracking-tight text-ink">
-      Trail Race Calendar
+      {localeStore.t('Trail Race Calendar', 'Kalender Lomba Trail')}
     </h1>
     {#if latestDataUpdatedLabel}
       <span class="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium tabular-nums text-ink-muted">
-        Updated {latestDataUpdatedLabel}
+        {localeStore.t('Updated', 'Diperbarui')} {latestDataUpdatedLabel}
       </span>
     {/if}
   </div>
@@ -417,7 +418,7 @@
       <div
         class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3.5 pr-9 md:flex-wrap md:overflow-visible md:px-0"
         role="group"
-        aria-label="Quick race filters"
+        aria-label={localeStore.t('Quick race filters', 'Filter lomba cepat')}
       >
         <button
           type="button"
@@ -433,7 +434,7 @@
               : 'bg-trail-emerald'}"
             aria-hidden="true"
           ></span>
-          <span>Open</span>
+          <span>{localeStore.t('Open', 'Buka')}</span>
         </button>
 
         <button
@@ -458,7 +459,7 @@
             ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
             : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
         >
-          All
+          {localeStore.t('All', 'Semua')}
         </button>
 
         {#each [
@@ -495,7 +496,7 @@
 
     <!-- Row 2: Search + Sort + Desktop CARDS|TABLE Toggle + Collapsible FILTERS Toggle -->
     <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-      <label for="cal-search" class="sr-only">Search races</label>
+      <label for="cal-search" class="sr-only">{localeStore.t('Search races', 'Cari lomba')}</label>
       <div class="relative w-full min-w-0 sm:flex-1">
         <span
           class="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-ink-muted"
@@ -506,7 +507,7 @@
         <input
           id="cal-search"
           type="search"
-          placeholder="Search race, mountain, city…"
+          placeholder={localeStore.t('Search race, mountain, city…', 'Cari lomba, gunung, kota…')}
           bind:value={filters.query}
           class="w-full rounded-md border border-outline-variant bg-sheet py-1.5 pl-9 pr-3 font-sans text-sm text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
         />
@@ -514,25 +515,25 @@
 
       <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
         <select
-          aria-label="Sort races"
+          aria-label={localeStore.t('Sort races', 'Urutkan lomba')}
           value={sortKey}
           onchange={(e) => handleSortSelect((e.currentTarget as HTMLSelectElement).value as AnalyticsSortKey)}
           class="w-full sm:w-auto rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
         >
-          <option value="date">Sort: Date</option>
-          <option value="distanceKm">Sort: Distance</option>
-          <option value="elevationGainM">Sort: Elevation</option>
-          <option value="effortKm">Sort: Effort-KM</option>
-          <option value="effortPerHr">Sort: COT Rate</option>
-          <option value="cotMinutes">Sort: COT</option>
-          <option value="itraPoints">Sort: ITRA</option>
+          <option value="date">{localeStore.t('Sort: Date', 'Urut: Tanggal')}</option>
+          <option value="distanceKm">{localeStore.t('Sort: Distance', 'Urut: Jarak')}</option>
+          <option value="elevationGainM">{localeStore.t('Sort: Elevation', 'Urut: Elevasi')}</option>
+          <option value="effortKm">{localeStore.t('Sort: Effort-KM', 'Urut: Effort-KM')}</option>
+          <option value="effortPerHr">{localeStore.t('Sort: COT Rate', 'Urut: Laju COT')}</option>
+          <option value="cotMinutes">{localeStore.t('Sort: COT', 'Urut: COT')}</option>
+          <option value="itraPoints">{localeStore.t('Sort: ITRA', 'Urut: ITRA')}</option>
         </select>
 
         <!-- Desktop-only CARDS | TABLE view switcher -->
         <div
           class="hidden md:inline-flex items-center rounded-md border border-outline-variant bg-surface-container p-0.5"
           role="group"
-          aria-label="Calendar view mode"
+          aria-label={localeStore.t('Calendar view mode', 'Mode tampilan kalender')}
         >
           <button
             type="button"
@@ -542,7 +543,7 @@
               ? 'bg-sheet text-ink font-semibold'
               : 'text-ink-muted hover:text-ink'}"
           >
-            Cards
+            {localeStore.t('Cards', 'Kartu')}
           </button>
           <button
             type="button"
@@ -552,7 +553,7 @@
               ? 'bg-sheet text-ink font-semibold'
               : 'text-ink-muted hover:text-ink'}"
           >
-            Table
+            {localeStore.t('Table', 'Tabel')}
           </button>
         </div>
 

@@ -15,6 +15,7 @@
     type RunnerReadinessProfile,
     type TrailExperience,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     open: boolean;
@@ -290,17 +291,20 @@
               id="readiness-modal-title"
               class="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight tracking-tight text-ink"
             >
-              Reality Check · Trail Fitness
+              {localeStore.t('Reality Check · Trail Fitness', 'Cek Kesiapan · Kebugaran Trail')}
             </h2>
             <p class="mt-0.5 font-sans text-xs text-ink-muted">
-              Score COT risk across the calendar &amp; pre-seed Pace Studio targets
+              {localeStore.t(
+                'Score COT risk across the calendar & pre-seed Pace Studio targets',
+                'Hitung risiko COT di kalender & atur target awal Pace Studio',
+              )}
             </p>
           </div>
         </div>
         <button
           type="button"
           onclick={onClose}
-          aria-label="Close readiness modal"
+          aria-label={localeStore.t('Close readiness modal', 'Tutup modal kesiapan')}
           class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -314,7 +318,7 @@
           <div
             class="grid grid-cols-2 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
             role="tablist"
-            aria-label="Readiness input method"
+            aria-label={localeStore.t('Readiness input method', 'Metode input kesiapan')}
           >
             <button
               type="button"
@@ -340,7 +344,7 @@
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
               <span class="sm:hidden">Road PR</span>
-              <span class="hidden sm:inline">Estimate from Road PR</span>
+              <span class="hidden sm:inline">{localeStore.t('Estimate from Road PR', 'Estimasi dari Road PR')}</span>
             </button>
           </div>
 
@@ -682,7 +686,7 @@
               onclick={onClear}
               class="rounded-md border border-danger-red/40 bg-sheet px-3 py-2 font-sans text-xs font-semibold text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
-              Clear
+              {localeStore.t('Clear', 'Hapus')}
             </button>
           {:else}
             <span></span>
@@ -694,14 +698,14 @@
               onclick={onClose}
               class="rounded-md border border-outline-variant bg-sheet px-3.5 py-2 font-sans text-xs font-semibold text-ink hover:border-ink/40 transition-colors duration-100"
             >
-              Cancel
+              {localeStore.t('Cancel', 'Batal')}
             </button>
             <button
               type="submit"
               disabled={!livePreview}
               class="rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-100"
             >
-              Apply Profile
+              {localeStore.t('Apply Profile', 'Simpan Profil')}
             </button>
           </div>
         </div>

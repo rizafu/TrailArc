@@ -31,6 +31,7 @@
     type SeasonSharePayload,
   } from '../../engine/index.ts';
   import { savedPlansStore } from '../../stores/savedPlans.svelte.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
   import RaceDetailDrawer from '../calendar/RaceDetailDrawer.svelte';
   import type { GpxProfileMap } from '../calendar/sparkline.ts';
 
@@ -486,7 +487,7 @@
 
   <!-- Sub-Tab Switcher: Season Arc vs Saved GPX Plans -->
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant">
-    <div class="flex items-center gap-1" role="tablist" aria-label="Season hub views">
+    <div class="flex items-center gap-1" role="tablist" aria-label={localeStore.t('Season hub views', 'Tampilan musim')}>
       <button
         type="button"
         role="tab"
@@ -496,7 +497,7 @@
           ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
-        <span>Season Arc</span>
+        <span>{localeStore.t('Season Arc', 'Musim Lomba')}</span>
         <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
           {seasonRaces.length}
         </span>
@@ -511,7 +512,7 @@
           ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
-        <span>Saved GPX Plans</span>
+        <span>{localeStore.t('Saved GPX Plans', 'Rencana GPX Tersimpan')}</span>
         <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
           {savedPlans.length}
         </span>
@@ -527,7 +528,7 @@
             ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
             : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
         >
-          All
+          {localeStore.t('All', 'Semua')}
         </button>
         {#each summary.availableYears as yr (yr)}
           <button
@@ -547,17 +548,20 @@
   <!-- Shared #season= Link Import Banner -->
   {#if sharedSeasonPayload}
     <section
-      aria-label="Shared season link preview"
+      aria-label={localeStore.t('Shared season link preview', 'Pratinjau tautan musim')}
       class="rounded-lg border border-trail-emerald/50 bg-status-safe-bg p-4 space-y-3"
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div class="flex items-center gap-1.5 font-sans text-xs font-semibold text-trail-emerald">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">link</span>
-            <span>Shared Season Arc Link ({sharedSeasonPayload.races.length} races)</span>
+            <span>{localeStore.t('Shared Season Arc Link', 'Tautan Musim Lomba Dibagikan')} ({sharedSeasonPayload.races.length} {localeStore.t('races', 'lomba')})</span>
           </div>
           <p class="mt-0.5 font-sans text-xs text-ink">
-            Choose whether to replace your current season or merge these races without overwriting your existing bookmarks.
+            {localeStore.t(
+              'Choose whether to replace your current season or merge these races without overwriting your existing bookmarks.',
+              'Pilih untuk mengganti musim Anda saat ini atau menggabungkan lomba tanpa menimpa daftar yang sudah ada.',
+            )}
           </p>
         </div>
         <button
@@ -565,7 +569,7 @@
           onclick={() => onDismissSharedSeason?.()}
           class="font-sans text-xs font-semibold text-ink-muted underline hover:text-ink"
         >
-          Cancel
+          {localeStore.t('Cancel', 'Batal')}
         </button>
       </div>
 
@@ -591,7 +595,7 @@
           class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">merge</span>
-          <span>Merge into My Season</span>
+          <span>{localeStore.t('Merge into My Season', 'Gabungkan ke Musim Saya')}</span>
         </button>
         <button
           type="button"
@@ -599,7 +603,7 @@
           class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3.5 font-sans text-xs font-medium text-ink hover:border-ink/40"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
-          <span>Replace My Season</span>
+          <span>{localeStore.t('Replace My Season', 'Ganti Musim Saya')}</span>
         </button>
       </div>
     </section>

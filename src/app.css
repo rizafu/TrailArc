@@ -85,17 +85,19 @@
 }
 
 @layer utilities {
-  /* Seamless inline topographic contour background for page canvas and empty states */
+  /* Seamless cartographic topographic contour background (720x720 toroidal tile) */
   .bg-topo-contours {
     background-color: #f8fafc;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg stroke='%23CBD5E1' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M-20 48C32 22 86 24 134 52C182 80 236 86 292 58C310 49 326 42 340 38'/%3E%3Cpath d='M-20 82C26 56 76 54 128 84C180 114 240 120 298 92C314 84 328 76 340 72'/%3E%3Cpath d='M-20 118C34 94 78 96 122 124C166 152 228 158 288 128C308 118 326 112 340 108'/%3E%3Cpath d='M-20 186C30 212 88 214 146 184C204 154 260 158 340 194'/%3E%3Cpath d='M-20 224C36 250 96 248 154 218C212 188 268 194 340 228'/%3E%3Cpath d='M-20 264C42 290 106 286 164 256C222 226 278 232 340 266'/%3E%3Cpath d='M48 260C82 238 128 242 152 268C176 294 150 318 104 314C58 310 22 276 48 260Z'/%3E%3Cpath d='M188 32C218 14 260 18 280 40C300 62 274 88 232 82C190 76 164 46 188 32Z'/%3E%3Cpath d='M210 42C228 32 252 34 262 46C272 58 256 70 234 66C212 62 198 49 210 42Z'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 320px 320px;
+    background-image: url('./assets/topo-light.svg');
+    background-size: 720px 720px;
+    background-repeat: repeat;
   }
 
   .dark .bg-topo-contours {
     background-color: #0b1326;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none'%3E%3Cg stroke='%23334155' stroke-opacity='0.35' stroke-width='1'%3E%3Cpath d='M-20 48C32 22 86 24 134 52C182 80 236 86 292 58C310 49 326 42 340 38'/%3E%3Cpath d='M-20 82C26 56 76 54 128 84C180 114 240 120 298 92C314 84 328 76 340 72'/%3E%3Cpath d='M-20 118C34 94 78 96 122 124C166 152 228 158 288 128C308 118 326 112 340 108'/%3E%3Cpath d='M-20 186C30 212 88 214 146 184C204 154 260 158 340 194'/%3E%3Cpath d='M-20 224C36 250 96 248 154 218C212 188 268 194 340 228'/%3E%3Cpath d='M-20 264C42 290 106 286 164 256C222 226 278 232 340 266'/%3E%3Cpath d='M48 260C82 238 128 242 152 268C176 294 150 318 104 314C58 310 22 276 48 260Z'/%3E%3Cpath d='M188 32C218 14 260 18 280 40C300 62 274 88 232 82C190 76 164 46 188 32Z'/%3E%3Cpath d='M210 42C228 32 252 34 262 46C272 58 256 70 234 66C212 62 198 49 210 42Z'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 320px 320px;
+    background-image: url('./assets/topo-dark.svg');
+    background-size: 720px 720px;
+    background-repeat: repeat;
   }
 
   /* Strict Cartographic Field Guide telemetry numerals: IBM Plex Mono + tabular-nums */

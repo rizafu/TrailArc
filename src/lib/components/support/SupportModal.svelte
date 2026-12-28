@@ -1,13 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import {
-    computeFundingProgress,
     FALLBACK_FUNDING_STATUS,
     formatIdr,
     parseFundingStatus,
     SUPPORT_TIERS,
     type FundingStatus,
   } from '../../engine/index.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 
   interface Props {
     open: boolean;
@@ -21,8 +21,6 @@
   let isLoading = $state(false);
   let dialogEl: HTMLDivElement | null = $state(null);
   let previousFocus: HTMLElement | null = null;
-
-  const progress = $derived(computeFundingProgress(funding));
 
   const FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -133,27 +131,30 @@
             <span
               class="inline-flex items-center rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-trail-emerald"
             >
-              100% Free &amp; Open-Source
+              {localeStore.t('100% Free & Open-Source', '100% Gratis & Open-Source')}
             </span>
             <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-              Zero Paywalls · Zero Ads
+              {localeStore.t('Zero Paywalls · Zero Ads', 'Tanpa Paywall · Tanpa Iklan')}
             </span>
           </div>
           <h2
             id="support-modal-title"
             class="mt-1.5 font-display text-[26px] font-extrabold uppercase leading-tight tracking-tight text-ink"
           >
-            Support TrailArc <span class="font-normal text-trail-emerald">· trailarc.run</span>
+            {localeStore.t('Support TrailArc', 'Dukung TrailArc')} <span class="font-normal text-trail-emerald">· trailarc.run</span>
           </h2>
           <p class="mt-0.5 font-sans text-xs text-ink-muted">
-            Client-side trail planning with <span class="font-mono font-semibold text-trail-emerald">Rp 0</span> server bills — tips go straight to annual domain renewal.
+            {localeStore.t(
+              'Built independently for the trail running community. Optional tips help keep trailarc.run online, ad-free, and actively maintained.',
+              'Dibangun secara independen untuk komunitas lari trail. Dukungan sukarela membantu menjaga trailarc.run tetap online, bebas iklan, dan terus diperbarui.',
+            )}
           </p>
         </div>
 
         <button
           type="button"
           onclick={onClose}
-          aria-label="Close support dialog"
+          aria-label={localeStore.t('Close support dialog', 'Tutup dialog dukungan')}
           class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -162,101 +163,36 @@
 
       <!-- Scrollable Body -->
       <div class="space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
-        <!-- Annual Domain Fund Progress -->
-        <section
-          aria-label="Annual domain renewal fund progress"
-          class="rounded-md border border-outline-variant bg-sheet-alt p-3.5"
-        >
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-              {funding.label}
-            </span>
-            <span class="font-mono text-xs font-semibold tabular-nums text-trail-emerald">
-              {progress.percent}% funded
-            </span>
-          </div>
-
-          <div
-            class="mt-2 h-2 w-full overflow-hidden rounded-full bg-grid-line"
-            role="progressbar"
-            aria-valuenow={progress.clampedPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={funding.label}
-          >
-            <div
-              class="h-full rounded-full bg-trail-emerald transition-all duration-300"
-              style="width: {progress.clampedPercent}%"
-            ></div>
-          </div>
-
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-mono font-semibold tabular-nums text-ink">
-              {formatIdr(funding.raisedIdr)}
-              <span class="font-normal text-ink-muted">
-                / {formatIdr(funding.targetIdr)} goal
-              </span>
-            </span>
-            <span class="font-mono tabular-nums text-ink-muted">
-              {#if progress.isFunded}
-                {funding.year} goal reached — thank you!
-              {:else}
-                {formatIdr(progress.remainingIdr)} remaining
-              {/if}
-            </span>
-          </div>
-
-          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-grid-line pt-3">
-            <div class="rounded-md border border-outline-variant bg-sheet px-2.5 py-2">
-              <div class="text-label-sm uppercase text-on-surface-variant">Hosting &amp; CDN</div>
-              <div class="mt-0.5 flex items-baseline gap-1 telemetry text-[19px] sm:text-metric-md font-bold text-status-safe">
-                <span>{formatIdr(funding.hostingCostIdr)}</span>
-                <span class="whitespace-nowrap text-[12px] font-normal text-on-surface-variant">/ yr</span>
-              </div>
-              <div class="text-[11px] text-on-surface-variant">GitHub Pages + Cloudflare Free</div>
-            </div>
-
-            <div class="rounded-md border border-outline-variant bg-sheet px-2.5 py-2">
-              <div class="text-label-sm uppercase text-on-surface-variant">Domain Renewal</div>
-              <div class="mt-0.5 flex items-baseline gap-1 telemetry text-[19px] sm:text-metric-md font-bold text-telemetry-ink">
-                <span>{formatIdr(funding.targetIdr)}</span>
-                <span class="whitespace-nowrap text-[12px] font-normal text-on-surface-variant">/ yr</span>
-              </div>
-              <div class="text-[11px] text-on-surface-variant">trailarc.run + ICANN fees</div>
-            </div>
-          </div>
-        </section>
-
         <!-- Trail-Themed Micro-Tiers -->
-        <section aria-label="Trail support tiers">
+        <section aria-label={localeStore.t('Trail support tiers', 'Pilihan dukungan komunitas')}>
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-label-sm uppercase text-on-surface-variant">
-              Trail-Sized Community Tips
+            <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              {localeStore.t('Trail-Sized Community Tips', 'Dukungan Ala Pelari Trail')}
             </h3>
-            <span class="text-[11px] text-on-surface-variant">
-              Updated {funding.lastUpdated}
+            <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              {localeStore.t('100% Optional', '100% Sukarela')}
             </span>
           </div>
 
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {#each SUPPORT_TIERS as tier (tier.id)}
               <div
-                class="flex flex-col justify-between rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container p-3"
+                class="flex flex-col justify-between rounded-md border border-outline-variant bg-sheet-alt p-3"
               >
                 <div>
                   <div class="flex items-center justify-between gap-1.5">
-                    <span class="material-symbols-outlined text-[18px] text-[#F97316]" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">
                       {tier.icon}
                     </span>
-                    <span class="telemetry text-metric-sm font-bold text-primary">
+                    <span class="font-mono text-sm font-bold tabular-nums text-trail-emerald">
                       {formatIdr(tier.amountIdr)}
                     </span>
                   </div>
-                  <div class="mt-1.5 text-label-md font-semibold text-on-surface">
+                  <div class="mt-1.5 font-sans text-xs font-semibold text-ink">
                     {tier.title}
                   </div>
                 </div>
-                <p class="mt-1 text-[12px] leading-snug text-on-surface-variant">
+                <p class="mt-1 font-sans text-[11.5px] leading-snug text-ink-muted">
                   “{tier.note}”
                 </p>
               </div>
@@ -265,18 +201,18 @@
         </section>
 
         <!-- Dual-Channel Donation CTAs -->
-        <section aria-label="Donation platforms" class="space-y-2.5 pt-1">
+        <section aria-label={localeStore.t('Donation platforms', 'Platform donasi')} class="space-y-2.5 pt-1">
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {#if funding.trakteerUrl}
               <a
                 href={funding.trakteerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between gap-2 rounded bg-primary px-4 py-3 text-primary-on hover:bg-primary-hover transition-colors duration-state-change"
+                class="flex items-center justify-between gap-2 rounded-md bg-trail-emerald px-4 py-3 text-white hover:bg-primary-hover transition-colors duration-100"
               >
                 <div class="min-w-0">
-                  <div class="text-label-lg font-semibold leading-tight">
-                    Support via Trakteer
+                  <div class="font-sans text-sm font-semibold leading-tight">
+                    {localeStore.t('Support via Trakteer', 'Dukung via Trakteer')}
                   </div>
                   <div class="mt-0.5 text-[11px] opacity-90">
                     QRIS · GoPay · OVO · DANA · Bank VA
@@ -293,14 +229,14 @@
                 href={funding.kofiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center justify-between gap-2 rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-high px-4 py-3 text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change"
+                class="flex items-center justify-between gap-2 rounded-md border border-outline-variant bg-sheet px-4 py-3 text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <div class="min-w-0">
-                  <div class="text-label-lg font-semibold leading-tight">
-                    Support via Ko-fi
+                  <div class="font-sans text-sm font-semibold leading-tight">
+                    {localeStore.t('Support via Ko-fi', 'Dukung via Ko-fi')}
                   </div>
-                  <div class="mt-0.5 text-[11px] text-on-surface-variant">
-                    International · Cards / PayPal · 0% tip fee
+                  <div class="mt-0.5 text-[11px] text-ink-muted">
+                    {localeStore.t('International · Cards / PayPal · 0% tip fee', 'Internasional · Kartu / PayPal · 0% potongan')}
                   </div>
                 </div>
                 <span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">
@@ -315,7 +251,7 @@
               href={funding.githubSponsorsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="flex w-full items-center justify-center gap-2 rounded border border-outline-variant bg-surface-container-low dark:bg-surface-container px-4 py-2 text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change"
+              class="flex w-full items-center justify-center gap-2 rounded-md border border-outline-variant bg-sheet-alt px-4 py-2 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">favorite</span>
               <span>GitHub Sponsors</span>
@@ -323,8 +259,11 @@
             </a>
           {/if}
 
-          <p class="text-center text-[11px] text-on-surface-variant">
-            Every TrailArc feature — GPX Pace Studio, 3D maps, Lock-Screen Cards, and Race Calendar — stays 100% free forever.
+          <p class="text-center font-sans text-[11px] text-ink-muted">
+            {localeStore.t(
+              'Every TrailArc feature — GPX Pace Studio, 3D maps, Lock-Screen Cards, and Race Calendar — stays 100% free forever.',
+              'Semua fitur TrailArc — GPX Pace Studio, peta 3D, Kartu Lock-Screen, dan Kalender Lomba — tetap 100% gratis selamanya.',
+            )}
           </p>
         </section>
       </div>
