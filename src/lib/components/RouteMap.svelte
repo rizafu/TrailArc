@@ -20,6 +20,7 @@
     formatPace,
     interpolatePointAtKm,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   if (typeof window !== 'undefined') {
     maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
@@ -773,18 +774,18 @@
       disabled={points.length < 2}
       onclick={openAddCheckpointPopup}
       class="flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-      title="Open Add Checkpoint popup (or click directly on the green route line)"
+      title={localeStore.t('Open Add Checkpoint popup (or click directly on the green route line)', 'Buka popup Tambah Checkpoint (atau klik langsung di garis rute)')}
     >
       <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_location_alt</span>
-      <span>Add CP</span>
+      <span>{localeStore.t('Add CP', 'Tambah CP')}</span>
     </button>
 
     <button
       type="button"
       onclick={() => fitRouteBounds(true)}
       class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
-      aria-label="Recenter map to route"
-      title="Recenter route"
+      aria-label={localeStore.t('Recenter map to route', 'Pusatkan peta ke rute')}
+      title={localeStore.t('Recenter route', 'Pusatkan rute')}
     >
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">my_location</span>
     </button>
@@ -793,8 +794,8 @@
       type="button"
       onclick={() => void toggleFullscreen()}
       class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
-      aria-label={isExpanded ? 'Exit fullscreen map' : 'Expand map fullscreen'}
-      title={isExpanded ? 'Exit fullscreen' : 'Fullscreen map'}
+      aria-label={isExpanded ? localeStore.t('Exit fullscreen map', 'Keluar layar penuh') : localeStore.t('Expand map fullscreen', 'Perbesar peta layar penuh')}
+      title={isExpanded ? localeStore.t('Exit fullscreen', 'Keluar layar penuh') : localeStore.t('Fullscreen map', 'Peta layar penuh')}
     >
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
         {isExpanded ? 'fullscreen_exit' : 'fullscreen'}
@@ -806,7 +807,7 @@
   <div
     class="pointer-events-auto absolute right-2.5 top-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
     role="group"
-    aria-label="Map projection mode"
+    aria-label={localeStore.t('Map projection mode', 'Mode proyeksi peta')}
   >
     <button
       type="button"
@@ -848,7 +849,7 @@
         <button
           type="button"
           onclick={onClearSelectedCheckpoint}
-          aria-label="Clear checkpoint highlight"
+          aria-label={localeStore.t('Clear checkpoint highlight', 'Hapus sorotan checkpoint')}
           class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] opacity-80 hover:opacity-100"
         >
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
@@ -862,7 +863,7 @@
     <div
       class="inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
       role="group"
-      aria-label="Map basemap style"
+      aria-label={localeStore.t('Map basemap style', 'Gaya peta dasar')}
     >
       {#each BASEMAP_OPTIONS as opt (opt.id)}
         <button
@@ -883,7 +884,7 @@
       role="switch"
       aria-checked={showKmMarkers}
       onclick={() => (showKmMarkers = !showKmMarkers)}
-      title="Toggle 5 km / 10 km track distance markers"
+      title={localeStore.t('Toggle 5 km / 10 km track distance markers', 'Tampilkan/sembunyikan penanda jarak 5 km / 10 km')}
       class="rounded-[2px] border border-ink px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showKmMarkers
         ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
         : 'bg-sheet text-ink-muted hover:text-ink'}"
@@ -898,7 +899,7 @@
       class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-11 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
     >
       <div>
-        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('DIST', 'JARAK')}</div>
         <div class="font-mono text-xs font-semibold tabular-nums text-ink">
           {formatMetric(hoveredSample.km, 2, ' km')}
         </div>
@@ -910,7 +911,7 @@
         </div>
       </div>
       <div>
-        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">GRADE</div>
+        <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('GRADE', 'GRD')}</div>
         <div class="font-mono text-xs font-semibold tabular-nums text-ink">
           {formatGrade(hoveredSample.grade)}
         </div>

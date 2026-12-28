@@ -25,6 +25,7 @@
     utmbIndexPillClasses,
   } from './calendarBadges.ts';
   import { buildRealGpxSparkline, type GpxProfileMap } from './sparkline.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 
   type CalendarViewMode = 'cards' | 'table';
 
@@ -354,7 +355,7 @@
       <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
         <div>
           <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-            Dist
+            {localeStore.t('Dist', 'Jarak')}
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
             {formatMetric(active.category.distanceKm, 1, ' km')}
@@ -363,7 +364,7 @@
 
         <div>
           <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-            Elev
+            {localeStore.t('Elev', 'Elevasi')}
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
             {formatElevation(active.category.elevationGainM, { signed: true })}
@@ -444,7 +445,7 @@
           class="mt-2.5 flex items-center justify-between gap-2 rounded-md border border-grid-line bg-sheet-alt px-2.5 py-1.5 text-xs"
         >
           <span class="font-sans text-ink-muted">
-            Est. <strong class="font-mono font-semibold tabular-nums text-ink">{formatDuration(active.assessment.predictedFinishSec, { compact: true })}</strong>
+            {localeStore.t('Est.', 'Est.')} <strong class="font-mono font-semibold tabular-nums text-ink">{formatDuration(active.assessment.predictedFinishSec, { compact: true })}</strong>
           </span>
           <span
             class="font-mono font-semibold tabular-nums {active.assessment.cotBufferMinutes === null
@@ -470,9 +471,9 @@
         <hr class="mb-3 border-0 border-t border-grid-line" />
         <div class="relative mb-3">
           <div class="mb-0.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
-            <span class="uppercase tracking-wider">GPX Profile</span>
+            <span class="uppercase tracking-wider">{localeStore.t('GPX Profile', 'Profil GPX')}</span>
             <span>
-              Peak <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
+              {localeStore.t('Peak', 'Puncak')} <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
             </span>
           </div>
           <svg
@@ -516,7 +517,7 @@
             class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
-            <span>Plan Race</span>
+            <span>{localeStore.t('Plan Race', 'Atur Pace')}</span>
           </button>
 
           {#if onToggleSeasonRace}
@@ -524,8 +525,10 @@
               type="button"
               onclick={() => onToggleSeasonRace(active.race.id, active.category.id)}
               aria-pressed={saved}
-              aria-label={saved ? `Remove ${active.race.name} ${activeChip.chip} from Season Arc` : `Add ${active.race.name} ${activeChip.chip} to Season Arc`}
-              title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
+              aria-label={saved
+                ? localeStore.t(`Remove ${active.race.name} ${activeChip.chip} from Season Arc`, `Hapus ${active.race.name} ${activeChip.chip} dari Musim Lomba`)
+                : localeStore.t(`Add ${active.race.name} ${activeChip.chip} to Season Arc`, `Tambahkan ${active.race.name} ${activeChip.chip} ke Musim Lomba`)}
+              title={saved ? localeStore.t('Saved in Season Arc', 'Tersimpan di Musim Lomba') : localeStore.t('Add to Season Arc', 'Tambah ke Musim Lomba')}
               class="inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors duration-100 {saved
                 ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
                 : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
@@ -542,7 +545,7 @@
           onclick={() => onInspectRace(active.race, active.category)}
           class="font-sans text-xs font-semibold text-trail-emerald hover:underline underline-offset-4 transition-colors duration-100"
         >
-          Event Info
+          {localeStore.t('Event Info', 'Detail Lomba')}
         </button>
       </div>
     </div>
@@ -554,41 +557,46 @@
     class="rounded-lg border border-outline-variant bg-sheet p-10 text-center"
   >
     <span class="material-symbols-outlined text-[36px] text-ink-muted">search_off</span>
-    <h3 class="mt-2 font-sans text-lg font-bold text-ink">No matching trail races</h3>
+    <h3 class="mt-2 font-sans text-lg font-bold text-ink">
+      {localeStore.t('No matching trail races', 'Tidak ada lomba yang cocok')}
+    </h3>
     <p class="mt-1 font-sans text-sm text-ink-muted">
-      Adjust your region, distance bucket, GPX toggle, readiness filter, or month selection to see events.
+      {localeStore.t(
+        'Adjust your region, distance bucket, GPX toggle, readiness filter, or month selection to see events.',
+        'Ubah wilayah, kategori jarak, filter GPX, kesiapan, atau bulan untuk melihat daftar lomba.',
+      )}
     </p>
     {#if onResetFilters}
       <button
         type="button"
         onclick={onResetFilters}
-        class="mt-4 inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+        class="mt-4 inline-flex items-center gap-1.5 rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt_off</span>
-        <span>Reset Filters</span>
+        <span>{localeStore.t('Reset Filters', 'Reset Filter')}</span>
       </button>
     {/if}
   </section>
 {:else if viewMode === 'table'}
   <!-- Desktop Quick Multi-Race Metric Comparison Table (clickable sortable column headers) -->
-  <section class="hidden md:block overflow-hidden rounded-[2px] border border-ink bg-sheet">
+  <section class="hidden md:block overflow-hidden rounded-lg border border-outline-variant bg-sheet">
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left">
         <thead>
-          <tr class="border-b border-ink bg-sheet-alt font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            {@render sortableHeader('Race / Category', 'name', 'left')}
-            {@render sortableHeader('Date', 'date', 'left')}
-            {@render sortableHeader('Dist', 'distanceKm', 'right')}
-            {@render sortableHeader('Elev', 'elevationGainM', 'right')}
+          <tr class="border-b border-grid-line bg-sheet-alt font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            {@render sortableHeader(localeStore.t('Race / Category', 'Lomba / Kategori'), 'name', 'left')}
+            {@render sortableHeader(localeStore.t('Date', 'Tanggal'), 'date', 'left')}
+            {@render sortableHeader(localeStore.t('Dist', 'Jarak'), 'distanceKm', 'right')}
+            {@render sortableHeader(localeStore.t('Elev', 'Elevasi'), 'elevationGainM', 'right')}
             {@render sortableHeader('Effort', 'effortKm', 'right')}
             {@render sortableHeader('COT', 'cotMinutes', 'right')}
             {@render sortableHeader('ITRA', 'itraPoints', 'right')}
             <th class="px-2.5 py-2.5 text-center">GPX</th>
             <th class="px-2.5 py-2.5 text-center">Status</th>
-            <th class="px-3.5 py-2.5 text-right">Actions</th>
+            <th class="px-3.5 py-2.5 text-right">{localeStore.t('Actions', 'Aksi')}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
+        <tbody class="divide-y divide-grid-line text-xs">
           {#each sortedTableRows as row (`${row.race.id}:${row.category.id}`)}
             {@const chip = parseCategoryChip(row.category)}
             {@const saved = isSavedInSeason(row.race.id, row.category.id)}
@@ -602,12 +610,12 @@
                   >
                     {row.race.name}
                   </button>
-                  <span class="rounded-[2px] border border-ink bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white dark:bg-white dark:text-slate-950">
+                  <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-trail-emerald">
                     {chip.chip}
                   </span>
                   {#if row.category.utmbIndex}
                     <span
-                      class="inline-flex h-5 items-center rounded-[2px] px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(row.category.utmbIndex)}"
+                      class="inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(row.category.utmbIndex)}"
                       title={`UTMB Index ${row.category.utmbIndex}`}
                     >
                       UTMB {row.category.utmbIndex}
@@ -615,7 +623,7 @@
                   {/if}
                   {#if row.readiness !== 'unknown'}
                     <span
-                      class="inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase {readinessPillClasses(row.readiness)}"
+                      class="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase {readinessPillClasses(row.readiness)}"
                     >
                       {readinessLabel(row.readiness)}
                     </span>
@@ -656,14 +664,14 @@
               </td>
               <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
                 {#if row.category.gpxUrl}
-                  <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                  <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
                     GPX
                   </span>
                 {/if}
               </td>
               <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
                 <span
-                  class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(row.race.status)}"
+                  class="rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(row.race.status)}"
                 >
                   {statusLabel(row.race.status)}
                 </span>
@@ -675,10 +683,10 @@
                       type="button"
                       onclick={() => onToggleSeasonRace(row.race.id, row.category.id)}
                       aria-pressed={saved}
-                      title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
-                      class="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
-                        ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
-                        : 'border-ink/25 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                      title={saved ? localeStore.t('Saved in Season Arc', 'Tersimpan di Musim Lomba') : localeStore.t('Add to Season Arc', 'Tambah ke Musim Lomba')}
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors duration-100 {saved
+                        ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                        : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
                     >
                       <span class="material-symbols-outlined text-[14px]" aria-hidden="true">
                         {saved ? 'bookmark_added' : 'bookmark_add'}
@@ -688,16 +696,16 @@
                   <button
                     type="button"
                     onclick={() => onInspectRace(row.race, row.category)}
-                    class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted hover:text-ink"
+                    class="font-sans text-[11px] font-semibold text-ink-muted hover:text-ink"
                   >
-                    STATS
+                    {localeStore.t('Info', 'Detail')}
                   </button>
                   <button
                     type="button"
                     onclick={() => onPlanRace(row.race, row.category)}
-                    class="rounded-[2px] bg-ink px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                    class="rounded-md bg-trail-emerald px-2.5 py-1 font-sans text-[11px] font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                   >
-                    PLAN
+                    {localeStore.t('Plan', 'Atur')}
                   </button>
                 </div>
               </td>
@@ -713,13 +721,13 @@
     {#each groupedMonths as group (group.monthKey)}
       <section>
         <div
-          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2"
+          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-outline-variant border-t-0 bg-sheet-alt px-4 py-2"
         >
           <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-ink">
             {group.monthLabel}
           </h2>
           <span class="font-mono text-xs font-semibold tabular-nums text-ink-muted">
-            {group.races.length} {group.races.length === 1 ? 'EVENT' : 'EVENTS'}
+            {group.races.length} {localeStore.t(group.races.length === 1 ? 'EVENT' : 'EVENTS', 'LOMBA')}
           </span>
         </div>
 
@@ -742,13 +750,13 @@
     {#each groupedMonths as group (group.monthKey)}
       <section>
         <div
-          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-ink border-t-0 bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
+          class="sticky top-[91px] z-20 -mx-4 mb-3 flex items-center justify-between border-b border-outline-variant border-t-0 bg-sheet-alt px-4 py-2 md:-mx-6 md:px-6"
         >
           <h2 class="font-display text-xl md:text-2xl font-extrabold uppercase tracking-wide text-ink">
             {group.monthLabel}
           </h2>
           <span class="font-mono text-xs font-semibold tabular-nums text-ink-muted">
-            {group.races.length} {group.races.length === 1 ? 'EVENT' : 'EVENTS'}
+            {group.races.length} {localeStore.t(group.races.length === 1 ? 'EVENT' : 'EVENTS', 'LOMBA')}
           </span>
         </div>
 

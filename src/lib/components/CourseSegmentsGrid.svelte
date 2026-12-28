@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CourseSegment, SegmentOverride } from '../types/domain.ts';
   import { formatGrade, formatMetric, formatPace } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     segments: CourseSegment[];
@@ -83,14 +84,17 @@
     <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-3">
       <div>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Course Segments &amp; Overrides
+          {localeStore.t('Course Segments & Overrides', 'Segmen Rute & Penyesuaian')}
         </h2>
         <p class="font-sans text-xs text-ink-muted">
-          Climbs, descents, and terrain/pace overrides detected from 200 m smoothed grade profile
+          {localeStore.t(
+            'Climbs, descents, and terrain/pace overrides detected from 200 m smoothed grade profile',
+            'Tanjakan, turunan, dan penyesuaian medan/pace dari profil gradien 200 m',
+          )}
         </p>
       </div>
       <span class="font-mono text-xs tabular-nums text-ink-muted">
-        {segments.length} segments
+        {segments.length} {localeStore.t('segments', 'segmen')}
       </span>
     </div>
   {/if}
@@ -100,10 +104,13 @@
     <div class="flex items-center justify-between gap-2">
       <div>
         <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          Per-Segment Overrides
+          {localeStore.t('Per-Segment Overrides', 'Penyesuaian Per Segmen')}
         </h3>
         <p class="font-sans text-xs text-ink-muted">
-          Adjust terrain difficulty or lock leg pace · unlocked legs auto-rebalance
+          {localeStore.t(
+            'Adjust terrain difficulty or lock leg pace · unlocked legs auto-rebalance',
+            'Atur tingkat kesulitan medan atau kunci pace segmen · etape lain otomatis menyesuaikan',
+          )}
         </p>
       </div>
       <button
@@ -120,7 +127,7 @@
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
           {showOverrideForm ? 'close' : 'tune'}
         </span>
-        <span>{showOverrideForm ? 'Cancel' : 'Add Span'}</span>
+        <span>{showOverrideForm ? localeStore.t('Cancel', 'Batal') : localeStore.t('Add Span', 'Tambah Rentang')}</span>
       </button>
     </div>
 
@@ -135,7 +142,7 @@
               for="ov-from"
               class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
             >
-              From KM
+              {localeStore.t('From KM', 'Dari KM')}
             </label>
             <input
               id="ov-from"
@@ -152,7 +159,7 @@
               for="ov-to"
               class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted"
             >
-              To KM
+              {localeStore.t('To KM', 'Ke KM')}
             </label>
             <input
               id="ov-to"
@@ -168,7 +175,7 @@
 
         <div>
           <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            Terrain Difficulty
+            {localeStore.t('Terrain Difficulty', 'Kesulitan Medan')}
           </span>
           <div class="mt-1 grid grid-cols-2 gap-1.5">
             {#each TERRAIN_PRESETS as preset (preset.value)}
@@ -179,7 +186,15 @@
                   ? 'border-trail-emerald/50 bg-status-safe-bg font-semibold text-trail-emerald'
                   : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
               >
-                <span class="truncate">{preset.label}</span>
+                <span class="truncate">
+                  {preset.value === 1.0
+                    ? localeStore.t('Road / Gravel', 'Aspal / Makadam')
+                    : preset.value === 1.15
+                      ? localeStore.t('Runnable Singletrack', 'Singletrack Lancar')
+                      : preset.value === 1.3
+                        ? localeStore.t('Technical Rock / Mud', 'Batu / Lumpur Teknis')
+                        : localeStore.t('Extreme Scree / Scramble', 'Pasir / Tebing Ekstrem')}
+                </span>
                 <span class="font-mono text-[10px] font-semibold tabular-nums">{preset.tag}</span>
               </button>
             {/each}
@@ -188,7 +203,7 @@
 
         <div class="space-y-2 border-t border-grid-line pt-2">
           <label class="flex cursor-pointer items-center justify-between font-sans text-xs font-semibold text-ink">
-            <span>Lock exact segment pace</span>
+            <span>{localeStore.t('Lock exact segment pace', 'Kunci pace segmen spesifik')}</span>
             <input type="checkbox" bind:checked={ovLockPace} class="h-4 w-4 accent-trail-emerald" />
           </label>
 
@@ -221,7 +236,7 @@
           type="submit"
           class="w-full rounded-md bg-trail-emerald py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
-          Apply Override
+          {localeStore.t('Apply Override', 'Terapkan Penyesuaian')}
         </button>
       </form>
     {/if}
@@ -239,7 +254,7 @@
               <div class="font-sans text-xs text-ink-muted">
                 {#if ov.lockedPaceSecPerKm !== null}
                   <span class="font-semibold text-summit-orange">
-                    Locked {formatPace(ov.lockedPaceSecPerKm)}
+                    {localeStore.t('Locked', 'Terkunci')} {formatPace(ov.lockedPaceSecPerKm)}
                   </span>
                 {:else}
                   <span>{terrainLabel(ov.terrainMult)} (×{ov.terrainMult.toFixed(2)})</span>
@@ -261,7 +276,10 @@
       <div
         class="mt-2.5 rounded-md border border-dashed border-outline-variant px-3 py-2 font-sans text-xs text-ink-muted"
       >
-        No overrides active. Tap <strong class="text-ink">Add Span</strong> or pick any climb/descent below to adjust terrain difficulty or lock pace.
+        {localeStore.t(
+          'No overrides active. Tap Add Span or pick any climb/descent below to adjust terrain difficulty or lock pace.',
+          'Belum ada penyesuaian aktif. Tekan Tambah Rentang atau pilih tanjakan/turunan di bawah untuk mengatur medan atau mengunci pace.',
+        )}
       </div>
     {/if}
   </div>
@@ -284,7 +302,11 @@
                     ? 'bg-status-safe-bg text-status-safe'
                     : 'bg-grid-line text-ink-muted'}"
               >
-                {seg.kind}
+                {seg.kind === 'climb'
+                  ? localeStore.t('climb', 'tanjakan')
+                  : seg.kind === 'descent'
+                    ? localeStore.t('descent', 'turunan')
+                    : localeStore.t('flat', 'datar')}
               </span>
               <span class="font-mono text-xs font-semibold tabular-nums text-ink">
                 {formatGrade(seg.avgGrade)}
@@ -304,7 +326,7 @@
             class="mt-3 inline-flex items-center justify-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
-            <span>Override Terrain / Pace</span>
+            <span>{localeStore.t('Override Terrain / Pace', 'Atur Medan / Pace')}</span>
           </button>
         </div>
       {/each}

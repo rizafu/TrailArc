@@ -29,6 +29,7 @@
   } from '../../engine/index.ts';
   import { renderLockScreenCanvas } from '../../engine/lockScreenCanvas.ts';
   import { supportPromptStore } from '../../stores/supportPromptStore.svelte.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 
   type ExportTab = 'lockscreen' | 'credit_card' | 'a4_sheet' | 'gpx_crew';
   type PocketFormat = 'a6_card' | 'wristband';
@@ -539,7 +540,7 @@
                 id="export-studio-title"
                 class="truncate font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-ink"
               >
-                Race-Day Exports &amp; Share
+                {localeStore.t('Race-Day Exports & Share', 'Ekspor & Bagikan Hari Lomba')}
               </h2>
               <p class="truncate font-sans text-[11px] text-ink-muted">{planName}</p>
             </div>
@@ -548,7 +549,7 @@
           <button
             type="button"
             onclick={onClose}
-            aria-label="Close export studio"
+            aria-label={localeStore.t('Close export studio', 'Tutup studio ekspor')}
             class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -559,13 +560,13 @@
         <div
           class="mt-2.5 grid grid-cols-4 gap-1 rounded-md border border-outline-variant bg-sheet p-1"
           role="tablist"
-          aria-label="Export format"
+          aria-label={localeStore.t('Export format', 'Format ekspor')}
         >
           {#each [
-            { id: 'lockscreen', short: 'PNG', full: 'Lock-Screen PNG', icon: 'smartphone' },
-            { id: 'credit_card', short: 'Vest/Band', full: 'Vest Card / Band', icon: 'badge' },
+            { id: 'lockscreen', short: 'PNG', full: localeStore.t('Lock-Screen PNG', 'Lock-Screen PNG'), icon: 'smartphone' },
+            { id: 'credit_card', short: localeStore.t('Vest/Band', 'Saku/Gelang'), full: localeStore.t('Vest Card / Band', 'Kartu Saku / Gelang'), icon: 'badge' },
             { id: 'a4_sheet', short: 'A4/CSV', full: 'A4 PDF / CSV', icon: 'description' },
-            { id: 'gpx_crew', short: 'Links/GPX', full: 'Links & Watch GPX', icon: 'share' },
+            { id: 'gpx_crew', short: localeStore.t('Links/GPX', 'Tautan/GPX'), full: localeStore.t('Links & Watch GPX', 'Tautan & GPX Jam'), icon: 'share' },
           ] as tab (tab.id)}
             <button
               type="button"
@@ -607,7 +608,7 @@
               <input
                 type="text"
                 bind:value={sosContact}
-                placeholder="Race HQ / ICE Phone"
+                placeholder={localeStore.t('Race HQ / ICE Phone', 'No. Darurat / Panitia')}
                 class="w-full rounded-md border border-outline-variant bg-sheet px-2 py-1 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none sm:w-52"
               />
             </label>
@@ -621,7 +622,7 @@
                 class="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
-                <span>Download PNG</span>
+                <span>{localeStore.t('Download PNG', 'Unduh PNG')}</span>
               </button>
             {:else}
               <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5">
@@ -639,7 +640,7 @@
                   class="inline-flex items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
-                  <span>Print / PDF</span>
+                  <span>{localeStore.t('Print / PDF', 'Cetak / PDF')}</span>
                 </button>
               </div>
             {/if}
@@ -664,18 +665,36 @@
 
             <div class="max-w-sm space-y-3 font-sans text-sm text-ink-muted">
               <h3 class="font-display text-xl font-bold uppercase text-ink">
-                Race-Day Lock-Screen Card (1170×2532)
+                {localeStore.t('Race-Day Lock-Screen Card (1170×2532)', 'Kartu Lock-Screen Hari Lomba (1170×2532)')}
               </h3>
               <p>
-                Rendered on OLED Abyssal Navy (<code class="font-mono text-ink">#060E20</code>) with top OS-clock safe clearance and bottom swipe-bar padding for zero-glare dawn checks.
+                {localeStore.t(
+                  'Rendered on OLED Abyssal Navy (#060E20) with top OS-clock safe clearance and bottom swipe-bar padding for zero-glare dawn checks.',
+                  'Dirancang pada latar gelap OLED (#060E20) dengan ruang aman untuk jam layar di atas dan tombol bawah agar nyaman dilihat saat lari malam/subuh.',
+                )}
               </p>
               <ul class="list-disc space-y-1.5 pl-5 text-xs">
-                <li><strong>Mini elevation profile</strong> with dusk/night headlamp bands, checkpoint dots, 1,500m line, and summit peak callout</li>
-                <li><strong>Dynamic splits table</strong> fitting up to 18 legs through Finish (<span class="font-mono">CP · KM · +D · ETA · COT clock &amp; margin</span>)</li>
                 <li>
-                  <strong>Unclipped fueling &amp; cadence bar</strong> (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr}g/h · {nutritionTargets.fluidsMlPerHr}ml/h · {nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h</span>)
+                  <strong>{localeStore.t('Mini elevation profile', 'Profil elevasi mini')}</strong>
+                  {localeStore.t(
+                    ' with dusk/night headlamp bands, checkpoint dots, 1,500m line, and summit peak callout',
+                    ' dengan zona malam headlamp, titik checkpoint, garis 1.500m, dan penanda puncak',
+                  )}
                 </li>
-                <li><strong>SOS / ICE safety footer</strong> printed at the bottom for emergencies</li>
+                <li>
+                  <strong>{localeStore.t('Dynamic splits table', 'Tabel split dinamis')}</strong>
+                  {localeStore.t(
+                    ' fitting up to 18 legs through Finish (CP · KM · +D · ETA · COT clock & margin)',
+                    ' memuat hingga 18 etape sampai Finis (CP · KM · +D · ETA · jam & margin COT)',
+                  )}
+                </li>
+                <li>
+                  <strong>{localeStore.t('Unclipped fueling & cadence bar', 'Bar nutrisi & jadwal asupan')}</strong> (<span class="font-mono tabular-nums">{nutritionTargets.carbsPerHr}g/h · {nutritionTargets.fluidsMlPerHr}ml/h · {nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h</span>)
+                </li>
+                <li>
+                  <strong>{localeStore.t('SOS / ICE safety footer', 'Catatan darurat SOS / ICE')}</strong>
+                  {localeStore.t(' printed at the bottom for emergencies', ' tercetak di bagian bawah untuk keadaan darurat')}
+                </li>
               </ul>
             </div>
           </div>
@@ -686,7 +705,7 @@
               <div
                 class="inline-flex gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
                 role="group"
-                aria-label="Pocket print format"
+                aria-label={localeStore.t('Pocket print format', 'Format cetak saku')}
               >
                 <button
                   type="button"
@@ -695,7 +714,7 @@
                     ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
                 >
-                  A6 Vest Card (105×148mm)
+                  {localeStore.t('A6 Vest Card (105×148mm)', 'Kartu Saku A6 (105×148mm)')}
                 </button>
                 <button
                   type="button"
@@ -704,17 +723,26 @@
                     ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
                 >
-                  Pace Wristband (210×28mm)
+                  {localeStore.t('Pace Wristband (210×28mm)', 'Gelang Pace (210×28mm)')}
                 </button>
               </div>
 
               <p class="font-sans text-[11px] text-ink-muted">
                 {#if pocketFormat === 'a6_card'}
-                  Prints at true <strong>105 × 148 mm</strong> (¼ A4) with dashed cut/fold lines — fits any vest pocket or zip-lock bag.
+                  {localeStore.t(
+                    'Prints at true 105 × 148 mm (¼ A4) with dashed cut/fold lines — fits any vest pocket or zip-lock bag.',
+                    'Dicetak ukuran asli 105 × 148 mm (¼ A4) dengan garis potong/lipat — pas di saku vest atau plastik zip-lock.',
+                  )}
                 {:else if result.legs.length > 12}
-                  Auto-split across <strong>2× 210 × 28 mm</strong> strips (Part 1 &amp; Part 2) so all {result.legs.length} checkpoints stay legible.
+                  {localeStore.t(
+                    `Auto-split across 2× 210 × 28 mm strips (Part 1 & Part 2) so all ${result.legs.length} checkpoints stay legible.`,
+                    `Otomatis terbagi menjadi 2 strip 210 × 28 mm (Bagian 1 & 2) agar semua ${result.legs.length} checkpoint tetap terbaca jelas.`,
+                  )}
                 {:else}
-                  Prints 2× true <strong>210 × 28 mm</strong> cut-out strips (1 wrist/flask + 1 spare) — seal with clear packing tape.
+                  {localeStore.t(
+                    'Prints 2× true 210 × 28 mm cut-out strips (1 wrist/flask + 1 spare) — seal with clear packing tape.',
+                    'Mencetak 2× strip 210 × 28 mm (1 pergelangan/flask + 1 cadangan) — lapisi selotip bening agar tahan air.',
+                  )}
                 {/if}
               </p>
             </div>
@@ -1281,15 +1309,20 @@
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">edit_note</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
-                    Editable Pace Plan Link (Resume Editing)
+                    {localeStore.t('Editable Pace Plan Link (Resume Editing)', 'Tautan Rencana Pace (Lanjut Edit)')}
                   </h3>
                 </div>
                 <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
-                  {raceId && categoryId ? 'Auto-Loads Official GPX' : 'State Link (Re-drop Local GPX)'}
+                  {raceId && categoryId
+                    ? localeStore.t('Auto-Loads Official GPX', 'Muat GPX Resmi Otomatis')
+                    : localeStore.t('State Link (Re-drop Local GPX)', 'Tautan Status (Unggah Ulang GPX)')}
                 </span>
               </div>
               <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
-                Saves your full Pace Studio editing state — <strong>target finish, flag-off time, fatigue drift, altitude mode, fueling targets, custom checkpoints/COTs/notes, and segment overrides</strong> — inside a zero-backend URL so you can resume editing on any device or share an editable template without exporting GPX.
+                {localeStore.t(
+                  'Saves your full Pace Studio editing state — target finish, flag-off time, fatigue drift, altitude mode, fueling targets, custom checkpoints/COTs/notes, and segment overrides — inside a zero-backend URL so you can resume editing on any device or share an editable template without exporting GPX.',
+                  'Menyimpan seluruh pengaturan Pace Studio Anda — target finis, jam flag-off, faktor kelelahan, mode ketinggian, target nutrisi, checkpoint/COT/catatan kustom, dan penyesuaian segmen — dalam URL tanpa server agar dapat dilanjutkan di perangkat lain.',
+                )}
               </p>
 
               <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1297,7 +1330,7 @@
                   type="text"
                   readonly
                   value={editablePlanUrl}
-                  aria-label="Editable Pace Studio state URL"
+                  aria-label={localeStore.t('Editable Pace Studio state URL', 'URL status Pace Studio yang dapat diedit')}
                   class="w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                 />
                 <button
@@ -1306,7 +1339,7 @@
                   class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-4 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
-                  <span>{copyPlanSuccess ? 'Copied Plan Link!' : 'Copy Plan Link'}</span>
+                  <span>{copyPlanSuccess ? localeStore.t('Copied Plan Link!', 'Tautan Tersalin!') : localeStore.t('Copy Plan Link', 'Salin Tautan Rencana')}</span>
                 </button>
               </div>
             </div>
@@ -1317,11 +1350,14 @@
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">groups</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
-                    Read-Only Crew Popup Link
+                    {localeStore.t('Read-Only Crew Popup Link', 'Tautan Kru (Baca Saja)')}
                   </h3>
                 </div>
                 <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
-                  Opens as a focused popup sheet for your crew with ETAs, ETDs, exact COT cut-off clocks, per-leg carry (<span class="font-mono text-ink">gels · flasks · Na</span>), drop-bag notes, and SOS contact.
+                  {localeStore.t(
+                    'Opens as a focused popup sheet for your crew with ETAs, ETDs, exact COT cut-off clocks, per-leg carry (gels · flasks · Na), drop-bag notes, and SOS contact.',
+                    'Terbuka sebagai lembar ringkas untuk kru Anda berisi ETA, ETD, jam cut-off COT, bawaan per etape (gel · flask · Na), catatan drop-bag, dan kontak darurat SOS.',
+                  )}
                 </p>
 
                 <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1329,7 +1365,7 @@
                     type="text"
                     readonly
                     value={crewShareUrl}
-                    aria-label="Shareable crew URL"
+                    aria-label={localeStore.t('Shareable crew URL', 'URL lembar kru')}
                     class="w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                   />
                   <button
@@ -1337,7 +1373,7 @@
                     onclick={copyCrewLink}
                     class="w-full shrink-0 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                   >
-                    {copyCrewSuccess ? 'Copied!' : 'Copy'}
+                    {copyCrewSuccess ? localeStore.t('Copied!', 'Tersalin!') : localeStore.t('Copy', 'Salin')}
                   </button>
                 </div>
 
@@ -1349,7 +1385,7 @@
                     class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald sm:w-auto transition-colors duration-100"
                   >
                     <span class="material-symbols-outlined text-[15px]">send</span>
-                    Share via WhatsApp
+                    {localeStore.t('Share via WhatsApp', 'Bagikan via WhatsApp')}
                   </a>
                 {/if}
               </div>
@@ -1359,11 +1395,14 @@
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">watch</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
-                    Waypoint-Enriched GPX (Watches)
+                    {localeStore.t('Waypoint-Enriched GPX (Watches)', 'GPX dengan Waypoint (Jam GPS)')}
                   </h3>
                 </div>
                 <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
-                  Injects all {waypoints.length} checkpoints with <strong>watch-safe &le;15-char Up-Ahead names</strong>, plus ETA, Rest, COT margin, and leg carry (<span class="font-mono text-ink">gels/solids · 500ml flasks · Na</span>) for <strong>COROS</strong>, <strong>Garmin</strong>, <strong>Suunto</strong>, and <strong>Polar</strong>.
+                  {localeStore.t(
+                    `Injects all ${waypoints.length} checkpoints with watch-safe ≤15-char Up-Ahead names, plus ETA, Rest, COT margin, and leg carry (gels/solids · 500ml flasks · Na) for COROS, Garmin, Suunto, and Polar.`,
+                    `Menyematkan semua ${waypoints.length} checkpoint dengan nama pendek ≤15 karakter yang ramah jam GPS, lengkap dengan ETA, istirahat, margin COT, dan bawaan etape untuk COROS, Garmin, Suunto, dan Polar.`,
+                  )}
                 </p>
                 <button
                   type="button"
@@ -1371,7 +1410,7 @@
                   class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[16px]">download</span>
-                  Download Watch .GPX
+                  {localeStore.t('Download Watch .GPX', 'Unduh .GPX Jam GPS')}
                 </button>
               </div>
             </div>

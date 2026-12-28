@@ -568,7 +568,7 @@
             : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
-          <span>Filters</span>
+          <span>{localeStore.t('Filters', 'Filter')}</span>
           {#if activeSecondaryFilterCount > 0}
             <span
               class="rounded-full bg-trail-emerald px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-white"
@@ -587,12 +587,12 @@
           <div
             class="grid w-full grid-cols-3 gap-1.5"
             role="group"
-            aria-label="Filter by personal readiness"
+            aria-label={localeStore.t('Filter by personal readiness', 'Filter berdasarkan kesiapan')}
           >
             {#each [
-              { id: 'all', label: 'All Races' },
-              { id: 'ready', label: 'Ready' },
-              { id: 'stretch', label: 'Stretch' },
+              { id: 'all', label: localeStore.t('All Races', 'Semua Lomba') },
+              { id: 'ready', label: localeStore.t('Ready', 'Siap') },
+              { id: 'stretch', label: localeStore.t('Stretch', 'Menantang') },
             ] as opt (opt.id)}
               <button
                 type="button"
@@ -610,12 +610,12 @@
         <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <!-- Year -->
           <select
-            aria-label="Filter by year"
+            aria-label={localeStore.t('Filter by year', 'Filter tahun')}
             value={filters.year}
             onchange={(e) => selectYear((e.currentTarget as HTMLSelectElement).value)}
             class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
-            <option value="all">All Years</option>
+            <option value="all">{localeStore.t('All Years', 'Semua Tahun')}</option>
             {#each yearBuckets as yb (yb.year)}
               <option value={yb.year}>{yb.year} ({yb.raceCount})</option>
             {/each}
@@ -623,7 +623,7 @@
 
           <!-- Region -->
           <select
-            aria-label="Filter by region"
+            aria-label={localeStore.t('Filter by region', 'Filter wilayah')}
             value={filters.region}
             onchange={(e) =>
               (filters = {
@@ -633,7 +633,7 @@
               })}
             class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
-            <option value="all">All Regions</option>
+            <option value="all">{localeStore.t('All Regions', 'Semua Wilayah')}</option>
             <option value="indonesia">Indonesia</option>
             <option value="asia_utmb">Asia UTMB</option>
             <option value="asia_regional">Asia Trail (Non-UTMB)</option>
@@ -641,11 +641,11 @@
 
           <!-- Province / Country -->
           <select
-            aria-label="Filter by province or country"
+            aria-label={localeStore.t('Filter by province or country', 'Filter provinsi atau negara')}
             bind:value={filters.province}
             class="col-span-2 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none sm:col-span-1"
           >
-            <option value="all">All Provinces / Countries</option>
+            <option value="all">{localeStore.t('All Provinces / Countries', 'Semua Provinsi / Negara')}</option>
             {#each provinces as prov (prov)}
               <option value={prov}>{prov}</option>
             {/each}
@@ -653,7 +653,7 @@
 
           <!-- Min ITRA Points -->
           <select
-            aria-label="Minimum ITRA points"
+            aria-label={localeStore.t('Minimum ITRA points', 'Poin ITRA minimum')}
             value={filters.minItra !== null ? String(filters.minItra) : ''}
             onchange={(e) => {
               const val = (e.currentTarget as HTMLSelectElement).value;
@@ -661,7 +661,7 @@
             }}
             class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
-            <option value="">ITRA Pts: Any</option>
+            <option value="">{localeStore.t('ITRA Pts: Any', 'Poin ITRA: Semua')}</option>
             <option value="1">ITRA 1+</option>
             <option value="2">ITRA 2+</option>
             <option value="3">ITRA 3+</option>
@@ -671,7 +671,7 @@
 
           <!-- Min Mountain Level -->
           <select
-            aria-label="Minimum Mountain Level"
+            aria-label={localeStore.t('Minimum Mountain Level', 'Level Gunung minimum')}
             value={filters.minMtLevel !== null ? String(filters.minMtLevel) : ''}
             onchange={(e) => {
               const val = (e.currentTarget as HTMLSelectElement).value;
@@ -679,7 +679,7 @@
             }}
             class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
-            <option value="">MT Level: Any</option>
+            <option value="">{localeStore.t('MT Level: Any', 'Level MT: Semua')}</option>
             <option value="5">MT 5+</option>
             <option value="8">MT 8+</option>
             <option value="10">MT 10+</option>
@@ -695,12 +695,12 @@
         <div
           class="grid w-full grid-cols-3 rounded-md border border-outline-variant bg-surface-container p-0.5 md:w-64 md:shrink-0"
           role="group"
-          aria-label="Date window"
+          aria-label={localeStore.t('Date window', 'Rentang waktu')}
         >
           {#each [
-            { id: 'upcoming', label: 'Upcoming' },
-            { id: 'done', label: 'Done' },
-            { id: 'all', label: 'All' },
+            { id: 'upcoming', label: localeStore.t('Upcoming', 'Mendatang') },
+            { id: 'done', label: localeStore.t('Done', 'Selesai') },
+            { id: 'all', label: localeStore.t('All', 'Semua') },
           ] as win (win.id)}
             <button
               type="button"
@@ -727,7 +727,7 @@
                   ? 'border-trail-emerald bg-trail-emerald text-white'
                   : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
               >
-                All <span class="font-mono text-[11px] tabular-nums opacity-85">({scopedRacesForMonths.length})</span>
+                {localeStore.t('All', 'Semua')} <span class="font-mono text-[11px] tabular-nums opacity-85">({scopedRacesForMonths.length})</span>
               </button>
 
               {#each monthBuckets as bucket (bucket.monthKey)}
@@ -758,7 +758,7 @@
       class="sticky top-[55px] z-[25] -mx-4 flex h-9 items-center justify-between border-y border-outline-variant bg-sheet/95 px-4 backdrop-blur md:-mx-6 md:px-6"
     >
       <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
-        <strong class="text-ink">{uniqueRaceCount}</strong> {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} {filteredRows.length === 1 ? 'category' : 'categories'}
+        <strong class="text-ink">{uniqueRaceCount}</strong> {localeStore.t(uniqueRaceCount === 1 ? 'race' : 'races', 'lomba')} · {filteredRows.length} {localeStore.t(filteredRows.length === 1 ? 'category' : 'categories', 'kategori')}
       </span>
 
       {#if hasActiveFilters}
@@ -777,16 +777,16 @@
   <!-- Main Calendar Body (Chronological Roadbook Card Feed or Desktop Comparison Table) -->
   {#if isLoading}
     <div
-      class="rounded-[2px] border border-ink bg-sheet p-10 text-center font-sans text-sm text-ink-muted"
+      class="rounded-lg border border-outline-variant bg-sheet p-10 text-center font-sans text-sm text-ink-muted"
     >
-      Loading trail race directory…
+      {localeStore.t('Loading trail race directory…', 'Memuat katalog lomba trail…')}
     </div>
   {:else if loadError}
     <div
       role="alert"
-      class="rounded-[2px] border border-danger-red bg-status-danger-bg px-4 py-3 font-sans text-sm text-danger-red"
+      class="rounded-lg border border-danger-red/40 bg-status-danger-bg px-4 py-3 font-sans text-sm text-danger-red"
     >
-      Failed to load race directory: {loadError}
+      {localeStore.t('Failed to load race directory:', 'Gagal memuat katalog lomba:')} {loadError}
     </div>
   {:else}
     <RaceCardFeed

@@ -13,6 +13,7 @@
     suggestClimatePresetFromWeather,
     type RouteWeatherResult,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     legs: SolvedLeg[];
@@ -100,13 +101,13 @@
           water_drop
         </span>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Fueling, Fluids &amp; Sodium
+          {localeStore.t('Fueling, Fluids & Sodium', 'Nutrisi, Cairan & Natrium')}
         </h2>
       </div>
       <span class="font-mono text-[11px] font-semibold tabular-nums text-trail-emerald">
-        {summary.totalGels} gels{summary.totalSolidServings > 0
-          ? ` + ${summary.totalSolidServings} solid`
-          : ''} · {(summary.totalFluidsMl / 1000).toFixed(1)} L · {summary.totalSaltCaps} salt
+        {summary.totalGels} {localeStore.t('gels', 'gel')}{summary.totalSolidServings > 0
+          ? ` + ${summary.totalSolidServings} ${localeStore.t('solid', 'padat')}`
+          : ''} · {(summary.totalFluidsMl / 1000).toFixed(1)} L · {summary.totalSaltCaps} {localeStore.t('salt', 'garam')}
       </span>
     </div>
 
@@ -114,17 +115,17 @@
     <div class="mt-3">
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Climate Preset (Fluids &amp; Sodium)
+          {localeStore.t('Climate Preset (Fluids & Sodium)', 'Preset Iklim (Cairan & Natrium)')}
         </span>
         {#if weatherClimateHint}
           <button
             type="button"
             onclick={() => applyClimatePreset(weatherClimateHint.preset)}
             class="inline-flex items-center gap-1 rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tabular-nums text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
-            title={`Based on fetched Open-Meteo alpine forecast (avg ${weatherClimateHint.avgTempC}°C)`}
+            title={localeStore.t(`Based on fetched Open-Meteo alpine forecast (avg ${weatherClimateHint.avgTempC}°C)`, `Berdasarkan prakiraan cuaca Open-Meteo (rata-rata ${weatherClimateHint.avgTempC}°C)`)}
           >
             <span class="material-symbols-outlined text-[11px]" aria-hidden="true">thermostat</span>
-            <span>Forecast {weatherClimateHint.avgTempC}°C → {weatherClimateHint.preset.toUpperCase()}</span>
+            <span>{localeStore.t('Forecast', 'Prakiraan')} {weatherClimateHint.avgTempC}°C → {weatherClimateHint.preset.toUpperCase()}</span>
           </button>
         {/if}
       </div>
@@ -132,7 +133,7 @@
       <div
         class="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
         role="radiogroup"
-        aria-label="Climate fueling preset"
+        aria-label={localeStore.t('Climate fueling preset', 'Preset nutrisi iklim')}
       >
         {#each FUELING_CLIMATE_PRESETS as preset (preset.id)}
           {@const isSelected = activeClimatePreset === preset.id}
@@ -148,7 +149,11 @@
               : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
           >
             <div class="font-mono text-[10px] font-semibold uppercase tracking-wider">
-              {preset.label}{isSuggested && !isSelected ? ' ★' : ''}
+              {preset.id === 'cool'
+                ? localeStore.t('COOL', 'SEJUK')
+                : preset.id === 'warm'
+                  ? localeStore.t('WARM', 'HANGAT')
+                  : localeStore.t('HOT', 'PANAS')}{isSuggested && !isSelected ? ' ★' : ''}
             </div>
             <div class="font-mono text-[9px] opacity-80">{preset.tempLabel}</div>
           </button>
@@ -160,7 +165,7 @@
     <div class="mt-2.5 grid grid-cols-3 gap-2">
       <label class="rounded-md border border-grid-line bg-sheet-alt p-2">
         <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Carbs (g/h)
+          {localeStore.t('Carbs (g/h)', 'Karbo (g/j)')}
         </span>
         <input
           type="number"
@@ -179,7 +184,7 @@
 
       <label class="rounded-md border border-grid-line bg-sheet-alt p-2">
         <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Fluids (ml/h)
+          {localeStore.t('Fluids (ml/h)', 'Cairan (ml/j)')}
         </span>
         <input
           type="number"
@@ -198,7 +203,7 @@
 
       <label class="rounded-md border border-grid-line bg-sheet-alt p-2">
         <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Sodium (mg/h)
+          {localeStore.t('Sodium (mg/h)', 'Natrium (mg/j)')}
         </span>
         <input
           type="number"
@@ -220,13 +225,13 @@
     <div class="mt-2.5 space-y-2">
       <div>
         <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Carb Mix (Aid-Station Solid Substitution)
+          {localeStore.t('Carb Mix (Aid-Station Solid Substitution)', 'Kombinasi Karbo (Substitusi Makanan Padat WS)')}
         </span>
 
         <div
           class="mt-1.5 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
           role="radiogroup"
-          aria-label="Gel vs solid food substitution mix"
+          aria-label={localeStore.t('Gel vs solid food substitution mix', 'Kombinasi gel dan makanan padat')}
         >
           {#each CARB_MIX_OPTIONS as opt (opt.value)}
             <button
@@ -239,7 +244,11 @@
                 ? 'bg-trail-emerald text-white'
                 : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
             >
-              {opt.label}
+              {opt.value === 0
+                ? localeStore.t('100% GELS', '100% GEL')
+                : opt.value === 0.3
+                  ? localeStore.t('70/30 SOLID', '70/30 PADAT')
+                  : localeStore.t('50/50 SOLID', '50/50 PADAT')}
             </button>
           {/each}
         </div>
@@ -251,18 +260,18 @@
           <span class="material-symbols-outlined text-[14px] text-trail-emerald" aria-hidden="true">
             schedule
           </span>
-          <span>Intake Cadence Guide</span>
+          <span>{localeStore.t('Intake Cadence Guide', 'Panduan Jadwal Asupan')}</span>
         </div>
 
         <div class="mt-1.5 grid grid-cols-3 gap-1.5 font-mono text-[10px] tabular-nums">
           <div class="rounded-md border border-grid-line bg-sheet px-2 py-1.5">
-            <div class="text-[9px] uppercase text-ink-muted">Gels / Carbs</div>
+            <div class="text-[9px] uppercase text-ink-muted">{localeStore.t('Gels / Carbs', 'Gel / Karbo')}</div>
             <div class="mt-0.5 font-semibold text-ink">
               {summary.cadence.carbsEveryMin ? `~25g / ${summary.cadence.carbsEveryMin}m` : '—'}
             </div>
           </div>
           <div class="rounded-md border border-grid-line bg-sheet px-2 py-1.5">
-            <div class="text-[9px] uppercase text-ink-muted">Water Sip</div>
+            <div class="text-[9px] uppercase text-ink-muted">{localeStore.t('Water Sip', 'Minum Air')}</div>
             <div class="mt-0.5 font-semibold text-ink">
               {summary.cadence.sipMlPer15Min > 0 ? `${summary.cadence.sipMlPer15Min}ml / 15m` : '—'}
             </div>
@@ -285,12 +294,14 @@
     {#if summary.legs.length > 0 || hourlySchedule.length > 0}
       <div class="mt-3 flex items-center justify-between gap-2 border-b border-grid-line pb-2">
         <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          {scheduleView === 'legs' ? 'Carry Leaving Each Aid Station' : `Hourly Intake Schedule (${hourlySchedule.length}h)`}
+          {scheduleView === 'legs'
+            ? localeStore.t('Carry Leaving Each Aid Station', 'Bawaan Keluar Tiap Water Station')
+            : `${localeStore.t('Hourly Intake Schedule', 'Jadwal Asupan Per Jam')} (${hourlySchedule.length}${localeStore.t('h', 'j')})`}
         </span>
         <div
           class="inline-flex rounded-md border border-outline-variant bg-sheet-alt p-0.5"
           role="tablist"
-          aria-label="Fueling breakdown view"
+          aria-label={localeStore.t('Fueling breakdown view', 'Tampilan rincian nutrisi')}
         >
           <button
             type="button"
@@ -301,7 +312,7 @@
               ? 'bg-trail-emerald text-white'
               : 'text-ink-muted hover:text-ink'}"
           >
-            Per Leg
+            {localeStore.t('Per Leg', 'Per Etape')}
           </button>
           <button
             type="button"
@@ -312,7 +323,7 @@
               ? 'bg-trail-emerald text-white'
               : 'text-ink-muted hover:text-ink'}"
           >
-            Hourly
+            {localeStore.t('Hourly', 'Per Jam')}
           </button>
         </div>
       </div>
@@ -322,7 +333,7 @@
           {#each summary.legs as leg (leg.legIndex)}
             <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
               <span class="truncate font-sans text-ink">
-                Leg {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
+                {localeStore.t('Leg', 'Etape')} {leg.legIndex + 1} → {leg.toName.replace(/\s*\(KM\s*[\d.]+\)/i, '')}
               </span>
               <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
                 {leg.gelsCount}g{leg.solidServings > 0 ? `+${leg.solidServings}s` : ''} · {leg.flasksCount}×500ml · {leg.saltCapsCount} Na
@@ -335,7 +346,7 @@
           {#each hourlySchedule as slot (slot.hourIndex)}
             <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1.5 text-xs">
               <span class="font-mono text-[11px] tabular-nums text-ink">
-                <strong>Hr {slot.hourIndex}</strong>{#if slot.clockLabel}{' '}<span class="text-ink-muted">({slot.clockLabel})</span>{/if}
+                <strong>{localeStore.t('Hr', 'Jam')} {slot.hourIndex}</strong>{#if slot.clockLabel}{' '}<span class="text-ink-muted">({slot.clockLabel})</span>{/if}
               </span>
               <span class="shrink-0 font-mono text-[11px] tabular-nums text-ink">
                 {slot.gelsCount}g{slot.solidServings > 0 ? `+${slot.solidServings}s` : ''} ({slot.carbsGrams}g) · {slot.fluidsMl}ml · {slot.saltCapsCount} Na
@@ -346,7 +357,10 @@
       {/if}
 
       <div class="mt-1 font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-        Legend: g = 25g gel · s = 25g WS solid serving · Na = SaltStick cap (~215mg)
+        {localeStore.t(
+          'Legend: g = 25g gel · s = 25g WS solid serving · Na = SaltStick cap (~215mg)',
+          'Keterangan: g = 25g gel · s = 25g porsi padat WS · Na = kapsul SaltStick (~215mg)',
+        )}
       </div>
     {/if}
   </section>
@@ -361,11 +375,11 @@
           backpack
         </span>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Drop-Bag &amp; Gear Checklist
+          {localeStore.t('Drop-Bag & Gear Checklist', 'Daftar Drop-Bag & Perlengkapan')}
         </h2>
       </div>
       <span class="font-mono text-xs tabular-nums text-ink-muted">
-        {gearNotes.length} notes
+        {gearNotes.length} {localeStore.t('notes', 'catatan')}
       </span>
     </div>
 
@@ -401,7 +415,10 @@
       <div
         class="mt-3 rounded-md border border-dashed border-outline-variant p-4 font-sans text-xs text-ink-muted"
       >
-        No drop-bag or gear notes yet. Edit any checkpoint in the roadbook to add reminders (e.g. <em>pick up poles, headlamp &amp; dry socks</em>). They also print on the back of your 2-Sided Race Card.
+        {localeStore.t(
+          'No drop-bag or gear notes yet. Edit any checkpoint in the roadbook to add reminders (e.g. pick up poles, headlamp & dry socks). They also print on the back of your 2-Sided Race Card.',
+          'Belum ada catatan drop-bag atau perlengkapan. Edit checkpoint mana pun di jadwal untuk menambah pengingat (mis. ambil pole, headlamp & kaus kaki kering). Catatan ini juga tercetak di belakang Kartu Saku 2-Sisi.',
+        )}
       </div>
     {/if}
   </section>

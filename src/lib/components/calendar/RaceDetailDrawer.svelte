@@ -29,6 +29,7 @@
     buildRealGpxSparkline,
     type GpxProfileMap,
   } from './sparkline.ts';
+  import { localeStore } from '../../stores/locale.svelte.ts';
 
   interface Props {
     open: boolean;
@@ -305,7 +306,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-0.5 hover:text-trail-emerald underline-offset-2 hover:underline"
-                title="Open race venue on Google Maps"
+                title={localeStore.t('Open race venue on Google Maps', 'Buka lokasi lomba di Google Maps')}
               >
                 <span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span>
                 <span>{race.location} ({race.province})</span>
@@ -320,8 +321,8 @@
           <button
             type="button"
             onclick={copyRaceLink}
-            aria-label="Copy shareable race link"
-            title="Copy shareable race link"
+            aria-label={localeStore.t('Copy shareable race link', 'Salin tautan lomba')}
+            title={localeStore.t('Copy shareable race link', 'Salin tautan lomba')}
             class="inline-flex h-8 items-center justify-center gap-1 rounded-md border px-2.5 font-sans text-[11px] font-semibold transition-colors duration-100 {linkCopied
               ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
               : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
@@ -329,13 +330,13 @@
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
               {linkCopied ? 'check' : 'link'}
             </span>
-            <span class="hidden sm:inline">{linkCopied ? 'Copied' : 'Share'}</span>
+            <span class="hidden sm:inline">{linkCopied ? localeStore.t('Copied', 'Tersalin') : localeStore.t('Share', 'Bagikan')}</span>
           </button>
 
           <button
             type="button"
             onclick={onClose}
-            aria-label="Close event details"
+            aria-label={localeStore.t('Close event details', 'Tutup detail lomba')}
             class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -364,20 +365,20 @@
         <div class="grid grid-cols-2 divide-x divide-y divide-grid-line overflow-hidden rounded-md border border-outline-variant bg-sheet-alt sm:grid-cols-4 sm:divide-y-0">
           <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              Distance
+              {localeStore.t('Distance', 'Jarak')}
             </div>
             <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
               {formatMetric(activeCategory.distanceKm, 1, ' km')}
             </div>
             {#if activeCategory.flagOffTime}
               <div class="font-mono text-[11px] tabular-nums text-ink-muted">
-                Start {activeCategory.flagOffTime} {raceTz.label}
+                {localeStore.t('Start', 'Mulai')} {activeCategory.flagOffTime} {raceTz.label}
               </div>
             {/if}
           </div>
           <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              Elevation (+D)
+              {localeStore.t('Elevation (+D)', 'Elevasi (+D)')}
             </div>
             <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
               {formatElevation(activeCategory.elevationGainM, { signed: true })}
@@ -398,7 +399,7 @@
           </div>
           <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              COT / Rate
+              {localeStore.t('COT / Rate', 'COT / Laju')}
             </div>
             <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
               {activeCategory.overallCotMinutes
@@ -417,18 +418,18 @@
         {#if gpxSpark}
           <section class="rounded-md border border-outline-variant bg-sheet p-3.5">
             <div class="mb-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
-              <span class="uppercase tracking-wider">GPX COURSE ELEVATION</span>
+              <span class="uppercase tracking-wider">{localeStore.t('GPX COURSE ELEVATION', 'PROFIL ELEVASI GPX')}</span>
               <div class="flex items-center gap-2.5">
                 <span>
-                  Low <strong class="text-ink">{gpxSpark.minMeters.toLocaleString('en-US')}m</strong>
-                  · Peak <strong class="text-ink">{gpxSpark.summitMeters.toLocaleString('en-US')}m</strong>
+                  {localeStore.t('Low', 'Terendah')} <strong class="text-ink">{gpxSpark.minMeters.toLocaleString('en-US')}m</strong>
+                  · {localeStore.t('Peak', 'Puncak')} <strong class="text-ink">{gpxSpark.summitMeters.toLocaleString('en-US')}m</strong>
                 </span>
                 {#if activeCategory.gpxUrl}
                   <a
                     href={activeCategory.gpxUrl}
                     download
                     class="inline-flex items-center gap-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-trail-emerald hover:underline"
-                    title="Download official GPX track"
+                    title={localeStore.t('Download official GPX track', 'Unduh file GPX resmi')}
                   >
                     <span class="material-symbols-outlined text-[14px]" aria-hidden="true">download</span>
                     <span>GPX</span>
@@ -472,7 +473,7 @@
             onclick={() => onPlanRace(race, activeCategory)}
             class="flex w-full items-center justify-between gap-3 rounded-md border border-dashed border-outline-variant bg-sheet-alt px-3.5 py-2.5 text-left font-sans text-xs text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
-            <span>No official GPX file available yet — upload your own GPX track in Pace Studio.</span>
+            <span>{localeStore.t('No official GPX file available yet — upload your own GPX track in Pace Studio.', 'File GPX resmi belum tersedia — unggah file GPX Anda sendiri di Pace Studio.')}</span>
             <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-trail-emerald">
               <span>Pace Studio</span>
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
@@ -485,7 +486,7 @@
           <section class="rounded-md border border-outline-variant bg-sheet-alt p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-                Personal Readiness Projection
+                {localeStore.t('Personal Readiness Projection', 'Proyeksi Kesiapan Pribadi')}
               </h3>
               <div class="flex items-center gap-2">
                 {#if readiness !== 'unknown'}
@@ -502,7 +503,7 @@
                     onclick={onOpenReadiness}
                     class="font-sans text-[11px] font-semibold text-ink-muted hover:text-ink underline-offset-2 hover:underline"
                   >
-                    Edit PI
+                    {localeStore.t('Edit PI', 'Ubah PI')}
                   </button>
                 {/if}
               </div>
@@ -512,7 +513,7 @@
               <div class="mt-3 grid grid-cols-2 gap-3 border-t border-grid-line pt-3 sm:grid-cols-3">
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Predicted Finish
+                    {localeStore.t('Predicted Finish', 'Prediksi Finis')}
                   </div>
                   <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
                     {formatDuration(assessment.predictedFinishSec)}
@@ -520,7 +521,7 @@
                 </div>
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Projected Rate
+                    {localeStore.t('Projected Rate', 'Proyeksi Laju')}
                   </div>
                   <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
                     {formatMetric(assessment.predictedEffortKmPerHr, 2, ' e-km/h')}
@@ -533,7 +534,7 @@
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    COT Buffer
+                    {localeStore.t('COT Buffer', 'Margin COT')}
                   </div>
                   <div
                     class="mt-0.5 font-mono text-base font-semibold tabular-nums {assessment.cotBufferMinutes === null
@@ -564,14 +565,14 @@
           <section class="flex flex-wrap items-center justify-between gap-2.5 rounded-md border border-outline-variant bg-sheet-alt px-3.5 py-2.5">
             <div class="flex items-center gap-2 font-sans text-xs text-ink-muted">
               <span class="material-symbols-outlined text-[17px] text-trail-emerald" aria-hidden="true">verified_user</span>
-              <span>Estimate your finish time &amp; COT margin for this course.</span>
+              <span>{localeStore.t('Estimate your finish time & COT margin for this course.', 'Estimasi waktu finis & margin COT Anda untuk rute ini.')}</span>
             </div>
             <button
               type="button"
               onclick={onOpenReadiness}
               class="shrink-0 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
-              Check Readiness
+              {localeStore.t('Check Readiness', 'Cek Kesiapan')}
             </button>
           </section>
         {/if}
@@ -581,19 +582,19 @@
           <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
             <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2">
               <h3 class="font-display text-base font-bold uppercase tracking-wide text-ink">
-                Compare Categories
+                {localeStore.t('Compare Categories', 'Bandingkan Kategori')}
               </h3>
               <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                Tap row to switch
+                {localeStore.t('Tap row to switch', 'Ketuk baris untuk ganti')}
               </span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse text-left">
                 <thead>
                   <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    <th class="px-3.5 py-1.5">Category</th>
-                    <th class="px-2.5 py-1.5 text-right">Dist</th>
-                    <th class="px-2.5 py-1.5 text-right">Elev</th>
+                    <th class="px-3.5 py-1.5">{localeStore.t('Category', 'Kategori')}</th>
+                    <th class="px-2.5 py-1.5 text-right">{localeStore.t('Dist', 'Jarak')}</th>
+                    <th class="px-2.5 py-1.5 text-right">{localeStore.t('Elev', 'Elev')}</th>
                     <th class="px-2.5 py-1.5 text-right">Effort</th>
                     <th class="px-2.5 py-1.5 text-right">COT</th>
                     <th class="px-2.5 py-1.5 text-right">ITRA</th>
@@ -661,13 +662,13 @@
         {#if hasRealitySection}
           <section class="rounded-md border border-outline-variant bg-sheet p-4">
             <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-              Reality Check &amp; Value
+              {localeStore.t('Reality Check & Value', 'Fakta Lomba & Nilai')}
             </h3>
             <div class="mt-3 grid grid-cols-1 gap-3 border-t border-grid-line pt-3 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               {#if hasDnfStats}
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Historical DNF%
+                    {localeStore.t('Historical DNF%', 'Histori DNF%')}
                   </div>
                   <div
                     class="mt-0.5 font-mono text-base font-semibold tabular-nums {metrics.dnfRatePercent! >= 30
@@ -687,7 +688,7 @@
               {#if hasQualifiers}
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Qualifiers &amp; Rating
+                    {localeStore.t('Qualifiers & Rating', 'Kualifikasi & Peringkat')}
                   </div>
                   <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                     {#if hasItraPoints}
@@ -727,7 +728,7 @@
               {#if hasFeeData}
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Entry Fee
+                    {localeStore.t('Entry Fee', 'Biaya Daftar')}
                   </div>
                   <div class="mt-0.5 font-mono text-base font-semibold tabular-nums text-ink">
                     {formatCurrency(activeCategory.fee, race.currency)}
@@ -756,7 +757,7 @@
           <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
             <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2.5">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-                Official COT / COP Schedule
+                {localeStore.t('Official COT / COP Schedule', 'Jadwal Resmi COT / COP')}
               </h3>
               {#if activeCategory.flagOffTime}
                 <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
@@ -771,9 +772,9 @@
                   <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     <th class="px-4 py-2">Checkpoint</th>
                     <th class="px-3 py-2 text-right">KM</th>
-                    <th class="px-3 py-2 text-right">COT Elapsed</th>
+                    <th class="px-3 py-2 text-right">{localeStore.t('COT Elapsed', 'COT Durasi')}</th>
                     <th class="px-3 py-2 text-right">COP ({raceTz.label})</th>
-                    <th class="px-4 py-2 text-right">Est. Rest</th>
+                    <th class="px-4 py-2 text-right">{localeStore.t('Est. Rest', 'Est. Istirahat')}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-grid-line text-xs">
@@ -802,10 +803,10 @@
           <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
             <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2.5">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-                GPX Course Checkpoints
+                {localeStore.t('GPX Course Checkpoints', 'Titik Checkpoint GPX')}
               </h3>
               <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
-                {gpxWaypoints.length} {gpxWaypoints.length === 1 ? 'waypoint' : 'waypoints'}
+                {gpxWaypoints.length} {localeStore.t(gpxWaypoints.length === 1 ? 'waypoint' : 'waypoints', 'titik')}
               </span>
             </div>
 
@@ -813,9 +814,9 @@
               <table class="w-full border-collapse text-left">
                 <thead>
                   <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    <th class="px-4 py-2">Waypoint</th>
+                    <th class="px-4 py-2">{localeStore.t('Waypoint', 'Titik')}</th>
                     <th class="px-3 py-2 text-right">KM</th>
-                    <th class="px-4 py-2 text-right">Elevation</th>
+                    <th class="px-4 py-2 text-right">{localeStore.t('Elevation', 'Elevasi')}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-grid-line text-xs">
@@ -826,7 +827,7 @@
                           <span>{wp.name}</span>
                           {#if wp.kind === 'summit'}
                             <span class="rounded-sm bg-summit-orange px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white">
-                              PEAK
+                              {localeStore.t('PEAK', 'PUNCAK')}
                             </span>
                           {:else if wp.kind === 'aid'}
                             <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-trail-emerald">
@@ -853,7 +854,7 @@
         <section class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Data Sources &amp; Links
+              {localeStore.t('Data Sources & Links', 'Sumber Data & Tautan')}
             </h3>
             {#if race.verificationStatus || race.lastVerifiedAt}
               <span
@@ -872,10 +873,10 @@
                 </span>
                 <span>
                   {race.verificationStatus === 'verified'
-                    ? 'Verified'
+                    ? localeStore.t('Verified', 'Terverifikasi')
                     : race.verificationStatus === 'partial'
-                      ? 'Partial'
-                      : 'Unverified'}{race.lastVerifiedAt ? ` · ${race.lastVerifiedAt}` : ''}
+                      ? localeStore.t('Partial', 'Sebagian')
+                      : localeStore.t('Unverified', 'Belum Diverifikasi')}{race.lastVerifiedAt ? ` · ${race.lastVerifiedAt}` : ''}
                 </span>
               </span>
             {/if}
@@ -895,7 +896,7 @@
                 class="inline-flex items-center gap-1 rounded-md border border-trail-emerald/40 bg-status-safe-bg px-2.5 py-1.5 font-sans text-xs font-semibold text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">download</span>
-                Download .GPX
+                {localeStore.t('Download .GPX', 'Unduh .GPX')}
               </a>
             {/if}
             {#if race.registrationUrl}
@@ -906,7 +907,7 @@
                 class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span>
-                Official / Registration
+                {localeStore.t('Official / Registration', 'Resmi / Pendaftaran')}
               </a>
             {/if}
             {#if race.instagramUrl}
@@ -950,7 +951,7 @@
                 class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">route</span>
-                Official GPX Source
+                {localeStore.t('Official GPX Source', 'Sumber GPX Resmi')}
               </a>
             {/if}
             {#if race.sources && race.sources.length > 0}
@@ -976,17 +977,17 @@
                   buildRaceIcs(race, activeCategory),
                   'text/calendar;charset=utf-8',
                 )}
-              class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+              class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]">event</span>
-              Export .ICS
+              {localeStore.t('Export .ICS', 'Ekspor .ICS')}
             </button>
           </div>
         </section>
       </div>
 
       <!-- Sticky Footer CTA (safe-area-inset-bottom aware on mobile) -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-ink bg-sheet-alt px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-grid-line bg-sheet-alt px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6">
         <div class="flex items-center gap-2">
           {#if onToggleSeasonRace}
             {@const inSeason = seasonRaces.some(
@@ -1002,7 +1003,7 @@
               <span class="material-symbols-outlined text-[16px]">
                 {inSeason ? 'bookmark_added' : 'bookmark_add'}
               </span>
-              <span>{inSeason ? 'In Season Arc' : 'Add to Season'}</span>
+              <span>{inSeason ? localeStore.t('In Season Arc', 'Di Musim Lomba') : localeStore.t('Add to Season', 'Simpan ke Musim')}</span>
             </button>
           {/if}
         </div>
@@ -1012,7 +1013,7 @@
           class="inline-flex items-center gap-1.5 rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">route</span>
-          <span>Plan This Race</span>
+          <span>{localeStore.t('Plan This Race', 'Rencanakan Lomba')}</span>
         </button>
       </div>
     </div>

@@ -6,6 +6,7 @@
     formatDuration,
     formatPace,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     targetTotalSec: number;
@@ -63,7 +64,7 @@
       <div class="grid grid-cols-2 gap-2">
         <label class="rounded-md border border-grid-line bg-sheet-alt px-2.5 py-2">
           <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            Race Date
+            {localeStore.t('Race Date', 'Tanggal Lomba')}
           </span>
           <input
             type="date"
@@ -83,9 +84,9 @@
             {#if flagOffUnset}
               <span
                 class="rounded-sm border border-summit-orange/50 bg-sheet px-1 py-0.25 font-mono text-[8.5px] font-bold text-summit-orange"
-                title="Official flag-off time not in catalog yet — set your wave start time"
+                title={localeStore.t('Official flag-off time not in catalog yet — set your wave start time', 'Waktu flag-off resmi belum tersedia di katalog — atur jam mulai Anda')}
               >
-                SET START
+                {localeStore.t('SET START', 'ATUR MULAI')}
               </span>
             {/if}
           </span>
@@ -104,7 +105,7 @@
       <div class="rounded-md border border-grid-line bg-sheet-alt px-3 py-2">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="font-sans text-xs font-semibold text-ink-muted">Overall COT</span>
+            <span class="font-sans text-xs font-semibold text-ink-muted">{localeStore.t('Overall COT', 'COT Total')}</span>
             {#if overallCotMin !== null}
               <span class="ml-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
                 ({formatClockTime(startTimeISO, overallCotMin * 60)})
@@ -131,7 +132,7 @@
               aria-label="Overall COT hours"
               class="w-14 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
             />
-            <span class="font-mono text-xs text-ink-muted">h</span>
+            <span class="font-mono text-xs text-ink-muted">{localeStore.t('h', 'j')}</span>
             <input
               type="number"
               min="0"
@@ -157,8 +158,8 @@
               <button
                 type="button"
                 onclick={() => onUpdateOverallCotMin(null)}
-                aria-label="Clear overall COT"
-                title="Clear overall COT"
+                aria-label={localeStore.t('Clear overall COT', 'Hapus COT total')}
+                title={localeStore.t('Clear overall COT', 'Hapus COT total')}
                 class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
@@ -176,7 +177,7 @@
           for="fatigue-slider"
           class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
         >
-          Fatigue Drift (Split Strategy)
+          {localeStore.t('Fatigue Drift (Split Strategy)', 'Faktor Kelelahan (Strategi Split)')}
         </label>
         <span class="font-mono text-xs font-semibold tabular-nums text-ink">
           {fatigueDrift > 0
@@ -199,9 +200,9 @@
       <div class="mt-2.5 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1">
         {#each [
           { label: 'NEG −5%', val: -0.05 },
-          { label: 'EVEN 0%', val: 0 },
+          { label: localeStore.t('EVEN 0%', 'RATA 0%'), val: 0 },
           { label: 'ULTRA +10%', val: 0.1 },
-        ] as preset (preset.label)}
+        ] as preset (preset.val)}
           <button
             type="button"
             onclick={() => onUpdateFatigueDrift(preset.val)}
@@ -219,12 +220,12 @@
     <div class="border-b border-grid-line pb-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          Altitude (&gt;1,500 m)
+          {localeStore.t('Altitude (>1,500 m)', 'Ketinggian (>1.500 m)')}
         </span>
         {#if result && result.feasible && result.highAltitudePct > 0}
           <span
             class="inline-flex items-center gap-1 rounded-sm border border-summit-orange/40 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
-            title="Portion of route above 1,500m and hypoxic split shift (Bassett 1999)"
+            title={localeStore.t('Portion of route above 1,500m and hypoxic split shift (Bassett 1999)', 'Porsi rute di atas 1.500m dan penalti ketinggian (Bassett 1999)')}
           >
             &gt;1,500m: {Math.round(result.highAltitudePct)}%
             {#if result.altitudePenaltySec >= 60}
@@ -239,7 +240,7 @@
       <div
         class="mt-2 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
         role="radiogroup"
-        aria-label="Altitude slowdown mode"
+        aria-label={localeStore.t('Altitude slowdown mode', 'Mode pelambatan ketinggian')}
       >
         {#each ALTITUDE_MODES as mode (mode.value)}
           <button
@@ -252,7 +253,11 @@
               ? 'bg-trail-emerald text-white'
               : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
           >
-            {mode.label}
+            {mode.value === 'lowland'
+              ? localeStore.t('LOWLAND', 'RENDAH')
+              : mode.value === 'acclimatized'
+                ? localeStore.t('ACCLIM', 'AKLIM')
+                : localeStore.t('OFF', 'MATI')}
           </button>
         {/each}
       </div>
@@ -262,7 +267,7 @@
     <div class="grid grid-cols-2 divide-x divide-y divide-grid-line overflow-hidden rounded-md border border-outline-variant bg-sheet-alt sm:grid-cols-4 sm:divide-y-0">
       <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Moving Time
+          {localeStore.t('Moving Time', 'Waktu Gerak')}
         </div>
         <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatDuration(result?.totalMovingSec, { compact: true })}
@@ -270,7 +275,7 @@
       </div>
       <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Finish Clock
+          {localeStore.t('Finish Clock', 'Jam Finis')}
         </div>
         <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatClockTime(startTimeISO, result?.projectedTotalSec)}
@@ -278,7 +283,7 @@
       </div>
       <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Total Rest
+          {localeStore.t('Total Rest', 'Total Istirahat')}
         </div>
         <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatDuration(result?.totalRestSec, { compact: true })}
@@ -286,7 +291,7 @@
       </div>
       <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-          Avg Overall
+          {localeStore.t('Avg Overall', 'Rata-Rata Pace')}
         </div>
         <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
           {formatPace(result?.avgOverallPaceSecPerKm)}
@@ -300,7 +305,7 @@
         role="alert"
         class="rounded-md border border-danger-red/40 bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
-        <div class="font-semibold uppercase tracking-wider">Infeasible Strategy</div>
+        <div class="font-semibold uppercase tracking-wider">{localeStore.t('Infeasible Strategy', 'Strategi Tidak Memungkinkan')}</div>
         <div class="mt-0.5">{result.warnings[0]}</div>
       </div>
     {:else if result && result.worstCotStatus === 'missed'}
@@ -309,10 +314,13 @@
         class="rounded-md border border-danger-red/40 bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
         <div class="font-semibold uppercase tracking-wider">
-          Missed Cut-Off ({formatCotMargin(result.worstCotMarginSec)})
+          {localeStore.t('Missed Cut-Off', 'Melewati Batas COT')} ({formatCotMargin(result.worstCotMarginSec)})
         </div>
         <div class="mt-0.5">
-          Lower Target Finish Time, trim aid-station rest, or adjust fatigue drift to clear all COTs.
+          {localeStore.t(
+            'Lower Target Finish Time, trim aid-station rest, or adjust fatigue drift to clear all COTs.',
+            'Percepat target waktu finis, kurangi waktu istirahat di CP, atau sesuaikan faktor kelelahan agar lolos semua COT.',
+          )}
         </div>
       </div>
     {:else if result && result.worstCotStatus === 'tight'}
@@ -320,10 +328,13 @@
         class="rounded-md border border-summit-orange/40 bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution"
       >
         <div class="font-semibold uppercase tracking-wider">
-          Tight COT Margin ({formatCotMargin(result.worstCotMarginSec)})
+          {localeStore.t('Tight COT Margin', 'Margin COT Ketat')} ({formatCotMargin(result.worstCotMarginSec)})
         </div>
         <div class="mt-0.5">
-          Buffer is under 20 minutes at your tightest checkpoint.
+          {localeStore.t(
+            'Buffer is under 20 minutes at your tightest checkpoint.',
+            'Sisa margin di bawah 20 menit pada checkpoint paling ketat Anda.',
+          )}
         </div>
       </div>
     {/if}

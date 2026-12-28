@@ -1103,14 +1103,17 @@
       class="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-sheet/95 p-6"
     >
       <div
-        class="bg-topo-contours flex flex-col items-center gap-3 rounded-[2px] border-2 border-dashed border-ink px-10 py-8 text-center"
+        class="bg-topo-contours flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-trail-emerald px-10 py-8 text-center"
       >
         <span class="material-symbols-outlined text-[40px] text-trail-emerald">upload_file</span>
         <div class="font-display text-2xl font-extrabold uppercase text-ink">
-          Drop your .GPX track anywhere
+          {localeStore.t('Drop your .GPX track anywhere', 'Lepas file .GPX Anda di sini')}
         </div>
         <div class="font-sans text-sm text-ink-muted">
-          Resamples to 100 m, smooths elevation, and extracts embedded &lt;wpt&gt; aid stations locally
+          {localeStore.t(
+            'Resamples to 100 m, smooths elevation, and extracts embedded <wpt> aid stations locally',
+            'Resampling 100 m, penghalusan elevasi, dan ekstraksi <wpt> water station secara lokal',
+          )}
         </div>
       </div>
     </div>
@@ -1142,14 +1145,14 @@
         <button
           type="button"
           onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
-          aria-label="Switch race course or upload GPX"
+          aria-label={localeStore.t('Switch race course or upload GPX', 'Ganti rute lomba atau unggah GPX')}
           aria-expanded={mobileCoursePickerOpen}
           class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 font-sans text-xs font-semibold transition-colors duration-100 {mobileCoursePickerOpen
             ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
             : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
-          <span>Change GPX</span>
+          <span>{localeStore.t('Change GPX', 'Ganti GPX')}</span>
         </button>
 
         <button
@@ -1159,7 +1162,7 @@
           class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-2.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
-          <span>Share / Export</span>
+          <span>{localeStore.t('Share / Export', 'Bagikan / Ekspor')}</span>
         </button>
       </div>
     </section>
@@ -1169,7 +1172,7 @@
       <div class="lg:hidden border-b border-outline-variant bg-sheet-alt px-3.5 py-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="font-sans text-xs font-semibold text-ink-muted">
-            Official Race GPX
+            {localeStore.t('Official Race GPX', 'GPX Lomba Resmi')}
           </span>
           <div class="flex items-center gap-1.5">
             <button
@@ -1177,20 +1180,20 @@
               onclick={clearActiveCourse}
               class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink"
             >
-              Clear
+              {localeStore.t('Clear', 'Tutup')}
             </button>
             <label
               class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
-              <span>Upload .GPX</span>
+              <span>{localeStore.t('Upload .GPX', 'Unggah .GPX')}</span>
               <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
             </label>
           </div>
         </div>
 
         <select
-          aria-label="Select official race GPX"
+          aria-label={localeStore.t('Select official race GPX', 'Pilih GPX lomba resmi')}
           value={selectedRouteKey}
           onchange={(e) => {
             void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value);
@@ -1200,7 +1203,9 @@
         >
           {#if selectedRouteKey === 'custom'}
             <option value="custom" disabled>
-              {customUploadName ? `Uploaded: ${customUploadName}` : 'Choose an official race GPX…'}
+              {customUploadName
+                ? `${localeStore.t('Uploaded:', 'Diunggah:')} ${customUploadName}`
+                : localeStore.t('Choose an official race GPX…', 'Pilih GPX lomba resmi…')}
             </option>
           {/if}
           {#each catalogGpxOptions as opt (opt.key)}
@@ -1245,7 +1250,7 @@
             </span>
           {/if}
           {#if course.maxElevationM !== null}
-            <span>Peak {Math.round(course.maxElevationM).toLocaleString('en-US')}m</span>
+            <span>{localeStore.t('Peak', 'Puncak')} {Math.round(course.maxElevationM).toLocaleString('en-US')}m</span>
           {/if}
           {#if courseShapeLabel}
             <span class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 text-[10px] uppercase">
@@ -1263,14 +1268,16 @@
 
       <div class="flex shrink-0 items-center gap-2">
         <select
-          aria-label="Select official race GPX"
+          aria-label={localeStore.t('Select official race GPX', 'Pilih GPX lomba resmi')}
           value={selectedRouteKey}
           onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
           class="h-8 max-w-[270px] rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
         >
           {#if selectedRouteKey === 'custom'}
             <option value="custom" disabled>
-              {customUploadName ? `Uploaded: ${customUploadName}` : 'Official Race GPX…'}
+              {customUploadName
+                ? `${localeStore.t('Uploaded:', 'Diunggah:')} ${customUploadName}`
+                : localeStore.t('Official Race GPX…', 'GPX Lomba Resmi…')}
             </option>
           {/if}
           {#each catalogGpxOptions as opt (opt.key)}
@@ -1280,18 +1287,18 @@
 
         <label
           class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
-          title="Upload local .GPX file"
+          title={localeStore.t('Upload local .GPX file', 'Unggah file .GPX lokal')}
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
-          <span>Upload .GPX</span>
+          <span>{localeStore.t('Upload .GPX', 'Unggah .GPX')}</span>
           <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
         </label>
 
         <button
           type="button"
           onclick={clearActiveCourse}
-          title="Close current course and return to GPX loader"
-          aria-label="Close current course"
+          title={localeStore.t('Close current course and return to GPX loader', 'Tutup rute saat ini dan kembali ke pemilih GPX')}
+          aria-label={localeStore.t('Close current course', 'Tutup rute saat ini')}
           class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
@@ -1304,7 +1311,7 @@
           class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-          <span>Share / Export</span>
+          <span>{localeStore.t('Share / Export', 'Bagikan / Ekspor')}</span>
         </button>
       </div>
     </section>
@@ -1313,11 +1320,13 @@
   {#if restoredPlanNotice}
     <div
       role="status"
-      class="flex flex-wrap items-center justify-between gap-2 border-b border-trail-emerald bg-status-safe-bg px-3 py-2 font-sans text-xs text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-trail-emerald/40 bg-status-safe-bg px-3 py-2 font-sans text-xs text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-md lg:border"
     >
       <div class="flex items-center gap-2 min-w-0">
         <span class="material-symbols-outlined shrink-0 text-[17px]" aria-hidden="true">history</span>
-        <span class="truncate font-medium">{restoredPlanNotice} — splits, strategy &amp; fueling restored.</span>
+        <span class="truncate font-medium">
+          {restoredPlanNotice} — {localeStore.t('splits, strategy & fueling restored.', 'split, strategi & nutrisi dipulihkan.')}
+        </span>
       </div>
       <div class="flex items-center gap-3 shrink-0">
         {#if activeRaceContext}
@@ -1326,11 +1335,11 @@
             onclick={() => void resetActiveRaceToDefaults()}
             class="underline font-semibold hover:text-ink"
           >
-            Reset defaults
+            {localeStore.t('Reset defaults', 'Reset bawaan')}
           </button>
         {/if}
         <button type="button" onclick={() => (restoredPlanNotice = null)} class="underline font-semibold">
-          Dismiss
+          {localeStore.t('Dismiss', 'Tutup')}
         </button>
       </div>
     </div>
@@ -1339,17 +1348,20 @@
   {#if pendingPlanHydration && !course}
     <div
       role="status"
-      class="flex items-center justify-between gap-2 border-b border-summit-orange bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+      class="flex items-center justify-between gap-2 border-b border-summit-orange/40 bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution lg:mx-4 lg:mt-4 lg:rounded-md lg:border"
     >
       <div class="flex items-center gap-2 min-w-0">
         <span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">restore</span>
         <span>
-          <strong>Shared editable plan ready ({pendingPlanHydration.planName}):</strong>
-          drop or upload your local <code class="font-mono">.GPX</code> file below to apply your saved target ({formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategy, checkpoints, and fueling.
+          <strong>{localeStore.t('Shared editable plan ready', 'Rencana siap dilanjutkan')} ({pendingPlanHydration.planName}):</strong>
+          {localeStore.t(
+            `drop or upload your local .GPX file below to apply your saved target (${formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategy, checkpoints, and fueling.`,
+            `unggah file .GPX lokal Anda di bawah untuk menerapkan target (${formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategi, checkpoint, dan nutrisi.`,
+          )}
         </span>
       </div>
       <button type="button" onclick={() => (pendingPlanHydration = null)} class="underline font-semibold shrink-0">
-        Cancel
+        {localeStore.t('Cancel', 'Batal')}
       </button>
     </div>
   {/if}
@@ -1357,14 +1369,14 @@
   {#if parseError}
     <div
       role="alert"
-      class="flex items-center justify-between gap-2 border-b border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red lg:mx-4 lg:mt-4 lg:rounded-[2px] lg:border"
+      class="flex items-center justify-between gap-2 border-b border-danger-red/40 bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red lg:mx-4 lg:mt-4 lg:rounded-md lg:border"
     >
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px]">error</span>
         <span>{parseError}</span>
       </div>
       <button type="button" onclick={() => (parseError = null)} class="underline font-semibold shrink-0">
-        Dismiss
+        {localeStore.t('Dismiss', 'Tutup')}
       </button>
     </div>
   {/if}
@@ -1596,7 +1608,7 @@
 
         <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (Readiness-Annotated Slider + Reset + 10K Benchmark) -->
         <section
-          aria-label="Target finish time control"
+          aria-label={localeStore.t('Target finish time control', 'Kontrol target waktu finis')}
           class="w-full border-b border-outline-variant bg-sheet px-3.5 py-3.5 lg:rounded-lg lg:border lg:px-4"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1608,7 +1620,7 @@
                 {formatDuration(targetTotalSec, { compact: true })}
               </span>
               <span
-                class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums {readinessStamp.classes}"
+                class="rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums {readinessStamp.classes}"
               >
                 {readinessStamp.full}
               </span>
@@ -1619,8 +1631,11 @@
                 <button
                   type="button"
                   onclick={resetTargetToBaseline}
-                  title={`Reset target to ${profilePredictedSec !== null ? 'your predicted baseline' : 'initial seeded estimate'} (${formatDuration(sliderReferenceSec, { compact: true })})`}
-                  class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+                  title={localeStore.t(
+                    `Reset target to ${profilePredictedSec !== null ? 'your predicted baseline' : 'initial seeded estimate'} (${formatDuration(sliderReferenceSec, { compact: true })})`,
+                    `Reset target ke ${profilePredictedSec !== null ? 'prediksi awal Anda' : 'estimasi bawaan'} (${formatDuration(sliderReferenceSec, { compact: true })})`,
+                  )}
+                  class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[13px]" aria-hidden="true">restart_alt</span>
                   <span>Reset</span>
@@ -1631,11 +1646,14 @@
                 <button
                   type="button"
                   onclick={seedTargetFromProfile}
-                  title={`Seed realistic target from your ITRA PI ${profile.itraIndex}`}
-                  class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald bg-status-safe-bg px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
+                  title={localeStore.t(
+                    `Seed realistic target from your ITRA PI ${profile.itraIndex}`,
+                    `Atur target realistis dari ITRA PI ${profile.itraIndex} Anda`,
+                  )}
+                  class="inline-flex items-center gap-1 rounded-md border border-trail-emerald/40 bg-status-safe-bg px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[13px]" aria-hidden="true">auto_fix_high</span>
-                  <span>Seed PI {profile.itraIndex}</span>
+                  <span>{localeStore.t('Seed PI', 'Isi PI')} {profile.itraIndex}</span>
                 </button>
               {/if}
 
@@ -1643,19 +1661,21 @@
                 type="button"
                 onclick={() => (exactGoalOpen = !exactGoalOpen)}
                 aria-expanded={exactGoalOpen}
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink hover:border-ink/40 transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[13px]" aria-hidden="true">
                   {exactGoalOpen ? 'close' : 'edit'}
                 </span>
-                <span>{exactGoalOpen ? 'Done' : 'HH:MM'}</span>
+                <span>{exactGoalOpen ? localeStore.t('Done', 'Selesai') : 'HH:MM'}</span>
               </button>
             </div>
           </div>
 
           {#if exactGoalOpen}
-            <div class="mt-2.5 flex items-center justify-end gap-1.5 rounded-[2px] border border-grid-line bg-sheet px-3 py-2">
-              <span class="mr-auto font-sans text-xs font-medium text-ink-muted">Exact Target</span>
+            <div class="mt-2.5 flex items-center justify-end gap-1.5 rounded-md border border-grid-line bg-sheet px-3 py-2">
+              <span class="mr-auto font-sans text-xs font-medium text-ink-muted">
+                {localeStore.t('Exact Target', 'Target Spesifik')}
+              </span>
               <input
                 type="number"
                 min="0"
@@ -1664,9 +1684,9 @@
                 onchange={(e) =>
                   updateExactGoal(Number((e.currentTarget as HTMLInputElement).value), targetMins)}
                 aria-label="Goal hours"
-                class="w-14 rounded-[2px] border border-ink/40 bg-sheet-alt px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="w-14 rounded-md border border-outline-variant bg-sheet-alt px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
-              <span class="font-mono text-xs text-ink-muted">h</span>
+              <span class="font-mono text-xs text-ink-muted">{localeStore.t('h', 'j')}</span>
               <input
                 type="number"
                 min="0"
@@ -1675,7 +1695,7 @@
                 onchange={(e) =>
                   updateExactGoal(targetHours, Number((e.currentTarget as HTMLInputElement).value))}
                 aria-label="Goal minutes"
-                class="w-14 rounded-[2px] border border-ink/40 bg-sheet-alt px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="w-14 rounded-md border border-outline-variant bg-sheet-alt px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
               <span class="font-mono text-xs text-ink-muted">m</span>
             </div>
@@ -1702,51 +1722,51 @@
                 <div
                   class="absolute inset-y-0 left-0"
                   style={`width: ${sliderZoneGeometry.stretchEndPct}%; background: repeating-linear-gradient(135deg, rgba(249,115,22,0.45) 0 3px, rgba(249,115,22,0.16) 3px 6px);`}
-                  title="Fast stretch zone (>12% faster than predicted baseline)"
+                  title={localeStore.t('Fast stretch zone (>12% faster than predicted baseline)', 'Zona target agresif (>12% lebih cepat dari prediksi)')}
                 ></div>
               {/if}
               {#if sliderZoneGeometry.cotStartPct !== null && sliderZoneGeometry.cotStartPct < 100}
                 <div
                   class="absolute inset-y-0 right-0"
                   style={`left: ${sliderZoneGeometry.cotStartPct}%; background: repeating-linear-gradient(135deg, rgba(220,38,38,0.55) 0 3px, rgba(220,38,38,0.18) 3px 6px);`}
-                  title="Exceeds overall Cut-Off Time (COT)"
+                  title={localeStore.t('Exceeds overall Cut-Off Time (COT)', 'Melewati batas waktu (COT) total')}
                 ></div>
               {/if}
               {#if sliderZoneGeometry.refPct !== null}
                 <div
                   class="absolute inset-y-0 w-0.5 bg-ink dark:bg-white"
                   style={`left: ${sliderZoneGeometry.refPct}%;`}
-                  title={`Baseline reference: ${formatDuration(sliderReferenceSec, { compact: true })}`}
+                  title={`${localeStore.t('Baseline reference:', 'Referensi awal:')} ${formatDuration(sliderReferenceSec, { compact: true })}`}
                 ></div>
               {/if}
             </div>
 
             <div class="mt-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-ink-muted">
-              <span>Faster / Stretch</span>
+              <span>{localeStore.t('Faster / Stretch', 'Lebih Cepat')}</span>
               {#if sliderReferenceSec !== null}
                 <span>
-                  {profilePredictedSec !== null ? 'Predicted' : 'Seeded'} {formatDuration(sliderReferenceSec, { compact: true })}
+                  {profilePredictedSec !== null ? localeStore.t('Predicted', 'Prediksi') : localeStore.t('Seeded', 'Awal')} {formatDuration(sliderReferenceSec, { compact: true })}
                 </span>
               {/if}
-              <span>Conservative{overallCotMinutes ? ` · COT ${formatDuration(overallCotMinutes * 60, { compact: true })}` : ''}</span>
+              <span>{localeStore.t('Conservative', 'Konservatif')}{overallCotMinutes ? ` · COT ${formatDuration(overallCotMinutes * 60, { compact: true })}` : ''}</span>
             </div>
           </div>
 
           <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dashed border-ink/20 pt-2 font-mono text-[11px] tabular-nums text-ink-muted">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span title="Flat-equivalent Effort Pace (Grade-Adjusted Pace)">
+              <span title={localeStore.t('Flat-equivalent Effort Pace (Grade-Adjusted Pace)', 'Pace Setara Datar (Grade-Adjusted Pace)')}>
                 EFFORT <strong class="text-ink">{formatPace(result?.baseFlatPaceSecPerKm)}</strong>
               </span>
-              <span title="Overall average pace including climbs, descents & aid-station rests">
-                AVG <strong class="text-ink">{formatPace(result?.avgOverallPaceSecPerKm)}</strong>
+              <span title={localeStore.t('Overall average pace including climbs, descents & aid-station rests', 'Pace rata-rata keseluruhan termasuk tanjakan, turunan & istirahat')}>
+                {localeStore.t('AVG', 'RATA')} <strong class="text-ink">{formatPace(result?.avgOverallPaceSecPerKm)}</strong>
               </span>
               {#if finishRange}
-                <span title="Realistic race-day spread (-8% A-day to +14% ultra fatigue)">
-                  RANGE <strong class="text-ink">{formatDuration(finishRange.fastSec, { compact: true })}–{formatDuration(finishRange.slowSec, { compact: true })}</strong>
+                <span title={localeStore.t('Realistic race-day spread (-8% A-day to +14% ultra fatigue)', 'Rentang realistis hari lomba (-8% kondisi prima hingga +14% kelelahan)')}>
+                  {localeStore.t('RANGE', 'RENTANG')} <strong class="text-ink">{formatDuration(finishRange.fastSec, { compact: true })}–{formatDuration(finishRange.slowSec, { compact: true })}</strong>
                 </span>
               {/if}
               {#if equivalent10kSec !== null}
-                <span title="Approximate flat 10K road fitness equivalent for this target time">
+                <span title={localeStore.t('Approximate flat 10K road fitness equivalent for this target time', 'Estimasi setara kebugaran lari jalan raya 10K untuk target waktu ini')}>
                   ≈ 10K <strong class="text-ink">{formatDuration(equivalent10kSec)}</strong>
                 </span>
               {/if}
@@ -1754,8 +1774,8 @@
 
             {#if result && result.feasible && result.highAltitudePct > 0}
               <span
-                class="rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
-                title="Route share above 1,500m and hypoxic pace cost (Bassett 1999)"
+                class="rounded-sm border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
+                title={localeStore.t('Route share above 1,500m and hypoxic pace cost (Bassett 1999)', 'Porsi rute di atas 1.500m dan penalti pace ketinggian (Bassett 1999)')}
               >
                 &gt;1,500m: {Math.round(result.highAltitudePct)}%{result.altitudePenaltySec >= 60
                   ? ` · +${formatDuration(result.altitudePenaltySec, { compact: true })} ALT`
@@ -1783,13 +1803,13 @@
               format_list_numbered
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Checkpoint Roadbook
+              {localeStore.t('Checkpoint Roadbook', 'Jadwal Checkpoint')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             {#if result && result.feasible}
               <span class="font-mono text-[11px] font-semibold tabular-nums text-ink-muted">
-                {result.legs.length} {result.legs.length === 1 ? 'leg' : 'legs'}
+                {result.legs.length} {localeStore.t(result.legs.length === 1 ? 'leg' : 'legs', 'etape')}
               </span>
             {/if}
             <span
@@ -1849,13 +1869,13 @@
               stacked_bar_chart
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Terrain &amp; Top Climbs
+              {localeStore.t('Terrain & Top Climbs', 'Medan & Tanjakan Utama')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              {#if itraPointsInfo}{itraPointsInfo.estimated ? `~${itraPointsInfo.points}` : `${itraPointsInfo.points}`} ITRA · {/if}{(course?.topClimbs ?? []).length} climbs{course?.maxElevationM !== null && course?.maxElevationM !== undefined
-                ? ` · Peak ${Math.round(course.maxElevationM).toLocaleString('en-US')}m`
+              {#if itraPointsInfo}{itraPointsInfo.estimated ? `~${itraPointsInfo.points}` : `${itraPointsInfo.points}`} ITRA · {/if}{(course?.topClimbs ?? []).length} {localeStore.t('climbs', 'tanjakan')}{course?.maxElevationM !== null && course?.maxElevationM !== undefined
+                ? ` · ${localeStore.t('Peak', 'Puncak')} ${Math.round(course.maxElevationM).toLocaleString('en-US')}m`
                 : ''}
             </span>
             <span
@@ -1901,12 +1921,12 @@
               tune
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Race Strategy &amp; Pacing
+              {localeStore.t('Race Strategy & Pacing', 'Strategi Lomba & Pacing')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums {flagOffUnset ? 'font-semibold text-status-caution' : 'text-ink-muted'}">
-              {flagOffUnset ? 'Flag-off — (SET START)' : `${flagOffTime} ${startTimeInfo.tzLabel}`} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
+              {flagOffUnset ? localeStore.t('Flag-off — (SET START)', 'Flag-off — (ATUR MULAI)') : `${flagOffTime} ${startTimeInfo.tzLabel}`} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
             </span>
             <span
               class="material-symbols-outlined text-[20px] text-ink transition-transform duration-150 {strategyOpen
@@ -1958,7 +1978,7 @@
               water_drop
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Nutrition &amp; Drop-Bag
+              {localeStore.t('Nutrition & Drop-Bag', 'Nutrisi & Drop-Bag')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -1966,7 +1986,7 @@
               {nutritionSummary.totalGels}g{nutritionSummary.totalSolidServings > 0
                 ? `+${nutritionSummary.totalSolidServings}s`
                 : ''} · {(nutritionSummary.totalFluidsMl / 1000).toFixed(1)}L · {nutritionSummary.totalSaltCaps} Na{dropBagNotesCount > 0
-                ? ` · ${dropBagNotesCount} notes`
+                ? ` · ${dropBagNotesCount} ${localeStore.t('notes', 'catatan')}`
                 : ''}
             </span>
             <span
@@ -2010,13 +2030,13 @@
               partly_cloudy_day
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Route Weather
+              {localeStore.t('Route Weather', 'Cuaca Rute')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
               {#if routeWeather?.status === 'ok' && routeWeather.slots.length > 0}
-                Loaded · {routeWeather.forecastDate}
+                {localeStore.t('Loaded', 'Dimuat')} · {routeWeather.forecastDate}
               {:else}
                 Open-Meteo · {startTimeInfo.dateISO}
               {/if}
@@ -2058,12 +2078,12 @@
               terrain
             </span>
             <span class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-              Course Segments
+              {localeStore.t('Course Segments', 'Segmen Rute')}
             </span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums text-ink-muted">
-              {segmentCounts.climbs} climbs · {segmentCounts.descents} desc{segmentOverrides.length > 0
+              {segmentCounts.climbs} {localeStore.t('climbs', 'tanjakan')} · {segmentCounts.descents} {localeStore.t('desc', 'turunan')}{segmentOverrides.length > 0
                 ? ` · ${segmentOverrides.length} ovr`
                 : ''}
             </span>
@@ -2105,7 +2125,7 @@
         class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">share</span>
-        <span>Share / Export Race Pack</span>
+        <span>{localeStore.t('Share / Export Race Pack', 'Bagikan / Ekspor Paket Lomba')}</span>
       </button>
     </div>
   {/if}

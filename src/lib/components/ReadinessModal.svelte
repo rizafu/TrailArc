@@ -357,10 +357,13 @@
                     for="itra-number-input"
                     class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink"
                   >
-                    Official ITRA Performance Index
+                    {localeStore.t('Official ITRA Performance Index', 'Indeks Performa ITRA Resmi')}
                   </label>
                   <p class="mt-0.5 font-sans text-xs text-ink-muted">
-                    Range 200–950. Enter your index or pick a benchmark tier below.
+                    {localeStore.t(
+                      'Range 200–950. Enter your index or pick a benchmark tier below.',
+                      'Rentang 200–950. Masukkan indeks Anda atau pilih preset di bawah.',
+                    )}
                   </p>
                 </div>
                 <input
@@ -370,7 +373,7 @@
                   min="200"
                   max="950"
                   step="5"
-                  placeholder="e.g. 420"
+                  placeholder={localeStore.t('e.g. 420', 'mis. 420')}
                   value={itraInput}
                   oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
                   class="w-28 shrink-0 rounded-md border border-outline-variant bg-sheet px-3 py-1.5 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:text-sm placeholder:font-normal placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
@@ -394,7 +397,13 @@
                         ? 'text-trail-emerald/85'
                         : 'text-ink-muted'}"
                     >
-                      {preset.label}
+                      {preset.pi === 350
+                        ? localeStore.t('First Ultra', 'Ultra Pertama')
+                        : preset.pi === 420
+                          ? localeStore.t('Finisher', 'Finisher')
+                          : preset.pi === 520
+                            ? localeStore.t('Mid-Pack', 'Tengah')
+                            : localeStore.t('Front-Pack', 'Barisan Depan')}
                     </div>
                   </button>
                 {/each}
@@ -426,7 +435,7 @@
               <!-- Distance Selector Pills -->
               <div>
                 <span class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-                  Recent Road Distance
+                  {localeStore.t('Recent Road Distance', 'Jarak Lari Jalan Raya')}
                 </span>
                 <div class="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   {#each ROAD_PR_PRESETS as preset (preset.id)}
@@ -447,7 +456,7 @@
               <div>
                 <div class="flex items-baseline justify-between gap-2">
                   <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-                    Personal Best ({selectedPreset.label})
+                    {localeStore.t('Personal Best', 'Catatan Terbaik')} ({selectedPreset.label})
                   </span>
                   {#if roadPaceSecPerKm}
                     <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
@@ -459,7 +468,7 @@
                   {#if showHoursField}
                     <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                       <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                        Hours (HH)
+                        {localeStore.t('Hours (HH)', 'Jam (HH)')}
                       </span>
                       <input
                         type="number"
@@ -474,7 +483,7 @@
 
                   <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                     <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                      Minutes (MM)
+                      {localeStore.t('Minutes (MM)', 'Menit (MM)')}
                     </span>
                     <input
                       type="number"
@@ -488,7 +497,7 @@
 
                   <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                     <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                      Seconds (SS)
+                      {localeStore.t('Seconds (SS)', 'Detik (SS)')}
                     </span>
                     <input
                       type="number"
@@ -505,9 +514,9 @@
               <!-- Trail Experience Radio Cards -->
               <div>
                 <span class="block font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-                  Trail Technical Experience
+                  {localeStore.t('Trail Technical Experience', 'Pengalaman Medan Trail')}
                 </span>
-                <div class="mt-1.5 space-y-1.5" role="radiogroup" aria-label="Trail experience level">
+                <div class="mt-1.5 space-y-1.5" role="radiogroup" aria-label={localeStore.t('Trail experience level', 'Tingkat pengalaman trail')}>
                   {#each EXPERIENCE_CARDS as card (card.value)}
                     {@const selected = trailExperience === card.value}
                     <label
@@ -525,9 +534,28 @@
                           class="mt-0.5 h-4 w-4 accent-[#15803D]"
                         />
                         <div>
-                          <div class="font-sans text-xs font-semibold text-ink">{card.label}</div>
+                          <div class="font-sans text-xs font-semibold text-ink">
+                            {card.value === 'road-only'
+                              ? localeStore.t('Road-Only', 'Baru dari Road')
+                              : card.value === 'occasional-trail'
+                                ? localeStore.t('Occasional Trail', 'Trail Sesekali')
+                                : localeStore.t('Mountain Experienced', 'Berpengalaman Gunung')}
+                          </div>
                           <div class="mt-0.5 font-sans text-[11px] leading-snug text-ink-muted">
-                            {card.desc}
+                            {card.value === 'road-only'
+                              ? localeStore.t(
+                                  'Road runner transitioning to trails; conservative climb & technical descent factor.',
+                                  'Pelari jalan raya yang baru beralih ke trail; faktor tanjakan & turunan teknis konservatif.',
+                                )
+                              : card.value === 'occasional-trail'
+                                ? localeStore.t(
+                                    'Regular weekend trail sessions and moderate singletrack climbs.',
+                                    'Rutin latihan trail akhir pekan dan tanjakan singletrack menengah.',
+                                  )
+                                : localeStore.t(
+                                    'Comfortable on steep vertical terrain, technical rock/mud descents, and poles.',
+                                    'Terbiasa dengan tanjakan curam, turunan teknis batu/lumpur, dan trekking pole.',
+                                  )}
                           </div>
                         </div>
                       </div>
@@ -548,16 +576,19 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
                 <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink">
-                  Altitude (&gt;1,500 m)
+                  {localeStore.t('Altitude (>1,500 m)', 'Ketinggian (>1.500 m)')}
                 </span>
                 <span class="block font-sans text-[11px] text-ink-muted">
-                  Bassett (1999) hypoxic slowdown for high-mountain races
+                  {localeStore.t(
+                    'Bassett (1999) hypoxic slowdown for high-mountain races',
+                    'Faktor pelambatan hipoksia Bassett (1999) untuk lomba gunung tinggi',
+                  )}
                 </span>
               </div>
               <div
                 class="inline-grid shrink-0 grid-cols-3 rounded-md border border-outline-variant bg-sheet p-0.5"
                 role="radiogroup"
-                aria-label="Altitude acclimatization level"
+                aria-label={localeStore.t('Altitude acclimatization level', 'Tingkat aklimatisasi ketinggian')}
               >
                 {#each ALTITUDE_MODES as mode (mode.value)}
                   <button
@@ -570,7 +601,11 @@
                       ? 'bg-trail-emerald text-white'
                       : 'text-ink-muted hover:text-ink'}"
                   >
-                    {mode.label}
+                    {mode.value === 'lowland'
+                      ? localeStore.t('LOWLAND', 'RENDAH')
+                      : mode.value === 'acclimatized'
+                        ? localeStore.t('ACCLIM', 'AKLIM')
+                        : localeStore.t('OFF', 'MATI')}
                   </button>
                 {/each}
               </div>
@@ -581,7 +616,9 @@
           <div class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                {activeTab === 'itra' ? 'ACTIVE ITRA PROFILE' : 'ESTIMATED TRAIL PROFILE · RIEGEL (1.06)'}
+                {activeTab === 'itra'
+                  ? localeStore.t('ACTIVE ITRA PROFILE', 'PROFIL ITRA AKTIF')
+                  : localeStore.t('ESTIMATED TRAIL PROFILE · RIEGEL (1.06)', 'ESTIMASI PROFIL TRAIL · RIEGEL (1.06)')}
               </span>
               {#if liveTierLabel}
                 <span
@@ -596,7 +633,7 @@
               <div class="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    {activeTab === 'itra' ? 'ITRA PI' : 'Est. ITRA PI'}
+                    {activeTab === 'itra' ? 'ITRA PI' : localeStore.t('Est. ITRA PI', 'Est. ITRA PI')}
                   </div>
                   <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-trail-emerald">
                     {livePreview.itraIndex}
@@ -605,7 +642,7 @@
 
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Marathon Equiv.
+                    {localeStore.t('Marathon Equiv.', 'Setara Maraton')}
                   </div>
                   <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
                     {livePreview.marathonEquivalentMinutes
@@ -616,7 +653,7 @@
 
                 <div class="col-span-2 sm:col-span-1">
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Base Effort Rate
+                    {localeStore.t('Base Effort Rate', 'Laju Effort Dasar')}
                   </div>
                   <div class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-ink">
                     {livePreview.baseEffortKmPerHr.toFixed(2)}
@@ -649,12 +686,12 @@
               {#if calendarReadinessSummary}
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-grid-line pt-2 font-mono text-[11px] tabular-nums">
                   <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    Upcoming ({calendarReadinessSummary.scored} categories)
+                    {localeStore.t('Upcoming', 'Mendatang')} ({calendarReadinessSummary.scored} {localeStore.t('categories', 'kategori')})
                   </span>
                   <div class="flex items-center gap-2 font-semibold">
-                    <span class="text-trail-emerald">{calendarReadinessSummary.ready} READY</span>
-                    <span class="text-status-caution">{calendarReadinessSummary.stretch} STRETCH</span>
-                    <span class="text-danger-red">{calendarReadinessSummary.risk} RISK</span>
+                    <span class="text-trail-emerald">{calendarReadinessSummary.ready} {localeStore.t('READY', 'SIAP')}</span>
+                    <span class="text-status-caution">{calendarReadinessSummary.stretch} {localeStore.t('STRETCH', 'MENANTANG')}</span>
+                    <span class="text-danger-red">{calendarReadinessSummary.risk} {localeStore.t('RISK', 'RISIKO')}</span>
                   </div>
                 </div>
               {/if}
@@ -666,11 +703,17 @@
               {/if}
             {:else if isBlankItraState}
               <p class="mt-2 font-sans text-xs text-ink-muted">
-                Enter your ITRA Performance Index or pick a preset tier above to preview your projected trail pace and mountain benchmarks.
+                {localeStore.t(
+                  'Enter your ITRA Performance Index or pick a preset tier above to preview your projected trail pace and mountain benchmarks.',
+                  'Masukkan ITRA Performance Index atau pilih preset di atas untuk melihat proyeksi pace trail dan estimasi waktu lomba gunung.',
+                )}
               </p>
             {:else}
               <p class="mt-2 font-sans text-xs font-medium text-status-caution">
-                Enter a valid time (at least 10:00) or ITRA PI (100–950) to preview your trail profile.
+                {localeStore.t(
+                  'Enter a valid time (at least 10:00) or ITRA PI (100–950) to preview your trail profile.',
+                  'Masukkan waktu valid (minimal 10:00) atau ITRA PI (100–950) untuk melihat profil trail Anda.',
+                )}
               </p>
             {/if}
           </div>

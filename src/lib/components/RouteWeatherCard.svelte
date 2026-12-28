@@ -6,6 +6,7 @@
     formatMetric,
     type RouteWeatherResult,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     points: ResampledPoint[];
@@ -60,10 +61,13 @@
       </span>
       <div>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Dynamic Route Weather (Open-Meteo)
+          {localeStore.t('Dynamic Route Weather (Open-Meteo)', 'Cuaca Rute Dinamis (Open-Meteo)')}
         </h2>
         <p class="font-sans text-xs text-ink-muted">
-          Hourly alpine temperature (lapse-rate adjusted), rain probability &amp; wind matched to leg ETAs
+          {localeStore.t(
+            'Hourly alpine temperature (lapse-rate adjusted), rain probability & wind matched to leg ETAs',
+            'Suhu gunung per jam (koreksi ketinggian), peluang hujan & angin sesuai ETA tiap etape',
+          )}
         </p>
       </div>
     </div>
@@ -76,7 +80,7 @@
         class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald disabled:opacity-50 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
-        <span>{loading ? 'Fetching…' : 'Check Forecast'}</span>
+        <span>{loading ? localeStore.t('Fetching…', 'Memuat…') : localeStore.t('Check Forecast', 'Cek Prakiraan')}</span>
       </button>
     </div>
   </div>
@@ -91,7 +95,7 @@
         onclick={() => loadWeather(true)}
         class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
       >
-        Preview Today’s Weather
+        {localeStore.t("Preview Today's Weather", 'Lihat Cuaca Hari Ini')}
       </button>
     </div>
   {:else if weather?.status === 'error'}
@@ -103,7 +107,10 @@
   {:else if weather?.status === 'ok' && weather.slots.length > 0}
     {#if weather.isPreviewDate}
       <div class="mt-2.5 font-sans text-xs text-summit-orange">
-        Showing today’s live mountain weather ({weather.forecastDate}) at this trailhead as a preview (race date is &gt;7 days away).
+        {localeStore.t(
+          `Showing today's live mountain weather (${weather.forecastDate}) at this trailhead as a preview (race date is >7 days away).`,
+          `Menampilkan cuaca gunung hari ini (${weather.forecastDate}) di titik start sebagai pratinjau (tanggal lomba >7 hari lagi).`,
+        )}
       </div>
     {/if}
 
@@ -130,14 +137,17 @@
             {slot.condition} · <span class="font-mono tabular-nums">{formatElevation(slot.elevationM)}</span>
           </div>
           <div class="mt-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
-            Rain {formatMetric(slot.precipitationProbPct, 0, '%')} · Wind {formatMetric(slot.windKmh, 0, ' km/h')}
+            {localeStore.t('Rain', 'Hujan')} {formatMetric(slot.precipitationProbPct, 0, '%')} · {localeStore.t('Wind', 'Angin')} {formatMetric(slot.windKmh, 0, ' km/h')}
           </div>
         </div>
       {/each}
     </div>
   {:else}
     <div class="mt-3 font-sans text-xs text-ink-muted">
-      Click <strong>Check Forecast</strong> to fetch free client-side Open-Meteo weather for this GPX route’s coordinates.
+      {localeStore.t(
+        "Click Check Forecast to fetch free client-side Open-Meteo weather for this GPX route's coordinates.",
+        'Klik Cek Prakiraan untuk mengambil data cuaca Open-Meteo gratis pada koordinat rute GPX ini.',
+      )}
     </div>
   {/if}
 </section>

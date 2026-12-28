@@ -5,6 +5,7 @@
     formatClockTime,
     formatDuration,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     open: boolean;
@@ -197,18 +198,18 @@
             class="truncate font-display text-xl font-extrabold uppercase tracking-tight text-ink"
           >
             {#if isFinishWaypoint}
-              Set Finish COT
+              {localeStore.t('Set Finish COT', 'Atur COT Finis')}
             {:else if mode === 'add'}
-              Add Checkpoint
+              {localeStore.t('Add Checkpoint', 'Tambah Checkpoint')}
             {:else}
-              Edit Checkpoint
+              {localeStore.t('Edit Checkpoint', 'Edit Checkpoint')}
             {/if}
           </h2>
         </div>
         <button
           type="button"
           onclick={onClose}
-          aria-label="Close modal"
+          aria-label={localeStore.t('Close modal', 'Tutup modal')}
           class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -221,14 +222,14 @@
             for="wp-name"
             class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
           >
-            Checkpoint Name
+            {localeStore.t('Checkpoint Name', 'Nama Checkpoint')}
           </label>
           <input
             id="wp-name"
             type="text"
             required
             bind:value={name}
-            placeholder="e.g. WS4 Ranupane 2"
+            placeholder={localeStore.t('e.g. WS4 Ranupane 2', 'mis. WS4 Ranupane 2')}
             class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
           />
         </div>
@@ -239,7 +240,7 @@
               for="wp-km"
               class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
             >
-              Distance (km)
+              {localeStore.t('Distance (km)', 'Jarak (km)')}
             </label>
             <input
               id="wp-km"
@@ -260,7 +261,7 @@
                 for="wp-rest"
                 class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
               >
-                Rest (min)
+                {localeStore.t('Rest (min)', 'Istirahat (mnt)')}
               </label>
               <input
                 id="wp-rest"
@@ -278,7 +279,7 @@
         {#if !isFinishWaypoint}
           <div>
             <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Station Type
+              {localeStore.t('Station Type', 'Tipe Pos')}
             </span>
             <div
               class="mt-1 grid grid-cols-5 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
@@ -295,7 +296,15 @@
                     {opt.icon}
                   </span>
                   <span class="whitespace-nowrap font-sans text-[9px] font-semibold uppercase">
-                    {opt.label}
+                    {opt.value === 'water'
+                      ? localeStore.t('Water', 'Air')
+                      : opt.value === 'aid'
+                        ? 'Aid'
+                        : opt.value === 'drop_bag'
+                          ? 'Drop Bag'
+                          : opt.value === 'crew'
+                            ? localeStore.t('Crew', 'Kru')
+                            : 'CP'}
                   </span>
                 </button>
               {/each}
@@ -316,14 +325,14 @@
                 bind:checked={hasCot}
                 class="h-4 w-4 accent-trail-emerald"
               />
-              <span>{isFinishWaypoint ? 'Overall Race COT' : 'Cut-Off Time (COT)'}</span>
+              <span>{isFinishWaypoint ? localeStore.t('Overall Race COT', 'COT Total Lomba') : localeStore.t('Cut-Off Time (COT)', 'Batas Waktu (COT)')}</span>
             </label>
 
             {#if hasCot}
               <div
                 class="inline-grid grid-cols-2 rounded-md border border-outline-variant bg-sheet p-0.5"
                 role="group"
-                aria-label="COT input mode"
+                aria-label={localeStore.t('COT input mode', 'Mode input COT')}
               >
                 <button
                   type="button"
@@ -332,7 +341,7 @@
                     ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:text-ink'}"
                 >
-                  Elapsed
+                  {localeStore.t('Elapsed', 'Durasi')}
                 </button>
                 <button
                   type="button"
@@ -341,7 +350,7 @@
                     ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:text-ink'}"
                 >
-                  Clock
+                  {localeStore.t('Clock', 'Jam')}
                 </button>
               </div>
             {/if}
@@ -360,7 +369,7 @@
                   aria-label="COT hours from flag-off"
                   class="w-20 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                 />
-                <span class="font-sans text-xs text-ink-muted">hours</span>
+                <span class="font-sans text-xs text-ink-muted">{localeStore.t('hours', 'jam')}</span>
                 <input
                   type="number"
                   min="0"
@@ -371,15 +380,15 @@
                   aria-label="COT minutes"
                   class="w-20 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                 />
-                <span class="font-sans text-xs text-ink-muted">min</span>
+                <span class="font-sans text-xs text-ink-muted">{localeStore.t('min', 'mnt')}</span>
               </div>
               {#if cotTotalMin !== null}
                 <div class="mt-2 font-mono text-[11px] tabular-nums text-ink-muted">
-                  Wall-clock cut-off:
+                  {localeStore.t('Wall-clock cut-off:', 'Batas waktu jam:')}
                   <strong class="text-ink">
                     {formatClockTime(startTimeISO, cotTotalMin * 60)}
                   </strong>
-                  (from flag-off {formatClockTime(startTimeISO, 0)})
+                  ({localeStore.t('from flag-off', 'dari flag-off')} {formatClockTime(startTimeISO, 0)})
                 </div>
               {/if}
             {:else}
@@ -399,15 +408,15 @@
                   aria-label="COT race day"
                   class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
                 >
-                  <option value="0">Day 1 (+0d)</option>
-                  <option value="1">Day 2 (+1d)</option>
-                  <option value="2">Day 3 (+2d)</option>
-                  <option value="3">Day 4 (+3d)</option>
+                  <option value="0">{localeStore.t('Day 1 (+0d)', 'Hari 1 (+0h)')}</option>
+                  <option value="1">{localeStore.t('Day 2 (+1d)', 'Hari 2 (+1h)')}</option>
+                  <option value="2">{localeStore.t('Day 3 (+2d)', 'Hari 3 (+2h)')}</option>
+                  <option value="3">{localeStore.t('Day 4 (+3d)', 'Hari 4 (+3h)')}</option>
                 </select>
               </div>
               {#if cotTotalMin !== null}
                 <div class="mt-2 font-mono text-[11px] tabular-nums text-ink-muted">
-                  Elapsed from flag-off:
+                  {localeStore.t('Elapsed from flag-off:', 'Durasi dari flag-off:')}
                   <strong class="text-ink">
                     {formatDuration(cotTotalMin * 60, { compact: true })}
                   </strong>
@@ -416,7 +425,10 @@
             {/if}
           {:else}
             <p class="mt-1.5 font-sans text-xs text-ink-muted">
-              Enable to enter elapsed cut-off (e.g. 14h 00m) or organizer wall-clock COT (e.g. 14:00).
+              {localeStore.t(
+                'Enable to enter elapsed cut-off (e.g. 14h 00m) or organizer wall-clock COT (e.g. 14:00).',
+                'Aktifkan untuk mengisi batas durasi (mis. 14j 00m) atau jam cut-off penyelenggara (mis. 14:00).',
+              )}
             </p>
           {/if}
         </div>
@@ -426,13 +438,13 @@
             for="wp-note"
             class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
           >
-            Drop-Bag / Gear / Fueling Note
+            {localeStore.t('Drop-Bag / Gear / Fueling Note', 'Catatan Drop-Bag / Gear / Nutrisi')}
           </label>
           <input
             id="wp-note"
             type="text"
             bind:value={note}
-            placeholder="e.g. Refill 2×500ml, pick up headlamp & dry socks"
+            placeholder={localeStore.t('e.g. Refill 2×500ml, pick up headlamp & dry socks', 'mis. Isi ulang 2×500ml, ambil headlamp & kaus kaki kering')}
             class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           />
         </div>
@@ -445,7 +457,7 @@
               class="inline-flex items-center gap-1 rounded-md border border-danger-red/40 px-3 py-2 font-sans text-xs font-semibold text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
-              <span>Remove</span>
+              <span>{localeStore.t('Remove', 'Hapus')}</span>
             </button>
           {:else}
             <span></span>
@@ -457,13 +469,13 @@
               onclick={onClose}
               class="rounded-md border border-outline-variant bg-sheet px-3.5 py-2 font-sans text-xs font-semibold text-ink hover:border-ink/40 transition-colors duration-100"
             >
-              Cancel
+              {localeStore.t('Cancel', 'Batal')}
             </button>
             <button
               type="submit"
               class="rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
             >
-              {mode === 'add' ? 'Add Checkpoint' : 'Save Changes'}
+              {mode === 'add' ? localeStore.t('Add Checkpoint', 'Tambah Checkpoint') : localeStore.t('Save Changes', 'Simpan Perubahan')}
             </button>
           </div>
         </div>

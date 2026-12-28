@@ -17,6 +17,7 @@
     interpolatePointAtKm,
     type LegWeatherBadge,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     result: PaceStrategyResult | null;
@@ -132,13 +133,13 @@
   >
     <div class="flex items-center gap-2 min-w-0">
       <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
-        CHECKPOINT ROADBOOK
+        {localeStore.t('CHECKPOINT ROADBOOK', 'JADWAL CHECKPOINT')}
       </h2>
       {#if result && result.feasible}
         <span class="font-mono text-[11px] tabular-nums text-ink-muted">
           {splitMode === 'checkpoints'
-            ? `${result.legs.length} ${result.legs.length === 1 ? 'leg' : 'legs'}`
-            : `${fixed5kSplits.length} splits`}
+            ? `${result.legs.length} ${localeStore.t(result.legs.length === 1 ? 'leg' : 'legs', 'etape')}`
+            : `${fixed5kSplits.length} ${localeStore.t('splits', 'split')}`}
         </span>
       {/if}
     </div>
@@ -147,7 +148,7 @@
       <div
         class="inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
         role="tablist"
-        aria-label="Splits view mode"
+        aria-label={localeStore.t('Splits view mode', 'Mode tampilan split')}
       >
         <button
           type="button"
@@ -180,7 +181,7 @@
           class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
-          <span>Add CP</span>
+          <span>{localeStore.t('Add CP', 'Tambah CP')}</span>
         </button>
       {/if}
     </div>
@@ -195,7 +196,7 @@
       <div
         class="lg:hidden inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
         role="tablist"
-        aria-label="Splits view mode"
+        aria-label={localeStore.t('Splits view mode', 'Mode tampilan split')}
       >
         <button
           type="button"
@@ -217,13 +218,13 @@
             ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
             : 'text-ink-muted'}"
         >
-          Every 5 km
+          {localeStore.t('Every 5 km', 'Tiap 5 km')}
         </button>
       </div>
 
       {#if splitMode === 'checkpoints'}
         <div class="flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-muted">
-          <span>TOTAL REST <strong class="text-ink">{formatDuration(result.totalRestSec, { compact: true })}</strong></span>
+          <span>{localeStore.t('TOTAL REST', 'TOTAL ISTIRAHAT')} <strong class="text-ink">{formatDuration(result.totalRestSec, { compact: true })}</strong></span>
         </div>
 
         {#if onBulkUpdateRest && hasEditableRestWaypoints}
@@ -237,7 +238,7 @@
                     bulkRestOpen = false;
                   }}
                   class="rounded-[2px] border border-ink/40 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink hover:border-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-                  title={mins === 0 ? 'Reset all checkpoint rests to 0 min' : `Set all checkpoints to ${mins} min rest`}
+                  title={mins === 0 ? localeStore.t('Reset all checkpoint rests to 0 min', 'Reset semua istirahat CP ke 0 mnt') : localeStore.t(`Set all checkpoints to ${mins} min rest`, `Atur semua CP istirahat ${mins} mnt`)}
                 >
                   {mins === 0 ? '0m' : `${mins}m`}
                 </button>
@@ -245,7 +246,7 @@
               <button
                 type="button"
                 onclick={() => (bulkRestOpen = false)}
-                aria-label="Close bulk rest menu"
+                aria-label={localeStore.t('Close bulk rest menu', 'Tutup menu istirahat massal')}
                 class="rounded-[2px] px-1 text-ink-muted hover:text-ink"
               >
                 <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
@@ -255,17 +256,17 @@
                 type="button"
                 onclick={() => (bulkRestOpen = true)}
                 class="inline-flex items-center gap-1 rounded-[2px] border border-ink/35 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
-                title="Apply same rest time to all checkpoints or reset all to 0"
+                title={localeStore.t('Apply same rest time to all checkpoints or reset all to 0', 'Terapkan waktu istirahat yang sama ke semua CP')}
               >
                 <span class="material-symbols-outlined text-[12px]" aria-hidden="true">timer</span>
-                <span>All Rest</span>
+                <span>{localeStore.t('All Rest', 'Semua Istirahat')}</span>
               </button>
             {/if}
           </div>
         {/if}
       {:else}
         <div class="font-mono text-[10px] tabular-nums text-ink-muted">
-          Moving splits every 5 km · color-coded by net grade
+          {localeStore.t('Moving splits every 5 km · color-coded by net grade', 'Split gerak tiap 5 km · warna berdasarkan gradien')}
         </div>
       {/if}
     </div>
@@ -279,10 +280,10 @@
       <div>CP</div>
       <div class="text-right">KM</div>
       <div class="text-right">ETA</div>
-      <div class="text-right">REST</div>
+      <div class="text-right">{localeStore.t('REST', 'IST')}</div>
       <div class="text-right">
         <span class="lg:hidden">COT</span>
-        <span class="hidden lg:inline">COT MARGIN</span>
+        <span class="hidden lg:inline">{localeStore.t('COT MARGIN', 'MARGIN COT')}</span>
       </div>
     </div>
 
@@ -329,14 +330,16 @@
                       else onEditFinishCot();
                     }}
                     class="truncate text-left font-sans text-xs font-semibold text-ink hover:text-trail-emerald"
-                    title={`${leg.toName} · Click to edit`}
+                    title={`${leg.toName} · ${localeStore.t('Click to edit', 'Klik untuk edit')}`}
                   >
                     {shortCpName(leg.toName)}
                   </button>
 
                   {#each daylightEvents as ev, eIdx (`${ev}-${eIdx}`)}
                     <span
-                      title={ev === 'sunrise' ? 'Sunrise on this leg (~05:45) — stow headlamp' : 'Sunset on this leg (~18:15) — headlamp required'}
+                      title={ev === 'sunrise'
+                        ? localeStore.t('Sunrise on this leg (~05:45) — stow headlamp', 'Matahari terbit di etape ini (~05:45) — simpan headlamp')
+                        : localeStore.t('Sunset on this leg (~18:15) — headlamp required', 'Matahari terbenam di etape ini (~18:15) — siapkan headlamp')}
                       class="inline-flex shrink-0 items-center gap-0.5 rounded-[2px] border px-1 py-0.5 font-mono text-[9px] font-semibold uppercase leading-none {ev === 'sunrise'
                         ? 'border-summit-orange/50 bg-status-caution-bg text-summit-orange'
                         : 'border-indigo-400/50 bg-indigo-950/15 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300'}"
@@ -349,7 +352,7 @@
 
                   {#if legWx && legWx.temperatureC !== null}
                     <span
-                      title={`${legWx.condition} · ${legWx.temperatureC}°C${legWx.precipitationProbPct !== null ? ` · Rain ${legWx.precipitationProbPct}%` : ''}`}
+                      title={`${legWx.condition} · ${legWx.temperatureC}°C${legWx.precipitationProbPct !== null ? ` · ${localeStore.t('Rain', 'Hujan')} ${legWx.precipitationProbPct}%` : ''}`}
                       class="hidden sm:inline-flex shrink-0 items-center gap-0.5 rounded-[2px] border border-ink/20 bg-sheet-alt px-1 py-0.5 font-mono text-[9px] tabular-nums text-ink-muted leading-none"
                     >
                       <span class="material-symbols-outlined text-[11px] text-trail-emerald" aria-hidden="true">
@@ -375,7 +378,7 @@
                     <span>{cpEle.toLocaleString('en-US')}m</span>
                   {/if}
                   {#if isSummit}
-                    <span class="shrink-0 font-semibold uppercase text-summit-orange">· PEAK</span>
+                    <span class="shrink-0 font-semibold uppercase text-summit-orange">· {localeStore.t('PEAK', 'PUNCAK')}</span>
                   {/if}
                 </div>
               </div>
@@ -424,7 +427,7 @@
                       if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
                       else onEditFinishCot();
                     }}
-                    title={`Cut-off ${formatClockTime(startTimeISO, leg.cotSec)} · Click to edit`}
+                    title={`Cut-off ${formatClockTime(startTimeISO, leg.cotSec)} · ${localeStore.t('Click to edit', 'Klik untuk edit')}`}
                     class="font-mono text-[11px] sm:text-xs font-semibold tabular-nums hover:underline {cotTextClass(leg.cotStatus)}"
                   >
                     {formatCotMargin(leg.cotMarginSec)}
@@ -452,20 +455,20 @@
           <button
             type="button"
             onclick={onAddCheckpoint}
-            class="flex w-full items-center justify-center gap-1 rounded-[2px] border border-dashed border-ink/50 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+            class="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-outline-variant py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink/40 hover:text-ink"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add_location_alt</span>
-            <span>Add Checkpoint</span>
+            <span>{localeStore.t('Add Checkpoint', 'Tambah Checkpoint')}</span>
           </button>
         </div>
       {:else}
         <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
           {#if isParsing}
-            Preprocessing GPX track in Web Worker…
+            {localeStore.t('Preprocessing GPX track in Web Worker…', 'Memproses rute GPX di Web Worker…')}
           {:else if result && !result.feasible}
-            {result.warnings[0] ?? 'Target finish time is not feasible with current rest stops.'}
+            {result.warnings[0] ?? localeStore.t('Target finish time is not feasible with current rest stops.', 'Target waktu finis tidak memungkinkan dengan durasi istirahat saat ini.')}
           {:else}
-            Select an official race course or upload a .gpx file to compute pace splits.
+            {localeStore.t('Select an official race course or upload a .gpx file to compute pace splits.', 'Pilih rute lomba resmi atau unggah file .gpx untuk menghitung split pace.')}
           {/if}
         </div>
       {/if}
@@ -476,10 +479,10 @@
       class="sticky top-14 z-10 grid grid-cols-[44px_minmax(0,1fr)_42px_54px_56px] items-center gap-2 border-b border-outline-variant bg-sheet-alt px-2.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted lg:static lg:px-3"
     >
       <div>KM</div>
-      <div>GRADE / EFFORT</div>
+      <div>{localeStore.t('GRADE / EFFORT', 'GRADIEN / EFFORT')}</div>
       <div class="text-right">GRD</div>
       <div class="text-right">SPLIT</div>
-      <div class="text-right">ELAPSED</div>
+      <div class="text-right">{localeStore.t('ELAPSED', 'DURASI')}</div>
     </div>
 
     <div class="flex-1 lg:overflow-y-auto">
@@ -527,7 +530,7 @@
         </div>
       {:else}
         <div class="px-4 py-10 text-center font-sans text-xs text-ink-muted">
-          Load a GPX route to view 5 km splits.
+          {localeStore.t('Load a GPX route to view 5 km splits.', 'Muat rute GPX untuk melihat split tiap 5 km.')}
         </div>
       {/if}
     </div>
@@ -541,20 +544,20 @@
       type="button"
       disabled={!result || !result.feasible}
       onclick={() => onExportLockScreen?.()}
-      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+      class="inline-flex items-center justify-center gap-1.5 rounded-md bg-ink px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
     >
       <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
-      <span>EXPORT LOCK-SCREEN PNG</span>
+      <span>{localeStore.t('EXPORT LOCK-SCREEN PNG', 'EKSPOR LOCK-SCREEN PNG')}</span>
     </button>
 
     <button
       type="button"
       disabled={!result || !result.feasible}
       onclick={() => onPrintRoadbook?.()}
-      class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      class="inline-flex items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:border-ink/40 disabled:opacity-45 transition-colors duration-100"
     >
       <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
-      <span>PRINT ROADBOOK</span>
+      <span>{localeStore.t('PRINT ROADBOOK', 'CETAK ROADBOOK')}</span>
     </button>
   </div>
 </section>

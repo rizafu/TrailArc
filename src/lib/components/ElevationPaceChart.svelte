@@ -27,6 +27,7 @@
     formatPace,
     interpolatePointAtKm,
   } from '../engine/index.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   echarts.use([
     LineChart,
@@ -803,7 +804,7 @@
             class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showTopClimbs
               ? 'border-summit-orange bg-status-caution-bg text-summit-orange'
               : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
-            title="Toggle T1–T5 hardest climb bands on the elevation chart"
+            title={localeStore.t('Toggle T1–T5 hardest climb bands on the elevation chart', 'Tampilkan/sembunyikan zona tanjakan terberat T1–T5 di grafik elevasi')}
           >
             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">landscape</span>
             <span>T1–T{topClimbs.length}</span>
@@ -818,10 +819,10 @@
           class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
             ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
             : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
-          title="Toggle colored slope grade segments below the elevation line"
+          title={localeStore.t('Toggle colored slope grade segments below the elevation line', 'Tampilkan/sembunyikan warna gradien lereng di bawah garis elevasi')}
         >
           <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
-          <span>SLOPE</span>
+          <span>{localeStore.t('SLOPE', 'LERENG')}</span>
         </button>
       </div>
     </div>

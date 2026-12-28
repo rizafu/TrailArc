@@ -434,10 +434,13 @@
   <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
     <div>
       <h1 class="font-sans text-2xl sm:text-[28px] font-bold tracking-tight text-ink">
-        Season Arc
+        {localeStore.t('Season Arc', 'Musim Lomba')}
       </h1>
       <p class="mt-0.5 font-sans text-xs text-ink-muted">
-        Plan A/B/C peaks, share your season as a link, and resume auto-saved GPX pace plans.
+        {localeStore.t(
+          'Plan A/B/C peaks, share your season as a link, and resume auto-saved GPX pace plans.',
+          'Susun target lomba A/B/C, bagikan rencana musim via tautan, dan lanjutkan rencana GPX tersimpan.',
+        )}
       </p>
     </div>
 
@@ -449,7 +452,7 @@
         class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-        <span>Share Season Link</span>
+        <span>{localeStore.t('Share Season Link', 'Bagikan Tautan Musim')}</span>
       </button>
 
       {#if summary.raceCount > 0}
@@ -457,7 +460,7 @@
           type="button"
           onclick={downloadFullSeasonIcs}
           class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
-          title="Export all season races into one .ics calendar file"
+          title={localeStore.t('Export all season races into one .ics calendar file', 'Ekspor semua lomba musim ke satu file kalender .ics')}
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_add_on</span>
           <span>.ICS</span>
@@ -466,10 +469,10 @@
 
       <label
         class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
-        title="Import .trailarc.json backup"
+        title={localeStore.t('Import .trailarc.json backup', 'Impor cadangan .trailarc.json')}
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
-        <span>Import</span>
+        <span>{localeStore.t('Import', 'Impor')}</span>
         <input type="file" accept=".json,.trailarc.json,application/json" onchange={importTrailArcJson} class="hidden" />
       </label>
 
@@ -477,10 +480,10 @@
         type="button"
         onclick={exportTrailArcJson}
         class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
-        title="Download full .trailarc.json backup (profile + season + all saved GPX plans)"
+        title={localeStore.t('Download full .trailarc.json backup (profile + season + all saved GPX plans)', 'Unduh cadangan lengkap .trailarc.json (profil + musim + semua rencana GPX)')}
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
-        <span>Backup</span>
+        <span>{localeStore.t('Backup', 'Cadangan')}</span>
       </button>
     </div>
   </div>
@@ -617,7 +620,9 @@
         : 'border-status-danger/40 bg-status-danger-bg text-status-danger'}"
     >
       <span>{statusMessage.text}</span>
-      <button type="button" onclick={() => (statusMessage = null)} class="underline font-semibold shrink-0">Dismiss</button>
+      <button type="button" onclick={() => (statusMessage = null)} class="underline font-semibold shrink-0">
+        {localeStore.t('Dismiss', 'Tutup')}
+      </button>
     </div>
   {/if}
 
@@ -625,7 +630,7 @@
     <div class="flex flex-col gap-2 rounded-lg border border-outline-variant bg-sheet p-3 sm:flex-row sm:items-center">
       <div class="min-w-0 flex-1">
         <div class="font-sans text-[11px] font-medium text-ink-muted">
-          Shareable Season URL (no account needed)
+          {localeStore.t('Shareable Season URL (no account needed)', 'Tautan Musim Lomba (tanpa akun)')}
         </div>
         <input
           type="text"
@@ -640,7 +645,7 @@
         onclick={() => (shareLinkPreview = null)}
         class="self-start sm:self-end rounded-md border border-outline-variant bg-sheet px-3 py-1.5 font-sans text-xs font-medium text-ink hover:border-ink/40"
       >
-        Hide
+        {localeStore.t('Hide', 'Sembunyikan')}
       </button>
     </div>
   {/if}
@@ -662,7 +667,9 @@
         <div class="flex items-baseline justify-between gap-2">
           <div class="font-mono text-2xl font-bold tabular-nums text-ink">
             {summary.raceCount}
-            <span class="font-sans text-xs font-medium text-ink-muted">{summary.raceCount === 1 ? 'Race' : 'Races'}</span>
+            <span class="font-sans text-xs font-medium text-ink-muted">
+              {localeStore.t(summary.raceCount === 1 ? 'Race' : 'Races', 'Lomba')}
+            </span>
           </div>
           {#if summary.totalItraPoints > 0}
             <span class="font-mono text-[11px] font-medium tabular-nums text-trail-emerald">
@@ -697,14 +704,14 @@
             {summary.raceCount < 2
               ? '—'
               : summary.overlapCount > 0
-                ? `${summary.overlapCount} Overlap`
+                ? `${summary.overlapCount} ${localeStore.t('Overlap', 'Bentrok')}`
                 : summary.tightRecoveryCount > 0
-                  ? `${summary.tightRecoveryCount} Tight`
-                  : 'Balanced'}
+                  ? `${summary.tightRecoveryCount} ${localeStore.t('Tight', 'Rapat')}`
+                  : localeStore.t('Balanced', 'Seimbang')}
           </span>
         </div>
         <div class="mt-0.5 font-sans text-xs text-ink-muted">
-          Recovery spacing
+          {localeStore.t('Recovery spacing', 'Jarak pemulihan')}
         </div>
       </div>
 
@@ -721,7 +728,7 @@
           {/if}
         </div>
         <div class="mt-0.5 font-sans text-xs text-ink-muted">
-          Est. registration budget
+          {localeStore.t('Est. registration budget', 'Est. biaya pendaftaran')}
         </div>
       </div>
     </section>
@@ -731,21 +738,21 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-3">
         <div>
           <h2 class="font-sans text-sm font-semibold text-ink">
-            12-Month Race Timeline {yearFilter !== 'all' ? `(${yearFilter})` : ''}
+            {localeStore.t('12-Month Race Timeline', 'Linimasa Lomba 12 Bulan')} {yearFilter !== 'all' ? `(${yearFilter})` : ''}
           </h2>
           <p class="font-sans text-xs text-ink-muted">
-            Click any race pill to jump to its card below
+            {localeStore.t('Click any race pill to jump to its card below', 'Klik lomba mana pun untuk menuju kartunya di bawah')}
           </p>
         </div>
         <div class="flex items-center gap-3 font-sans text-xs text-ink-muted">
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-sm bg-summit-orange"></span> A-Peak
+            <span class="h-2.5 w-2.5 rounded-sm bg-summit-orange"></span> {localeStore.t('A-Peak', 'A-Utama')}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-sm bg-trail-emerald"></span> B-Build
+            <span class="h-2.5 w-2.5 rounded-sm bg-trail-emerald"></span> {localeStore.t('B-Build', 'B-Latihan')}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-sm border border-outline-variant bg-surface-container"></span> C-Fun
+            <span class="h-2.5 w-2.5 rounded-sm border border-outline-variant bg-surface-container"></span> {localeStore.t('C-Fun', 'C-Santai')}
           </span>
         </div>
       </div>
@@ -808,20 +815,20 @@
     >
       <div class="w-full lg:w-52">
         <label for="season-race-search" class="block font-sans text-[11px] font-medium text-ink-muted">
-          Filter Catalog
+          {localeStore.t('Filter Catalog', 'Cari Katalog')}
         </label>
         <input
           id="season-race-search"
           type="search"
           bind:value={raceSearch}
-          placeholder="Search race, year, region..."
+          placeholder={localeStore.t('Search race, year, region...', 'Cari lomba, tahun, wilayah...')}
           class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
         />
       </div>
 
       <div class="flex-1 min-w-0">
         <label for="season-race-select" class="block font-sans text-[11px] font-medium text-ink-muted">
-          Add Race ({filteredCatalog.length})
+          {localeStore.t('Add Race', 'Tambah Lomba')} ({filteredCatalog.length})
         </label>
         <select
           id="season-race-select"
@@ -830,7 +837,7 @@
           class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
         >
           {#if filteredCatalog.length === 0}
-            <option value="">No matching races</option>
+            <option value="">{localeStore.t('No matching races', 'Tidak ada lomba cocok')}</option>
           {:else}
             {#each filteredCatalog as r (r.id)}
               <option value={r.id}>{r.startDate} — {r.name} ({r.province})</option>
@@ -841,7 +848,7 @@
 
       <div class="w-full lg:w-44">
         <label for="season-cat-select" class="block font-sans text-[11px] font-medium text-ink-muted">
-          Category
+          {localeStore.t('Category', 'Kategori')}
         </label>
         <select
           id="season-cat-select"
@@ -858,16 +865,16 @@
 
       <div class="w-full lg:w-32">
         <label for="season-prio-select" class="block font-sans text-[11px] font-medium text-ink-muted">
-          Priority
+          {localeStore.t('Priority', 'Prioritas')}
         </label>
         <select
           id="season-prio-select"
           bind:value={selectedPriority}
           class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
         >
-          <option value="A">A — Peak</option>
-          <option value="B">B — Build</option>
-          <option value="C">C — Tune-up</option>
+          <option value="A">{localeStore.t('A — Peak', 'A — Utama')}</option>
+          <option value="B">{localeStore.t('B — Build', 'B — Latihan')}</option>
+          <option value="C">{localeStore.t('C — Tune-up', 'C — Santai')}</option>
         </select>
       </div>
 
@@ -877,7 +884,7 @@
         class="inline-flex h-[34px] items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
-        <span>Add</span>
+        <span>{localeStore.t('Add', 'Tambah')}</span>
       </button>
     </form>
 
@@ -886,10 +893,13 @@
       <section class="rounded-lg border border-outline-variant bg-sheet p-8 text-center">
         <span class="material-symbols-outlined text-[36px] text-trail-emerald" aria-hidden="true">timeline</span>
         <h3 class="mt-2 font-sans text-lg font-bold text-ink">
-          Your Season Arc is empty
+          {localeStore.t('Your Season Arc is empty', 'Musim Lomba Anda masih kosong')}
         </h3>
         <p class="mt-1 font-sans text-xs text-ink-muted">
-          Add target races above, bookmark events from the Race Calendar, or load a sample 2027 Indonesian trail season.
+          {localeStore.t(
+            'Add target races above, bookmark events from the Race Calendar, or load a sample 2027 Indonesian trail season.',
+            'Tambahkan lomba target di atas, tandai lomba dari Kalender, atau muat contoh musim trail Indonesia 2027.',
+          )}
         </p>
         <button
           type="button"
@@ -897,7 +907,7 @@
           class="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
-          <span>Load Sample 2027 Season (4 Races)</span>
+          <span>{localeStore.t('Load Sample 2027 Season (4 Races)', 'Muat Contoh Musim 2027 (4 Lomba)')}</span>
         </button>
       </section>
     {:else}
@@ -926,11 +936,11 @@
                       : 'schedule'}
                 </span>
                 {#if entry.recoveryStatus === 'overlap'}
-                  Date overlap ({entry.recoveryDaysFromPrev}d gap)
+                  {localeStore.t('Date overlap', 'Tanggal bentrok')} ({entry.recoveryDaysFromPrev}{localeStore.t('d gap', 'h jeda')})
                 {:else}
-                  {entry.recoveryWeeksFromPrev} wks ({entry.recoveryDaysFromPrev}d) recovery
+                  {entry.recoveryWeeksFromPrev} {localeStore.t('wks', 'mgg')} ({entry.recoveryDaysFromPrev}{localeStore.t('d', 'h')}) {localeStore.t('recovery', 'pemulihan')}
                   {entry.recoveryStatus === 'tight' && entry.recommendedMinDays
-                    ? `· Tight (rec ≥${entry.recommendedMinDays}d)`
+                    ? `· ${localeStore.t('Tight (rec', 'Rapat (saran')} ≥${entry.recommendedMinDays}${localeStore.t('d)', 'h)')}`
                     : ''}
                 {/if}
               </span>
@@ -968,34 +978,34 @@
                   </span>
                   {#if countdown}
                     <span
-                      class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums {countdown.isPast
-                        ? 'border-ink/25 bg-sheet-alt text-ink-muted'
-                        : 'border-ink/40 bg-sheet-alt text-ink'}"
+                      class="rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums {countdown.isPast
+                        ? 'border-outline-variant bg-sheet-alt text-ink-muted'
+                        : 'border-outline-variant bg-sheet-alt text-ink'}"
                     >
                       {countdown.label}
                     </span>
                   {/if}
-                  <span class="rounded-[2px] border border-ink/30 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink">
+                  <span class="rounded-sm border border-outline-variant bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink">
                     {entry.category.label}
                   </span>
                   {#if entry.race.status === 'open'}
-                    <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
-                      OPEN
+                    <span class="rounded-sm border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                      {localeStore.t('OPEN', 'BUKA')}
                     </span>
                   {:else if entry.race.status === 'closed'}
-                    <span class="rounded-[2px] border border-ink/25 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink-muted">
-                      CLOSED
+                    <span class="rounded-sm border border-outline-variant bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink-muted">
+                      {localeStore.t('CLOSED', 'TUTUP')}
                     </span>
                   {/if}
                   {#if entry.category.gpxUrl}
-                    <span class="rounded-[2px] border border-ink/25 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
+                    <span class="rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
                       GPX
                     </span>
                   {/if}
                   {#if savedForRace}
-                    <span class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-trail-emerald">
+                    <span class="inline-flex items-center gap-1 rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-trail-emerald">
                       <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check_circle</span>
-                      PLAN {formatDuration(savedForRace.targetTotalSec, { compact: true })}
+                      {localeStore.t('PLAN', 'RENCANA')} {formatDuration(savedForRace.targetTotalSec, { compact: true })}
                     </span>
                   {/if}
                 </div>
@@ -1005,7 +1015,7 @@
                     type="button"
                     onclick={() => openRaceDetail(entry.race, entry.category.id)}
                     class="group inline-flex items-center gap-1 text-left hover:text-trail-emerald transition-colors duration-100"
-                    title="View full race details"
+                    title={localeStore.t('View full race details', 'Lihat detail lengkap lomba')}
                   >
                     <span class="group-hover:underline underline-offset-2">{entry.race.name}</span>
                     <span
@@ -1054,7 +1064,7 @@
                   class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
-                  <span>Resume Plan</span>
+                  <span>{localeStore.t('Resume Plan', 'Lanjutkan')}</span>
                 </button>
               {:else}
                 <button
@@ -1068,7 +1078,7 @@
                   class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
-                  <span>Plan Race</span>
+                  <span>{localeStore.t('Plan Race', 'Rencanakan')}</span>
                 </button>
               {/if}
 
@@ -1076,7 +1086,7 @@
                 type="button"
                 onclick={() => downloadIcs(entry.race, entry.category)}
                 class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
-                title="Export .ics calendar reminder"
+                title={localeStore.t('Export .ics calendar reminder', 'Ekspor pengingat kalender .ics')}
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event</span>
                 <span>.ICS</span>
@@ -1085,8 +1095,8 @@
               <button
                 type="button"
                 onclick={() => removeEntry(entry.race.id, entry.category.id)}
-                aria-label={`Remove ${entry.race.name} from season`}
-                title="Remove from season"
+                aria-label={localeStore.t(`Remove ${entry.race.name} from season`, `Hapus ${entry.race.name} dari musim`)}
+                title={localeStore.t('Remove from season', 'Hapus dari musim')}
                 class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
@@ -1100,24 +1110,26 @@
       <div class="flex items-center justify-end pt-1">
         {#if confirmClearSeason}
           <div class="flex items-center gap-2 font-sans text-xs">
-            <span class="text-status-danger font-semibold">Clear all {seasonRaces.length} races?</span>
+            <span class="text-status-danger font-semibold">
+              {localeStore.t(`Clear all ${seasonRaces.length} races?`, `Hapus semua ${seasonRaces.length} lomba?`)}
+            </span>
             <button
               type="button"
               onclick={() => {
                 onUpdateSeasonRaces([]);
                 confirmClearSeason = false;
-                statusMessage = { kind: 'ok', text: 'Cleared Season Arc.' };
+                statusMessage = { kind: 'ok', text: localeStore.t('Cleared Season Arc.', 'Musim Lomba dikosongkan.') };
               }}
               class="rounded-md bg-status-danger px-2.5 py-1 font-semibold text-white"
             >
-              Confirm
+              {localeStore.t('Confirm', 'Ya, Hapus')}
             </button>
             <button
               type="button"
               onclick={() => (confirmClearSeason = false)}
               class="rounded-md border border-outline-variant px-2.5 py-1 text-ink"
             >
-              Cancel
+              {localeStore.t('Cancel', 'Batal')}
             </button>
           </div>
         {:else}
@@ -1127,7 +1139,7 @@
             class="inline-flex items-center gap-1 font-sans text-xs font-medium text-ink-muted hover:text-status-danger"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_sweep</span>
-            <span>Clear Season</span>
+            <span>{localeStore.t('Clear Season', 'Kosongkan Musim')}</span>
           </button>
         {/if}
       </div>
@@ -1138,10 +1150,13 @@
       <section class="rounded-lg border border-outline-variant bg-sheet p-8 text-center">
         <span class="material-symbols-outlined text-[36px] text-trail-emerald" aria-hidden="true">folder_open</span>
         <h3 class="mt-2 font-sans text-lg font-bold text-ink">
-          No saved GPX plans yet
+          {localeStore.t('No saved GPX plans yet', 'Belum ada rencana GPX tersimpan')}
         </h3>
         <p class="mt-1 font-sans text-xs text-ink-muted">
-          Every course you edit in GPX Pace Studio (official hosted GPX or your own uploaded .GPX) is auto-saved right here so you can resume or share it anytime.
+          {localeStore.t(
+            'Every course you edit in GPX Pace Studio (official hosted GPX or your own uploaded .GPX) is auto-saved right here so you can resume or share it anytime.',
+            'Setiap rute yang Anda atur di GPX Pace Studio (GPX resmi atau unggahan pribadi) otomatis tersimpan di sini agar dapat dilanjutkan atau dibagikan kapan saja.',
+          )}
         </p>
         <button
           type="button"
@@ -1149,7 +1164,7 @@
           class="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">route</span>
-          <span>Open GPX Pace Studio</span>
+          <span>{localeStore.t('Open GPX Pace Studio', 'Buka GPX Pace Studio')}</span>
         </button>
       </section>
     {:else}
@@ -1163,13 +1178,13 @@
                     ? 'border-trail-emerald/40 bg-status-safe-bg text-trail-emerald'
                     : 'border-grid-line bg-sheet-alt text-ink-muted'}"
                 >
-                  {plan.source === 'hosted' ? 'Official GPX' : 'Custom GPX'}
+                  {plan.source === 'hosted' ? localeStore.t('Official GPX', 'GPX Resmi') : localeStore.t('Custom GPX', 'GPX Pribadi')}
                 </span>
                 {#if plan.raceDateISO}
                   <span class="font-mono text-xs tabular-nums text-ink-muted">{plan.raceDateISO}</span>
                 {/if}
                 <span class="font-mono text-[11px] text-ink-muted">
-                  · Saved {formatRelativeTime(plan.updatedAt)}
+                  · {localeStore.t('Saved', 'Disimpan')} {formatRelativeTime(plan.updatedAt)}
                 </span>
               </div>
 
@@ -1181,7 +1196,7 @@
                       type="button"
                       onclick={() => openRaceDetail(matchedRace, plan.categoryId)}
                       class="group inline-flex max-w-full items-center gap-1 text-left hover:text-trail-emerald transition-colors duration-100"
-                      title="View full race details"
+                      title={localeStore.t('View full race details', 'Lihat detail lengkap lomba')}
                     >
                       <span class="truncate group-hover:underline underline-offset-2">{plan.planName}</span>
                       <span
@@ -1208,7 +1223,7 @@
                   Target <strong class="text-trail-emerald">{formatDuration(plan.targetTotalSec, { compact: true })}</strong>
                 </span>
                 <span>
-                  Start <strong class={!plan.flagOffTime ? 'text-summit-orange' : 'text-ink'}>{plan.flagOffTime || '—'}{!plan.flagOffTime ? ' (UNSET)' : ''}</strong>
+                  {localeStore.t('Start', 'Mulai')} <strong class={!plan.flagOffTime ? 'text-summit-orange' : 'text-ink'}>{plan.flagOffTime || '—'}{!plan.flagOffTime ? localeStore.t(' (UNSET)', ' (BELUM DIATUR)') : ''}</strong>
                 </span>
                 {#if plan.distanceKm !== null}
                   <span>{formatMetric(plan.distanceKm, 1, ' km')}</span>
@@ -1218,7 +1233,7 @@
                 {/if}
                 <span>{plan.waypoints.length} CPs</span>
                 {#if plan.segmentOverrides.length > 0}
-                  <span>{plan.segmentOverrides.length} overrides</span>
+                  <span>{plan.segmentOverrides.length} {localeStore.t('overrides', 'penyesuaian')}</span>
                 {/if}
               </div>
             </div>
@@ -1230,29 +1245,35 @@
                 class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
-                <span>Open in Studio</span>
+                <span>{localeStore.t('Open in Studio', 'Buka di Studio')}</span>
               </button>
 
               <button
                 type="button"
                 onclick={() => void copySavedPlanLink(plan)}
                 class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
-                title="Copy editable #plan= link"
+                title={localeStore.t('Copy editable #plan= link', 'Salin tautan #plan= yang dapat diedit')}
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                   {copiedPlanId === plan.id ? 'check' : 'link'}
                 </span>
-                <span>{copiedPlanId === plan.id ? 'Copied' : 'Copy Link'}</span>
+                <span>{copiedPlanId === plan.id ? localeStore.t('Copied', 'Tersalin') : localeStore.t('Copy Link', 'Salin Tautan')}</span>
               </button>
 
               <button
                 type="button"
                 onclick={() => {
                   savedPlansStore.remove(plan.id);
-                  statusMessage = { kind: 'ok', text: `Removed saved plan "${plan.planName}".` };
+                  statusMessage = {
+                    kind: 'ok',
+                    text: localeStore.t(
+                      `Removed saved plan "${plan.planName}".`,
+                      `Rencana tersimpan "${plan.planName}" dihapus.`,
+                    ),
+                  };
                 }}
-                aria-label={`Delete saved plan ${plan.planName}`}
-                title="Delete saved plan"
+                aria-label={localeStore.t(`Delete saved plan ${plan.planName}`, `Hapus rencana ${plan.planName}`)}
+                title={localeStore.t('Delete saved plan', 'Hapus rencana tersimpan')}
                 class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
@@ -1264,9 +1285,12 @@
     {/if}
 
     <!-- Local Storage Info Footer -->
-    <div class="rounded-[2px] border border-ink/25 bg-sheet-alt px-4 py-3 font-sans text-xs text-ink-muted">
-      <strong class="text-ink">100% private &amp; local:</strong>
-      Your {seasonRaces.length} season {seasonRaces.length === 1 ? 'race' : 'races'}, {savedPlans.length} saved GPX {savedPlans.length === 1 ? 'plan' : 'plans'}, and Readiness profile live in this browser's local storage. Use <strong>Share Season Link</strong>, <strong>Copy Link</strong>, or <strong>Backup (.trailarc.json)</strong> to move plans between phone and desktop.
+    <div class="rounded-md border border-outline-variant bg-sheet-alt px-4 py-3 font-sans text-xs text-ink-muted">
+      <strong class="text-ink">{localeStore.t('100% private & local:', '100% privat & lokal:')}</strong>
+      {localeStore.t(
+        `Your ${seasonRaces.length} season ${seasonRaces.length === 1 ? 'race' : 'races'}, ${savedPlans.length} saved GPX ${savedPlans.length === 1 ? 'plan' : 'plans'}, and Readiness profile live in this browser's local storage. Use Share Season Link, Copy Link, or Backup (.trailarc.json) to move plans between phone and desktop.`,
+        `${seasonRaces.length} lomba musim, ${savedPlans.length} rencana GPX tersimpan, dan profil Kesiapan Anda tersimpan lokal di browser ini. Gunakan Bagikan Tautan Musim, Salin Tautan, atau Cadangan (.trailarc.json) untuk memindahkan data antar perangkat.`,
+      )}
     </div>
   {/if}
 </div>

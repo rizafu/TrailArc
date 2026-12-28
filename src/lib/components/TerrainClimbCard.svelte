@@ -2,6 +2,7 @@
   import type { CourseShape, GradeDistributionBucket, ItraCategory, TopClimb } from '../types/domain.ts';
   import { formatElevation, formatGrade, formatMetric } from '../engine/index.ts';
   import { itraPointColor } from './calendar/calendarBadges.ts';
+  import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     gradeDistribution: GradeDistributionBucket[];
@@ -84,7 +85,7 @@
           stacked_bar_chart
         </span>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Grade Distribution
+          {localeStore.t('Grade Distribution', 'Distribusi Gradien')}
         </h2>
       </div>
       <div class="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
@@ -117,19 +118,19 @@
     {#if maxElevationM !== null && minElevationM !== null}
       <div class="mt-3 grid grid-cols-3 divide-x divide-grid-line overflow-hidden rounded-md border border-grid-line bg-sheet-alt text-center">
         <div class="px-2 py-1.5">
-          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">Peak</div>
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('Peak', 'Puncak')}</div>
           <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
             {formatElevation(maxElevationM)}
           </div>
         </div>
         <div class="px-2 py-1.5">
-          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">Low</div>
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('Low', 'Terendah')}</div>
           <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
             {formatElevation(minElevationM)}
           </div>
         </div>
         <div class="px-2 py-1.5">
-          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">Vert Span</div>
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('Vert Span', 'Rentang Elev')}</div>
           <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
             {elevRangeM !== null ? `${elevRangeM.toLocaleString('en-US')} m` : '—'}
           </div>
@@ -157,9 +158,9 @@
 
       <!-- Compact Uphill / Flat / Downhill Summary -->
       <div class="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
-        <span>DESC {summaryShares.descentPct}%</span>
-        <span>FLAT {summaryShares.flatPct}%</span>
-        <span>CLIMB {summaryShares.climbPct}%</span>
+        <span>{localeStore.t('DESC', 'TURUN')} {summaryShares.descentPct}%</span>
+        <span>{localeStore.t('FLAT', 'DATAR')} {summaryShares.flatPct}%</span>
+        <span>{localeStore.t('CLIMB', 'NAIK')} {summaryShares.climbPct}%</span>
       </div>
 
       <!-- 7-Row Table -->
@@ -186,7 +187,7 @@
       </div>
     {:else}
       <p class="mt-3 font-sans text-xs text-ink-muted">
-        No elevation profile available to compute grade distribution.
+        {localeStore.t('No elevation profile available to compute grade distribution.', 'Profil elevasi tidak tersedia untuk menghitung distribusi gradien.')}
       </p>
     {/if}
   </section>
@@ -199,7 +200,7 @@
           landscape
         </span>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
-          Hardest Climbs
+          {localeStore.t('Hardest Climbs', 'Tanjakan Terberat')}
         </h2>
       </div>
       <span class="font-mono text-[11px] tabular-nums text-ink-muted">
@@ -229,8 +230,8 @@
                     KM {formatMetric(climb.fromKm, 1)}–{formatMetric(climb.toKm, 1)}
                   </div>
                   <div class="truncate font-mono text-[10px] tabular-nums text-ink-muted">
-                    +{climb.gainM.toLocaleString('en-US')} m in {formatMetric(climb.distKm, 1, ' km')}{climb.peakElevationM !== null
-                      ? ` · peak ${climb.peakElevationM.toLocaleString('en-US')} m`
+                    +{climb.gainM.toLocaleString('en-US')} m {localeStore.t('in', 'dalam')} {formatMetric(climb.distKm, 1, ' km')}{climb.peakElevationM !== null
+                      ? ` · ${localeStore.t('peak', 'puncak')} ${climb.peakElevationM.toLocaleString('en-US')} m`
                       : ''}
                   </div>
                 </div>
@@ -241,7 +242,7 @@
                   {formatGrade(climb.avgGrade, 1)}
                 </div>
                 <div class="font-sans text-[9px] uppercase tracking-wider text-ink-muted">
-                  avg grade
+                  {localeStore.t('avg grade', 'rata grd')}
                 </div>
               </div>
             </button>
@@ -249,11 +250,14 @@
         {/each}
       </ul>
       <p class="mt-2.5 font-sans text-[10px] text-ink-muted">
-        Detected sustained climbs ≥ 80 m net gain without dropping &gt; 30 m. Hover or tap a climb to inspect on map &amp; elevation chart.
+        {localeStore.t(
+          'Detected sustained climbs ≥ 80 m net gain without dropping > 30 m. Hover or tap a climb to inspect on map & elevation chart.',
+          'Tanjakan berkelanjutan ≥ 80 m elevasi bersih tanpa turun > 30 m. Arahkan kursor atau ketuk untuk melihat di peta & grafik.',
+        )}
       </p>
     {:else}
       <div class="mt-3 rounded-md border border-dashed border-outline-variant p-4 font-sans text-xs text-ink-muted">
-        No sustained climbs ≥ 80 m net gain detected on this route.
+        {localeStore.t('No sustained climbs ≥ 80 m net gain detected on this route.', 'Tidak ada tanjakan berkelanjutan ≥ 80 m yang terdeteksi di rute ini.')}
       </div>
     {/if}
   </section>
