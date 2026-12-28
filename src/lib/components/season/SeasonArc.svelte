@@ -410,8 +410,8 @@
   onMount(async () => {
     try {
       const [racesRes, profilesRes] = await Promise.all([
-        fetch('./data/races.json'),
-        fetch('./data/gpx-profiles.json').catch(() => null),
+        fetch('/data/races.json'),
+        fetch('/data/gpx-profiles.json').catch(() => null),
       ]);
       if (racesRes.ok) {
         catalog = (await racesRes.json()) as Race[];

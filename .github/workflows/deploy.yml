@@ -40,6 +40,9 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Enforce bundle & asset size budget
+        run: npm run check:budget
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -189,7 +189,7 @@
 
   async function copyRaceLink() {
     if (!race || !activeCategory || typeof window === 'undefined') return;
-    const url = `${window.location.origin}${window.location.pathname}?race=${encodeURIComponent(race.id)}&cat=${encodeURIComponent(activeCategory.id)}`;
+    const url = `${window.location.origin}/race/${encodeURIComponent(race.id)}/${encodeURIComponent(activeCategory.id)}`;
     try {
       await navigator.clipboard.writeText(url);
       linkCopied = true;

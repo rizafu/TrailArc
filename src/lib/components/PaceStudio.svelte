@@ -22,6 +22,7 @@
     computeTrailMetrics,
     DEFAULT_NUTRITION_TARGETS,
     defaultRestSecondsForType,
+    encodePlanShareHash,
     estimateCourseAltitudeMultiplier,
     estimateEquivalent10kSeconds,
     formatClockTime,
@@ -45,7 +46,9 @@
   import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
   import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
   import { savedPlansStore } from '../stores/savedPlans.svelte.ts';
+  import { pwaStore } from '../stores/pwaStore.svelte.ts';
   import { loadCustomGpxFromCache, saveCustomGpxToCache } from '../stores/gpxCache.ts';
+  import { buildRouteUrl, resolvePublicAssetUrl } from '../router.ts';
   import { itraPointColor } from './calendar/calendarBadges.ts';
   import RouteMap, { type SelectedMapCheckpoint } from './RouteMap.svelte';
   import ElevationPaceChart from './ElevationPaceChart.svelte';
@@ -616,7 +619,7 @@
       isParsing = true;
       parseError = null;
       try {
-        const res = await fetch(payload.category.gpxUrl);
+        const res = await fetch(resolvePublicAssetUrl(payload.category.gpxUrl));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const xml = await res.text();
         await loadGpxXml(xml, {
@@ -644,6 +647,65 @@
     }
   }
 
+  let viewingSharedPlan = $state(false);
+  let sharedPlanLinkCopied = $state(false);
+  let sharedPlanSavedNotice = $state(false);
+
+  async function copyUpdatedSharedPlanLink() {
+    if (typeof window === 'undefined' || !course || !result?.feasible) return;
+    const payload: EditablePlanSharePayload = {
+      v: 1,
+      raceId: activeRaceContext?.race.id ?? null,
+      categoryId: activeRaceContext?.category.id ?? null,
+      planName: courseDisplayTitle,
+      raceDateISO: customRaceDate ?? activeRaceContext?.race.startDate ?? null,
+      flagOffTime,
+      targetTotalSec: Math.round(result.targetTotalSec),
+      fatigueDrift,
+      altitudeAcclimatization: runnerProfileStore.altitudeAcclimatization,
+      nutritionTargets: $state.snapshot(nutritionTargets),
+      waypoints: waypoints.map((wp) => ({
+        id: wp.id,
+        name: wp.name,
+        km: Number(wp.km.toFixed(2)),
+        type: wp.type,
+        restSec: wp.restSec,
+        cotMin: wp.cotMin,
+        note: wp.note?.trim() || undefined,
+      })),
+      segmentOverrides: segmentOverrides.map((ov) => ({
+        fromKm: Number(ov.fromKm.toFixed(2)),
+        toKm: Number(ov.toKm.toFixed(2)),
+        terrainMult: ov.terrainMult,
+        lockedPaceSecPerKm: ov.lockedPaceSecPerKm,
+      })),
+    };
+    const path = buildRouteUrl({
+      tab: 'studio',
+      raceId: activeRaceContext?.race.id ?? null,
+      categoryId: activeRaceContext?.category.id ?? null,
+    });
+    const url = `${window.location.origin}${path}${encodePlanShareHash(payload)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      sharedPlanLinkCopied = true;
+      setTimeout(() => {
+        sharedPlanLinkCopied = false;
+      }, 2200);
+    } catch {
+      window.prompt('Copy updated TrailArc plan link:', url);
+    }
+  }
+
+  function saveSharedPlanToMyPlans() {
+    viewingSharedPlan = false;
+    sharedPlanSavedNotice = true;
+    pwaStore.requestPersistentStorage();
+    setTimeout(() => {
+      sharedPlanSavedNotice = false;
+    }, 2500);
+  }
+
   async function resetActiveRaceToDefaults() {
     if (!activeRaceContext) return;
     const id = `${activeRaceContext.race.id}:${activeRaceContext.category.id}`;
@@ -654,8 +716,10 @@
   async function applyRestoredPlanShare(
     plan: EditablePlanSharePayload,
     cachedGpxPlanId?: string,
+    isExternalShare = false,
   ) {
     restoredPlanNotice = null;
+    viewingSharedPlan = isExternalShare;
     if (plan.raceId && plan.categoryId) {
       const opt = catalogGpxOptions.find(
         (o) => o.race.id === plan.raceId && o.category.id === plan.categoryId,
@@ -917,7 +981,7 @@
 
   async function loadCatalogGpxOptions() {
     try {
-      const res = await fetch('./data/races.json');
+      const res = await fetch('/data/races.json');
       if (!res.ok) return;
       const races = (await res.json()) as Race[];
       if (!Array.isArray(races)) return;
@@ -1004,7 +1068,7 @@
     const key = JSON.stringify([plan.raceId, plan.categoryId, plan.planName, plan.targetTotalSec, plan.flagOffTime, plan.waypoints.length]);
     if (key === lastAppliedRestoredPlanKey) return;
     lastAppliedRestoredPlanKey = key;
-    void applyRestoredPlanShare(plan);
+    void applyRestoredPlanShare(plan, undefined, true);
   });
 
   $effect(() => {
@@ -1033,6 +1097,7 @@
     const currentNutrition = $state.snapshot(nutritionTargets);
     const currentWaypoints = $state.snapshot(waypoints);
     const currentOverrides = $state.snapshot(segmentOverrides);
+    const isViewingShared = viewingSharedPlan;
 
     onSyncActivePlan?.({
       raceId,
@@ -1046,6 +1111,9 @@
       waypoints: currentWaypoints,
       segmentOverrides: currentOverrides,
     });
+
+    // Copy-on-edit protection: never silently overwrite local saved plans while viewing someone else's #plan= link
+    if (isViewingShared) return;
 
     const timer = setTimeout(() => {
       const id = buildSavedPlanId({
@@ -1073,6 +1141,7 @@
         segmentOverrides: currentOverrides,
         updatedAt: new Date().toISOString(),
       });
+      pwaStore.requestPersistentStorage();
     }, 450);
 
     return () => clearTimeout(timer);
@@ -1116,6 +1185,57 @@
           )}
         </div>
       </div>
+    </div>
+  {/if}
+
+  {#if viewingSharedPlan}
+    <div
+      role="status"
+      class="ta-no-print flex flex-wrap items-center justify-between gap-2 border-b border-summit-orange/50 bg-status-caution-bg px-3.5 py-2.5 text-xs lg:mx-4 lg:mt-4 lg:rounded-md lg:border"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined shrink-0 text-[16px] text-summit-orange" aria-hidden="true">
+          link
+        </span>
+        <span class="font-sans text-ink">
+          <strong class="font-semibold">
+            {localeStore.t('Viewing a shared plan', 'Melihat rencana yang dibagikan')}
+          </strong>
+          —
+          {localeStore.t(
+            'Your saved plans are untouched. Editing creates a new link to share or save.',
+            'Rencana tersimpan Anda tidak diubah. Edit akan membuat tautan baru untuk disimpan atau dibagikan.',
+          )}
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onclick={copyUpdatedSharedPlanLink}
+          class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold text-ink hover:border-ink transition-colors duration-100"
+        >
+          {sharedPlanLinkCopied
+            ? localeStore.t('Link Copied', 'Tautan Disalin')
+            : localeStore.t('Copy Updated Link', 'Salin Tautan Baru')}
+        </button>
+        <button
+          type="button"
+          onclick={saveSharedPlanToMyPlans}
+          class="rounded-md bg-trail-emerald px-2.5 py-1 font-sans text-[11px] font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
+        >
+          {localeStore.t('Save to My Plans', 'Simpan ke Rencanaku')}
+        </button>
+      </div>
+    </div>
+  {:else if sharedPlanSavedNotice}
+    <div
+      role="status"
+      class="ta-no-print flex items-center gap-2 border-b border-trail-emerald/40 bg-status-safe-bg px-3.5 py-2 text-xs font-sans text-trail-emerald lg:mx-4 lg:mt-4 lg:rounded-md lg:border"
+    >
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+      <span class="font-semibold">
+        {localeStore.t('Saved to your browser plans.', 'Tersimpan ke rencana browser Anda.')}
+      </span>
     </div>
   {/if}
 

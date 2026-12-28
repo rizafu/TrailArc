@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import type {
     PacePlan,
+    Race,
     SavedPacePlan,
     SeasonRace,
     TrailArcBackup,
@@ -11,11 +12,13 @@
     decodeCrewShareHash,
     decodePlanShareHash,
     decodeSeasonShareHash,
+    seedTargetSecondsForCategory,
     type CrewSharePayload,
     type EditablePlanSharePayload,
     type RacePreloadPayload,
     type SeasonSharePayload,
   } from './lib/engine/index.ts';
+  import { buildRouteUrl, parseRoute, type AppRoute, type NavTab } from './lib/router.ts';
   import { runnerProfileStore } from './lib/stores/runnerProfile.svelte.ts';
   import { savedPlansStore } from './lib/stores/savedPlans.svelte.ts';
   import { supportPromptStore } from './lib/stores/supportPromptStore.svelte.ts';
@@ -30,12 +33,12 @@
   import SupportModal from './lib/components/support/SupportModal.svelte';
   import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
   import AboutModal from './lib/components/AboutModal.svelte';
-
-  type NavTab = 'home' | 'calendar' | 'studio' | 'season';
+  import IosInstallBanner from './lib/components/IosInstallBanner.svelte';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
-  let activeTab = $state<NavTab>('home');
+  let activeRoute = $state<AppRoute>({ tab: 'home' });
+  const activeTab = $derived<NavTab>(activeRoute.tab);
   let isDark = $state(false);
   let seasonRaces = $state<SeasonRace[]>([]);
   let activePlanSnapshot = $state<PacePlan | null>(null);
@@ -47,6 +50,91 @@
   let exportRequestSeq = $state(0);
   let readinessModalOpen = $state(false);
   let aboutModalOpen = $state(false);
+
+  let cachedCatalogRaces: Race[] | null = null;
+  let studioResolveSeq = 0;
+
+  async function loadCatalogRacesOnce(): Promise<Race[]> {
+    if (cachedCatalogRaces) return cachedCatalogRaces;
+    const res = await fetch('/data/races.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as Race[];
+    cachedCatalogRaces = Array.isArray(data) ? data : [];
+    return cachedCatalogRaces;
+  }
+
+  async function resolveStudioDeepLink(raceId: string, categoryId: string | null) {
+    if (
+      preloadedRace &&
+      preloadedRace.race.id === raceId &&
+      (!categoryId || preloadedRace.category.id === categoryId)
+    ) {
+      return;
+    }
+    const seq = ++studioResolveSeq;
+    try {
+      const races = await loadCatalogRacesOnce();
+      if (seq !== studioResolveSeq) return;
+      const matchedRace = races.find((r) => r.id === raceId);
+      if (!matchedRace) return;
+      const matchedCat =
+        (categoryId ? matchedRace.categories.find((c) => c.id === categoryId) : undefined) ??
+        matchedRace.categories[0];
+      if (!matchedCat) return;
+      preloadedRace = {
+        race: matchedRace,
+        category: matchedCat,
+        seededTargetSec: seedTargetSecondsForCategory(matchedCat, runnerProfileStore.profile),
+      };
+    } catch {
+      // Non-fatal: PaceStudio stays usable with course picker
+    }
+  }
+
+  function navigate(
+    next: AppRoute,
+    options?: { replace?: boolean; preserveSearch?: boolean; preserveHash?: boolean },
+  ) {
+    activeRoute = next;
+    if (typeof window !== 'undefined') {
+      const search = options?.preserveSearch ? window.location.search : '';
+      const hash = options?.preserveHash ? window.location.hash : '';
+      const nextUrl = buildRouteUrl(next, { search, hash });
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        if (options?.replace) {
+          window.history.replaceState({}, '', nextUrl);
+        } else {
+          window.history.pushState({}, '', nextUrl);
+        }
+      }
+    }
+    if (next.tab === 'studio' && next.raceId) {
+      void resolveStudioDeepLink(next.raceId, next.categoryId);
+    }
+  }
+
+  function navigateTab(tab: NavTab) {
+    if (tab === 'home') {
+      navigate({ tab: 'home' });
+    } else if (tab === 'calendar') {
+      navigate({ tab: 'calendar', raceId: null, categoryId: null });
+    } else if (tab === 'studio') {
+      navigate(
+        preloadedRace
+          ? { tab: 'studio', raceId: preloadedRace.race.id, categoryId: preloadedRace.category.id }
+          : { tab: 'studio', raceId: null, categoryId: null },
+      );
+    } else {
+      navigate({ tab: 'season' });
+    }
+  }
+
+  function handleNavClick(e: MouseEvent, tab: NavTab) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateTab(tab);
+  }
 
   function toggleTheme() {
     isDark = !isDark;
@@ -65,6 +153,7 @@
     } catch {
       // ignore storage errors
     }
+    pwaStore.requestPersistentStorage();
   }
 
   function toggleSeasonRace(raceId: string, categoryId: string) {
@@ -124,15 +213,24 @@
     preloadedRace = payload;
     restoredPlanShare = null;
     resumeSavedPlan = null;
-    activeTab = 'studio';
+    navigate({ tab: 'studio', raceId: payload.race.id, categoryId: payload.category.id });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleSyncRaceRoute(raceId: string | null, categoryId: string | null) {
+    const replace = activeRoute.tab === 'calendar' && Boolean(activeRoute.raceId) && Boolean(raceId);
+    navigate({ tab: 'calendar', raceId, categoryId }, { replace, preserveSearch: true });
   }
 
   function handleResumeSavedPlan(plan: SavedPacePlan) {
     preloadedRace = null;
     restoredPlanShare = null;
     resumeSavedPlan = plan;
-    activeTab = 'studio';
+    navigate(
+      plan.raceId
+        ? { tab: 'studio', raceId: plan.raceId, categoryId: plan.categoryId }
+        : { tab: 'studio', raceId: null, categoryId: null },
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -177,47 +275,73 @@
       segmentOverrides: [],
     };
     dismissCrewView();
-    activeTab = 'studio';
+    navigate({ tab: 'studio', raceId: payload.raceId, categoryId: payload.categoryId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleLocationHash() {
-    const hash = window.location.hash;
+  function syncFromBrowserLocation() {
+    const { pathname, search, hash } = window.location;
+    let parsed = parseRoute(pathname, search, hash);
+
+    // Normalize legacy #home / #calendar / #studio / #season hashes into clean paths
     if (hash === '#home' || hash === '#calendar' || hash === '#studio' || hash === '#season') {
-      activeTab = hash.slice(1) as NavTab;
-      return;
+      window.history.replaceState({}, '', buildRouteUrl(parsed, { search }));
     }
+
     const decodedSeason = decodeSeasonShareHash(hash);
     if (decodedSeason) {
       sharedCrewPlan = null;
       sharedSeasonPayload = decodedSeason;
-      activeTab = 'season';
+      activeRoute = { tab: 'season' };
       return;
     }
+
     const decodedPlan = decodePlanShareHash(hash);
     if (decodedPlan) {
       sharedCrewPlan = null;
       preloadedRace = null;
       resumeSavedPlan = null;
       restoredPlanShare = decodedPlan;
-      activeTab = 'studio';
+      activeRoute = {
+        tab: 'studio',
+        raceId: decodedPlan.raceId ?? (parsed.tab === 'studio' ? parsed.raceId : null),
+        categoryId: decodedPlan.categoryId ?? (parsed.tab === 'studio' ? parsed.categoryId : null),
+      };
       return;
     }
+
     const decodedCrew = decodeCrewShareHash(hash);
     if (decodedCrew) {
       sharedCrewPlan = decodedCrew;
-      return;
     }
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('race')) {
-      activeTab = 'calendar';
+
+    activeRoute = parsed;
+
+    if (parsed.tab === 'studio' && parsed.raceId) {
+      void resolveStudioDeepLink(parsed.raceId, parsed.categoryId);
     }
   }
 
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (activeRoute.tab === 'studio') {
+      document.title = preloadedRace
+        ? `${preloadedRace.race.name} (${preloadedRace.category.label}) — Pace Studio · TrailArc`
+        : 'Pace Studio · TrailArc';
+    } else if (activeRoute.tab === 'calendar') {
+      document.title = 'Trail Race Calendar · TrailArc';
+    } else if (activeRoute.tab === 'season') {
+      document.title = 'Season Arc · TrailArc';
+    } else {
+      document.title = 'TrailArc — Ultramarathon & Trail Race Planner';
+    }
+  });
+
   onMount(() => {
     isDark = document.documentElement.classList.contains('dark');
-    handleLocationHash();
-    window.addEventListener('hashchange', handleLocationHash);
+    syncFromBrowserLocation();
+    window.addEventListener('popstate', syncFromBrowserLocation);
+    window.addEventListener('hashchange', syncFromBrowserLocation);
     const cleanupPwa = pwaStore.init();
 
     try {
@@ -233,7 +357,8 @@
     }
 
     return () => {
-      window.removeEventListener('hashchange', handleLocationHash);
+      window.removeEventListener('popstate', syncFromBrowserLocation);
+      window.removeEventListener('hashchange', syncFromBrowserLocation);
       cleanupPwa();
     };
   });
@@ -242,13 +367,13 @@
 <!-- Sticky Top Navbar — Clean Athletic Telemetry (always visible across all tabs) -->
 <header class="ta-no-print sticky top-0 z-30 h-14 border-b border-outline-variant bg-sheet">
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
-    <button
-      type="button"
-      onclick={() => (activeTab = 'home')}
+    <a
+      href="/"
+      onclick={(e) => handleNavClick(e, 'home')}
       class="flex items-center gap-2.5 text-left"
     >
       <img
-        src="./brand/trailarc-logo.png"
+        src="/brand/trailarc-logo.png"
         alt="TrailArc logo"
         width="30"
         height="30"
@@ -257,22 +382,24 @@
       <span class="font-sans text-[18px] font-bold tracking-tight text-ink whitespace-nowrap">
         TrailArc
       </span>
-    </button>
+    </a>
 
     <nav class="hidden md:flex h-full items-center gap-1 lg:gap-2" aria-label="Primary">
       {#each [
-        { id: 'home', label: localeStore.t('Home', 'Beranda'), count: null },
-        { id: 'calendar', label: localeStore.t('Calendar', 'Kalender'), count: null },
-        { id: 'studio', label: 'Pace Studio', count: null },
+        { id: 'home' as const, href: '/', label: localeStore.t('Home', 'Beranda'), count: null },
+        { id: 'calendar' as const, href: '/calendar', label: localeStore.t('Calendar', 'Kalender'), count: null },
+        { id: 'studio' as const, href: '/studio', label: 'Pace Studio', count: null },
         {
-          id: 'season',
+          id: 'season' as const,
+          href: '/season',
           label: localeStore.t('Season Arc', 'Musim Lomba'),
           count: seasonRaces.length > 0 ? seasonRaces.length : null,
         },
       ] as tab (tab.id)}
-        <button
-          type="button"
-          onclick={() => (activeTab = tab.id as NavTab)}
+        <a
+          href={tab.href}
+          onclick={(e) => handleNavClick(e, tab.id)}
+          aria-current={activeTab === tab.id ? 'page' : undefined}
           class="relative flex h-full items-center gap-1.5 whitespace-nowrap px-3 font-sans text-[13px] font-medium transition-colors duration-100 {activeTab === tab.id
             ? 'text-ink font-semibold border-b-2 border-trail-emerald'
             : 'text-ink-muted hover:text-ink border-b-2 border-transparent'}"
@@ -285,7 +412,7 @@
               {tab.count}
             </span>
           {/if}
-        </button>
+        </a>
       {/each}
     </nav>
 
@@ -363,6 +490,8 @@
   </div>
 </header>
 
+<IosInstallBanner />
+
 <main
   class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'
     ? 'w-full p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
@@ -374,7 +503,7 @@
         profile={runnerProfileStore.profile}
         {seasonRaces}
         onNavigate={(tab) => {
-          activeTab = tab;
+          navigateTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenReadiness={() => (readinessModalOpen = true)}
@@ -389,8 +518,11 @@
       <RaceCalendar
         profile={runnerProfileStore.profile}
         {seasonRaces}
+        deepLinkRaceId={activeRoute.tab === 'calendar' ? activeRoute.raceId : null}
+        deepLinkCategoryId={activeRoute.tab === 'calendar' ? activeRoute.categoryId : null}
         onOpenReadiness={() => (readinessModalOpen = true)}
         onToggleSeasonRace={toggleSeasonRace}
+        onSyncRaceRoute={handleSyncRaceRoute}
         onPlanRace={handlePlanRace}
       />
     </div>
@@ -403,7 +535,7 @@
       profile={runnerProfileStore.profile}
       openExportSignal={exportRequestSeq}
       globalModalOpen={readinessModalOpen || supportPromptStore.modalOpen || aboutModalOpen || Boolean(sharedCrewPlan)}
-      onBackToCalendar={() => (activeTab = 'calendar')}
+      onBackToCalendar={() => navigateTab('calendar')}
       onConsumeExportSignal={() => (exportRequestSeq = 0)}
       onConsumeRestoredPlan={() => {
         restoredPlanShare = null;
@@ -412,7 +544,10 @@
         }
       }}
       onConsumeResumeSavedPlan={() => (resumeSavedPlan = null)}
-      onClearPreload={() => (preloadedRace = null)}
+      onClearPreload={() => {
+        preloadedRace = null;
+        navigate({ tab: 'studio', raceId: null, categoryId: null }, { replace: true });
+      }}
       onSyncActivePlan={(plan) => (activePlanSnapshot = plan)}
     />
   {:else}
@@ -429,7 +564,7 @@
         onImportBackup={handleImportBackup}
         onPlanRace={handlePlanRace}
         onResumeSavedPlan={handleResumeSavedPlan}
-        onOpenStudio={() => (activeTab = 'studio')}
+        onOpenStudio={() => navigateTab('studio')}
         onDismissSharedSeason={dismissSharedSeason}
       />
     </div>
@@ -533,9 +668,9 @@
   aria-label="Mobile navigation"
   class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-outline-variant bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
 >
-  <button
-    type="button"
-    onclick={() => (activeTab = 'home')}
+  <a
+    href="/"
+    onclick={(e) => handleNavClick(e, 'home')}
     aria-current={activeTab === 'home' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'home'
       ? 'text-trail-emerald font-semibold'
@@ -543,11 +678,11 @@
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
     <span class="text-[10px] font-medium leading-tight">{localeStore.t('Home', 'Beranda')}</span>
-  </button>
+  </a>
 
-  <button
-    type="button"
-    onclick={() => (activeTab = 'calendar')}
+  <a
+    href="/calendar"
+    onclick={(e) => handleNavClick(e, 'calendar')}
     aria-current={activeTab === 'calendar' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'calendar'
       ? 'text-trail-emerald font-semibold'
@@ -555,11 +690,11 @@
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
     <span class="text-[10px] font-medium leading-tight">{localeStore.t('Calendar', 'Kalender')}</span>
-  </button>
+  </a>
 
-  <button
-    type="button"
-    onclick={() => (activeTab = 'studio')}
+  <a
+    href="/studio"
+    onclick={(e) => handleNavClick(e, 'studio')}
     aria-current={activeTab === 'studio' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'studio'
       ? 'text-trail-emerald font-semibold'
@@ -567,11 +702,11 @@
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
     <span class="text-[10px] font-medium leading-tight">Studio</span>
-  </button>
+  </a>
 
-  <button
-    type="button"
-    onclick={() => (activeTab = 'season')}
+  <a
+    href="/season"
+    onclick={(e) => handleNavClick(e, 'season')}
     aria-current={activeTab === 'season' ? 'page' : undefined}
     class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'season'
       ? 'text-trail-emerald font-semibold'
@@ -588,7 +723,7 @@
       {/if}
     </span>
     <span class="text-[10px] font-medium leading-tight">{localeStore.t('Season', 'Musim')}</span>
-  </button>
+  </a>
 </nav>
 
 {#if sharedCrewPlan}
@@ -606,6 +741,7 @@
   initialProfile={runnerProfileStore.profile}
   onSave={(next) => {
     runnerProfileStore.setProfile(next);
+    pwaStore.requestPersistentStorage();
     readinessModalOpen = false;
   }}
   onClear={() => {

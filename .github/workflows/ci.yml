@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -36,5 +39,20 @@ jobs:
       - name: Run GPX & pacing unit tests (node --test)
         run: npm test
 
-      - name: Build static bundle
+      - name: Build static bundle & OG cards
         run: npm run build
+
+      - name: Enforce bundle & asset size budget
+        run: npm run check:budget
+
+      - name: Comment race/GPX validation summary on PR
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          SUMMARY=$(node scripts/pr-race-summary.mjs "$BASE_SHA")
+          if [ -n "$SUMMARY" ]; then
+            gh pr comment "$PR_NUMBER" --body "$SUMMARY" --edit-last 2>/dev/null || gh pr comment "$PR_NUMBER" --body "$SUMMARY"
+          fi

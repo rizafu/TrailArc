@@ -48,7 +48,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-grid-line bg-sheet-alt px-4 py-4 sm:px-5">
         <div class="flex items-center gap-3 min-w-0">
           <img
-            src="./brand/trailarc-logo.png"
+            src="/brand/trailarc-logo.png"
             alt="TrailArc logo"
             width="36"
             height="36"

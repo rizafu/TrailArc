@@ -199,7 +199,7 @@
   $effect(() => {
     if (!open || catalogFetched || typeof fetch === 'undefined') return;
     catalogFetched = true;
-    fetch('./data/races.json')
+    fetch('/data/races.json')
       .then((res) => (res.ok ? res.json() : []))
       .then((data: Race[]) => {
         if (Array.isArray(data)) catalogRaces = data;

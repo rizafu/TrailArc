@@ -4,6 +4,8 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+const IOS_DISMISS_STORAGE_KEY = 'ios-install-dismissed';
+
 function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -13,12 +15,33 @@ function detectStandalone(): boolean {
   );
 }
 
+function detectIos(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ua = window.navigator.userAgent || '';
+  const platform = window.navigator.platform || '';
+  const maxTouch = window.navigator.maxTouchPoints ?? 0;
+  return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && maxTouch > 1);
+}
+
+function readIosDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(IOS_DISMISS_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function createPwaStore() {
   let deferredPrompt = $state<BeforeInstallPromptEvent | null>(null);
   let isInstalled = $state(detectStandalone());
+  let isIos = $state(detectIos());
+  let iosDismissed = $state(readIosDismissed());
   let initialized = false;
+  let persistRequested = false;
 
   const canInstall = $derived(!isInstalled && deferredPrompt !== null);
+  const showIosInstallBanner = $derived(!isInstalled && isIos && !iosDismissed && deferredPrompt === null);
 
   function init(): () => void {
     if (typeof window === 'undefined' || initialized) {
@@ -26,6 +49,8 @@ function createPwaStore() {
     }
     initialized = true;
     isInstalled = detectStandalone();
+    isIos = detectIos();
+    iosDismissed = readIosDismissed();
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -49,11 +74,11 @@ function createPwaStore() {
     window.addEventListener('appinstalled', onAppInstalled);
     displayModeMedia?.addEventListener?.('change', onDisplayModeChange);
 
-    // Register Service Worker in production/preview builds (skip Vite dev HMR)
+    // Register Service Worker at root scope in production/preview builds (skip Vite dev HMR)
     if (!import.meta.env.DEV && 'serviceWorker' in navigator) {
       const registerSw = () => {
         navigator.serviceWorker
-          .register('./sw.js', { scope: './' })
+          .register('/sw.js', { scope: '/' })
           .catch(() => {
             // Non-fatal: app remains fully functional without Service Worker
           });
@@ -89,6 +114,25 @@ function createPwaStore() {
     }
   }
 
+  function dismissIosInstallBanner() {
+    iosDismissed = true;
+    try {
+      window.localStorage.setItem(IOS_DISMISS_STORAGE_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function requestPersistentStorage() {
+    if (persistRequested || typeof navigator === 'undefined') return;
+    persistRequested = true;
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+      navigator.storage.persist().catch(() => {
+        // Non-fatal: browser may decline or not support persistent storage
+      });
+    }
+  }
+
   return {
     get canInstall() {
       return canInstall;
@@ -96,8 +140,16 @@ function createPwaStore() {
     get isInstalled() {
       return isInstalled;
     },
+    get isIos() {
+      return isIos;
+    },
+    get showIosInstallBanner() {
+      return showIosInstallBanner;
+    },
     init,
     promptInstall,
+    dismissIosInstallBanner,
+    requestPersistentStorage,
   };
 }
 

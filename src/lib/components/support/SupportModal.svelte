@@ -29,7 +29,7 @@
     if (hasLoadedRemote || isLoading) return;
     isLoading = true;
     try {
-      const res = await fetch('./data/funding.json', { cache: 'no-store' });
+      const res = await fetch('/data/funding.json', { cache: 'no-store' });
       if (res.ok) {
         const json: unknown = await res.json();
         funding = parseFundingStatus(json);

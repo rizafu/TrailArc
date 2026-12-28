@@ -31,16 +31,22 @@
   interface Props {
     profile: RunnerReadinessProfile | null;
     seasonRaces?: SeasonRace[];
+    deepLinkRaceId?: string | null;
+    deepLinkCategoryId?: string | null;
     onOpenReadiness?: () => void;
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
+    onSyncRaceRoute?: (raceId: string | null, categoryId: string | null) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
 
   let {
     profile,
     seasonRaces = [],
+    deepLinkRaceId = null,
+    deepLinkCategoryId = null,
     onOpenReadiness,
     onToggleSeasonRace,
+    onSyncRaceRoute,
     onPlanRace,
   }: Props = $props();
 
@@ -282,7 +288,7 @@
     filters = next;
   }
 
-  function syncUrlQueryParams(raceIdOverride?: string | null, catIdOverride?: string | null) {
+  function syncUrlQueryParams() {
     if (typeof window === 'undefined') return;
     try {
       const url = new URL(window.location.href);
@@ -312,11 +318,8 @@
         'sort',
         sortKey !== 'date' || sortDirection !== 'asc' ? `${sortKey}:${sortDirection}` : null,
       );
-
-      if (raceIdOverride !== undefined) {
-        setOrDel('race', raceIdOverride);
-        setOrDel('cat', raceIdOverride ? catIdOverride ?? null : null);
-      }
+      sp.delete('race');
+      sp.delete('cat');
 
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
@@ -333,21 +336,39 @@
     syncUrlQueryParams();
   });
 
+  // Reactively sync Event Detail Drawer with clean /race/:id/:cat deep-links & browser Back/Forward
+  $effect(() => {
+    if (races.length === 0) return;
+    if (!deepLinkRaceId) {
+      if (drawerOpen) drawerOpen = false;
+      return;
+    }
+    const matchedRace = races.find((r) => r.id === deepLinkRaceId);
+    if (!matchedRace) return;
+    const matchedCat =
+      matchedRace.categories.find((c) => c.id === deepLinkCategoryId) ??
+      matchedRace.categories[0];
+    if (matchedCat) {
+      drawerRace = matchedRace;
+      drawerCategoryId = matchedCat.id;
+      drawerOpen = true;
+    }
+  });
+
   function openDetail(race: Race, category: RaceCategory) {
     drawerRace = race;
     drawerCategoryId = category.id;
     drawerOpen = true;
-    syncUrlQueryParams(race.id, category.id);
+    onSyncRaceRoute?.(race.id, category.id);
   }
 
   function closeDetail() {
     drawerOpen = false;
-    syncUrlQueryParams(null, null);
+    onSyncRaceRoute?.(null, null);
   }
 
   function triggerPlanRace(race: Race, category: RaceCategory) {
     drawerOpen = false;
-    syncUrlQueryParams(null, null);
     onPlanRace({
       race,
       category,
@@ -361,33 +382,13 @@
     loadError = null;
     try {
       const [racesRes, profilesRes] = await Promise.all([
-        fetch('./data/races.json'),
-        fetch('./data/gpx-profiles.json').catch(() => null),
+        fetch('/data/races.json'),
+        fetch('/data/gpx-profiles.json').catch(() => null),
       ]);
       if (!racesRes.ok) throw new Error(`HTTP ${racesRes.status}`);
       races = (await racesRes.json()) as Race[];
       if (profilesRes && profilesRes.ok) {
         gpxProfiles = (await profilesRes.json()) as GpxProfileMap;
-      }
-
-      // Open RaceDetailDrawer automatically when arriving via a ?race=<id>&cat=<catId> deep-link
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
-        const targetRaceId = params.get('race');
-        const targetCatId = params.get('cat');
-        if (targetRaceId) {
-          const matchedRace = races.find((r) => r.id === targetRaceId);
-          if (matchedRace) {
-            const matchedCat =
-              matchedRace.categories.find((c) => c.id === targetCatId) ??
-              matchedRace.categories[0];
-            if (matchedCat) {
-              drawerRace = matchedRace;
-              drawerCategoryId = matchedCat.id;
-              drawerOpen = true;
-            }
-          }
-        }
       }
     } catch (err) {
       loadError = err instanceof Error ? err.message : 'Unable to load race directory.';
@@ -816,7 +817,7 @@
   {onToggleSeasonRace}
   onCategoryChange={(catId) => {
     drawerCategoryId = catId;
-    if (drawerRace) syncUrlQueryParams(drawerRace.id, catId);
+    if (drawerRace) onSyncRaceRoute?.(drawerRace.id, catId);
   }}
   onPlanRace={triggerPlanRace}
   onClose={closeDetail}

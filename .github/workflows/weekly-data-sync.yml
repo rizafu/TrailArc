@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: weekly-data-sync
@@ -46,21 +47,42 @@ jobs:
             npm run sync:weekly
           fi
 
-      - name: Rebuild derived GPX profiles & review docs when catalog changed
+      - name: Slim GPX tracks & rebuild derived profiles when catalog changed
         if: ${{ inputs.dry_run != true }}
         run: |
           if [ -n "$(git status --porcelain public/data/races.json public/gpx/)" ]; then
+            npm run slim:gpx
             npm run build:gpx-profiles
             npm run audit:races
             npm run export:races-csv
           fi
 
-      - name: Validate catalog, typecheck, test, and build
+      - name: Validate catalog, typecheck, test, build, and enforce budget
         run: |
           npm run validate:races
           npm run check
           npm test
           npm run build
+          npm run check:budget
+
+      - name: Update rolling GitHub Issue if stale or missing race data detected
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUDIT_OUT=$(npm run audit:races 2>&1 || true)
+          ISSUE_TITLE="[Weekly Audit] TrailArc Race Catalog Health"
+          EXISTING=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number // empty')
+          BODY=$(printf "Automated weekly audit of \`public/data/races.json\`.\n\n\`\`\`\n%s\n\`\`\`\n" "$AUDIT_OUT")
+          if echo "$AUDIT_OUT" | grep -Eqi "(stale|missing|unverified|broken|fail)"; then
+            if [ -n "$EXISTING" ]; then
+              gh issue edit "$EXISTING" --body "$BODY"
+            else
+              gh issue create --title "$ISSUE_TITLE" --body "$BODY" || true
+            fi
+          elif [ -n "$EXISTING" ]; then
+            gh issue close "$EXISTING" --comment "All weekly race catalog audit checks are now clean."
+          fi
 
       - name: Open or update weekly sync Pull Request
         if: ${{ inputs.dry_run != true }}
