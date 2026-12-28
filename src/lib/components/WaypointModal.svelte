@@ -186,10 +186,10 @@
       if (e.target === e.currentTarget) onClose();
     }}
   >
-    <div class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet">
-      <div class="flex shrink-0 items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3 sm:px-5">
+    <div class="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-outline-variant bg-sheet">
+      <div class="flex shrink-0 items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-3 sm:px-5">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="material-symbols-outlined shrink-0 text-[20px] text-summit-orange" aria-hidden="true">
+          <span class="material-symbols-outlined shrink-0 text-[20px] text-trail-emerald" aria-hidden="true">
             {mode === 'add' ? 'add_location_alt' : 'edit_location_alt'}
           </span>
           <h2
@@ -209,7 +209,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close modal"
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
@@ -229,7 +229,7 @@
             required
             bind:value={name}
             placeholder="e.g. WS4 Ranupane 2"
-            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 font-sans text-xs font-medium text-ink focus:border-ink focus:outline-none"
+            class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
           />
         </div>
 
@@ -250,7 +250,7 @@
               required
               disabled={isFinishWaypoint}
               bind:value={km}
-              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none disabled:opacity-55"
+              class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none disabled:opacity-55"
             />
           </div>
 
@@ -269,7 +269,7 @@
                 max="180"
                 step="1"
                 bind:value={restMin}
-                class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
             </div>
           {/if}
@@ -281,15 +281,15 @@
               Station Type
             </span>
             <div
-              class="mt-1 grid grid-cols-5 divide-x divide-ink/25 rounded-[2px] border border-ink/50 bg-sheet-alt"
+              class="mt-1 grid grid-cols-5 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
             >
               {#each typeOptions as opt (opt.value)}
                 <button
                   type="button"
                   onclick={() => selectType(opt.value)}
-                  class="flex flex-col items-center justify-center gap-0.5 py-2 transition-colors duration-100 {type === opt.value
-                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                    : 'text-ink-muted hover:text-ink'}"
+                  class="flex flex-col items-center justify-center gap-0.5 rounded py-1.5 transition-colors duration-100 {type === opt.value
+                    ? 'bg-trail-emerald text-white'
+                    : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                     {opt.icon}
@@ -304,7 +304,7 @@
         {/if}
 
         <!-- Cut-Off Time (COT / COP) supporting Elapsed H:MM and Wall-Clock HH:MM -->
-        <div class="rounded-[2px] border border-ink/40 bg-sheet-alt p-3">
+        <div class="rounded-md border border-outline-variant bg-sheet-alt p-3">
           <div class="flex items-center justify-between gap-2">
             <label
               for="wp-cot-toggle"
@@ -321,15 +321,15 @@
 
             {#if hasCot}
               <div
-                class="inline-grid grid-cols-2 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+                class="inline-grid grid-cols-2 rounded-md border border-outline-variant bg-sheet p-0.5"
                 role="group"
                 aria-label="COT input mode"
               >
                 <button
                   type="button"
                   onclick={() => (cotInputMode = 'elapsed')}
-                  class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'elapsed'
-                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                  class="rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'elapsed'
+                    ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:text-ink'}"
                 >
                   Elapsed
@@ -337,8 +337,8 @@
                 <button
                   type="button"
                   onclick={() => (cotInputMode = 'clock')}
-                  class="px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'clock'
-                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+                  class="rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors duration-100 {cotInputMode === 'clock'
+                    ? 'bg-trail-emerald text-white'
                     : 'text-ink-muted hover:text-ink'}"
                 >
                   Clock
@@ -358,7 +358,7 @@
                   oninput={(e) =>
                     handleElapsedChange(Number((e.currentTarget as HTMLInputElement).value), cotMins)}
                   aria-label="COT hours from flag-off"
-                  class="w-20 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                  class="w-20 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                 />
                 <span class="font-sans text-xs text-ink-muted">hours</span>
                 <input
@@ -369,7 +369,7 @@
                   oninput={(e) =>
                     handleElapsedChange(cotHours, Number((e.currentTarget as HTMLInputElement).value))}
                   aria-label="COT minutes"
-                  class="w-20 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                  class="w-20 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-sm font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                 />
                 <span class="font-sans text-xs text-ink-muted">min</span>
               </div>
@@ -390,14 +390,14 @@
                   oninput={(e) =>
                     handleClockChange((e.currentTarget as HTMLInputElement).value, cotDayOffset)}
                   aria-label="COT wall-clock time"
-                  class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-mono text-sm font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                  class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-mono text-sm font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                 />
                 <select
                   value={String(cotDayOffset)}
                   onchange={(e) =>
                     handleClockChange(cotClockTime, Number((e.currentTarget as HTMLSelectElement).value))}
                   aria-label="COT race day"
-                  class="rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+                  class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
                 >
                   <option value="0">Day 1 (+0d)</option>
                   <option value="1">Day 2 (+1d)</option>
@@ -433,16 +433,16 @@
             type="text"
             bind:value={note}
             placeholder="e.g. Refill 2×500ml, pick up headlamp & dry socks"
-            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+            class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           />
         </div>
 
-        <div class="flex items-center justify-between border-t border-dashed border-ink/25 pt-4">
+        <div class="flex items-center justify-between border-t border-grid-line pt-4">
           {#if mode === 'edit' && !isFinishWaypoint && onDelete}
             <button
               type="button"
               onclick={() => onDelete(initialWaypoint.id)}
-              class="inline-flex items-center gap-1 rounded-[2px] border border-danger-red px-3 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
+              class="inline-flex items-center gap-1 rounded-md border border-danger-red/40 px-3 py-2 font-sans text-xs font-semibold text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
               <span>Remove</span>
@@ -455,13 +455,13 @@
             <button
               type="button"
               onclick={onClose}
-              class="rounded-[2px] border border-ink/50 bg-sheet px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
+              class="rounded-md border border-outline-variant bg-sheet px-3.5 py-2 font-sans text-xs font-semibold text-ink hover:border-ink/40 transition-colors duration-100"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+              class="rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
             >
               {mode === 'add' ? 'Add Checkpoint' : 'Save Changes'}
             </button>

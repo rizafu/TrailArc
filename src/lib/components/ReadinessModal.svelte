@@ -277,10 +277,10 @@
     ></button>
 
     <div
-      class="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-none border-t border-ink bg-sheet sm:rounded-[2px] sm:border"
+      class="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-lg border-t border-outline-variant bg-sheet sm:rounded-lg sm:border"
     >
       <!-- Sticky Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-ink bg-sheet-alt px-4 py-3.5 sm:px-5 sm:py-4">
+      <div class="flex items-start justify-between gap-3 border-b border-grid-line bg-sheet-alt px-4 py-3.5 sm:px-5 sm:py-4">
         <div class="flex items-start gap-2.5">
           <span class="material-symbols-outlined mt-0.5 text-[20px] text-trail-emerald" aria-hidden="true">
             verified_user
@@ -301,7 +301,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close readiness modal"
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
@@ -312,7 +312,7 @@
         <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
           <!-- Two-Tab Segmented Switcher -->
           <div
-            class="grid grid-cols-2 divide-x divide-ink rounded-[2px] border border-ink bg-sheet-alt"
+            class="grid grid-cols-2 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
             role="tablist"
             aria-label="Readiness input method"
           >
@@ -321,9 +321,9 @@
               role="tab"
               aria-selected={activeTab === 'itra'}
               onclick={() => (activeTab = 'itra')}
-              class="flex items-center justify-center gap-1.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'itra'
-                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                : 'bg-sheet text-ink-muted hover:text-ink'}"
+              class="flex items-center justify-center gap-1.5 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'itra'
+                ? 'bg-trail-emerald text-white'
+                : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">badge</span>
               <span>ITRA PI</span>
@@ -334,9 +334,9 @@
               role="tab"
               aria-selected={activeTab === 'road-estimate'}
               onclick={() => (activeTab = 'road-estimate')}
-              class="flex items-center justify-center gap-1.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === 'road-estimate'
-                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                : 'bg-sheet text-ink-muted hover:text-ink'}"
+              class="flex items-center justify-center gap-1.5 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'road-estimate'
+                ? 'bg-trail-emerald text-white'
+                : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
               <span class="sm:hidden">Road PR</span>
@@ -369,7 +369,7 @@
                   placeholder="e.g. 420"
                   value={itraInput}
                   oninput={(e) => (itraInput = (e.currentTarget as HTMLInputElement).value)}
-                  class="w-28 shrink-0 rounded-[2px] border border-ink bg-sheet px-3 py-1.5 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:text-sm placeholder:font-normal placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
+                  class="w-28 shrink-0 rounded-md border border-outline-variant bg-sheet px-3 py-1.5 text-right font-mono text-lg font-semibold tabular-nums text-ink placeholder:text-sm placeholder:font-normal placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
                 />
               </div>
 
@@ -380,14 +380,14 @@
                   <button
                     type="button"
                     onclick={() => (itraInput = String(preset.pi))}
-                    class="rounded-[2px] border px-2.5 py-1.5 text-left transition-colors duration-100 {active
-                      ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-                      : 'border-ink/35 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
+                    class="rounded-md border px-2.5 py-1.5 text-left transition-colors duration-100 {active
+                      ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                      : 'border-outline-variant bg-sheet text-ink hover:border-ink/40 hover:bg-sheet-alt'}"
                   >
                     <div class="font-mono text-xs font-semibold tabular-nums">PI {preset.pi}</div>
                     <div
                       class="font-sans text-[10px] {active
-                        ? 'text-white/80 dark:text-slate-700'
+                        ? 'text-trail-emerald/85'
                         : 'text-ink-muted'}"
                     >
                       {preset.label}
@@ -395,7 +395,6 @@
                   </button>
                 {/each}
               </div>
-
 
               <div>
                 <input
@@ -430,9 +429,9 @@
                     <button
                       type="button"
                       onclick={() => selectPreset(preset.id)}
-                      class="rounded-[2px] border py-1.5 text-center font-sans text-xs font-semibold transition-colors duration-100 {selectedPresetId === preset.id
-                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-                        : 'border-ink/40 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
+                      class="rounded-md border py-1.5 text-center font-sans text-xs font-semibold transition-colors duration-100 {selectedPresetId === preset.id
+                        ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                        : 'border-outline-variant bg-sheet text-ink hover:border-ink/40 hover:bg-sheet-alt'}"
                     >
                       {preset.label}
                     </button>
@@ -454,7 +453,7 @@
                 </div>
                 <div class="mt-1.5 grid gap-2 {showHoursField ? 'grid-cols-3' : 'grid-cols-2'}">
                   {#if showHoursField}
-                    <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                    <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                       <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                         Hours (HH)
                       </span>
@@ -464,12 +463,12 @@
                         min="0"
                         max="12"
                         bind:value={roadHours}
-                        class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                        class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                       />
                     </label>
                   {/if}
 
-                  <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                  <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                     <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                       Minutes (MM)
                     </span>
@@ -479,11 +478,11 @@
                       min="0"
                       max="59"
                       bind:value={roadMinutes}
-                      class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                      class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                     />
                   </label>
 
-                  <label class="rounded-[2px] border border-ink/40 bg-sheet-alt p-2">
+                  <label class="rounded-md border border-outline-variant bg-sheet-alt p-2">
                     <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                       Seconds (SS)
                     </span>
@@ -493,7 +492,7 @@
                       min="0"
                       max="59"
                       bind:value={roadSeconds}
-                      class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
+                      class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 text-right font-mono text-base font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
                     />
                   </label>
                 </div>
@@ -508,9 +507,9 @@
                   {#each EXPERIENCE_CARDS as card (card.value)}
                     {@const selected = trailExperience === card.value}
                     <label
-                      class="flex cursor-pointer items-start justify-between gap-3 rounded-[2px] border p-2.5 transition-colors duration-100 {selected
-                        ? 'border-ink border-l-[3px] border-l-trail-emerald bg-sheet-alt'
-                        : 'border-ink/30 bg-sheet hover:border-ink/70'}"
+                      class="flex cursor-pointer items-start justify-between gap-3 rounded-md border p-2.5 transition-colors duration-100 {selected
+                        ? 'border-trail-emerald/50 border-l-[3px] border-l-trail-emerald bg-status-safe-bg/40'
+                        : 'border-outline-variant bg-sheet hover:border-ink/40'}"
                     >
                       <div class="flex items-start gap-2.5">
                         <input
@@ -529,7 +528,7 @@
                         </div>
                       </div>
                       <span
-                        class="shrink-0 rounded-[2px] border border-ink/25 bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink"
+                        class="shrink-0 rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink"
                       >
                         {card.multiplier}
                       </span>
@@ -541,7 +540,7 @@
           {/if}
 
           <!-- Altitude Acclimatization (> 1,500 m, Bassett 1999) -->
-          <div class="rounded-[2px] border border-ink/35 bg-sheet-alt p-3">
+          <div class="rounded-md border border-outline-variant bg-sheet-alt p-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
                 <span class="block font-sans text-[11px] font-semibold uppercase tracking-wider text-ink">
@@ -552,7 +551,7 @@
                 </span>
               </div>
               <div
-                class="inline-grid shrink-0 grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+                class="inline-grid shrink-0 grid-cols-3 rounded-md border border-outline-variant bg-sheet p-0.5"
                 role="radiogroup"
                 aria-label="Altitude acclimatization level"
               >
@@ -563,9 +562,9 @@
                     aria-checked={altitudeAcclimatization === mode.value}
                     title={mode.hint}
                     onclick={() => (altitudeAcclimatization = mode.value)}
-                    class="px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
-                      ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                      : 'bg-sheet text-ink-muted hover:text-ink'}"
+                    class="rounded px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
+                      ? 'bg-trail-emerald text-white'
+                      : 'text-ink-muted hover:text-ink'}"
                   >
                     {mode.label}
                   </button>
@@ -575,14 +574,14 @@
           </div>
 
           <!-- Live Telemetry Preview Card + Trail Benchmarks -->
-          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3.5">
+          <div class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 {activeTab === 'itra' ? 'ACTIVE ITRA PROFILE' : 'ESTIMATED TRAIL PROFILE · RIEGEL (1.06)'}
               </span>
               {#if liveTierLabel}
                 <span
-                  class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-trail-emerald"
+                  class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-trail-emerald"
                 >
                   {liveTierLabel}
                 </span>
@@ -624,9 +623,9 @@
 
               <!-- Trail Benchmark Strip (50K +2,500m and 100K +5,000m) -->
               {#if liveBenchmarks.length > 0}
-                <div class="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-ink/25 pt-2.5">
+                <div class="mt-3 grid grid-cols-2 gap-2 border-t border-grid-line pt-2.5">
                   {#each liveBenchmarks as bm (bm.id)}
-                    <div class="rounded-[2px] border border-ink/25 bg-sheet px-2.5 py-1.5">
+                    <div class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5">
                       <div class="flex items-center justify-between gap-1">
                         <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                           {bm.label}
@@ -644,7 +643,7 @@
               {/if}
 
               {#if calendarReadinessSummary}
-                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-ink/25 pt-2 font-mono text-[11px] tabular-nums">
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-grid-line pt-2 font-mono text-[11px] tabular-nums">
                   <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     Upcoming ({calendarReadinessSummary.scored} categories)
                   </span>
@@ -675,13 +674,13 @@
 
         <!-- Sticky Modal Footer Actions (safe-area-inset-bottom aware on mobile) -->
         <div
-          class="flex items-center justify-between gap-2 border-t border-ink bg-sheet-alt px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5"
+          class="flex items-center justify-between gap-2 border-t border-grid-line bg-sheet-alt px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5"
         >
           {#if initialProfile && onClear}
             <button
               type="button"
               onclick={onClear}
-              class="rounded-[2px] border border-danger-red bg-sheet px-3 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
+              class="rounded-md border border-danger-red/40 bg-sheet px-3 py-2 font-sans text-xs font-semibold text-danger-red hover:bg-status-danger-bg transition-colors duration-100"
             >
               Clear
             </button>
@@ -693,14 +692,14 @@
             <button
               type="button"
               onclick={onClose}
-              class="rounded-[2px] border border-ink/40 bg-sheet px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
+              class="rounded-md border border-outline-variant bg-sheet px-3.5 py-2 font-sans text-xs font-semibold text-ink hover:border-ink/40 transition-colors duration-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!livePreview}
-              class="rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
+              class="rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-100"
             >
               Apply Profile
             </button>

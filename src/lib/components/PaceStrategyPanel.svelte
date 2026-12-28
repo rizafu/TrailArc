@@ -56,12 +56,12 @@
   <div
     class="space-y-4 bg-sheet p-4 {embedded
       ? ''
-      : 'border-b border-ink lg:rounded-[2px] lg:border'}"
+      : 'border-b border-outline-variant lg:rounded-lg lg:border'}"
   >
     <!-- Race Date, Flag-Off & Overall COT -->
-    <div class="space-y-2.5 border-b border-dashed border-ink/25 pb-4">
+    <div class="space-y-2.5 border-b border-grid-line pb-4">
       <div class="grid grid-cols-2 gap-2">
-        <label class="rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-2">
+        <label class="rounded-md border border-grid-line bg-sheet-alt px-2.5 py-2">
           <span class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
             Race Date
           </span>
@@ -69,12 +69,12 @@
             type="date"
             value={raceDateISO}
             oninput={(e) => onUpdateRaceDate?.((e.currentTarget as HTMLInputElement).value)}
-            class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+            class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
           />
         </label>
 
         <label
-          class="rounded-[2px] border px-2.5 py-2 {flagOffUnset
+          class="rounded-md border px-2.5 py-2 {flagOffUnset
             ? 'border-summit-orange bg-status-caution-bg/50'
             : 'border-grid-line bg-sheet-alt'}"
         >
@@ -82,7 +82,7 @@
             <span>Flag-Off ({tzLabel})</span>
             {#if flagOffUnset}
               <span
-                class="rounded-[2px] border border-summit-orange/60 bg-sheet px-1 py-0.25 font-mono text-[8.5px] font-bold text-summit-orange"
+                class="rounded-sm border border-summit-orange/50 bg-sheet px-1 py-0.25 font-mono text-[8.5px] font-bold text-summit-orange"
                 title="Official flag-off time not in catalog yet — set your wave start time"
               >
                 SET START
@@ -93,15 +93,15 @@
             type="time"
             value={flagOffTime}
             oninput={(e) => onUpdateFlagOffTime((e.currentTarget as HTMLInputElement).value)}
-            class="mt-1 w-full rounded-[2px] border bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none {flagOffUnset
+            class="mt-1 w-full rounded-md border bg-sheet px-2 py-1 font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none {flagOffUnset
               ? 'border-summit-orange'
-              : 'border-ink/40'}"
+              : 'border-outline-variant'}"
           />
         </label>
       </div>
 
       <!-- Overall Race COT (Finish Cut-Off) -->
-      <div class="rounded-[2px] border border-grid-line bg-sheet-alt px-3 py-2">
+      <div class="rounded-md border border-grid-line bg-sheet-alt px-3 py-2">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="font-sans text-xs font-semibold text-ink-muted">Overall COT</span>
@@ -129,7 +129,7 @@
                 onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
               }}
               aria-label="Overall COT hours"
-              class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+              class="w-14 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
             />
             <span class="font-mono text-xs text-ink-muted">h</span>
             <input
@@ -150,7 +150,7 @@
                 onUpdateOverallCotMin(h * 60 + m > 0 ? h * 60 + m : null);
               }}
               aria-label="Overall COT minutes"
-              class="w-14 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+              class="w-14 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
             />
             <span class="font-mono text-xs text-ink-muted">m</span>
             {#if overallCotMin !== null}
@@ -159,7 +159,7 @@
                 onclick={() => onUpdateOverallCotMin(null)}
                 aria-label="Clear overall COT"
                 title="Clear overall COT"
-                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
               </button>
@@ -170,7 +170,7 @@
     </div>
 
     <!-- Fatigue Drift / Split Strategy -->
-    <div class="border-b border-dashed border-ink/25 pb-4">
+    <div class="border-b border-grid-line pb-4">
       <div class="flex items-baseline justify-between">
         <label
           for="fatigue-slider"
@@ -196,7 +196,7 @@
         class="ta-slider mt-2 w-full"
       />
 
-      <div class="mt-2.5 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt">
+      <div class="mt-2.5 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1">
         {#each [
           { label: 'NEG −5%', val: -0.05 },
           { label: 'EVEN 0%', val: 0 },
@@ -205,9 +205,9 @@
           <button
             type="button"
             onclick={() => onUpdateFatigueDrift(preset.val)}
-            class="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {Math.abs(fatigueDrift - preset.val) < 0.005
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'bg-sheet text-ink-muted hover:text-ink'}"
+            class="rounded px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {Math.abs(fatigueDrift - preset.val) < 0.005
+              ? 'bg-trail-emerald text-white'
+              : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
           >
             {preset.label}
           </button>
@@ -216,14 +216,14 @@
     </div>
 
     <!-- Altitude Hypoxia Model (> 1,500 m, Bassett 1999) -->
-    <div class="border-b border-dashed border-ink/25 pb-4">
+    <div class="border-b border-grid-line pb-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
           Altitude (&gt;1,500 m)
         </span>
         {#if result && result.feasible && result.highAltitudePct > 0}
           <span
-            class="inline-flex items-center gap-1 rounded-[2px] border border-summit-orange/50 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
+            class="inline-flex items-center gap-1 rounded-sm border border-summit-orange/40 bg-status-caution-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-summit-orange"
             title="Portion of route above 1,500m and hypoxic split shift (Bassett 1999)"
           >
             &gt;1,500m: {Math.round(result.highAltitudePct)}%
@@ -237,7 +237,7 @@
       </div>
 
       <div
-        class="mt-2 grid grid-cols-3 divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet-alt"
+        class="mt-2 grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
         role="radiogroup"
         aria-label="Altitude slowdown mode"
       >
@@ -248,9 +248,9 @@
             aria-checked={altitudeAcclimatization === mode.value}
             title={mode.title}
             onclick={() => onUpdateAltitudeAcclimatization(mode.value)}
-            class="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'bg-sheet text-ink-muted hover:text-ink'}"
+            class="rounded px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {altitudeAcclimatization === mode.value
+              ? 'bg-trail-emerald text-white'
+              : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
           >
             {mode.label}
           </button>
@@ -258,9 +258,9 @@
       </div>
     </div>
 
-    <!-- Derived Split Summary Wells -->
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+    <!-- Derived Split Summary Wells (unified hairline strip) -->
+    <div class="grid grid-cols-2 divide-x divide-y divide-grid-line overflow-hidden rounded-md border border-outline-variant bg-sheet-alt sm:grid-cols-4 sm:divide-y-0">
+      <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Moving Time
         </div>
@@ -268,7 +268,7 @@
           {formatDuration(result?.totalMovingSec, { compact: true })}
         </div>
       </div>
-      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+      <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Finish Clock
         </div>
@@ -276,7 +276,7 @@
           {formatClockTime(startTimeISO, result?.projectedTotalSec)}
         </div>
       </div>
-      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+      <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Total Rest
         </div>
@@ -284,7 +284,7 @@
           {formatDuration(result?.totalRestSec, { compact: true })}
         </div>
       </div>
-      <div class="rounded-[2px] border border-grid-line bg-sheet-alt p-2.5">
+      <div class="p-2.5">
         <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
           Avg Overall
         </div>
@@ -298,7 +298,7 @@
     {#if result && !result.feasible}
       <div
         role="alert"
-        class="rounded-[2px] border border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
+        class="rounded-md border border-danger-red/40 bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
         <div class="font-semibold uppercase tracking-wider">Infeasible Strategy</div>
         <div class="mt-0.5">{result.warnings[0]}</div>
@@ -306,7 +306,7 @@
     {:else if result && result.worstCotStatus === 'missed'}
       <div
         role="alert"
-        class="rounded-[2px] border border-danger-red bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
+        class="rounded-md border border-danger-red/40 bg-status-danger-bg px-3 py-2.5 font-sans text-xs text-danger-red"
       >
         <div class="font-semibold uppercase tracking-wider">
           Missed Cut-Off ({formatCotMargin(result.worstCotMarginSec)})
@@ -317,7 +317,7 @@
       </div>
     {:else if result && result.worstCotStatus === 'tight'}
       <div
-        class="rounded-[2px] border border-summit-orange bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution"
+        class="rounded-md border border-summit-orange/40 bg-status-caution-bg px-3 py-2.5 font-sans text-xs text-status-caution"
       >
         <div class="font-semibold uppercase tracking-wider">
           Tight COT Margin ({formatCotMargin(result.worstCotMarginSec)})

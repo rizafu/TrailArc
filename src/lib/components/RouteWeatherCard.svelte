@@ -52,7 +52,7 @@
   });
 </script>
 
-<section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
+<section class="bg-sheet p-4 {embedded ? '' : 'border-b border-outline-variant lg:rounded-lg lg:border'}">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
@@ -73,7 +73,7 @@
         type="button"
         disabled={loading || points.length < 2}
         onclick={() => loadWeather(false)}
-        class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 disabled:opacity-50 transition-colors duration-100"
+        class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald disabled:opacity-50 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
         <span>{loading ? 'Fetching…' : 'Check Forecast'}</span>
@@ -83,20 +83,20 @@
 
   {#if weather?.status === 'out_of_window'}
     <div
-      class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-grid-line bg-sheet-alt px-3.5 py-2.5 font-sans text-xs text-ink-muted"
+      class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-grid-line bg-sheet-alt px-3.5 py-2.5 font-sans text-xs text-ink-muted"
     >
       <span>{weather.message}</span>
       <button
         type="button"
         onclick={() => loadWeather(true)}
-        class="rounded-[2px] border border-ink px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950"
+        class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
       >
         Preview Today’s Weather
       </button>
     </div>
   {:else if weather?.status === 'error'}
     <div
-      class="mt-3 rounded-[2px] border border-status-danger bg-status-danger-bg px-3 py-2 font-sans text-xs text-status-danger"
+      class="mt-3 rounded-md border border-status-danger/40 bg-status-danger-bg px-3 py-2 font-sans text-xs text-status-danger"
     >
       {weather.message}
     </div>
@@ -110,7 +110,7 @@
     <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
       {#each weather.slots as slot (slot.label + slot.km)}
         <div
-          class="rounded-[2px] border border-ink/30 bg-sheet-alt p-3"
+          class="rounded-md border border-outline-variant bg-sheet-alt p-3"
         >
           <div class="flex items-center justify-between gap-1">
             <span class="truncate font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{slot.label}</span>

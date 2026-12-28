@@ -525,10 +525,10 @@
     }}
   >
     <div
-      class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
+      class="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-outline-variant bg-sheet"
     >
       <!-- Row 1: Title + Pinned Top-Right Square Close Button (hidden in @media print) -->
-      <div class="ta-no-print border-b border-ink bg-sheet-alt px-3.5 py-2.5 sm:px-5 sm:py-3">
+      <div class="ta-no-print border-b border-grid-line bg-sheet-alt px-3.5 py-2.5 sm:px-5 sm:py-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined shrink-0 text-[20px] text-trail-emerald" aria-hidden="true">
@@ -549,7 +549,7 @@
             type="button"
             onclick={onClose}
             aria-label="Close export studio"
-            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
@@ -557,7 +557,7 @@
 
         <!-- Row 2: Compact Single-Row 4-Tab Bar -->
         <div
-          class="mt-2.5 grid grid-cols-4 divide-x divide-ink/25 rounded-[2px] border border-ink bg-sheet"
+          class="mt-2.5 grid grid-cols-4 gap-1 rounded-md border border-outline-variant bg-sheet p-1"
           role="tablist"
           aria-label="Export format"
         >
@@ -572,9 +572,9 @@
               role="tab"
               aria-selected={activeTab === tab.id}
               onclick={() => (activeTab = tab.id as ExportTab)}
-              class="inline-flex items-center justify-center gap-1 px-1.5 py-1.5 font-sans text-[11px] sm:text-xs font-semibold transition-colors duration-100 {activeTab === tab.id
-                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                : 'text-ink-muted hover:text-ink'}"
+              class="inline-flex items-center justify-center gap-1 rounded px-1.5 py-1.5 font-sans text-[11px] sm:text-xs font-semibold transition-colors duration-100 {activeTab === tab.id
+                ? 'bg-trail-emerald text-white'
+                : 'text-ink-muted hover:bg-sheet-alt hover:text-ink'}"
             >
               <span class="material-symbols-outlined text-[14px] sm:text-[15px]" aria-hidden="true">
                 {tab.icon}
@@ -589,7 +589,7 @@
       <!-- Context-Aware Bib / SOS + Action Bar (Buttons cleanly stacked BELOW Bib & SOS on mobile!) -->
       {#if activeTab !== 'gpx_crew'}
         <div
-          class="ta-no-print flex flex-col gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-2"
+          class="ta-no-print flex flex-col gap-2 border-b border-grid-line bg-sheet-alt px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-2"
         >
           <div class="flex items-center gap-2 sm:gap-3">
             <label class="flex shrink-0 items-center gap-1.5 font-sans text-xs font-medium text-ink-muted">
@@ -598,7 +598,7 @@
                 type="text"
                 bind:value={bibNumber}
                 placeholder="1042"
-                class="w-20 rounded-[2px] border border-ink/50 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="w-20 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
             </label>
 
@@ -608,7 +608,7 @@
                 type="text"
                 bind:value={sosContact}
                 placeholder="Race HQ / ICE Phone"
-                class="w-full rounded-[2px] border border-ink/50 bg-sheet px-2 py-1 font-sans text-xs text-ink focus:border-ink focus:outline-none sm:w-52"
+                class="w-full rounded-md border border-outline-variant bg-sheet px-2 py-1 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none sm:w-52"
               />
             </label>
           </div>
@@ -618,7 +618,7 @@
               <button
                 type="button"
                 onclick={downloadLockScreenPng}
-                class="inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
+                class="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
                 <span>Download PNG</span>
@@ -628,7 +628,7 @@
                 <button
                   type="button"
                   onclick={downloadCsv}
-                  class="inline-flex items-center justify-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+                  class="inline-flex items-center justify-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink/40 hover:bg-sheet-alt"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">table_view</span>
                   <span>CSV</span>
@@ -636,7 +636,7 @@
                 <button
                   type="button"
                   onclick={triggerPrint}
-                  class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+                  class="inline-flex items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
                   <span>Print / PDF</span>
@@ -684,25 +684,25 @@
           <div class="ta-print-sheet space-y-4">
             <div class="ta-no-print flex flex-wrap items-center justify-between gap-2">
               <div
-                class="inline-flex divide-x divide-ink/30 rounded-[2px] border border-ink bg-sheet"
+                class="inline-flex gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
                 role="group"
                 aria-label="Pocket print format"
               >
                 <button
                   type="button"
                   onclick={() => (pocketFormat = 'a6_card')}
-                  class="px-3 py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {pocketFormat === 'a6_card'
-                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                    : 'text-ink-muted hover:text-ink'}"
+                  class="rounded px-3 py-1 font-sans text-xs font-semibold transition-colors duration-100 {pocketFormat === 'a6_card'
+                    ? 'bg-trail-emerald text-white'
+                    : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
                 >
                   A6 Vest Card (105×148mm)
                 </button>
                 <button
                   type="button"
                   onclick={() => (pocketFormat = 'wristband')}
-                  class="px-3 py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {pocketFormat === 'wristband'
-                    ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                    : 'text-ink-muted hover:text-ink'}"
+                  class="rounded px-3 py-1 font-sans text-xs font-semibold transition-colors duration-100 {pocketFormat === 'wristband'
+                    ? 'bg-trail-emerald text-white'
+                    : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
                 >
                   Pace Wristband (210×28mm)
                 </button>
@@ -1276,7 +1276,7 @@
           <!-- Tab 4: Editable Pace Plan Link (#plan=), Read-Only Crew Link (#crew=), and Watch .GPX -->
           <div class="space-y-4">
             <!-- Card 1 (Full Width Featured): Editable Pace Studio State Link (#plan=...) -->
-            <div class="rounded-[2px] border-2 border-ink bg-sheet p-4 sm:p-5">
+            <div class="rounded-md border border-trail-emerald/45 bg-sheet p-4 sm:p-5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">edit_note</span>
@@ -1284,7 +1284,7 @@
                     Editable Pace Plan Link (Resume Editing)
                   </h3>
                 </div>
-                <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
                   {raceId && categoryId ? 'Auto-Loads Official GPX' : 'State Link (Re-drop Local GPX)'}
                 </span>
               </div>
@@ -1298,12 +1298,12 @@
                   readonly
                   value={editablePlanUrl}
                   aria-label="Editable Pace Studio state URL"
-                  class="w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
+                  class="w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                 />
                 <button
                   type="button"
                   onclick={copyPlanLink}
-                  class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-[2px] bg-ink px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
+                  class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-4 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
                   <span>{copyPlanSuccess ? 'Copied Plan Link!' : 'Copy Plan Link'}</span>
@@ -1313,7 +1313,7 @@
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
               <!-- Card 2: Read-Only Crew Share Link (#crew=...) -->
-              <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
+              <div class="rounded-md border border-outline-variant bg-sheet p-4 sm:p-5">
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">groups</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
@@ -1330,12 +1330,12 @@
                     readonly
                     value={crewShareUrl}
                     aria-label="Shareable crew URL"
-                    class="w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
+                    class="w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                   />
                   <button
                     type="button"
                     onclick={copyCrewLink}
-                    class="w-full shrink-0 rounded-[2px] bg-ink px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
+                    class="w-full shrink-0 rounded-md bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                   >
                     {copyCrewSuccess ? 'Copied!' : 'Copy'}
                   </button>
@@ -1346,7 +1346,7 @@
                     href={`https://wa.me/?text=${encodeURIComponent(`TrailArc Crew Plan — ${planName} (Goal ${formatDuration(result.projectedTotalSec, { compact: true })}): ${crewShareUrl}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-[2px] border border-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt sm:w-auto"
+                    class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald sm:w-auto transition-colors duration-100"
                   >
                     <span class="material-symbols-outlined text-[15px]">send</span>
                     Share via WhatsApp
@@ -1355,7 +1355,7 @@
               </div>
 
               <!-- Card 3: Watch-Ready Waypoint GPX -->
-              <div class="rounded-[2px] border border-ink bg-sheet p-4 sm:p-5">
+              <div class="rounded-md border border-outline-variant bg-sheet p-4 sm:p-5">
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">watch</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
@@ -1368,7 +1368,7 @@
                 <button
                   type="button"
                   onclick={downloadEnrichedGpx}
-                  class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 sm:w-auto transition-colors duration-100"
+                  class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[16px]">download</span>
                   Download Watch .GPX

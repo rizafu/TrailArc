@@ -9,7 +9,7 @@
     class="ta-no-print fixed bottom-20 left-3 right-3 z-[60] sm:left-auto sm:right-4 sm:w-[400px] md:bottom-4"
   >
     <div
-      class="rounded-[2px] border border-ink border-l-4 border-l-trail-emerald bg-sheet p-3.5"
+      class="rounded-lg border border-outline-variant border-l-4 border-l-trail-emerald bg-sheet p-3.5"
     >
       <div class="flex items-start justify-between gap-2.5">
         <div class="flex items-start gap-2.5 min-w-0">
@@ -26,7 +26,7 @@
               </span>
               {#if supportPromptStore.lastExportLabel}
                 <span
-                  class="rounded-[2px] border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
+                  class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
                 >
                   {supportPromptStore.lastExportLabel}
                 </span>
@@ -39,7 +39,7 @@
               <button
                 type="button"
                 onclick={() => supportPromptStore.openModal()}
-                class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+                class="inline-flex items-center gap-1.5 rounded-md bg-trail-emerald px-3 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                   volunteer_activism
@@ -49,7 +49,7 @@
               <button
                 type="button"
                 onclick={() => supportPromptStore.dismissToast()}
-                class="rounded-[2px] border border-ink/40 px-2.5 py-1.5 font-sans text-xs font-semibold text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+                class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
               >
                 Maybe later
               </button>
@@ -61,7 +61,7 @@
           type="button"
           onclick={() => supportPromptStore.dismissToast()}
           aria-label="Dismiss support message"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/25 text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
         </button>

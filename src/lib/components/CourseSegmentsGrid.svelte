@@ -77,10 +77,10 @@
 </script>
 
 <section
-  class="overflow-hidden bg-sheet {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}"
+  class="overflow-hidden bg-sheet {embedded ? '' : 'border-b border-outline-variant lg:rounded-lg lg:border'}"
 >
   {#if !embedded}
-    <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-3">
+    <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-3">
       <div>
         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
           Course Segments &amp; Overrides
@@ -96,7 +96,7 @@
   {/if}
 
   <!-- Per-Segment Terrain & Locked Pace Overrides (Co-located directly with Course Segments) -->
-  <div bind:this={formContainerEl} class="border-b border-dashed border-ink/25 p-4">
+  <div bind:this={formContainerEl} class="border-b border-grid-line p-4">
     <div class="flex items-center justify-between gap-2">
       <div>
         <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -115,7 +115,7 @@
           }
           showOverrideForm = !showOverrideForm;
         }}
-        class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+        class="inline-flex shrink-0 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
           {showOverrideForm ? 'close' : 'tune'}
@@ -127,7 +127,7 @@
     {#if showOverrideForm}
       <form
         onsubmit={submitOverride}
-        class="mt-3 space-y-3 rounded-[2px] border border-ink/50 bg-sheet-alt p-3"
+        class="mt-3 space-y-3 rounded-md border border-outline-variant bg-sheet-alt p-3"
       >
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -144,7 +144,7 @@
               max={maxKm.toFixed(1)}
               step="0.1"
               bind:value={ovFromKm}
-              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+              class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
             />
           </div>
           <div>
@@ -161,7 +161,7 @@
               max={maxKm.toFixed(1)}
               step="0.1"
               bind:value={ovToKm}
-              class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+              class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
             />
           </div>
         </div>
@@ -175,9 +175,9 @@
               <button
                 type="button"
                 onclick={() => (ovTerrainMult = preset.value)}
-                class="flex items-center justify-between rounded-[2px] border px-2 py-1.5 text-left font-sans text-[11px] transition-colors duration-100 {Math.abs(ovTerrainMult - preset.value) < 0.01
-                  ? 'border-ink bg-ink text-white font-semibold dark:bg-white dark:text-slate-950'
-                  : 'border-ink/35 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                class="flex items-center justify-between rounded-md border px-2.5 py-1.5 text-left font-sans text-[11px] transition-colors duration-100 {Math.abs(ovTerrainMult - preset.value) < 0.01
+                  ? 'border-trail-emerald/50 bg-status-safe-bg font-semibold text-trail-emerald'
+                  : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
               >
                 <span class="truncate">{preset.label}</span>
                 <span class="font-mono text-[10px] font-semibold tabular-nums">{preset.tag}</span>
@@ -186,7 +186,7 @@
           </div>
         </div>
 
-        <div class="space-y-2 border-t border-dashed border-ink/25 pt-2">
+        <div class="space-y-2 border-t border-grid-line pt-2">
           <label class="flex cursor-pointer items-center justify-between font-sans text-xs font-semibold text-ink">
             <span>Lock exact segment pace</span>
             <input type="checkbox" bind:checked={ovLockPace} class="h-4 w-4 accent-trail-emerald" />
@@ -200,7 +200,7 @@
                 max="40"
                 bind:value={ovLockMin}
                 aria-label="Locked pace minutes per km"
-                class="w-16 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="w-16 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
               <span class="font-mono text-xs text-ink-muted">:</span>
               <input
@@ -210,7 +210,7 @@
                 step="5"
                 bind:value={ovLockSec}
                 aria-label="Locked pace seconds per km"
-                class="w-16 rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-ink focus:outline-none"
+                class="w-16 rounded-md border border-outline-variant bg-sheet px-2 py-1 text-right font-mono text-xs font-semibold tabular-nums text-ink focus:border-trail-emerald focus:outline-none"
               />
               <span class="font-mono text-xs text-ink-muted">/km</span>
             </div>
@@ -219,7 +219,7 @@
 
         <button
           type="submit"
-          class="w-full rounded-[2px] bg-ink py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+          class="w-full rounded-md bg-trail-emerald py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           Apply Override
         </button>
@@ -230,7 +230,7 @@
       <ul class="mt-3 space-y-1.5">
         {#each segmentOverrides as ov, i (`${ov.fromKm}-${ov.toKm}-${i}`)}
           <li
-            class="flex items-center justify-between rounded-[2px] border border-ink/35 bg-sheet-alt px-3 py-2"
+            class="flex items-center justify-between rounded-md border border-outline-variant bg-sheet-alt px-3 py-2"
           >
             <div>
               <div class="font-mono text-xs font-semibold tabular-nums text-ink">
@@ -250,7 +250,7 @@
               type="button"
               onclick={() => onRemoveOverride(i)}
               aria-label={`Remove override KM ${ov.fromKm} to ${ov.toKm}`}
-              class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
+              class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-danger-red hover:text-danger-red transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
             </button>
@@ -259,7 +259,7 @@
       </ul>
     {:else if !showOverrideForm}
       <div
-        class="mt-2.5 rounded-[2px] border border-dashed border-ink/30 px-3 py-2 font-sans text-xs text-ink-muted"
+        class="mt-2.5 rounded-md border border-dashed border-outline-variant px-3 py-2 font-sans text-xs text-ink-muted"
       >
         No overrides active. Tap <strong class="text-ink">Add Span</strong> or pick any climb/descent below to adjust terrain difficulty or lock pace.
       </div>
@@ -273,12 +273,12 @@
           role="group"
           onmouseenter={() => onHoverKm((seg.fromKm + seg.toKm) / 2)}
           onmouseleave={() => onHoverKm(null)}
-          class="flex flex-col justify-between rounded-[2px] border border-ink/30 bg-sheet-alt p-3 hover:border-ink transition-colors duration-100"
+          class="flex flex-col justify-between rounded-md border border-outline-variant bg-sheet-alt p-3 hover:border-ink/40 transition-colors duration-100"
         >
           <div>
             <div class="flex items-center justify-between">
               <span
-                class="rounded-[2px] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {seg.kind === 'climb'
+                class="rounded-sm px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {seg.kind === 'climb'
                   ? 'bg-status-caution-bg text-status-caution'
                   : seg.kind === 'descent'
                     ? 'bg-status-safe-bg text-status-safe'
@@ -301,7 +301,7 @@
           <button
             type="button"
             onclick={() => openOverrideForSpan(seg.fromKm, seg.toKm)}
-            class="mt-3 inline-flex items-center justify-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+            class="mt-3 inline-flex items-center justify-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
             <span>Override Terrain / Pace</span>

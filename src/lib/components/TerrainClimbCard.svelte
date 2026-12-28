@@ -73,12 +73,12 @@
 
 <div
   class="grid grid-cols-1 md:grid-cols-2 {embedded
-    ? 'divide-y divide-ink/25 md:divide-y-0 md:divide-x'
+    ? 'divide-y divide-grid-line md:divide-y-0 md:divide-x'
     : 'lg:gap-4'}"
 >
   <!-- Left: 7-Bucket Grade Distribution + Elevation Envelope -->
-  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink lg:rounded-[2px] lg:border'}">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
+  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-outline-variant lg:rounded-lg lg:border'}">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">
           stacked_bar_chart
@@ -91,7 +91,7 @@
         {#if itraPoints !== null}
           {@const itraColor = itraPointColor(itraPoints)}
           <span
-            class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+            class="inline-flex h-5 items-center gap-1 rounded-sm border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
             title={itraPointsEstimated
               ? `Estimated ~${itraPoints} ITRA pts${itraCategory ? ` (Cat. ${itraCategory})` : ''} from GPX km-effort`
               : `Official ITRA ${itraPoints} pts${itraCategory ? ` (Cat. ${itraCategory})` : ''}`}
@@ -106,7 +106,7 @@
           </span>
         {/if}
         {#if shapeLabel}
-          <span class="rounded-[2px] border border-ink/35 bg-sheet-alt px-1.5 py-0.5 text-ink-muted">
+          <span class="rounded-sm border border-outline-variant bg-sheet-alt px-1.5 py-0.5 text-ink-muted">
             {shapeLabel}
           </span>
         {/if}
@@ -115,7 +115,7 @@
 
     <!-- Peak / Low / Range Telemetry Strip -->
     {#if maxElevationM !== null && minElevationM !== null}
-      <div class="mt-3 grid grid-cols-3 divide-x divide-grid-line rounded-[2px] border border-grid-line bg-sheet-alt text-center">
+      <div class="mt-3 grid grid-cols-3 divide-x divide-grid-line overflow-hidden rounded-md border border-grid-line bg-sheet-alt text-center">
         <div class="px-2 py-1.5">
           <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">Peak</div>
           <div class="mt-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
@@ -140,7 +140,7 @@
     {#if gradeDistribution.length > 0}
       <!-- Stacked 7-Bucket Horizontal Bar -->
       <div
-        class="mt-3 flex h-3 w-full overflow-hidden rounded-[2px] border border-ink/25 bg-sheet-alt"
+        class="mt-3 flex h-3 w-full overflow-hidden rounded-full border border-outline-variant bg-sheet-alt"
         role="img"
         aria-label={`Course grade breakdown: ${summaryShares.climbPct}% climb, ${summaryShares.flatPct}% flat, ${summaryShares.descentPct}% descent`}
       >
@@ -163,12 +163,12 @@
       </div>
 
       <!-- 7-Row Table -->
-      <div class="mt-2.5 divide-y divide-dashed divide-ink/15">
+      <div class="mt-2.5 divide-y divide-grid-line">
         {#each gradeDistribution as bucket (bucket.id)}
           <div class="flex items-center justify-between gap-2 py-1.5 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span
-                class="h-2.5 w-2.5 shrink-0 rounded-[1px]"
+                class="h-2.5 w-2.5 shrink-0 rounded-sm"
                 style={`background-color: ${bucket.color};`}
                 aria-hidden="true"
               ></span>
@@ -192,8 +192,8 @@
   </section>
 
   <!-- Right: Top 5 Hardest Climbs (T1–T5) -->
-  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-ink md:border-l lg:rounded-[2px] lg:border'}">
-    <div class="flex items-center justify-between gap-2 border-b border-dashed border-ink/25 pb-2.5">
+  <section class="bg-sheet p-4 {embedded ? '' : 'border-b border-outline-variant md:border-l lg:rounded-lg lg:border'}">
+    <div class="flex items-center justify-between gap-2 border-b border-grid-line pb-2.5">
       <div class="flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px] text-summit-orange" aria-hidden="true">
           landscape
@@ -216,11 +216,11 @@
               onmouseenter={() => onHoverKm?.((climb.fromKm + climb.toKm) / 2)}
               onmouseleave={() => onHoverKm?.(null)}
               onclick={() => onSelectClimb?.(climb)}
-              class="flex w-full items-center justify-between gap-3 rounded-[2px] border border-ink/30 bg-sheet-alt px-3 py-2 text-left hover:border-ink transition-colors duration-100"
+              class="flex w-full items-center justify-between gap-3 rounded-md border border-outline-variant bg-sheet-alt px-3 py-2 text-left hover:border-ink/40 transition-colors duration-100"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
-                  class="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-[2px] border border-summit-orange/60 bg-status-caution-bg font-mono text-[11px] font-bold tabular-nums text-summit-orange"
+                  class="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-sm border border-summit-orange/40 bg-status-caution-bg font-mono text-[11px] font-bold tabular-nums text-summit-orange"
                 >
                   {climb.tag}
                 </span>
@@ -252,7 +252,7 @@
         Detected sustained climbs ≥ 80 m net gain without dropping &gt; 30 m. Hover or tap a climb to inspect on map &amp; elevation chart.
       </p>
     {:else}
-      <div class="mt-3 rounded-[2px] border border-dashed border-ink/30 p-4 font-sans text-xs text-ink-muted">
+      <div class="mt-3 rounded-md border border-dashed border-outline-variant p-4 font-sans text-xs text-ink-muted">
         No sustained climbs ≥ 80 m net gain detected on this route.
       </div>
     {/if}

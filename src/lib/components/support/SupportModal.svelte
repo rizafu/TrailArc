@@ -124,30 +124,29 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="support-modal-title"
-      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low focus:outline-none"
+      class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-outline-variant bg-sheet focus:outline-none"
     >
-      <!-- High-Contrast Cartographic Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-ink bg-[#0F172A] px-4 py-4 text-white sm:px-5">
+      <!-- Calm Editorial Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-grid-line bg-sheet-alt px-4 py-4 sm:px-5">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="inline-flex items-center gap-1 rounded-[2px] bg-[#15803D] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-white"
+              class="inline-flex items-center rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-trail-emerald"
             >
-              <span class="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true"></span>
               100% Free &amp; Open-Source
             </span>
-            <span class="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
               Zero Paywalls · Zero Ads
             </span>
           </div>
           <h2
             id="support-modal-title"
-            class="mt-1.5 font-display text-[26px] font-extrabold uppercase leading-tight tracking-tight text-white"
+            class="mt-1.5 font-display text-[26px] font-extrabold uppercase leading-tight tracking-tight text-ink"
           >
-            Support TrailArc <span class="font-normal text-[#4ADE80]">· trailarc.run</span>
+            Support TrailArc <span class="font-normal text-trail-emerald">· trailarc.run</span>
           </h2>
-          <p class="mt-0.5 font-sans text-xs text-[#E2E8F0]">
-            Client-side trail planning with <span class="font-mono font-semibold text-[#4ADE80]">Rp 0</span> server bills — tips go straight to annual domain renewal.
+          <p class="mt-0.5 font-sans text-xs text-ink-muted">
+            Client-side trail planning with <span class="font-mono font-semibold text-trail-emerald">Rp 0</span> server bills — tips go straight to annual domain renewal.
           </p>
         </div>
 
@@ -155,7 +154,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close support dialog"
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/25 text-[#E2E8F0] hover:bg-white/10 hover:text-white transition-colors duration-100"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
@@ -166,7 +165,7 @@
         <!-- Annual Domain Fund Progress -->
         <section
           aria-label="Annual domain renewal fund progress"
-          class="rounded-[2px] border border-ink bg-sheet-alt p-3.5"
+          class="rounded-md border border-outline-variant bg-sheet-alt p-3.5"
         >
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <span class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
@@ -178,7 +177,7 @@
           </div>
 
           <div
-            class="mt-2 h-2 w-full overflow-hidden rounded-[2px] border border-ink/20 bg-grid-line"
+            class="mt-2 h-2 w-full overflow-hidden rounded-full bg-grid-line"
             role="progressbar"
             aria-valuenow={progress.clampedPercent}
             aria-valuemin={0}
@@ -186,7 +185,7 @@
             aria-label={funding.label}
           >
             <div
-              class="h-full bg-trail-emerald transition-all duration-300"
+              class="h-full rounded-full bg-trail-emerald transition-all duration-300"
               style="width: {progress.clampedPercent}%"
             ></div>
           </div>
@@ -207,8 +206,8 @@
             </span>
           </div>
 
-          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-outline-variant pt-3">
-            <div class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-2.5 py-2">
+          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-grid-line pt-3">
+            <div class="rounded-md border border-outline-variant bg-sheet px-2.5 py-2">
               <div class="text-label-sm uppercase text-on-surface-variant">Hosting &amp; CDN</div>
               <div class="mt-0.5 flex items-baseline gap-1 telemetry text-[19px] sm:text-metric-md font-bold text-status-safe">
                 <span>{formatIdr(funding.hostingCostIdr)}</span>
@@ -217,7 +216,7 @@
               <div class="text-[11px] text-on-surface-variant">GitHub Pages + Cloudflare Free</div>
             </div>
 
-            <div class="rounded border border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low px-2.5 py-2">
+            <div class="rounded-md border border-outline-variant bg-sheet px-2.5 py-2">
               <div class="text-label-sm uppercase text-on-surface-variant">Domain Renewal</div>
               <div class="mt-0.5 flex items-baseline gap-1 telemetry text-[19px] sm:text-metric-md font-bold text-telemetry-ink">
                 <span>{formatIdr(funding.targetIdr)}</span>

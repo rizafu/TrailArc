@@ -64,25 +64,25 @@
   }}
 >
   <div
-    class="ta-print-sheet flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-ink bg-sheet"
+    class="ta-print-sheet flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-outline-variant bg-sheet"
   >
     <!-- Header -->
-    <div class="border-b border-ink bg-sheet-alt px-4 py-3 sm:px-5 sm:py-4">
+    <div class="border-b border-grid-line bg-sheet-alt px-4 py-3 sm:px-5 sm:py-4">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="rounded-[2px] bg-trail-emerald px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-white"
+              class="rounded-sm bg-trail-emerald px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-white"
             >
               Read-Only Crew Sheet
             </span>
             {#if payload.bibNumber}
-              <span class="rounded-[2px] border border-ink/40 bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink">
+              <span class="rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink">
                 BIB #{payload.bibNumber}
               </span>
             {/if}
             {#if payload.sosContact}
-              <span class="rounded-[2px] border border-danger-red/40 bg-status-danger-bg px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-danger-red">
+              <span class="rounded-sm border border-danger-red/40 bg-status-danger-bg px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-danger-red">
                 SOS: {payload.sosContact}
               </span>
             {/if}
@@ -102,14 +102,14 @@
           type="button"
           onclick={onDismiss}
           aria-label="Close crew sheet"
-          class="ta-no-print inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+          class="ta-no-print inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
 
       <!-- Action Strip -->
-      <div class="ta-no-print mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-ink/20 pt-2.5">
+      <div class="ta-no-print mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-grid-line pt-2.5">
         <div class="font-mono text-[11px] tabular-nums text-ink-muted">
           Fuel {payload.nutritionTargets.carbsPerHr}g/h · {payload.nutritionTargets.fluidsMlPerHr}ml/h · {payload.nutritionTargets.sodiumMgPerHr ?? 600}mg Na/h
         </div>
@@ -118,7 +118,7 @@
             <button
               type="button"
               onclick={onOpenInStudio}
-              class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+              class="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>
               <span>Edit in Studio</span>
@@ -127,7 +127,7 @@
           <button
             type="button"
             onclick={() => window.print()}
-            class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+            class="inline-flex items-center gap-1.5 rounded-md bg-trail-emerald px-3 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
             <span>Print Crew Sheet</span>
@@ -141,7 +141,7 @@
       <div class="overflow-x-auto ta-print-overflow-visible">
         <table class="w-full min-w-[600px] border-collapse text-left">
           <thead>
-            <tr class="border-b border-ink bg-sheet-alt font-mono text-[10px] uppercase text-ink-muted">
+            <tr class="border-b border-grid-line bg-sheet-alt font-mono text-[10px] uppercase text-ink-muted">
               <th class="px-3.5 py-2.5">Checkpoint</th>
               <th class="px-2.5 py-2.5 text-right">KM</th>
               <th class="px-2.5 py-2.5 text-right">ETA</th>
@@ -154,7 +154,7 @@
               <th class="px-3.5 py-2.5">Crew / Drop-Bag Note</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-dashed divide-ink/20 text-sm">
+          <tbody class="divide-y divide-grid-line text-sm">
             {#each payload.legs as leg, i (`${leg.name}-${i}`)}
               <tr>
                 <td class="px-3.5 py-2.5 font-sans text-xs sm:text-sm font-medium text-ink">
@@ -178,7 +178,7 @@
                       {formatClockTime(payload.startTimeISO, leg.cotSec)}
                     </div>
                     <span
-                      class="mt-0.5 inline-flex rounded-[2px] px-1.5 py-0.25 text-[10px] font-semibold {cotBadgeClasses(leg.status)}"
+                      class="mt-0.5 inline-flex rounded-sm px-1.5 py-0.25 text-[10px] font-semibold {cotBadgeClasses(leg.status)}"
                     >
                       {formatCotMargin(leg.marginSec)}
                     </span>

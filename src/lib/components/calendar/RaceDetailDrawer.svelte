@@ -229,33 +229,33 @@
       class="relative z-10 flex h-full w-full flex-col overflow-hidden bg-sheet sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-lg sm:border sm:border-outline-variant"
     >
       <!-- Drawer Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-outline-variant bg-sheet-alt px-4 py-3.5 sm:px-6 sm:py-4">
+      <div class="flex items-start justify-between gap-3 border-b border-grid-line bg-sheet-alt px-4 py-3.5 sm:px-6 sm:py-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-1.5">
             {#if race.status === 'done' || race.status === 'canceled' || countdown < 0}
               <span
-                class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {race.status === 'canceled'
+                class="rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {race.status === 'canceled'
                   ? 'border border-danger-red bg-danger-red text-white'
-                  : 'border border-ink/30 bg-sheet text-ink-muted'}"
+                  : 'border border-outline-variant bg-sheet text-ink-muted'}"
               >
                 {race.status === 'canceled' ? 'CANCELED' : 'DONE'}
               </span>
             {:else}
               <span
-                class="rounded-[2px] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {countdown <= 21
+                class="rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {countdown <= 21
                   ? 'bg-summit-orange text-white'
-                  : 'bg-ink text-white dark:bg-white dark:text-slate-950'}"
+                  : 'bg-sheet border border-outline-variant text-ink'}"
               >
                 {formatCountdown(countdown, race.status)}
               </span>
               <span
-                class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(race.status)}"
+                class="rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(race.status)}"
               >
                 {statusLabel(race.status)}
               </span>
             {/if}
             <span
-              class="rounded-[2px] border border-ink/25 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
+              class="rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
             >
               {race.region === 'indonesia'
                 ? 'IDN'
@@ -265,7 +265,7 @@
             </span>
             {#if race.series && race.series !== 'independent' && race.series !== 'utmb_world_series'}
               <span
-                class="rounded-[2px] border border-ink/30 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
+                class="rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
               >
                 {race.series === 'world_trail_majors'
                   ? 'World Trail Majors'
@@ -276,14 +276,14 @@
             {/if}
             {#if activeCategory.gpxUrl}
               <span
-                class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
+                class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
               >
                 GPX READY
               </span>
             {/if}
             {#if readiness !== 'unknown'}
               <span
-                class="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
+                class="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
               >
                 <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
                 {readinessLabel(readiness)}
@@ -322,9 +322,9 @@
             onclick={copyRaceLink}
             aria-label="Copy shareable race link"
             title="Copy shareable race link"
-            class="inline-flex h-8 items-center justify-center gap-1 rounded-[2px] border px-2.5 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {linkCopied
-              ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
-              : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+            class="inline-flex h-8 items-center justify-center gap-1 rounded-md border px-2.5 font-sans text-[11px] font-semibold transition-colors duration-100 {linkCopied
+              ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+              : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
               {linkCopied ? 'check' : 'link'}
@@ -336,7 +336,7 @@
             type="button"
             onclick={onClose}
             aria-label="Close event details"
-            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
@@ -351,18 +351,18 @@
             <button
               type="button"
               onclick={() => selectCategory(cat.id)}
-              class="rounded-[2px] border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {activeCategory.id === cat.id
-                ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-                : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+              class="rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {activeCategory.id === cat.id
+                ? 'border-trail-emerald bg-trail-emerald text-white'
+                : 'border-outline-variant bg-sheet text-ink hover:border-ink/40 hover:bg-sheet-alt'}"
             >
               {cat.label}
             </button>
           {/each}
         </div>
 
-        <!-- Telemetry KPI Grid -->
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3">
+        <!-- Telemetry KPI Strip (unified hairline panel) -->
+        <div class="grid grid-cols-2 divide-x divide-y divide-grid-line overflow-hidden rounded-md border border-outline-variant bg-sheet-alt sm:grid-cols-4 sm:divide-y-0">
+          <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               Distance
             </div>
@@ -375,7 +375,7 @@
               </div>
             {/if}
           </div>
-          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3">
+          <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               Elevation (+D)
             </div>
@@ -388,7 +388,7 @@
               </div>
             {/if}
           </div>
-          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3">
+          <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               Effort-KM
             </div>
@@ -396,7 +396,7 @@
               {formatMetric(metrics.effortKm, 1)}
             </div>
           </div>
-          <div class="rounded-[2px] border border-ink bg-sheet-alt p-3">
+          <div class="p-3">
             <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               COT / Rate
             </div>
@@ -415,7 +415,7 @@
 
         <!-- Real GPX Course Elevation Profile OR Compact Submit GPX Bar -->
         {#if gpxSpark}
-          <section class="rounded-[2px] border border-ink bg-sheet p-3.5">
+          <section class="rounded-md border border-outline-variant bg-sheet p-3.5">
             <div class="mb-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
               <span class="uppercase tracking-wider">GPX COURSE ELEVATION</span>
               <div class="flex items-center gap-2.5">
@@ -470,10 +470,10 @@
           <button
             type="button"
             onclick={() => onPlanRace(race, activeCategory)}
-            class="flex w-full items-center justify-between gap-3 rounded-[2px] border border-dashed border-ink/40 bg-sheet-alt px-3.5 py-2.5 text-left font-sans text-xs text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+            class="flex w-full items-center justify-between gap-3 rounded-md border border-dashed border-outline-variant bg-sheet-alt px-3.5 py-2.5 text-left font-sans text-xs text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
             <span>No official GPX file available yet — upload your own GPX track in Pace Studio.</span>
-            <span class="inline-flex shrink-0 items-center gap-1 font-semibold uppercase tracking-wider text-trail-emerald">
+            <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-trail-emerald">
               <span>Pace Studio</span>
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
             </span>
@@ -482,7 +482,7 @@
 
         <!-- Personal Readiness Projection OR Inline Readiness CTA when unset -->
         {#if assessment}
-          <section class="rounded-[2px] border border-ink bg-sheet-alt p-4">
+          <section class="rounded-md border border-outline-variant bg-sheet-alt p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
                 Personal Readiness Projection
@@ -490,7 +490,7 @@
               <div class="flex items-center gap-2">
                 {#if readiness !== 'unknown'}
                   <span
-                    class="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
+                    class="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(readiness)}"
                   >
                     <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(readiness)}"></span>
                     {readinessLabel(readiness)}
@@ -500,7 +500,7 @@
                   <button
                     type="button"
                     onclick={onOpenReadiness}
-                    class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted hover:text-ink underline-offset-2 hover:underline"
+                    class="font-sans text-[11px] font-semibold text-ink-muted hover:text-ink underline-offset-2 hover:underline"
                   >
                     Edit PI
                   </button>
@@ -509,7 +509,7 @@
             </div>
 
             {#if assessment.predictedFinishSec !== null}
-              <div class="mt-3 grid grid-cols-2 gap-3 border-t border-dashed border-ink/25 pt-3 sm:grid-cols-3">
+              <div class="mt-3 grid grid-cols-2 gap-3 border-t border-grid-line pt-3 sm:grid-cols-3">
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     Predicted Finish
@@ -553,7 +553,7 @@
             {/if}
 
             {#if assessment.reasons.length > 0}
-              <ul class="mt-3 space-y-1 border-t border-dashed border-ink/25 pt-2.5 font-sans text-xs text-ink-muted">
+              <ul class="mt-3 space-y-1 border-t border-grid-line pt-2.5 font-sans text-xs text-ink-muted">
                 {#each assessment.reasons as reason (reason)}
                   <li>• {reason}</li>
                 {/each}
@@ -561,15 +561,15 @@
             {/if}
           </section>
         {:else if onOpenReadiness}
-          <section class="flex flex-wrap items-center justify-between gap-2.5 rounded-[2px] border border-ink/40 bg-sheet-alt px-3.5 py-2.5">
+          <section class="flex flex-wrap items-center justify-between gap-2.5 rounded-md border border-outline-variant bg-sheet-alt px-3.5 py-2.5">
             <div class="flex items-center gap-2 font-sans text-xs text-ink-muted">
-              <span class="material-symbols-outlined text-[17px] text-ink" aria-hidden="true">verified_user</span>
+              <span class="material-symbols-outlined text-[17px] text-trail-emerald" aria-hidden="true">verified_user</span>
               <span>Estimate your finish time &amp; COT margin for this course.</span>
             </div>
             <button
               type="button"
               onclick={onOpenReadiness}
-              class="shrink-0 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+              class="shrink-0 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
             >
               Check Readiness
             </button>
@@ -578,8 +578,8 @@
 
         <!-- Compare All Categories Matrix (for multi-category races) -->
         {#if categoryComparisonRows.length > 1}
-          <section class="overflow-hidden rounded-[2px] border border-ink bg-sheet">
-            <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-2">
+          <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
+            <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2">
               <h3 class="font-display text-base font-bold uppercase tracking-wide text-ink">
                 Compare Categories
               </h3>
@@ -590,7 +590,7 @@
             <div class="overflow-x-auto">
               <table class="w-full border-collapse text-left">
                 <thead>
-                  <tr class="border-b border-ink/30 bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     <th class="px-3.5 py-1.5">Category</th>
                     <th class="px-2.5 py-1.5 text-right">Dist</th>
                     <th class="px-2.5 py-1.5 text-right">Elev</th>
@@ -600,7 +600,7 @@
                     <th class="px-3 py-1.5 text-center">GPX</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
+                <tbody class="divide-y divide-grid-line text-xs">
                   {#each categoryComparisonRows as item (item.category.id)}
                     {@const isActive = item.category.id === activeCategory.id}
                     <tr
@@ -644,7 +644,7 @@
                       </td>
                       <td class="whitespace-nowrap px-3 py-2 text-center">
                         {#if item.category.gpxUrl}
-                          <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-trail-emerald">
+                          <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-trail-emerald">
                             GPX
                           </span>
                         {/if}
@@ -659,11 +659,11 @@
 
         <!-- Reality Check & Value Section (only renders populated metrics; omits null dashes) -->
         {#if hasRealitySection}
-          <section class="rounded-[2px] border border-ink bg-sheet p-4">
+          <section class="rounded-md border border-outline-variant bg-sheet p-4">
             <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
               Reality Check &amp; Value
             </h3>
-            <div class="mt-3 grid grid-cols-1 gap-3 border-t border-dashed border-ink/25 pt-3 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+            <div class="mt-3 grid grid-cols-1 gap-3 border-t border-grid-line pt-3 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               {#if hasDnfStats}
                 <div>
                   <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -693,7 +693,7 @@
                     {#if hasItraPoints}
                       {@const itraColor = itraPointColor(activeCategory.itraPoints!)}
                       <span
-                        class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+                        class="inline-flex h-5 items-center gap-1 rounded-sm border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
                         title={`ITRA ${activeCategory.itraPoints} points`}
                       >
                         <span class="tracking-tight text-white/90">ITRA</span>
@@ -707,7 +707,7 @@
                     {/if}
                     {#if hasUtmbIndex && activeCategory.utmbIndex}
                       <span
-                        class="inline-flex h-5 items-center rounded-[2px] px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(activeCategory.utmbIndex)}"
+                        class="inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(activeCategory.utmbIndex)}"
                         title={`UTMB Index ${activeCategory.utmbIndex} category`}
                       >
                         UTMB {activeCategory.utmbIndex}
@@ -715,7 +715,7 @@
                     {/if}
                     {#each extraRatingTokens as token (token)}
                       <span
-                        class="inline-flex h-5 items-center rounded-[2px] border border-ink/30 bg-sheet-alt px-1.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-ink"
+                        class="inline-flex h-5 items-center rounded-sm border border-outline-variant bg-sheet-alt px-1.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-ink"
                       >
                         {token}
                       </span>
@@ -753,8 +753,8 @@
 
         <!-- Official COT / COP Table OR Snapped GPX Checkpoints (strictly hidden when neither exists) -->
         {#if activeCategory.officialWaypoints && activeCategory.officialWaypoints.length > 0}
-          <section class="overflow-hidden rounded-[2px] border border-ink bg-sheet">
-            <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-2.5">
+          <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
+            <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2.5">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
                 Official COT / COP Schedule
               </h3>
@@ -768,7 +768,7 @@
             <div class="overflow-x-auto">
               <table class="w-full border-collapse text-left">
                 <thead>
-                  <tr class="border-b border-ink/30 bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     <th class="px-4 py-2">Checkpoint</th>
                     <th class="px-3 py-2 text-right">KM</th>
                     <th class="px-3 py-2 text-right">COT Elapsed</th>
@@ -776,7 +776,7 @@
                     <th class="px-4 py-2 text-right">Est. Rest</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
+                <tbody class="divide-y divide-grid-line text-xs">
                   {#each activeCategory.officialWaypoints as wp (wp.name + wp.km)}
                     <tr>
                       <td class="px-4 py-2 font-sans font-medium text-ink">{wp.name}</td>
@@ -799,8 +799,8 @@
             </div>
           </section>
         {:else if gpxWaypoints.length > 0}
-          <section class="overflow-hidden rounded-[2px] border border-ink bg-sheet">
-            <div class="flex items-center justify-between border-b border-ink bg-sheet-alt px-4 py-2.5">
+          <section class="overflow-hidden rounded-md border border-outline-variant bg-sheet">
+            <div class="flex items-center justify-between border-b border-grid-line bg-sheet-alt px-4 py-2.5">
               <h3 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
                 GPX Course Checkpoints
               </h3>
@@ -812,24 +812,24 @@
             <div class="overflow-x-auto">
               <table class="w-full border-collapse text-left">
                 <thead>
-                  <tr class="border-b border-ink/30 bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <tr class="border-b border-grid-line bg-sheet-alt/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     <th class="px-4 py-2">Waypoint</th>
                     <th class="px-3 py-2 text-right">KM</th>
                     <th class="px-4 py-2 text-right">Elevation</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-dashed divide-ink/20 text-xs">
+                <tbody class="divide-y divide-grid-line text-xs">
                   {#each gpxWaypoints as wp (wp.name + wp.km)}
                     <tr class={wp.kind === 'summit' ? 'border-l-[3px] border-l-summit-orange bg-summit-orange/5' : ''}>
                       <td class="px-4 py-2 font-sans font-medium text-ink">
                         <div class="flex items-center gap-1.5">
                           <span>{wp.name}</span>
                           {#if wp.kind === 'summit'}
-                            <span class="rounded-[2px] bg-summit-orange px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white">
+                            <span class="rounded-sm bg-summit-orange px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white">
                               PEAK
                             </span>
                           {:else if wp.kind === 'aid'}
-                            <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-trail-emerald">
+                            <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-trail-emerald">
                               AID
                             </span>
                           {/if}
@@ -850,18 +850,18 @@
         {/if}
 
         <!-- Multi-Source Attribution & Links -->
-        <section class="rounded-[2px] border border-ink/40 bg-sheet-alt p-3.5">
+        <section class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Data Sources &amp; Links
             </h3>
             {#if race.verificationStatus || race.lastVerifiedAt}
               <span
-                class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums {race.verificationStatus === 'verified'
-                  ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                class="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums {race.verificationStatus === 'verified'
+                  ? 'border-trail-emerald/40 bg-status-safe-bg text-trail-emerald'
                   : race.verificationStatus === 'partial'
-                    ? 'border-summit-orange/50 bg-status-caution-bg text-status-caution'
-                    : 'border-ink/30 bg-sheet text-ink-muted'}"
+                    ? 'border-summit-orange/40 bg-status-caution-bg text-status-caution'
+                    : 'border-outline-variant bg-sheet text-ink-muted'}"
               >
                 <span class="material-symbols-outlined text-[13px]">
                   {race.verificationStatus === 'verified'
@@ -892,7 +892,7 @@
               <a
                 href={activeCategory.gpxUrl}
                 download
-                class="inline-flex items-center gap-1 rounded-[2px] border border-trail-emerald bg-status-safe-bg px-2.5 py-1.5 font-sans text-xs font-semibold text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-trail-emerald/40 bg-status-safe-bg px-2.5 py-1.5 font-sans text-xs font-semibold text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">download</span>
                 Download .GPX
@@ -903,7 +903,7 @@
                 href={race.registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span>
                 Official / Registration
@@ -914,7 +914,7 @@
                 href={race.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">photo_camera</span>
                 Instagram
@@ -925,7 +925,7 @@
                 href={activeCategory.itraUrl ?? race.itraUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">landscape</span>
                 ITRA
@@ -936,7 +936,7 @@
                 href={activeCategory.utmbUrl ?? race.utmbUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">public</span>
                 UTMB World
@@ -947,7 +947,7 @@
                 href={activeCategory.gpxSourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]">route</span>
                 Official GPX Source
@@ -960,7 +960,7 @@
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold text-ink hover:border-ink hover:text-trail-emerald transition-colors duration-100"
+                    class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
                   >
                     <span class="material-symbols-outlined text-[15px]">link</span>
                     {src.label}
