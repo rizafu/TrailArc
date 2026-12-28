@@ -1,6 +1,6 @@
 # TrailArc Weekly Data Sync Report
 
-> Generated automatically on `2026-12-25` via `npm run sync:weekly`.
+> Generated automatically on `2026-12-28` via `npm run sync:weekly`.
 > Policy: Non-destructive deterministic sync from public APIs & official sites only. Newly discovered upcoming Indonesian events are auto-added to `races.json` as `partial` (UTMB) or `unverified` (StrideIn/Ayolari) for review. Instagram and ITRA (JS-challenged) are listed below for quick manual review.
 
 ## 1. Source Health
@@ -8,15 +8,18 @@
 | Source | Status | Details |
 | :--- | :--- | :--- |
 | Ayolari Trail Calendar (`ayolari.id`) | ✅ OK | 50 trail listings parsed (10 detail pages checked, 0 auto-added). |
-| StrideIn API (`stridein.id`) | ✅ OK | 3 trail events checked (0 auto-added). |
-| UTMB Search API (`api.utmb.world`) | ✅ OK | 40 Indonesia + 200 Asia upcoming races polled (0 fields enriched, 0 auto-added). |
+| StrideIn API (`stridein.id`) | ✅ OK | 2 trail events checked (0 auto-added). |
+| UTMB Search API (`api.utmb.world`) | ✅ OK | 39 Indonesia + 200 Asia upcoming races polled (0 fields enriched, 0 auto-added). |
 | ITRA (`itra.run`) | ⚠️ Notice | Protected by JS challenge (HTTP 202) — check ITRA links manually in Section 5. |
 | Instagram | ⚠️ Notice | Requires authenticated browser — check official IG links in Section 5 for latest posters/dates. |
-| Official Organizer GPX Watch | ✅ OK | 0 auto-downloaded, 2 multi-link detections, 0 unreachable URL(s). |
+| Official Organizer GPX Watch | ⚠️ Notice | 0 auto-downloaded, 2 multi-link detections, 2 unreachable URL(s). |
 
 ## 2. Automated Catalog Changes
 
-- **Past races transitioned to `done`:** 0
+- **Past races transitioned to `done`:** 3
+  - `gp100-2026` (Gede Pangrango 100 (GP100), ended 2026-12-27): `open` → `done`
+  - `road-to-fat-x-tahura-mangkunagoro-2026` (Road To Fat X Tahura Mangkunagoro 2026, ended 2026-12-27): `open` → `done`
+  - `wirokerten-trace-fun-trail-run-2026` (Wirokerten Trace Fun Trail Run 2026, ended 2026-12-26): `open` → `done`
 - **New upcoming events auto-added to `races.json`:** 0
 - **UTMB API non-destructive enrichments:** 0
 - **Official GPX auto-downloaded & verified:** 0
@@ -34,10 +37,6 @@ _All newly discovered upcoming events were auto-added cleanly._
 
 | Date | Race | Gaps | Quick Links |
 | :--- | :--- | :--- | :--- |
-| 2026-12-25 | **Gede Pangrango 100 (GP100)** (`gp100-2026`) | verification=partial, 4/4 missing GPX, 4 missing COT, 4 missing fee | [IG](https://www.instagram.com/gedepangrango100) · [ITRA](https://itra.run/Races/RaceCalendar) |
-| 2026-12-26 | **Posrunners Cisadon 100 2026** (`posrunners-cisadon-100-2026`) | status=unclear, verification=partial, 1/1 missing GPX, 1 missing COT, 1 missing fee | [Web](https://posrunners.com) |
-| 2026-12-26 | **Wirokerten Trace Fun Trail Run 2026** (`wirokerten-trace-fun-trail-run-2026`) | verification=unverified, 1/1 missing GPX, 1 missing COT | [Web](https://festival365immg.netlify.app/daftar-trace/) |
-| 2026-12-27 | **Road To Fat X Tahura Mangkunagoro 2026** (`road-to-fat-x-tahura-mangkunagoro-2026`) | verification=unverified, 1/1 missing GPX | [Web](https://stridein.id/events/road-to-fat-x-tahura-mangkunagoro) |
 | 2027-01-03 | **No Mercy: Latber DTR x Slove Vol. 2 2027** (`no-mercy-latber-dtr-x-slove-vol-2-2027`) | verification=unverified, 1/1 missing GPX, 1 missing COT | [Web](https://latberdtrxsloveteamvol2.netlify.app/) |
 | 2027-01-10 | **Syalana Trail Run 2027** (`syalana-trail-run-2027`) | verification=partial, 3/3 missing GPX | — |
 | 2027-01-10 | **Society Trail Run 2027** (`society-trail-run-2027`) | verification=unverified, 1/1 missing GPX, 1 missing COT | [Web](https://forms.gle/ZubcwyxnYHhop9Xv6) |
@@ -53,3 +52,9 @@ _All newly discovered upcoming events were auto-added cleanly._
 | 2027-03-19 | **Dalat Ultra Trail 2027** (`dalat-ultra-trail-2027`) | verification=partial, 5/5 missing GPX, 4 missing COT, 5 missing fee | [Web](https://vietnammtbseries.com/en/event/dalat-ultra-trail-2027) |
 | 2027-03-20 | **Butterfly Night Race 2027** (`butterfly-night-race-2027`) | verification=partial, 2/2 missing GPX, 2 missing COT, 2 missing fee | — |
 | 2027-03-20 | **Sentul Ultra Lebarun 2027** (`sentul-ultra-lebarun-2027`) | verification=unverified, 1/1 missing GPX, 1 missing COT | [Web](https://www.sentulultratrailrunningacademy.com/lebarun2024.php) |
+| 2027-03-28 | **Carabao Mountain Run 2027** (`carabao-mountain-run-2027`) | verification=unverified, 2/2 missing GPX, 2 missing COT, 2 missing fee | [Web](https://carabaorun.com/) |
+
+## 6. Broken / Unreachable Official URLs
+
+- `fetch failed` — https://batu.ridgerun.id/registration/ (batu-ridge-run-2027)
+- `fetch failed` — https://reg.galanesia.id/bromo-marathon-2027 (bromo-marathon-2027)
