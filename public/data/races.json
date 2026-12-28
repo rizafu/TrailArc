@@ -2825,7 +2825,7 @@
     "id": "gp100-2026",
     "name": "Gede Pangrango 100 (GP100)",
     "region": "indonesia",
-    "status": "open",
+    "status": "done",
     "startDate": "2026-12-25",
     "endDate": "2026-12-27",
     "location": "Cibodas, Cianjur",
@@ -2847,7 +2847,7 @@
       }
     ],
     "verificationStatus": "partial",
-    "lastVerifiedAt": "2026-12-14",
+    "lastVerifiedAt": "2026-12-28",
     "verificationNote": "Confirmed Dec 25-27, 2026 (7K/15K/25K/50K/100K/150K) in Cianjur/Cibodas via ayolari.id & ITRA; exact elevation gain, COT, and per-category fees pending organizer confirmation.",
     "categories": [
       {
@@ -5991,7 +5991,7 @@
     "name": "Road To Fat X Tahura Mangkunagoro 2026",
     "region": "indonesia",
     "series": null,
-    "status": "open",
+    "status": "done",
     "startDate": "2026-12-27",
     "endDate": "2026-12-27",
     "location": "Tahura Mangkunagoro I, Karanganyar",
@@ -6013,7 +6013,7 @@
       }
     ],
     "verificationStatus": "unverified",
-    "lastVerifiedAt": "2026-12-25",
+    "lastVerifiedAt": "2026-12-28",
     "verificationNote": "Auto-added by weekly sync from the StrideIn public events API. Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
     "categories": [
       {
@@ -6040,7 +6040,7 @@
     "name": "Wirokerten Trace Fun Trail Run 2026",
     "region": "indonesia",
     "series": null,
-    "status": "open",
+    "status": "done",
     "startDate": "2026-12-26",
     "endDate": "2026-12-26",
     "location": "Kawasan Timur Kampung Glondong, Bantul",
@@ -6067,7 +6067,7 @@
       }
     ],
     "verificationStatus": "unverified",
-    "lastVerifiedAt": "2026-12-25",
+    "lastVerifiedAt": "2026-12-28",
     "verificationNote": "Auto-added by weekly sync from the Ayolari.id community calendar (organizer: Ikatan Muda-Mudi Glondong). Dates, categories and fees are unconfirmed — verify against the organizer's official website or Instagram before relying on them.",
     "categories": [
       {
