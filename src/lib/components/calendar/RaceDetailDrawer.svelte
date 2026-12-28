@@ -29,6 +29,7 @@
     buildRealGpxSparkline,
     type GpxProfileMap,
   } from './sparkline.ts';
+  import { resolvePublicAssetUrl } from '../../router.ts';
   import { localeStore } from '../../stores/locale.svelte.ts';
 
   interface Props {
@@ -426,7 +427,7 @@
                 </span>
                 {#if activeCategory.gpxUrl}
                   <a
-                    href={activeCategory.gpxUrl}
+                    href={resolvePublicAssetUrl(activeCategory.gpxUrl)}
                     download
                     class="inline-flex items-center gap-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-trail-emerald hover:underline"
                     title={localeStore.t('Download official GPX track', 'Unduh file GPX resmi')}
@@ -891,7 +892,7 @@
           <div class="mt-3 flex flex-wrap items-center gap-1.5">
             {#if activeCategory.gpxUrl}
               <a
-                href={activeCategory.gpxUrl}
+                href={resolvePublicAssetUrl(activeCategory.gpxUrl)}
                 download
                 class="inline-flex items-center gap-1 rounded-md border border-trail-emerald/40 bg-status-safe-bg px-2.5 py-1.5 font-sans text-xs font-semibold text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
               >
