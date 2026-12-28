@@ -397,25 +397,25 @@
   });
 </script>
 
-<div class="space-y-3 md:space-y-4">
-  <!-- Clean Cartographic Field Guide Header -->
+<div class="space-y-4">
+  <!-- Clean Editorial Header -->
   <div class="flex items-baseline justify-between gap-x-2">
-    <h1 class="min-w-0 truncate font-display text-2xl sm:text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-ink">
+    <h1 class="min-w-0 truncate font-sans text-2xl sm:text-[28px] font-bold tracking-tight text-ink">
       Trail Race Calendar
     </h1>
     {#if latestDataUpdatedLabel}
-      <span class="shrink-0 whitespace-nowrap font-mono text-[10px] sm:text-[11px] font-medium tabular-nums text-ink-muted">
+      <span class="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium tabular-nums text-ink-muted">
         Updated {latestDataUpdatedLabel}
       </span>
     {/if}
   </div>
 
-  <!-- Slim Cartographic Filter Box (keeps Race #1 visible above the fold on 375px mobile) -->
-  <section class="space-y-2.5 rounded-[2px] border border-ink bg-sheet p-3 md:p-3.5">
+  <!-- Calm Hairline Filter Bar (keeps Race #1 visible above the fold on 375px mobile) -->
+  <section class="space-y-3 rounded-lg border border-outline-variant bg-sheet p-3.5 md:p-4">
     <!-- Row 1: Independent Toggles (OPEN, GPX) | Distance Bucket Group (ALL, 20K, 50K, 100K, 100M) -->
-    <div class="relative -mx-3 md:mx-0">
+    <div class="relative -mx-3.5 md:mx-0">
       <div
-        class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-9 md:flex-wrap md:overflow-visible md:px-0"
+        class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3.5 pr-9 md:flex-wrap md:overflow-visible md:px-0"
         role="group"
         aria-label="Quick race filters"
       >
@@ -423,9 +423,9 @@
           type="button"
           onclick={toggleOpenOnly}
           aria-pressed={filters.status === 'open'}
-          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.status === 'open'
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 font-sans text-xs font-medium transition-colors duration-100 {filters.status === 'open'
             ? 'border-trail-emerald bg-trail-emerald text-white'
-            : 'border-ink bg-sheet text-ink hover:border-trail-emerald hover:text-trail-emerald'}"
+            : 'border-outline-variant bg-sheet text-ink hover:border-trail-emerald hover:text-trail-emerald'}"
         >
           <span
             class="h-1.5 w-1.5 rounded-full {filters.status === 'open'
@@ -433,32 +433,32 @@
               : 'bg-trail-emerald'}"
             aria-hidden="true"
           ></span>
-          <span>OPEN</span>
+          <span>Open</span>
         </button>
 
         <button
           type="button"
           onclick={toggleGpxOnly}
           aria-pressed={Boolean(filters.onlyWithGpx)}
-          class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.onlyWithGpx
-            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+          class="inline-flex shrink-0 items-center gap-1 rounded-md border px-2.5 py-1 font-sans text-xs font-medium transition-colors duration-100 {filters.onlyWithGpx
+            ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+            : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
         >
-          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">route</span>
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">route</span>
           <span>GPX</span>
         </button>
 
-        <span class="mx-0.5 h-4 w-px shrink-0 bg-ink/25" aria-hidden="true"></span>
+        <span class="mx-0.5 h-4 w-px shrink-0 bg-outline-variant" aria-hidden="true"></span>
 
         <button
           type="button"
           onclick={() => selectDistanceChip('all')}
           aria-pressed={filters.utmbBucket === 'all'}
-          class="inline-flex shrink-0 items-center rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {filters.utmbBucket === 'all'
-            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-            : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+          class="inline-flex shrink-0 items-center rounded-md border px-2.5 py-1 font-mono text-xs font-medium transition-colors duration-100 {filters.utmbBucket === 'all'
+            ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+            : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
         >
-          ALL
+          All
         </button>
 
         {#each [
@@ -472,9 +472,9 @@
             type="button"
             onclick={() => selectDistanceChip(tab.id as DistanceChipId)}
             aria-pressed={isSelected}
-            class="inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-1 font-mono text-xs font-semibold uppercase transition-colors duration-100 {isSelected
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium transition-colors duration-100 {isSelected
               ? utmbIndexPillClasses(tab.id as UtmbIndexBucket)
-              : 'border-ink bg-sheet text-ink hover:bg-sheet-alt'}"
+              : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
           >
             {#if !isSelected}
               <span
@@ -508,7 +508,7 @@
           type="search"
           placeholder="Search race, mountain, city…"
           bind:value={filters.query}
-          class="w-full rounded-[2px] border border-ink bg-sheet py-1.5 pl-9 pr-3 font-sans text-sm text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
+          class="w-full rounded-md border border-outline-variant bg-sheet py-1.5 pl-9 pr-3 font-sans text-sm text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
         />
       </div>
 
@@ -517,7 +517,7 @@
           aria-label="Sort races"
           value={sortKey}
           onchange={(e) => handleSortSelect((e.currentTarget as HTMLSelectElement).value as AnalyticsSortKey)}
-          class="w-full sm:w-auto rounded-[2px] border border-ink bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink focus:border-trail-emerald focus:outline-none"
+          class="w-full sm:w-auto rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
         >
           <option value="date">Sort: Date</option>
           <option value="distanceKm">Sort: Distance</option>
@@ -530,7 +530,7 @@
 
         <!-- Desktop-only CARDS | TABLE view switcher -->
         <div
-          class="hidden md:inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+          class="hidden md:inline-flex items-center rounded-md border border-outline-variant bg-surface-container p-0.5"
           role="group"
           aria-label="Calendar view mode"
         >
@@ -538,21 +538,21 @@
             type="button"
             onclick={() => (viewMode = 'cards')}
             aria-pressed={viewMode === 'cards'}
-            class="px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {viewMode === 'cards'
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'bg-sheet text-ink-muted hover:text-ink'}"
+            class="rounded-sm px-2.5 py-1 font-sans text-xs font-medium transition-colors duration-100 {viewMode === 'cards'
+              ? 'bg-sheet text-ink font-semibold'
+              : 'text-ink-muted hover:text-ink'}"
           >
-            CARDS
+            Cards
           </button>
           <button
             type="button"
             onclick={() => (viewMode = 'table')}
             aria-pressed={viewMode === 'table'}
-            class="px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {viewMode === 'table'
-              ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'bg-sheet text-ink-muted hover:text-ink'}"
+            class="rounded-sm px-2.5 py-1 font-sans text-xs font-medium transition-colors duration-100 {viewMode === 'table'
+              ? 'bg-sheet text-ink font-semibold'
+              : 'text-ink-muted hover:text-ink'}"
           >
-            TABLE
+            Table
           </button>
         </div>
 
@@ -562,15 +562,15 @@
           type="button"
           aria-expanded={secondaryFiltersOpen}
           onclick={() => (secondaryFiltersOpen = !secondaryFiltersOpen)}
-          class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-[2px] border border-ink px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {secondaryFiltersOpen || activeSecondaryFilterCount > 0
-            ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-            : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+          class="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 font-sans text-xs font-medium transition-colors duration-100 {secondaryFiltersOpen || activeSecondaryFilterCount > 0
+            ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+            : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
-          <span>FILTERS</span>
+          <span>Filters</span>
           {#if activeSecondaryFilterCount > 0}
             <span
-              class="rounded-[2px] bg-summit-orange px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-white"
+              class="rounded-full bg-trail-emerald px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-white"
             >
               {activeSecondaryFilterCount}
             </span>
@@ -581,24 +581,24 @@
 
     <!-- Collapsible Secondary Dropdowns (Years, Regions, Provinces, ITRA Pts, MT Level + optional Readiness filter) -->
     {#if secondaryFiltersOpen}
-      <div class="space-y-2.5 border-t border-dashed border-ink/25 pt-2.5">
+      <div class="space-y-2.5 border-t border-grid-line pt-3">
         {#if profile}
           <div
-            class="grid w-full grid-cols-3 gap-1"
+            class="grid w-full grid-cols-3 gap-1.5"
             role="group"
             aria-label="Filter by personal readiness"
           >
             {#each [
-              { id: 'all', label: 'ALL RACES' },
-              { id: 'ready', label: 'READY' },
-              { id: 'stretch', label: 'STRETCH' },
+              { id: 'all', label: 'All Races' },
+              { id: 'ready', label: 'Ready' },
+              { id: 'stretch', label: 'Stretch' },
             ] as opt (opt.id)}
               <button
                 type="button"
                 onclick={() => (filters = { ...filters, readiness: opt.id as ReadinessFilter })}
-                class="w-full rounded-[2px] border border-ink px-2 py-1 text-center font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.readiness === opt.id
-                  ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                  : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+                class="w-full rounded-md border px-2 py-1 text-center font-sans text-xs font-medium transition-colors duration-100 {filters.readiness === opt.id
+                  ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+                  : 'border-outline-variant bg-sheet text-ink-muted hover:text-ink'}"
               >
                 {opt.label}
               </button>
@@ -612,7 +612,7 @@
             aria-label="Filter by year"
             value={filters.year}
             onchange={(e) => selectYear((e.currentTarget as HTMLSelectElement).value)}
-            class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+            class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
             <option value="all">All Years</option>
             {#each yearBuckets as yb (yb.year)}
@@ -630,7 +630,7 @@
                 region: (e.currentTarget as HTMLSelectElement).value as 'all' | RaceRegion,
                 province: 'all',
               })}
-            class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+            class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
             <option value="all">All Regions</option>
             <option value="indonesia">Indonesia</option>
@@ -642,7 +642,7 @@
           <select
             aria-label="Filter by province or country"
             bind:value={filters.province}
-            class="col-span-2 w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none sm:col-span-1"
+            class="col-span-2 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none sm:col-span-1"
           >
             <option value="all">All Provinces / Countries</option>
             {#each provinces as prov (prov)}
@@ -658,7 +658,7 @@
               const val = (e.currentTarget as HTMLSelectElement).value;
               filters = { ...filters, minItra: val === '' ? null : Number(val) };
             }}
-            class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+            class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
             <option value="">ITRA Pts: Any</option>
             <option value="1">ITRA 1+</option>
@@ -676,7 +676,7 @@
               const val = (e.currentTarget as HTMLSelectElement).value;
               filters = { ...filters, minMtLevel: val === '' ? null : Number(val) };
             }}
-            class="w-full rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+            class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
           >
             <option value="">MT Level: Any</option>
             <option value="5">MT 5+</option>
@@ -688,25 +688,25 @@
       </div>
     {/if}
 
-    <!-- Row 3: Compact Date Window (UPCOMING | DONE | ALL) + Edge-to-Edge Month Pill Scrubber -->
-    <div class="space-y-2 border-t border-dashed border-ink/25 pt-2.5">
+    <!-- Row 3: Compact Date Window (Upcoming | Done | All) + Edge-to-Edge Month Pill Scrubber -->
+    <div class="space-y-2 border-t border-grid-line pt-3">
       <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div
-          class="grid w-full grid-cols-3 divide-x divide-ink rounded-[2px] border border-ink md:w-64 md:shrink-0"
+          class="grid w-full grid-cols-3 rounded-md border border-outline-variant bg-surface-container p-0.5 md:w-64 md:shrink-0"
           role="group"
           aria-label="Date window"
         >
           {#each [
-            { id: 'upcoming', label: 'UPCOMING' },
-            { id: 'done', label: 'DONE' },
-            { id: 'all', label: 'ALL' },
+            { id: 'upcoming', label: 'Upcoming' },
+            { id: 'done', label: 'Done' },
+            { id: 'all', label: 'All' },
           ] as win (win.id)}
             <button
               type="button"
               onclick={() => selectRelativeTime(win.id as RelativeTimeFilter)}
-              class="w-full px-2 py-1 text-center font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.relativeTime === win.id
-                ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-                : 'bg-sheet text-ink-muted hover:text-ink'}"
+              class="w-full rounded-sm px-2 py-1 text-center font-sans text-xs font-medium transition-colors duration-100 {filters.relativeTime === win.id
+                ? 'bg-sheet text-ink font-semibold'
+                : 'text-ink-muted hover:text-ink'}"
             >
               {win.label}
             </button>
@@ -715,29 +715,29 @@
 
         <!-- Edge-to-Edge Scrollable Month Scrubber with Subtle Right-Edge Fade Mask -->
         {#if monthBuckets.length > 0}
-          <div class="relative -mx-3 md:mx-0 md:min-w-0 md:flex-1">
+          <div class="relative -mx-3.5 md:mx-0 md:min-w-0 md:flex-1">
             <div
-              class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3 pr-8 md:px-0 md:pr-8"
+              class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3.5 pr-8 md:px-0 md:pr-8"
             >
               <button
                 type="button"
                 onclick={() => (filters = { ...filters, monthKey: 'all' })}
-                class="shrink-0 rounded-[2px] border px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.monthKey === 'all'
-                  ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-                  : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                class="shrink-0 rounded-full border px-3 py-1 font-sans text-xs font-medium transition-colors duration-100 {filters.monthKey === 'all'
+                  ? 'border-trail-emerald bg-trail-emerald text-white'
+                  : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
               >
-                All <span class="font-mono tabular-nums">({scopedRacesForMonths.length})</span>
+                All <span class="font-mono text-[11px] tabular-nums opacity-85">({scopedRacesForMonths.length})</span>
               </button>
 
               {#each monthBuckets as bucket (bucket.monthKey)}
                 <button
                   type="button"
                   onclick={() => (filters = { ...filters, monthKey: bucket.monthKey })}
-                  class="shrink-0 rounded-[2px] border px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider transition-colors duration-100 {filters.monthKey === bucket.monthKey
-                    ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-                    : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+                  class="shrink-0 rounded-full border px-3 py-1 font-sans text-xs font-medium transition-colors duration-100 {filters.monthKey === bucket.monthKey
+                    ? 'border-trail-emerald bg-trail-emerald text-white'
+                    : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
                 >
-                  {bucket.shortLabel} <span class="font-mono tabular-nums">({bucket.raceCount})</span>
+                  {bucket.shortLabel} <span class="font-mono text-[11px] tabular-nums opacity-85">({bucket.raceCount})</span>
                 </button>
               {/each}
             </div>
@@ -754,10 +754,10 @@
   <!-- Sticky Race & Category Results Count Strip (docks flush beneath the 56px navbar) -->
   {#if !isLoading && !loadError}
     <div
-      class="sticky top-[55px] z-[25] -mx-4 flex h-9 items-center justify-between border-y border-ink bg-sheet px-4 md:-mx-6 md:px-6"
+      class="sticky top-[55px] z-[25] -mx-4 flex h-9 items-center justify-between border-y border-outline-variant bg-sheet/95 px-4 backdrop-blur md:-mx-6 md:px-6"
     >
-      <span class="font-mono text-xs font-semibold tabular-nums text-ink">
-        {uniqueRaceCount} {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} {filteredRows.length === 1 ? 'category' : 'categories'}
+      <span class="font-mono text-xs font-medium tabular-nums text-ink-muted">
+        <strong class="text-ink">{uniqueRaceCount}</strong> {uniqueRaceCount === 1 ? 'race' : 'races'} · {filteredRows.length} {filteredRows.length === 1 ? 'category' : 'categories'}
       </span>
 
       {#if hasActiveFilters}

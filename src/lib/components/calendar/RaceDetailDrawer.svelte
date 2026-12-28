@@ -226,10 +226,10 @@
     ></button>
 
     <div
-      class="relative z-10 flex h-full w-full flex-col overflow-hidden bg-sheet sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-[2px] sm:border sm:border-ink"
+      class="relative z-10 flex h-full w-full flex-col overflow-hidden bg-sheet sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-lg sm:border sm:border-outline-variant"
     >
       <!-- Drawer Header -->
-      <div class="flex items-start justify-between gap-3 border-b border-ink bg-sheet-alt px-4 py-3.5 sm:px-6 sm:py-4">
+      <div class="flex items-start justify-between gap-3 border-b border-outline-variant bg-sheet-alt px-4 py-3.5 sm:px-6 sm:py-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-1.5">
             {#if race.status === 'done' || race.status === 'canceled' || countdown < 0}
@@ -995,9 +995,9 @@
             <button
               type="button"
               onclick={() => onToggleSeasonRace(race.id, activeCategory.id)}
-              class="inline-flex items-center gap-1.5 rounded-[2px] border px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {inSeason
-                ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
-                : 'border-ink bg-sheet text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950'}"
+              class="inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 font-sans text-xs font-semibold transition-colors duration-100 {inSeason
+                ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
             >
               <span class="material-symbols-outlined text-[16px]">
                 {inSeason ? 'bookmark_added' : 'bookmark_add'}
@@ -1009,7 +1009,7 @@
         <button
           type="button"
           onclick={() => onPlanRace(race, activeCategory)}
-          class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
+          class="inline-flex items-center gap-1.5 rounded-md bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">route</span>
           <span>Plan This Race</span>

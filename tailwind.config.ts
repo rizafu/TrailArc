@@ -14,10 +14,10 @@ const config: Config = {
       },
       borderRadius: {
         none: '0px',
-        sm: '2px',
-        DEFAULT: '2px',
-        md: '2px',
-        lg: '2px',
+        sm: '4px',
+        DEFAULT: '6px',
+        md: '8px',
+        lg: '10px',
         full: '9999px',
       },
       spacing: {

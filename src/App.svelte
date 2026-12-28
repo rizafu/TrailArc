@@ -236,8 +236,8 @@
   });
 </script>
 
-<!-- Sticky Top Navbar — Cartographic Field Guide (always visible across all tabs) -->
-<header class="ta-no-print sticky top-0 z-30 h-14 border-b border-ink bg-sheet-alt">
+<!-- Sticky Top Navbar — Clean Athletic Telemetry (always visible across all tabs) -->
+<header class="ta-no-print sticky top-0 z-30 h-14 border-b border-outline-variant bg-sheet">
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
     <button
       type="button"
@@ -247,37 +247,37 @@
       <img
         src="./brand/trailarc-logo.png"
         alt="TrailArc logo"
-        width="32"
-        height="32"
-        class="h-8 w-8 shrink-0 rounded-full dark:bg-[#F5F3EE] dark:p-0.5"
+        width="30"
+        height="30"
+        class="h-7 w-7 shrink-0 rounded-full dark:bg-[#F5F3EE] dark:p-0.5"
       />
-      <span class="font-display text-[23px] font-extrabold tracking-tight text-ink whitespace-nowrap">
+      <span class="font-sans text-[18px] font-bold tracking-tight text-ink whitespace-nowrap">
         TrailArc
       </span>
     </button>
 
-    <nav class="hidden md:flex h-full items-center gap-0.5 lg:gap-1" aria-label="Primary">
+    <nav class="hidden md:flex h-full items-center gap-1 lg:gap-2" aria-label="Primary">
       {#each [
-        { id: 'home', label: 'HOME', count: null },
-        { id: 'calendar', label: 'CALENDAR', count: null },
-        { id: 'studio', label: 'PACE STUDIO', count: null },
+        { id: 'home', label: 'Home', count: null },
+        { id: 'calendar', label: 'Calendar', count: null },
+        { id: 'studio', label: 'Pace Studio', count: null },
         {
           id: 'season',
-          label: 'SEASON ARC',
+          label: 'Season Arc',
           count: seasonRaces.length > 0 ? seasonRaces.length : null,
         },
       ] as tab (tab.id)}
         <button
           type="button"
           onclick={() => (activeTab = tab.id as NavTab)}
-          class="relative flex h-full items-center gap-1.5 whitespace-nowrap px-2.5 lg:px-3.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeTab === tab.id
-            ? 'text-ink border-b-2 border-ink'
+          class="relative flex h-full items-center gap-1.5 whitespace-nowrap px-3 font-sans text-[13px] font-medium transition-colors duration-100 {activeTab === tab.id
+            ? 'text-ink font-semibold border-b-2 border-trail-emerald'
             : 'text-ink-muted hover:text-ink border-b-2 border-transparent'}"
         >
           <span>{tab.label}</span>
           {#if tab.count !== null}
             <span
-              class="rounded-[2px] border border-ink bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink"
+              class="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted"
             >
               {tab.count}
             </span>
@@ -291,7 +291,7 @@
         <button
           type="button"
           onclick={() => pwaStore.promptInstall()}
-          class="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[2px] bg-trail-emerald px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover transition-colors duration-100"
+          class="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md bg-trail-emerald px-2.5 font-sans text-xs font-medium text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">install_mobile</span>
           <span class="hidden sm:inline">Install</span>
@@ -301,17 +301,15 @@
       <button
         type="button"
         onclick={() => (readinessModalOpen = true)}
-        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {runnerProfileStore.profile
-          ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald hover:bg-trail-emerald hover:text-white'
-          : 'border-ink bg-sheet text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950'}"
+        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-sans text-xs font-medium transition-colors duration-100 {runnerProfileStore.profile
+          ? 'border-trail-emerald/35 bg-status-safe-bg text-trail-emerald hover:border-trail-emerald'
+          : 'border-outline-variant bg-sheet-alt text-ink hover:border-ink/40'}"
       >
         {#if runnerProfileStore.profile}
-          <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
-          <span class="font-mono tabular-nums">PI {runnerProfileStore.profile.itraIndex}</span>
-          <span aria-hidden="true">·</span>
-          <span>EDIT</span>
+          <span class="h-1.5 w-1.5 rounded-full bg-trail-emerald" aria-hidden="true"></span>
+          <span class="font-mono font-semibold tabular-nums">PI {runnerProfileStore.profile.itraIndex}</span>
         {:else}
-          <span>REALITY CHECK</span>
+          <span>Readiness</span>
         {/if}
       </button>
 
@@ -320,7 +318,7 @@
         onclick={toggleTheme}
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink hover:border-ink transition-colors duration-100"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">
           {isDark ? 'light_mode' : 'dark_mode'}
@@ -333,7 +331,7 @@
 <main
   class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'
     ? 'w-full p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
-    : 'mx-auto max-w-[1440px] px-4 pt-3 pb-24 md:px-6 md:py-6'}"
+    : 'mx-auto max-w-[1440px] px-4 pt-4 pb-24 md:px-6 md:py-6'}"
 >
   {#if activeTab === 'home'}
     <div class="ta-no-print">
@@ -403,9 +401,9 @@
 </main>
 
 <footer
-  class="ta-no-print border-t border-ink bg-sheet-alt pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
+  class="ta-no-print border-t border-outline-variant bg-sheet pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
     ? 'hidden lg:block'
-    : 'mt-6'}"
+    : 'mt-8'}"
 >
   <div
     class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6"
@@ -422,7 +420,7 @@
       <button
         type="button"
         onclick={() => supportPromptStore.openModal()}
-        class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+        class="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
           volunteer_activism
@@ -434,7 +432,7 @@
         href="https://github.com/rizafu/TrailArc"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-ink transition-colors duration-100"
+        class="inline-flex items-center gap-1 font-sans text-xs font-medium text-ink-muted hover:text-ink transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">code</span>
         <span>GitHub</span>
@@ -446,18 +444,18 @@
 <!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md, always visible including Pace Studio) -->
 <nav
   aria-label="Mobile navigation"
-  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-ink bg-sheet-alt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-outline-variant bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
 >
   <button
     type="button"
     onclick={() => (activeTab = 'home')}
     aria-current={activeTab === 'home' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'home'
-      ? 'text-ink font-semibold'
+      ? 'text-trail-emerald font-semibold'
       : 'text-ink-muted'}"
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
-    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Home</span>
+    <span class="text-[10px] font-medium leading-tight">Home</span>
   </button>
 
   <button
@@ -465,11 +463,11 @@
     onclick={() => (activeTab = 'calendar')}
     aria-current={activeTab === 'calendar' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'calendar'
-      ? 'text-ink font-semibold'
+      ? 'text-trail-emerald font-semibold'
       : 'text-ink-muted'}"
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
-    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Calendar</span>
+    <span class="text-[10px] font-medium leading-tight">Calendar</span>
   </button>
 
   <button
@@ -477,11 +475,11 @@
     onclick={() => (activeTab = 'studio')}
     aria-current={activeTab === 'studio' ? 'page' : undefined}
     class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'studio'
-      ? 'text-ink font-semibold'
+      ? 'text-trail-emerald font-semibold'
       : 'text-ink-muted'}"
   >
     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
-    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Studio</span>
+    <span class="text-[10px] font-medium leading-tight">Studio</span>
   </button>
 
   <button
@@ -489,7 +487,7 @@
     onclick={() => (activeTab = 'season')}
     aria-current={activeTab === 'season' ? 'page' : undefined}
     class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'season'
-      ? 'text-ink font-semibold'
+      ? 'text-trail-emerald font-semibold'
       : 'text-ink-muted'}"
   >
     <span class="relative inline-flex">
@@ -502,7 +500,7 @@
         </span>
       {/if}
     </span>
-    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Season</span>
+    <span class="text-[10px] font-medium leading-tight">Season</span>
   </button>
 </nav>
 

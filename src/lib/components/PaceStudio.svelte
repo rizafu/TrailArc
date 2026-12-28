@@ -132,8 +132,8 @@
   let targetTotalSec = $state(9 * 3600);
   let baselineTargetSec = $state<number | null>(null);
   let fatigueDrift = $state(0.08);
-  let flagOffTime = $state('00:00');
-  let flagOffUnset = $state(true);
+  let flagOffTime = $state('');
+  const flagOffUnset = $derived(!/^\d{2}:\d{2}$/.test(flagOffTime));
   let customRaceDate = $state<string | null>(null);
   let nutritionTargets = $state<NutritionTargets>({ ...DEFAULT_NUTRITION_TARGETS });
   let result = $state<PaceStrategyResult | null>(null);
@@ -439,8 +439,7 @@
     activeRaceContext = null;
     customUploadName = null;
     customRaceDate = null;
-    flagOffTime = '00:00';
-    flagOffUnset = true;
+    flagOffTime = '';
     pendingPlanHydration = null;
     restoredPlanNotice = null;
     hoveredKm = null;
@@ -454,8 +453,7 @@
   function applyHydrationOverlay(plan: EditablePlanSharePayload, distKm: number) {
     targetTotalSec = Math.max(600, Math.min(96 * 3600, plan.targetTotalSec));
     fatigueDrift = plan.fatigueDrift;
-    flagOffTime = plan.flagOffTime;
-    flagOffUnset = plan.flagOffTime === '00:00' && !activeRaceContext?.category.flagOffTime;
+    flagOffTime = /^\d{2}:\d{2}$/.test(plan.flagOffTime) ? plan.flagOffTime : '';
     customRaceDate = plan.raceDateISO;
     runnerProfileStore.setAltitudeAcclimatization(plan.altitudeAcclimatization);
     nutritionTargets = { ...DEFAULT_NUTRITION_TARGETS, ...plan.nutritionTargets };
@@ -555,15 +553,9 @@
           ? presets.flagOff
           : ctx?.category.flagOffTime && /^\d{2}:\d{2}$/.test(ctx.category.flagOffTime)
             ? ctx.category.flagOffTime
-            : null;
+            : '';
 
-      if (resolvedFlagOff) {
-        flagOffTime = resolvedFlagOff;
-        flagOffUnset = presets?.flagOffUnset ?? false;
-      } else {
-        flagOffTime = '00:00';
-        flagOffUnset = true;
-      }
+      flagOffTime = resolvedFlagOff;
 
       if (presets?.targetSec) {
         targetTotalSec = presets.targetSec;
@@ -616,9 +608,8 @@
     const officialFlagOff =
       payload.category.flagOffTime && /^\d{2}:\d{2}$/.test(payload.category.flagOffTime)
         ? payload.category.flagOffTime
-        : null;
-    flagOffTime = officialFlagOff ?? '00:00';
-    flagOffUnset = !officialFlagOff;
+        : '';
+    flagOffTime = officialFlagOff;
 
     if (payload.category.gpxUrl) {
       isParsing = true;
@@ -628,8 +619,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const xml = await res.text();
         await loadGpxXml(xml, {
-          flagOff: officialFlagOff,
-          flagOffUnset: !officialFlagOff,
+          flagOff: officialFlagOff || null,
           targetSec: payload.seededTargetSec,
           raceContext: payload,
           hydratePlan: effectiveHydratePlan,
@@ -700,8 +690,7 @@
       customRaceDate = plan.raceDateISO;
       await loadGpxXml(cachedXml, {
         raceContext: null,
-        flagOff: plan.flagOffTime === '00:00' ? null : plan.flagOffTime,
-        flagOffUnset: plan.flagOffTime === '00:00',
+        flagOff: /^\d{2}:\d{2}$/.test(plan.flagOffTime) ? plan.flagOffTime : null,
         targetSec: plan.targetTotalSec,
         uploadName: plan.planName,
         hydratePlan: plan,
@@ -717,8 +706,7 @@
     pendingPlanHydration = plan;
     targetTotalSec = plan.targetTotalSec;
     fatigueDrift = plan.fatigueDrift;
-    flagOffTime = plan.flagOffTime;
-    flagOffUnset = plan.flagOffTime === '00:00';
+    flagOffTime = /^\d{2}:\d{2}$/.test(plan.flagOffTime) ? plan.flagOffTime : '';
     customRaceDate = plan.raceDateISO;
     runnerProfileStore.setAltitudeAcclimatization(plan.altitudeAcclimatization);
     nutritionTargets = { ...DEFAULT_NUTRITION_TARGETS, ...plan.nutritionTargets };
@@ -1129,117 +1117,111 @@
 
   <!-- ═══════════════════════════════════════════════════════════════════════
        MOBILE (< 1024px) SCROLLABLE COURSE HEADER STRIP + COURSE SWITCHER DRAWER
-       (Global top app bar & mobile bottom nav stay visible)
+       (Hidden in empty state where the GPX loader card owns course selection)
        ═══════════════════════════════════════════════════════════════════════ -->
-  <section
-    class="ta-no-print lg:hidden w-full border-b border-ink bg-sheet-alt px-3.5 py-3 space-y-2.5"
-  >
-    <div class="min-w-0">
-      <h1 class="font-display text-xl font-extrabold uppercase tracking-tight leading-tight text-ink line-clamp-2">
-        {courseDisplayTitle}
-      </h1>
-      {#if course}
+  {#if course}
+    <section
+      class="ta-no-print lg:hidden w-full border-b border-outline-variant bg-sheet px-3.5 py-3 space-y-2.5"
+    >
+      <div class="min-w-0">
+        <h1 class="font-sans text-[19px] font-bold tracking-tight leading-snug text-ink line-clamp-2">
+          {courseDisplayTitle}
+        </h1>
         <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
           <span>{formatMetric(course.distanceKm, 1, ' km')}</span>
           <span>· {formatElevation(course.elevationGainM, { signed: true })}</span>
           <span>· E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
           <span class={flagOffUnset ? 'text-status-caution font-semibold' : ''}>
-            · {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (UNSET)' : ''}
+            · {flagOffUnset ? 'Flag-off —' : `${flagOffTime} ${startTimeInfo.tzLabel}`}
           </span>
         </div>
-      {/if}
-    </div>
+      </div>
 
-    <div class="grid {course ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-      <button
-        type="button"
-        onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
-        aria-label="Switch race course or upload GPX"
-        aria-expanded={mobileCoursePickerOpen}
-        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] border border-ink px-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {mobileCoursePickerOpen
-          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-          : 'bg-sheet text-ink'}"
-      >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
-        <span>{course ? 'Change GPX' : 'Select / Upload GPX'}</span>
-      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
+          aria-label="Switch race course or upload GPX"
+          aria-expanded={mobileCoursePickerOpen}
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 font-sans text-xs font-semibold transition-colors duration-100 {mobileCoursePickerOpen
+            ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
+            : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+          <span>Change GPX</span>
+        </button>
 
-      {#if course}
         <button
           type="button"
           disabled={!result || !result.feasible}
           onclick={() => openExportStudio('gpx_crew')}
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-2.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
           <span>Share / Export</span>
         </button>
-      {/if}
-    </div>
-  </section>
+      </div>
+    </section>
 
-  <!-- Mobile GPX Course Switcher Drawer (Official Race GPX Dropdown + Upload .GPX + Reset) -->
-  {#if mobileCoursePickerOpen}
-    <div class="lg:hidden border-b border-ink bg-sheet-alt px-3 py-3 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          Official Race GPX
-        </span>
-        <div class="flex items-center gap-1.5">
-          {#if course}
+    <!-- Mobile GPX Course Switcher Drawer (Official Race GPX Dropdown + Upload .GPX + Reset) -->
+    {#if mobileCoursePickerOpen}
+      <div class="lg:hidden border-b border-outline-variant bg-sheet-alt px-3.5 py-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-sans text-xs font-semibold text-ink-muted">
+            Official Race GPX
+          </span>
+          <div class="flex items-center gap-1.5">
             <button
               type="button"
               onclick={clearActiveCourse}
-              class="rounded-[2px] border border-ink/40 bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink"
+              class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink"
             >
               Clear
             </button>
-          {/if}
-          <label
-            class="inline-flex cursor-pointer items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
-            <span>Upload .GPX</span>
-            <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
-          </label>
+            <label
+              class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
+            >
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
+              <span>Upload .GPX</span>
+              <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+            </label>
+          </div>
         </div>
+
+        <select
+          aria-label="Select official race GPX"
+          value={selectedRouteKey}
+          onchange={(e) => {
+            void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value);
+            mobileCoursePickerOpen = false;
+          }}
+          class="w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
+        >
+          {#if selectedRouteKey === 'custom'}
+            <option value="custom" disabled>
+              {customUploadName ? `Uploaded: ${customUploadName}` : 'Choose an official race GPX…'}
+            </option>
+          {/if}
+          {#each catalogGpxOptions as opt (opt.key)}
+            <option value={opt.key}>{opt.label}</option>
+          {/each}
+        </select>
       </div>
+    {/if}
 
-      <select
-        aria-label="Select official race GPX"
-        value={selectedRouteKey}
-        onchange={(e) => {
-          void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value);
-          mobileCoursePickerOpen = false;
-        }}
-        class="w-full rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-1.5 font-sans text-xs text-ink focus:border-ink focus:outline-none"
-      >
-        {#if selectedRouteKey === 'custom'}
-          <option value="custom" disabled>
-            {customUploadName ? `Uploaded: ${customUploadName}` : 'Choose an official race GPX…'}
-          </option>
-        {/if}
-        {#each catalogGpxOptions as opt (opt.key)}
-          <option value={opt.key}>{opt.label}</option>
-        {/each}
-      </select>
-    </div>
-  {/if}
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       DESKTOP (lg+) CLEAN SUBHEADER (Course Title + GPX Selector/Upload + Share/Export)
-       ═══════════════════════════════════════════════════════════════════════ -->
-  <section
-    class="ta-no-print hidden lg:flex items-center justify-between gap-4 border-b border-ink bg-sheet-alt px-4 py-3"
-  >
-    <div class="min-w-0">
-      <h1
-        class="truncate font-display text-2xl font-extrabold uppercase tracking-tight text-ink"
-        title={courseDisplayTitle}
-      >
-        {courseDisplayTitle}
-      </h1>
-      {#if course}
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         DESKTOP (lg+) CLEAN SUBHEADER (Course Title + GPX Selector/Upload + Share/Export)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section
+      class="ta-no-print hidden lg:flex items-center justify-between gap-4 border-b border-outline-variant bg-sheet px-4 py-3.5"
+    >
+      <div class="min-w-0">
+        <h1
+          class="truncate font-sans text-[22px] font-bold tracking-tight text-ink"
+          title={courseDisplayTitle}
+        >
+          {courseDisplayTitle}
+        </h1>
         <div class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
           <span>{formatMetric(course.distanceKm, 1, ' km')}</span>
           <span>{formatElevation(course.elevationGainM, { signed: true })}</span>
@@ -1247,7 +1229,7 @@
           {#if itraPointsInfo}
             {@const itraColor = itraPointColor(itraPointsInfo.points)}
             <span
-              class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+              class="inline-flex h-5 items-center gap-1 rounded-sm border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
               title={itraPointsInfo.estimated
                 ? `Estimated ~${itraPointsInfo.points} ITRA pts${itraCategory ? ` (Cat. ${itraCategory})` : ''} from GPX km-effort`
                 : `Official ITRA ${itraPointsInfo.points} pts${itraCategory ? ` (Cat. ${itraCategory})` : ''}`}
@@ -1265,53 +1247,51 @@
             <span>Peak {Math.round(course.maxElevationM).toLocaleString('en-US')}m</span>
           {/if}
           {#if courseShapeLabel}
-            <span class="rounded-[2px] border border-ink/25 bg-sheet px-1 py-0.25 text-[10px] uppercase">
+            <span class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 text-[10px] uppercase">
               {courseShapeLabel}
             </span>
           {/if}
           <span class={flagOffUnset ? 'text-status-caution font-semibold' : ''}>
-            {startTimeInfo.dateISO} · {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (UNSET)' : ''}
+            {startTimeInfo.dateISO} · {flagOffUnset ? 'Flag-off —' : `${flagOffTime} ${startTimeInfo.tzLabel}`}
           </span>
           {#if solveMs !== null}
             <span>· {solveMs.toFixed(1)} ms</span>
           {/if}
         </div>
-      {/if}
-    </div>
+      </div>
 
-    <div class="flex shrink-0 items-center gap-2">
-      <select
-        aria-label="Select official race GPX"
-        value={selectedRouteKey}
-        onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
-        class="h-8 max-w-[270px] rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-medium text-ink focus:border-ink focus:outline-none"
-      >
-        {#if selectedRouteKey === 'custom'}
-          <option value="custom" disabled>
-            {customUploadName ? `Uploaded: ${customUploadName}` : 'Official Race GPX…'}
-          </option>
-        {/if}
-        {#each catalogGpxOptions as opt (opt.key)}
-          <option value={opt.key}>{opt.label}</option>
-        {/each}
-      </select>
+      <div class="flex shrink-0 items-center gap-2">
+        <select
+          aria-label="Select official race GPX"
+          value={selectedRouteKey}
+          onchange={(e) => void handleSelectRouteKey((e.currentTarget as HTMLSelectElement).value)}
+          class="h-8 max-w-[270px] rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink focus:border-trail-emerald focus:outline-none"
+        >
+          {#if selectedRouteKey === 'custom'}
+            <option value="custom" disabled>
+              {customUploadName ? `Uploaded: ${customUploadName}` : 'Official Race GPX…'}
+            </option>
+          {/if}
+          {#each catalogGpxOptions as opt (opt.key)}
+            <option value={opt.key}>{opt.label}</option>
+          {/each}
+        </select>
 
-      <label
-        class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors duration-100"
-        title="Upload local .GPX file"
-      >
-        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
-        <span>Upload .GPX</span>
-        <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
-      </label>
+        <label
+          class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
+          title="Upload local .GPX file"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
+          <span>Upload .GPX</span>
+          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+        </label>
 
-      {#if course}
         <button
           type="button"
           onclick={clearActiveCourse}
           title="Close current course and return to GPX loader"
           aria-label="Close current course"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
         </button>
@@ -1320,14 +1300,14 @@
           type="button"
           disabled={!result || !result.feasible}
           onclick={() => openExportStudio('gpx_crew')}
-          class="inline-flex h-8 items-center gap-1.5 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+          class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-          <span>SHARE / EXPORT</span>
+          <span>Share / Export</span>
         </button>
-      {/if}
-    </div>
-  </section>
+      </div>
+    </section>
+  {/if}
 
   {#if restoredPlanNotice}
     <div
@@ -1402,7 +1382,7 @@
     </div>
   {:else if !course}
     <div class="flex flex-1 flex-col items-center justify-center px-4 py-10 lg:py-16">
-      <div class="w-full max-w-xl rounded-[2px] border border-ink bg-sheet p-5 sm:p-6">
+      <div class="w-full max-w-xl rounded-lg border border-outline-variant bg-sheet p-5 sm:p-6">
         <div class="flex items-start gap-3">
           <span
             class="material-symbols-outlined mt-0.5 text-[28px] {activeRaceContext
@@ -1605,7 +1585,7 @@
         <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (Readiness-Annotated Slider + Reset + 10K Benchmark) -->
         <section
           aria-label="Target finish time control"
-          class="w-full border-b border-ink bg-sheet-alt px-3.5 py-3 lg:rounded-[2px] lg:border lg:px-4"
+          class="w-full border-b border-outline-variant bg-sheet px-3.5 py-3.5 lg:rounded-lg lg:border lg:px-4"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -1783,7 +1763,7 @@
           onclick={() => (splitsOpen = !splitsOpen)}
           aria-expanded={splitsOpen}
           class="lg:hidden flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet {splitsOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -1843,13 +1823,13 @@
          ═══════════════════════════════════════════════════════════════════════ -->
     <div class="w-full lg:px-4 lg:pb-8 lg:space-y-3">
       <!-- Accordion #2: TERRAIN & TOP CLIMBS (Grade Distribution + T1-T5) -->
-      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (terrainOpen = !terrainOpen)}
           aria-expanded={terrainOpen}
           class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {terrainOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -1895,13 +1875,13 @@
       </section>
 
       <!-- Accordion #3: RACE STRATEGY & PACING -->
-      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (strategyOpen = !strategyOpen)}
           aria-expanded={strategyOpen}
           class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {strategyOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -1914,7 +1894,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[11px] tabular-nums {flagOffUnset ? 'font-semibold text-status-caution' : 'text-ink-muted'}">
-              {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (SET START)' : ''} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
+              {flagOffUnset ? 'Flag-off — (SET START)' : `${flagOffTime} ${startTimeInfo.tzLabel}`} · {fatigueDrift > 0 ? `+${Math.round(fatigueDrift * 100)}%` : `${Math.round(fatigueDrift * 100)}%`}
             </span>
             <span
               class="material-symbols-outlined text-[20px] text-ink transition-transform duration-150 {strategyOpen
@@ -1945,7 +1925,6 @@
             onUpdateAltitudeAcclimatization={(mode) => runnerProfileStore.setAltitudeAcclimatization(mode)}
             onUpdateFlagOffTime={(hhmm) => {
               flagOffTime = hhmm;
-              flagOffUnset = false;
             }}
             onUpdateRaceDate={(isoDate) => (customRaceDate = isoDate || null)}
           />
@@ -1953,13 +1932,13 @@
       </section>
 
       <!-- Accordion #4: NUTRITION & DROP-BAG -->
-      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (nutritionOpen = !nutritionOpen)}
           aria-expanded={nutritionOpen}
           class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {nutritionOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -2005,13 +1984,13 @@
       </section>
 
       <!-- Accordion #5: ROUTE WEATHER (OPEN-METEO) -->
-      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (weatherOpen = !weatherOpen)}
           aria-expanded={weatherOpen}
           class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {weatherOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -2053,13 +2032,13 @@
       </section>
 
       <!-- Accordion #5: COURSE SEGMENTS & PER-SEGMENT OVERRIDES -->
-      <section class="border-b border-ink bg-sheet lg:rounded-[2px] lg:border">
+      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (segmentsOpen = !segmentsOpen)}
           aria-expanded={segmentsOpen}
           class="flex w-full items-center justify-between gap-2 bg-sheet-alt px-3.5 py-3 text-left transition-colors duration-100 hover:bg-sheet lg:px-4 {segmentsOpen
-            ? 'border-b border-ink'
+            ? 'border-b border-outline-variant'
             : ''}"
         >
           <div class="flex items-center gap-2 min-w-0">
@@ -2111,7 +2090,7 @@
         type="button"
         disabled={!result || !result.feasible}
         onclick={() => openExportStudio('gpx_crew')}
-        class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+        class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">share</span>
         <span>Share / Export Race Pack</span>
@@ -2142,7 +2121,7 @@
   planName={courseDisplayTitle}
   subtitle={activeRaceContext
     ? `${startTimeInfo.dateISO} · ${activeRaceContext.race.location}`
-    : `${startTimeInfo.dateISO} · Flag-Off ${flagOffTime} ${startTimeInfo.tzLabel}`}
+    : `${startTimeInfo.dateISO} · ${flagOffUnset ? 'Flag-Off —' : `Flag-Off ${flagOffTime} ${startTimeInfo.tzLabel}`}`}
   tzLabel={startTimeInfo.tzLabel}
   raceId={activeRaceContext?.race.id ?? null}
   categoryId={activeRaceContext?.category.id ?? null}

@@ -429,29 +429,14 @@
 </script>
 
 <div class="space-y-5">
-  <!-- Header + Share / Backup Actions -->
-  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+  <!-- Clean Editorial Header + Share / Backup Actions -->
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
     <div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span
-          class="rounded-[2px] border border-ink bg-sheet px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink"
-        >
-          My Season &amp; Saved Plans
-        </span>
-        <span class="font-mono text-xs tabular-nums text-ink-muted">
-          A:{summary.priorityCounts.A} · B:{summary.priorityCounts.B} · C:{summary.priorityCounts.C}
-        </span>
-        {#if savedPlans.length > 0}
-          <span class="font-mono text-xs tabular-nums text-trail-emerald">
-            · {savedPlans.length} GPX {savedPlans.length === 1 ? 'plan' : 'plans'} saved
-          </span>
-        {/if}
-      </div>
-      <h1 class="mt-1 font-display text-3xl font-extrabold uppercase tracking-tight text-ink">
-        Personal Trail Season Hub
+      <h1 class="font-sans text-2xl sm:text-[28px] font-bold tracking-tight text-ink">
+        Season Arc
       </h1>
-      <p class="font-sans text-xs text-ink-muted">
-        Plan A/B/C peaks, share your season as a link, and resume any auto-saved GPX pace plan from one place.
+      <p class="mt-0.5 font-sans text-xs text-ink-muted">
+        Plan A/B/C peaks, share your season as a link, and resume auto-saved GPX pace plans.
       </p>
     </div>
 
@@ -460,9 +445,9 @@
         type="button"
         onclick={shareSeasonLink}
         disabled={summary.raceCount === 0}
-        class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
         <span>Share Season Link</span>
       </button>
 
@@ -470,16 +455,16 @@
         <button
           type="button"
           onclick={downloadFullSeasonIcs}
-          class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-3 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt transition-colors duration-100"
+          class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
           title="Export all season races into one .ics calendar file"
         >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_add_on</span>
-          <span>All .ICS</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_add_on</span>
+          <span>.ICS</span>
         </button>
       {/if}
 
       <label
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+        class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         title="Import .trailarc.json backup"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
@@ -490,7 +475,7 @@
       <button
         type="button"
         onclick={exportTrailArcJson}
-        class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink/50 bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         title="Download full .trailarc.json backup (profile + season + all saved GPX plans)"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
@@ -500,20 +485,19 @@
   </div>
 
   <!-- Sub-Tab Switcher: Season Arc vs Saved GPX Plans -->
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink pb-0">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant">
     <div class="flex items-center gap-1" role="tablist" aria-label="Season hub views">
       <button
         type="button"
         role="tab"
         aria-selected={activeSubTab === 'season'}
         onclick={() => (activeSubTab = 'season')}
-        class="inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeSubTab === 'season'
-          ? 'border-ink text-ink'
+        class="inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'season'
+          ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
         <span>Season Arc</span>
-        <span class="rounded-[2px] border border-ink/40 bg-sheet px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink">
+        <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
           {seasonRaces.length}
         </span>
       </button>
@@ -523,37 +507,35 @@
         role="tab"
         aria-selected={activeSubTab === 'plans'}
         onclick={() => (activeSubTab = 'plans')}
-        class="inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {activeSubTab === 'plans'
-          ? 'border-ink text-ink'
+        class="inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'plans'
+          ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
         <span>Saved GPX Plans</span>
-        <span class="rounded-[2px] border border-ink/40 bg-sheet px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink">
+        <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
           {savedPlans.length}
         </span>
       </button>
     </div>
 
     {#if activeSubTab === 'season' && summary.availableYears.length > 1}
-      <div class="flex items-center gap-1 pb-2">
-        <span class="mr-1 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Year</span>
+      <div class="flex items-center gap-1.5 pb-2">
         <button
           type="button"
           onclick={() => (yearFilter = 'all')}
-          class="rounded-[2px] border px-2 py-1 font-mono text-[11px] font-semibold transition-colors {yearFilter === 'all'
-            ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
-            : 'border-ink/30 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+          class="rounded-full border px-3 py-0.5 font-sans text-xs font-medium transition-colors {yearFilter === 'all'
+            ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+            : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
         >
-          ALL
+          All
         </button>
         {#each summary.availableYears as yr (yr)}
           <button
             type="button"
             onclick={() => (yearFilter = yr)}
-            class="rounded-[2px] border px-2 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors {yearFilter === yr
-              ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
-              : 'border-ink/30 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+            class="rounded-full border px-3 py-0.5 font-mono text-xs font-medium tabular-nums transition-colors {yearFilter === yr
+              ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald font-semibold'
+              : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
           >
             {yr}
           </button>
@@ -566,11 +548,11 @@
   {#if sharedSeasonPayload}
     <section
       aria-label="Shared season link preview"
-      class="rounded-[2px] border border-trail-emerald bg-status-safe-bg p-4 space-y-3"
+      class="rounded-lg border border-trail-emerald/50 bg-status-safe-bg p-4 space-y-3"
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div class="flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-trail-emerald">
+          <div class="flex items-center gap-1.5 font-sans text-xs font-semibold text-trail-emerald">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">link</span>
             <span>Shared Season Arc Link ({sharedSeasonPayload.races.length} races)</span>
           </div>
@@ -590,8 +572,8 @@
       {#if sharedPreviewEntries.length > 0}
         <div class="flex flex-wrap gap-1.5">
           {#each sharedPreviewEntries as item (`shared-${item.race.id}-${item.category.id}`)}
-            <span class="inline-flex items-center gap-1 rounded-[2px] border border-ink/30 bg-sheet px-2 py-0.5 font-mono text-[11px] text-ink">
-              <span class="rounded-[2px] px-1 text-[10px] font-bold {priorityPillClasses(item.seasonRace.priority)}">
+            <span class="inline-flex items-center gap-1 rounded-sm border border-outline-variant bg-sheet px-2 py-0.5 font-mono text-[11px] text-ink">
+              <span class="rounded-sm px-1 text-[10px] font-bold {priorityPillClasses(item.seasonRace.priority)}">
                 {item.seasonRace.priority}
               </span>
               <span>{item.race.startDate.slice(0, 7)}</span>
@@ -606,7 +588,7 @@
         <button
           type="button"
           onclick={() => applySharedSeason('merge')}
-          class="inline-flex items-center gap-1.5 rounded-[2px] bg-trail-emerald px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
+          class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">merge</span>
           <span>Merge into My Season</span>
@@ -614,7 +596,7 @@
         <button
           type="button"
           onclick={() => applySharedSeason('replace')}
-          class="inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-3.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sheet-alt"
+          class="inline-flex h-8 items-center gap-1.5 rounded-md border border-outline-variant bg-sheet px-3.5 font-sans text-xs font-medium text-ink hover:border-ink/40"
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
           <span>Replace My Season</span>
@@ -626,9 +608,9 @@
   {#if statusMessage}
     <div
       role="status"
-      class="flex items-center justify-between gap-2 rounded-[2px] border px-4 py-2.5 text-xs {statusMessage.kind === 'ok'
-        ? 'border-status-safe bg-status-safe-bg text-status-safe'
-        : 'border-status-danger bg-status-danger-bg text-status-danger'}"
+      class="flex items-center justify-between gap-2 rounded-md border px-4 py-2.5 text-xs {statusMessage.kind === 'ok'
+        ? 'border-status-safe/40 bg-status-safe-bg text-status-safe'
+        : 'border-status-danger/40 bg-status-danger-bg text-status-danger'}"
     >
       <span>{statusMessage.text}</span>
       <button type="button" onclick={() => (statusMessage = null)} class="underline font-semibold shrink-0">Dismiss</button>
@@ -636,9 +618,9 @@
   {/if}
 
   {#if shareLinkPreview}
-    <div class="flex flex-col gap-2 rounded-[2px] border border-ink/40 bg-sheet-alt p-3 sm:flex-row sm:items-center">
+    <div class="flex flex-col gap-2 rounded-lg border border-outline-variant bg-sheet p-3 sm:flex-row sm:items-center">
       <div class="min-w-0 flex-1">
-        <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <div class="font-sans text-[11px] font-medium text-ink-muted">
           Shareable Season URL (no account needed)
         </div>
         <input
@@ -646,13 +628,13 @@
           readonly
           value={shareLinkPreview}
           onclick={(e) => (e.currentTarget as HTMLInputElement).select()}
-          class="mt-1 w-full rounded-[2px] border border-ink/30 bg-sheet px-2.5 py-1 font-mono text-[11px] text-ink focus:outline-none"
+          class="mt-1 w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-[11px] text-ink focus:outline-none"
         />
       </div>
       <button
         type="button"
         onclick={() => (shareLinkPreview = null)}
-        class="self-start sm:self-end rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-ink"
+        class="self-start sm:self-end rounded-md border border-outline-variant bg-sheet px-3 py-1.5 font-sans text-xs font-medium text-ink hover:border-ink/40"
       >
         Hide
       </button>
@@ -660,98 +642,106 @@
   {/if}
 
   {#if activeSubTab === 'season'}
-    <!-- Yearly KPI Summary Strip -->
-    <section class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-      <div class="rounded-[2px] border border-ink bg-sheet p-4">
-        <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          {yearFilter === 'all' ? 'Total' : yearFilter} Effort-KM
-        </div>
-        <div class="mt-1 font-mono text-2xl font-semibold tabular-nums text-trail-emerald">
+    <!-- Unified Hairline-Divided Telemetry Bar (2x2 mobile, 4-col desktop) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-lg border border-outline-variant bg-sheet">
+      <div class="border-b border-r border-grid-line p-4 lg:border-b-0">
+        <div class="font-mono text-2xl font-bold tabular-nums text-ink">
           {formatMetric(summary.totalEffortKm, 1)}
+          <span class="font-sans text-xs font-medium text-ink-muted">Eff-KM</span>
         </div>
-        <div class="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+        <div class="mt-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
           {formatMetric(summary.totalDistanceKm, 0, ' km')} · {formatElevation(summary.totalElevationGainM, { signed: true })}
         </div>
       </div>
 
-      <div class="rounded-[2px] border border-ink bg-sheet p-4">
-        <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Target Races</div>
-        <div class="mt-1 flex items-baseline gap-2">
-          <span class="font-mono text-2xl font-semibold tabular-nums text-ink">
+      <div class="border-b border-grid-line p-4 lg:border-b-0 lg:border-r">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-mono text-2xl font-bold tabular-nums text-ink">
             {summary.raceCount}
-          </span>
+            <span class="font-sans text-xs font-medium text-ink-muted">{summary.raceCount === 1 ? 'Race' : 'Races'}</span>
+          </div>
           {#if summary.totalItraPoints > 0}
-            <span class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-trail-emerald">
-              {summary.totalItraPoints} ITRA pts
+            <span class="font-mono text-[11px] font-medium tabular-nums text-trail-emerald">
+              {summary.totalItraPoints} ITRA
             </span>
           {/if}
         </div>
         <div class="mt-0.5 font-sans text-xs text-ink-muted">
-          {summary.priorityCounts.A} A-Goal · {summary.priorityCounts.B} B-Build · {summary.priorityCounts.C} C-Fun
+          A:{summary.priorityCounts.A} · B:{summary.priorityCounts.B} · C:{summary.priorityCounts.C}
         </div>
       </div>
 
-      <div class="rounded-[2px] border border-ink bg-sheet p-4">
-        <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Recovery Spacing</div>
-        <div
-          class="mt-1 font-mono text-2xl font-semibold tabular-nums {summary.overlapCount > 0
-            ? 'text-status-danger'
-            : summary.tightRecoveryCount > 0
-              ? 'text-summit-orange'
-              : 'text-trail-emerald'}"
-        >
-          {summary.raceCount < 2
-            ? '—'
-            : summary.overlapCount > 0
-              ? `${summary.overlapCount} Overlap`
+      <div class="border-r border-grid-line p-4">
+        <div class="flex items-center gap-1.5">
+          {#if summary.raceCount >= 2}
+            <span
+              class="h-2 w-2 rounded-full {summary.overlapCount > 0
+                ? 'bg-status-danger'
+                : summary.tightRecoveryCount > 0
+                  ? 'bg-summit-orange'
+                  : 'bg-trail-emerald'}"
+              aria-hidden="true"
+            ></span>
+          {/if}
+          <span
+            class="font-sans text-lg font-bold {summary.overlapCount > 0
+              ? 'text-status-danger'
               : summary.tightRecoveryCount > 0
-                ? `${summary.tightRecoveryCount} Tight`
-                : 'Balanced'}
+                ? 'text-summit-orange'
+                : 'text-ink'}"
+          >
+            {summary.raceCount < 2
+              ? '—'
+              : summary.overlapCount > 0
+                ? `${summary.overlapCount} Overlap`
+                : summary.tightRecoveryCount > 0
+                  ? `${summary.tightRecoveryCount} Tight`
+                  : 'Balanced'}
+          </span>
         </div>
         <div class="mt-0.5 font-sans text-xs text-ink-muted">
-          Checks 2–4 wk ultra recovery windows
+          Recovery spacing
         </div>
       </div>
 
-      <div class="col-span-2 rounded-[2px] border border-ink bg-sheet p-4">
-        <div class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Estimated Registration Budget</div>
-        <div class="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <div class="p-4">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           {#if summary.budgetsByCurrency.length > 0}
             {#each summary.budgetsByCurrency as b (b.currency)}
-              <span class="font-mono text-2xl font-semibold tabular-nums text-ink">
+              <span class="font-mono text-xl font-bold tabular-nums text-ink">
                 {formatCurrency(b.amount, b.currency, true)}
               </span>
             {/each}
           {:else}
-            <span class="font-mono text-2xl font-semibold tabular-nums text-ink-muted">—</span>
+            <span class="font-mono text-xl font-bold tabular-nums text-ink-muted">—</span>
           {/if}
         </div>
         <div class="mt-0.5 font-sans text-xs text-ink-muted">
-          Multi-currency sum from bookmarked categories
+          Est. registration budget
         </div>
       </div>
     </section>
 
     <!-- Horizontal 12-Month Timeline Grid -->
-    <section class="overflow-hidden rounded-[2px] border border-ink bg-sheet">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-4 py-3">
+    <section class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-3">
         <div>
-          <h2 class="font-display text-lg font-bold uppercase tracking-wide text-ink">
+          <h2 class="font-sans text-sm font-semibold text-ink">
             12-Month Race Timeline {yearFilter !== 'all' ? `(${yearFilter})` : ''}
           </h2>
           <p class="font-sans text-xs text-ink-muted">
             Click any race pill to jump to its card below
           </p>
         </div>
-        <div class="flex items-center gap-3 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-          <span class="inline-flex items-center gap-1">
-            <span class="h-2.5 w-2.5 rounded-[2px] bg-summit-orange"></span> A-Peak
+        <div class="flex items-center gap-3 font-sans text-xs text-ink-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-sm bg-summit-orange"></span> A-Peak
           </span>
-          <span class="inline-flex items-center gap-1">
-            <span class="h-2.5 w-2.5 rounded-[2px] bg-trail-emerald"></span> B-Build
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-sm bg-trail-emerald"></span> B-Build
           </span>
-          <span class="inline-flex items-center gap-1">
-            <span class="h-2.5 w-2.5 rounded-[2px] border border-ink/30 bg-ink/15 dark:bg-white/15"></span> C-Fun
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-sm border border-outline-variant bg-surface-container"></span> C-Fun
           </span>
         </div>
       </div>
@@ -761,9 +751,9 @@
           {#each MONTHS as label, mIdx (label)}
             {@const monthEntries = summary.entries.filter((e) => e.monthIndex === mIdx)}
             <div
-              class="flex min-h-[104px] lg:min-h-[124px] flex-col rounded-[2px] border border-ink/25 bg-sheet-alt/60 p-2"
+              class="flex min-h-[104px] lg:min-h-[120px] flex-col rounded-md border border-grid-line bg-sheet-alt/60 p-2"
             >
-              <div class="mb-2 flex items-center justify-between border-b border-ink/15 pb-1">
+              <div class="mb-2 flex items-center justify-between border-b border-grid-line pb-1">
                 <span class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{label}</span>
                 {#if monthEntries.length > 0}
                   <span class="font-mono text-[11px] font-semibold tabular-nums text-trail-emerald">
@@ -777,12 +767,12 @@
                   <button
                     type="button"
                     onclick={() => scrollToRaceCard(entryKey)}
-                    class="w-full text-left rounded-[2px] border border-ink/30 bg-sheet p-1.5 hover:border-ink transition-colors duration-100"
+                    class="w-full text-left rounded-sm border border-outline-variant bg-sheet p-1.5 hover:border-trail-emerald transition-colors duration-100"
                     title={`${entry.race.name} (${entry.race.startDate})`}
                   >
                     <div class="flex items-center justify-between gap-1">
                       <span
-                        class="rounded-[2px] px-1 py-0.5 font-mono text-[10px] font-bold {priorityPillClasses(entry.seasonRace.priority)}"
+                        class="rounded-sm px-1 py-0.5 font-mono text-[10px] font-bold {priorityPillClasses(entry.seasonRace.priority)}"
                       >
                         {entry.seasonRace.priority}
                       </span>
@@ -810,10 +800,10 @@
     <!-- Quick Add Race Bar -->
     <form
       onsubmit={addSelectedToSeason}
-      class="flex flex-col gap-3 rounded-[2px] border border-ink bg-sheet p-4 lg:flex-row lg:items-end"
+      class="flex flex-col gap-3 rounded-lg border border-outline-variant bg-sheet p-4 lg:flex-row lg:items-end"
     >
       <div class="w-full lg:w-52">
-        <label for="season-race-search" class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <label for="season-race-search" class="block font-sans text-[11px] font-medium text-ink-muted">
           Filter Catalog
         </label>
         <input
@@ -821,19 +811,19 @@
           type="search"
           bind:value={raceSearch}
           placeholder="Search race, year, region..."
-          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-2 font-sans text-xs text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"
+          class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink placeholder:text-ink-muted focus:border-trail-emerald focus:outline-none"
         />
       </div>
 
       <div class="flex-1 min-w-0">
-        <label for="season-race-select" class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <label for="season-race-select" class="block font-sans text-[11px] font-medium text-ink-muted">
           Add Race ({filteredCatalog.length})
         </label>
         <select
           id="season-race-select"
           bind:value={selectedRaceId}
           disabled={isLoading || filteredCatalog.length === 0}
-          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+          class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
         >
           {#if filteredCatalog.length === 0}
             <option value="">No matching races</option>
@@ -846,13 +836,13 @@
       </div>
 
       <div class="w-full lg:w-44">
-        <label for="season-cat-select" class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <label for="season-cat-select" class="block font-sans text-[11px] font-medium text-ink-muted">
           Category
         </label>
         <select
           id="season-cat-select"
           bind:value={selectedCategoryId}
-          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+          class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
         >
           {#if selectedRaceObj}
             {#each selectedRaceObj.categories as c (c.id)}
@@ -863,13 +853,13 @@
       </div>
 
       <div class="w-full lg:w-32">
-        <label for="season-prio-select" class="block font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <label for="season-prio-select" class="block font-sans text-[11px] font-medium text-ink-muted">
           Priority
         </label>
         <select
           id="season-prio-select"
           bind:value={selectedPriority}
-          class="mt-1 w-full rounded-[2px] border border-ink/40 bg-sheet-alt px-2.5 py-2 font-sans text-xs text-ink focus:border-ink focus:outline-none"
+          class="mt-1 w-full rounded-md border border-outline-variant bg-sheet px-2.5 py-2 font-sans text-xs text-ink focus:border-trail-emerald focus:outline-none"
         >
           <option value="A">A — Peak</option>
           <option value="B">B — Build</option>
@@ -880,18 +870,18 @@
       <button
         type="submit"
         disabled={!selectedRaceId || !selectedCategoryId}
-        class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-trail-emerald px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
+        class="inline-flex h-[34px] items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
         <span>Add</span>
       </button>
     </form>
 
-    <!-- Chronological Race Cards with Recovery Gap Badges -->
+    <!-- Chronological Race Cards with Quiet Recovery Gap Dividers -->
     {#if summary.entries.length === 0}
-      <section class="rounded-[2px] border border-ink bg-sheet p-8 text-center">
+      <section class="rounded-lg border border-outline-variant bg-sheet p-8 text-center">
         <span class="material-symbols-outlined text-[36px] text-trail-emerald" aria-hidden="true">timeline</span>
-        <h3 class="mt-2 font-display text-xl font-bold uppercase tracking-tight text-ink">
+        <h3 class="mt-2 font-sans text-lg font-bold text-ink">
           Your Season Arc is empty
         </h3>
         <p class="mt-1 font-sans text-xs text-ink-muted">
@@ -900,7 +890,7 @@
         <button
           type="button"
           onclick={loadStarterSeason}
-          class="mt-4 inline-flex items-center gap-1.5 rounded-[2px] border border-ink bg-sheet-alt px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+          class="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
           <span>Load Sample 2027 Season (4 Races)</span>
@@ -915,13 +905,14 @@
           {@const countdown = formatCountdown(entry.race.startDate)}
 
           {#if entry.recoveryDaysFromPrev !== null}
-            <div class="flex items-center justify-center">
+            <div class="flex items-center gap-3 py-0.5">
+              <div class="h-px flex-1 bg-grid-line"></div>
               <span
-                class="inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-0.5 font-mono text-[11px] tabular-nums {entry.recoveryStatus === 'overlap'
-                  ? 'border-status-danger bg-status-danger-bg text-status-danger font-semibold'
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[11px] tabular-nums {entry.recoveryStatus === 'overlap'
+                  ? 'border-status-danger/50 bg-status-danger-bg text-status-danger font-semibold'
                   : entry.recoveryStatus === 'tight'
-                    ? 'border-status-caution bg-status-caution-bg text-status-caution font-semibold'
-                    : 'border-ink/25 bg-sheet-alt text-ink-muted'}"
+                    ? 'border-status-caution/50 bg-status-caution-bg text-status-caution font-semibold'
+                    : 'border-grid-line bg-sheet text-ink-muted'}"
               >
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">
                   {entry.recoveryStatus === 'overlap'
@@ -931,22 +922,23 @@
                       : 'schedule'}
                 </span>
                 {#if entry.recoveryStatus === 'overlap'}
-                  DATE OVERLAP ({entry.recoveryDaysFromPrev}d gap)
+                  Date overlap ({entry.recoveryDaysFromPrev}d gap)
                 {:else}
-                  {entry.recoveryWeeksFromPrev} wks ({entry.recoveryDaysFromPrev}d) recovery gap
+                  {entry.recoveryWeeksFromPrev} wks ({entry.recoveryDaysFromPrev}d) recovery
                   {entry.recoveryStatus === 'tight' && entry.recommendedMinDays
-                    ? `· TIGHT (rec ≥${entry.recommendedMinDays}d)`
+                    ? `· Tight (rec ≥${entry.recommendedMinDays}d)`
                     : ''}
                 {/if}
               </span>
+              <div class="h-px flex-1 bg-grid-line"></div>
             </div>
           {/if}
 
           <article
             id={`season-card-${entryKey}`}
-            class="flex flex-col gap-4 rounded-[2px] border bg-sheet p-4 md:flex-row md:items-center md:justify-between transition-colors duration-200 {highlightedKey === entryKey
-              ? 'border-trail-emerald ring-2 ring-trail-emerald/30'
-              : 'border-ink'}"
+            class="flex flex-col gap-4 rounded-lg border bg-sheet p-4 md:flex-row md:items-center md:justify-between transition-colors duration-200 {highlightedKey === entryKey
+              ? 'border-trail-emerald ring-2 ring-trail-emerald/25'
+              : 'border-outline-variant hover:border-ink/40'}"
           >
             <div class="flex items-start gap-3 min-w-0">
               <div class="flex flex-col gap-1 shrink-0">
@@ -956,9 +948,9 @@
                     onclick={() =>
                       changePriority(entry.race.id, entry.category.id, p as RacePriority)}
                     aria-label={`Set priority ${p}`}
-                    class="h-6 w-7 rounded-[2px] font-mono text-[11px] font-bold transition-colors duration-100 {entry.seasonRace.priority === p
+                    class="h-6 w-7 rounded-sm font-mono text-[11px] font-bold transition-colors duration-100 {entry.seasonRace.priority === p
                       ? priorityPillClasses(p as RacePriority)
-                      : 'border border-ink/25 bg-sheet-alt text-ink-muted hover:border-ink hover:text-ink'}"
+                      : 'border border-grid-line bg-sheet-alt text-ink-muted hover:border-ink/40 hover:text-ink'}"
                   >
                     {p}
                   </button>
@@ -1036,7 +1028,7 @@
                 {#if readiness && readiness.level !== 'unknown'}
                   <div class="mt-1.5 flex flex-wrap items-center gap-2">
                     <span
-                      class="inline-flex items-center gap-1 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase {readinessBadgeClasses(readiness.level)}"
+                      class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase {readinessBadgeClasses(readiness.level)}"
                     >
                       {readinessLabel(readiness.level)}
                     </span>
@@ -1051,21 +1043,11 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onclick={() => downloadIcs(entry.race, entry.category)}
-                class="inline-flex h-8 items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
-                title="Export .ics calendar reminder"
-              >
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event</span>
-                <span>.ICS</span>
-              </button>
-
               {#if savedForRace}
                 <button
                   type="button"
                   onclick={() => onResumeSavedPlan(savedForRace)}
-                  class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-trail-emerald px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
+                  class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
                   <span>Resume Plan</span>
@@ -1079,7 +1061,7 @@
                       category: entry.category,
                       seededTargetSec: seedTargetSecondsForCategory(entry.category, profile),
                     })}
-                  class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                  class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
                   <span>Plan Race</span>
@@ -1088,10 +1070,20 @@
 
               <button
                 type="button"
+                onclick={() => downloadIcs(entry.race, entry.category)}
+                class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
+                title="Export .ics calendar reminder"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event</span>
+                <span>.ICS</span>
+              </button>
+
+              <button
+                type="button"
                 onclick={() => removeEntry(entry.race.id, entry.category.id)}
                 aria-label={`Remove ${entry.race.name} from season`}
                 title="Remove from season"
-                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
               </button>
@@ -1112,14 +1104,14 @@
                 confirmClearSeason = false;
                 statusMessage = { kind: 'ok', text: 'Cleared Season Arc.' };
               }}
-              class="rounded-[2px] bg-status-danger px-2.5 py-1 font-semibold uppercase tracking-wider text-white"
+              class="rounded-md bg-status-danger px-2.5 py-1 font-semibold text-white"
             >
               Confirm
             </button>
             <button
               type="button"
               onclick={() => (confirmClearSeason = false)}
-              class="rounded-[2px] border border-ink/40 px-2.5 py-1 text-ink"
+              class="rounded-md border border-outline-variant px-2.5 py-1 text-ink"
             >
               Cancel
             </button>
@@ -1128,7 +1120,7 @@
           <button
             type="button"
             onclick={() => (confirmClearSeason = true)}
-            class="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted hover:text-status-danger"
+            class="inline-flex items-center gap-1 font-sans text-xs font-medium text-ink-muted hover:text-status-danger"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_sweep</span>
             <span>Clear Season</span>
@@ -1139,9 +1131,9 @@
   {:else}
     <!-- Sub-Tab 2: Saved GPX Pace Plans (auto-saved locally in localStorage + IndexedDB GPX cache) -->
     {#if savedPlans.length === 0}
-      <section class="rounded-[2px] border border-ink bg-sheet p-8 text-center">
+      <section class="rounded-lg border border-outline-variant bg-sheet p-8 text-center">
         <span class="material-symbols-outlined text-[36px] text-trail-emerald" aria-hidden="true">folder_open</span>
-        <h3 class="mt-2 font-display text-xl font-bold uppercase tracking-tight text-ink">
+        <h3 class="mt-2 font-sans text-lg font-bold text-ink">
           No saved GPX plans yet
         </h3>
         <p class="mt-1 font-sans text-xs text-ink-muted">
@@ -1150,7 +1142,7 @@
         <button
           type="button"
           onclick={onOpenStudio}
-          class="mt-4 inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 transition-colors duration-100"
+          class="mt-4 inline-flex h-9 items-center gap-1.5 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">route</span>
           <span>Open GPX Pace Studio</span>
@@ -1159,15 +1151,15 @@
     {:else}
       <div class="space-y-3">
         {#each savedPlans as plan (plan.id)}
-          <article class="flex flex-col gap-3 rounded-[2px] border border-ink bg-sheet p-4 md:flex-row md:items-center md:justify-between">
+          <article class="flex flex-col gap-3 rounded-lg border border-outline-variant bg-sheet p-4 hover:border-ink/40 md:flex-row md:items-center md:justify-between transition-colors duration-100">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span
-                  class="rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase {plan.source === 'hosted'
-                    ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
-                    : 'border-ink/40 bg-sheet-alt text-ink'}"
+                  class="rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase {plan.source === 'hosted'
+                    ? 'border-trail-emerald/40 bg-status-safe-bg text-trail-emerald'
+                    : 'border-grid-line bg-sheet-alt text-ink-muted'}"
                 >
-                  {plan.source === 'hosted' ? 'OFFICIAL GPX' : 'CUSTOM GPX'}
+                  {plan.source === 'hosted' ? 'Official GPX' : 'Custom GPX'}
                 </span>
                 {#if plan.raceDateISO}
                   <span class="font-mono text-xs tabular-nums text-ink-muted">{plan.raceDateISO}</span>
@@ -1180,7 +1172,7 @@
               {#if plan.raceId}
                 {@const matchedRace = catalog.find((r) => r.id === plan.raceId) ?? null}
                 {#if matchedRace}
-                  <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                  <h3 class="font-sans text-[16px] font-bold tracking-tight text-ink truncate">
                     <button
                       type="button"
                       onclick={() => openRaceDetail(matchedRace, plan.categoryId)}
@@ -1189,7 +1181,7 @@
                     >
                       <span class="truncate group-hover:underline underline-offset-2">{plan.planName}</span>
                       <span
-                        class="material-symbols-outlined shrink-0 text-[16px] text-ink-muted group-hover:text-trail-emerald"
+                        class="material-symbols-outlined shrink-0 text-[15px] text-ink-muted group-hover:text-trail-emerald"
                         aria-hidden="true"
                       >
                         open_in_new
@@ -1197,12 +1189,12 @@
                     </button>
                   </h3>
                 {:else}
-                  <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                  <h3 class="font-sans text-[16px] font-bold tracking-tight text-ink truncate">
                     {plan.planName}
                   </h3>
                 {/if}
               {:else}
-                <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                <h3 class="font-sans text-[16px] font-bold tracking-tight text-ink truncate">
                   {plan.planName}
                 </h3>
               {/if}
@@ -1212,7 +1204,7 @@
                   Target <strong class="text-trail-emerald">{formatDuration(plan.targetTotalSec, { compact: true })}</strong>
                 </span>
                 <span>
-                  Start <strong class={plan.flagOffTime === '00:00' ? 'text-summit-orange' : 'text-ink'}>{plan.flagOffTime}{plan.flagOffTime === '00:00' ? ' (UNSET)' : ''}</strong>
+                  Start <strong class={!plan.flagOffTime ? 'text-summit-orange' : 'text-ink'}>{plan.flagOffTime || '—'}{!plan.flagOffTime ? ' (UNSET)' : ''}</strong>
                 </span>
                 {#if plan.distanceKm !== null}
                   <span>{formatMetric(plan.distanceKm, 1, ' km')}</span>
@@ -1231,7 +1223,7 @@
               <button
                 type="button"
                 onclick={() => onResumeSavedPlan(plan)}
-                class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-trail-emerald px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
+                class="inline-flex h-8 items-center gap-1 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
                 <span>Open in Studio</span>
@@ -1240,7 +1232,7 @@
               <button
                 type="button"
                 onclick={() => void copySavedPlanLink(plan)}
-                class="inline-flex h-8 items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
+                class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
                 title="Copy editable #plan= link"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
@@ -1257,7 +1249,7 @@
                 }}
                 aria-label={`Delete saved plan ${plan.planName}`}
                 title="Delete saved plan"
-                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
               </button>

@@ -232,7 +232,7 @@
   {@const hasFee = active.category.fee !== null && active.category.fee !== undefined && active.category.fee >= 0}
   {@const hasAnyMeta = hasItra || hasUtmb || hasMt || hasDnf || hasFee}
   <article
-    class="flex h-full flex-col rounded-[2px] border border-ink bg-sheet p-4 transition-transform duration-100 md:hover:-translate-x-[1px] md:hover:-translate-y-[1px] md:hover:shadow-[2px_2px_0_#0F172A] dark:md:hover:shadow-[2px_2px_0_#F1F5F9]"
+    class="flex h-full flex-col rounded-lg border border-outline-variant bg-sheet p-4 hover:border-ink/40 transition-colors duration-100"
   >
     <!-- TOP CONTENT BLOCK -->
     <div>
@@ -241,28 +241,28 @@
         <div class="flex flex-wrap items-center gap-1.5">
           {#if isDoneOrCanceled}
             <span
-              class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {active.race.status === 'canceled'
+              class="rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {active.race.status === 'canceled'
                 ? 'border border-danger-red bg-danger-red text-white'
-                : 'border border-ink/30 bg-sheet-alt text-ink-muted'}"
+                : 'border border-outline-variant bg-sheet-alt text-ink-muted'}"
             >
               {active.race.status === 'canceled' ? 'CANCELED' : 'DONE'}
             </span>
           {:else}
             <span
-              class="rounded-[2px] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {isUrgentCountdown
+              class="rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums {isUrgentCountdown
                 ? 'bg-summit-orange text-white'
-                : 'bg-ink text-white dark:bg-white dark:text-slate-950'}"
+                : 'bg-surface-container text-ink'}"
             >
               {formatCountdown(active.countdownDays, active.race.status)}
             </span>
             <span
-              class="rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(active.race.status)}"
+              class="rounded-sm px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {statusPillClasses(active.race.status)}"
             >
               {statusLabel(active.race.status)}
             </span>
           {/if}
           <span
-            class="rounded-[2px] border border-ink/25 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
+            class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-ink-muted"
           >
             {active.race.region === 'indonesia'
               ? 'IDN'
@@ -272,7 +272,7 @@
           </span>
           {#if active.race.series && active.race.series !== 'independent' && active.race.series !== 'utmb_world_series'}
             <span
-              class="rounded-[2px] border border-ink/30 bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
+              class="rounded-sm border border-outline-variant bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink"
             >
               {active.race.series === 'world_trail_majors'
                 ? 'WTM'
@@ -283,7 +283,7 @@
           {/if}
           {#if hasGpx}
             <span
-              class="rounded-[2px] border border-trail-emerald/50 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
+              class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald"
               title="Official course GPX track ready for Pace Studio"
             >
               GPX
@@ -293,7 +293,7 @@
 
         {#if active.readiness !== 'unknown'}
           <span
-            class="inline-flex shrink-0 items-center gap-1 rounded-[2px] px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
+            class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider {readinessPillClasses(active.readiness)}"
           >
             <span class="h-1.5 w-1.5 rounded-full {readinessDotClasses(active.readiness)}"></span>
             {readinessLabel(active.readiness)}
@@ -307,7 +307,7 @@
         class="mt-2.5 block w-full text-left"
       >
         <h3
-          class="font-display text-2xl font-extrabold uppercase leading-[1.08] tracking-tight text-ink hover:text-trail-emerald transition-colors duration-100"
+          class="font-sans text-[18px] font-bold leading-snug tracking-tight text-ink hover:text-trail-emerald transition-colors duration-100"
         >
           {active.race.name}
         </h3>
@@ -331,9 +331,9 @@
                 [entry.race.id]: catRow.category.id,
               })}
             title={catRow.category.label}
-            class="shrink-0 rounded-[2px] border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {active.category.id === catRow.category.id
-              ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-slate-950'
-              : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+            class="shrink-0 rounded-sm border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors duration-100 {active.category.id === catRow.category.id
+              ? 'border-trail-emerald/60 bg-status-safe-bg text-trail-emerald'
+              : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
           >
             {chipInfo.chip}
           </button>
@@ -347,14 +347,14 @@
         </div>
       {/if}
 
-      <!-- Perforated Divider -->
-      <hr class="my-3 border-0 border-t border-dashed border-ink/25" />
+      <!-- Subtle Hairline Divider -->
+      <hr class="my-3 border-0 border-t border-grid-line" />
 
-      <!-- ZONE 2: Clean 2-Column IBM Plex Mono Telemetry Grid -->
+      <!-- ZONE 2: Clean 2-Column Tabular Telemetry Grid -->
       <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">
         <div>
-          <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            DIST
+          <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+            Dist
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
             {formatMetric(active.category.distanceKm, 1, ' km')}
@@ -362,8 +362,8 @@
         </div>
 
         <div>
-          <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            ELEV
+          <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+            Elev
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
             {formatElevation(active.category.elevationGainM, { signed: true })}
@@ -371,8 +371,8 @@
         </div>
 
         <div>
-          <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            EFFORT
+          <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+            Effort
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
             {formatMetric(active.metrics.effortKm, 1, ' E-KM')}
@@ -380,7 +380,7 @@
         </div>
 
         <div>
-          <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          <div class="font-sans text-[10px] font-medium uppercase tracking-wider text-ink-muted">
             COT
           </div>
           <div class="font-mono text-sm font-semibold tabular-nums text-ink">
@@ -398,7 +398,7 @@
             {#if hasItra}
               {@const itraColor = itraPointColor(active.category.itraPoints!)}
               <span
-                class="inline-flex h-5 items-center gap-1 rounded-[2px] border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
+                class="inline-flex h-5 items-center gap-1 rounded-sm border border-transparent bg-[#18181B] px-1.5 font-mono text-[10px] font-semibold leading-none text-white dark:border-white/20"
                 title={`ITRA ${active.category.itraPoints} points`}
               >
                 <span class="tracking-tight text-white/90">ITRA</span>
@@ -412,7 +412,7 @@
             {/if}
             {#if hasUtmb && active.category.utmbIndex}
               <span
-                class="inline-flex h-5 items-center rounded-[2px] px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(active.category.utmbIndex)}"
+                class="inline-flex h-5 items-center rounded-sm px-1.5 font-mono text-[10px] font-bold uppercase leading-none {utmbIndexPillClasses(active.category.utmbIndex)}"
                 title={`UTMB Index ${active.category.utmbIndex} category`}
               >
                 UTMB {active.category.utmbIndex}
@@ -441,7 +441,7 @@
 
       {#if active.assessment && active.assessment.predictedFinishSec !== null}
         <div
-          class="mt-2 flex items-center justify-between gap-2 rounded-[2px] border border-grid-line bg-sheet-alt px-2.5 py-1 text-xs"
+          class="mt-2.5 flex items-center justify-between gap-2 rounded-md border border-grid-line bg-sheet-alt px-2.5 py-1.5 text-xs"
         >
           <span class="font-sans text-ink-muted">
             Est. <strong class="font-mono font-semibold tabular-nums text-ink">{formatDuration(active.assessment.predictedFinishSec, { compact: true })}</strong>
@@ -467,12 +467,12 @@
     <div class="mt-auto pt-3">
       <!-- ZONE 3: Real GPX Elevation Profile (strictly hidden when GPX is unavailable) -->
       {#if spark}
-        <hr class="mb-3 border-0 border-t border-dashed border-ink/25" />
+        <hr class="mb-3 border-0 border-t border-grid-line" />
         <div class="relative mb-3">
           <div class="mb-0.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-ink-muted">
-            <span class="uppercase tracking-wider">GPX ELEV PROFILE</span>
+            <span class="uppercase tracking-wider">GPX Profile</span>
             <span>
-              Peak: <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
+              Peak <strong class="text-ink">{spark.summitMeters.toLocaleString('en-US')}m</strong>
             </span>
           </div>
           <svg
@@ -507,16 +507,16 @@
         </div>
       {/if}
 
-      <!-- ZONE 4: Actions — PLAN RACE + Season Bookmark on left, uppercase VIEW STATS on right -->
-      <div class="flex items-center justify-between gap-2 border-t border-ink/20 pt-3">
+      <!-- ZONE 4: Actions — Forest Emerald Plan Race + Bookmark on left, Event Info on right -->
+      <div class="flex items-center justify-between gap-2 border-t border-grid-line pt-3">
         <div class="flex items-center gap-1.5">
           <button
             type="button"
             onclick={() => onPlanRace(active.race, active.category)}
-            class="inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950 dark:hover:bg-trail-emerald dark:hover:text-white transition-colors duration-100"
+            class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
           >
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
-            <span>PLAN RACE</span>
+            <span>Plan Race</span>
           </button>
 
           {#if onToggleSeasonRace}
@@ -526,9 +526,9 @@
               aria-pressed={saved}
               aria-label={saved ? `Remove ${active.race.name} ${activeChip.chip} from Season Arc` : `Add ${active.race.name} ${activeChip.chip} to Season Arc`}
               title={saved ? 'Saved in Season Arc' : 'Add to Season Arc'}
-              class="inline-flex h-[32px] w-[32px] items-center justify-center rounded-[2px] border transition-colors duration-100 {saved
-                ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
-                : 'border-ink/40 bg-sheet text-ink hover:border-ink hover:bg-sheet-alt'}"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors duration-100 {saved
+                ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
+                : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
             >
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
                 {saved ? 'bookmark_added' : 'bookmark_add'}
@@ -540,9 +540,9 @@
         <button
           type="button"
           onclick={() => onInspectRace(active.race, active.category)}
-          class="font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:text-trail-emerald underline-offset-4 hover:underline transition-colors duration-100"
+          class="font-sans text-xs font-semibold text-trail-emerald hover:underline underline-offset-4 transition-colors duration-100"
         >
-          VIEW STATS
+          Event Info
         </button>
       </div>
     </div>
@@ -551,10 +551,10 @@
 
 {#if groupedMonths.length === 0}
   <section
-    class="bg-topo-contours rounded-[2px] border border-ink p-10 text-center"
+    class="rounded-lg border border-outline-variant bg-sheet p-10 text-center"
   >
     <span class="material-symbols-outlined text-[36px] text-ink-muted">search_off</span>
-    <h3 class="mt-2 font-display text-2xl font-bold uppercase text-ink">No matching trail races</h3>
+    <h3 class="mt-2 font-sans text-lg font-bold text-ink">No matching trail races</h3>
     <p class="mt-1 font-sans text-sm text-ink-muted">
       Adjust your region, distance bucket, GPX toggle, readiness filter, or month selection to see events.
     </p>

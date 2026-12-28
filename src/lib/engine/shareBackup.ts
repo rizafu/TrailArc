@@ -145,7 +145,7 @@ export function decodePlanShareHash(hash: string): EditablePlanSharePayload | nu
     const flagOffTime =
       typeof p.flagOffTime === 'string' && /^\d{2}:\d{2}$/.test(p.flagOffTime)
         ? p.flagOffTime
-        : '00:00';
+        : '';
 
     const raceDateISO =
       typeof p.raceDateISO === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.raceDateISO)
