@@ -82,8 +82,8 @@
         <section class="space-y-2 font-sans text-xs sm:text-[13px] leading-relaxed text-ink-muted">
           <p>
             {localeStore.t(
-              'TrailArc is an independent, 100% static ultramarathon and trail running planner built for runners and support crews across Indonesia and Asia. It brings together verified race calendars, Minetti grade-adjusted GPX pacing, Bassett >1,500m altitude modeling, fueling & sodium strategy, and race-day exports — with zero accounts, zero paywalls, and zero tracking.',
-              'TrailArc adalah perencana lari trail dan ultramarathon yang 100% statis dan independen, dibuat untuk pelari dan kru pendukung di Indonesia dan Asia. Menggabungkan kalender lomba terverifikasi, pacing GPX berbasis gradien Minetti, penalti ketinggian Bassett >1.500m, strategi nutrisi & natrium, serta ekspor hari-H lomba — tanpa akun, tanpa paywall, dan tanpa pelacakan.',
+              'TrailArc is an independent, 100% static ultramarathon and trail running planner built for runners and support crews across Indonesia and Asia. It brings together verified race calendars, Minetti grade-adjusted GPX pacing, Bassett >1,500m altitude modeling, fueling & sodium strategy, and race-day exports — with zero accounts, zero paywalls, and zero ads or tracking cookies.',
+              'TrailArc adalah perencana lari trail dan ultramarathon yang 100% statis dan independen, dibuat untuk pelari dan kru pendukung di Indonesia dan Asia. Menggabungkan kalender lomba terverifikasi, pacing GPX berbasis gradien Minetti, penalti ketinggian Bassett >1.500m, strategi nutrisi & natrium, serta ekspor hari-H lomba — tanpa akun, tanpa paywall, dan tanpa iklan atau cookie pelacak.',
             )}
           </p>
         </section>

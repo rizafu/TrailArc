@@ -116,12 +116,12 @@
         {#if activeTab === 'privacy'}
           <section class="space-y-1.5">
             <h3 class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-              {localeStore.t('100% Client-Side & Zero Tracking', '100% Sisi Klien & Tanpa Pelacakan')}
+              {localeStore.t('100% Client-Side & Privacy-First', '100% Sisi Klien & Privasi Utama')}
             </h3>
             <p>
               {localeStore.t(
-                'TrailArc operates entirely in your browser as a static web application hosted on GitHub Pages. We do not run a backend server or database, do not require accounts or logins, and do not use advertising trackers or third-party behavioral analytics cookies.',
-                'TrailArc berjalan sepenuhnya di browser Anda sebagai aplikasi web statis di GitHub Pages. Kami tidak menjalankan server backend atau database, tidak memerlukan akun/login, dan tidak menggunakan pelacak iklan atau cookie analitik pihak ketiga.',
+                'TrailArc operates entirely in your browser as a static web application hosted on GitHub Pages. We do not run a backend server or database, do not require accounts or logins, and do not use advertising trackers or behavioral analytics cookies. We use privacy-first, cookie-free Cloudflare Web Analytics solely for anonymous, aggregated pageview and performance metrics — it never identifies you or accesses your GPX files or race plans.',
+                'TrailArc berjalan sepenuhnya di browser Anda sebagai aplikasi web statis di GitHub Pages. Kami tidak menjalankan server backend atau database, tidak memerlukan akun/login, dan tidak menggunakan pelacak iklan atau cookie analitik perilaku. Kami menggunakan Cloudflare Web Analytics yang ramah privasi dan bebas cookie semata-mata untuk statistik kunjungan serta performa agregat anonim — tidak pernah mengidentifikasi Anda atau mengakses file GPX dan rencana lomba Anda.',
               )}
             </p>
           </section>
