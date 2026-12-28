@@ -1128,38 +1128,55 @@
   {/if}
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       MOBILE (< 1024px) STICKY COMPACT TOP HEADER + COURSE SWITCHER DRAWER
+       MOBILE (< 1024px) SCROLLABLE COURSE HEADER STRIP + COURSE SWITCHER DRAWER
+       (Global top app bar & mobile bottom nav stay visible)
        ═══════════════════════════════════════════════════════════════════════ -->
-  <header
-    class="ta-no-print lg:hidden sticky top-0 z-30 flex h-12 w-full items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3"
+  <section
+    class="ta-no-print lg:hidden w-full border-b border-ink bg-sheet-alt px-3.5 py-3 space-y-2.5"
   >
-    <div class="flex min-w-0 items-center gap-2">
-      <button
-        type="button"
-        onclick={() => onBackToCalendar?.()}
-        aria-label="Back to race calendar"
-        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] text-ink hover:bg-sheet"
-      >
-        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-      </button>
-      <h1 class="truncate font-display text-lg font-extrabold uppercase tracking-tight text-ink">
-        {courseShortTitle}
+    <div class="min-w-0">
+      <h1 class="font-display text-xl font-extrabold uppercase tracking-tight leading-tight text-ink line-clamp-2">
+        {courseDisplayTitle}
       </h1>
+      {#if course}
+        <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
+          <span>{formatMetric(course.distanceKm, 1, ' km')}</span>
+          <span>· {formatElevation(course.elevationGainM, { signed: true })}</span>
+          <span>· E-KM {formatMetric(derivedMetrics?.effortKm, 1)}</span>
+          <span class={flagOffUnset ? 'text-status-caution font-semibold' : ''}>
+            · {flagOffTime} {startTimeInfo.tzLabel}{flagOffUnset ? ' (UNSET)' : ''}
+          </span>
+        </div>
+      {/if}
     </div>
 
-    <button
-      type="button"
-      onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
-      aria-label="Switch race course or upload GPX"
-      aria-expanded={mobileCoursePickerOpen}
-      class="inline-flex h-7 shrink-0 items-center gap-1 rounded-[2px] border border-ink px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink {mobileCoursePickerOpen
-        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-        : 'bg-sheet'}"
-    >
-      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
-      <span>GPX</span>
-    </button>
-  </header>
+    <div class="grid {course ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+      <button
+        type="button"
+        onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
+        aria-label="Switch race course or upload GPX"
+        aria-expanded={mobileCoursePickerOpen}
+        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] border border-ink px-2.5 font-sans text-xs font-semibold uppercase tracking-wider transition-colors duration-100 {mobileCoursePickerOpen
+          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'bg-sheet text-ink'}"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+        <span>{course ? 'Change GPX' : 'Select / Upload GPX'}</span>
+      </button>
+
+      {#if course}
+        <button
+          type="button"
+          disabled={!result || !result.feasible}
+          onclick={() => openExportStudio('gpx_crew')}
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+          <span>Share / Export</span>
+        </button>
+      {/if}
+    </div>
+  </section>
 
   <!-- Mobile GPX Course Switcher Drawer (Official Race GPX Dropdown + Upload .GPX + Reset) -->
   {#if mobileCoursePickerOpen}
@@ -2086,30 +2103,18 @@
   {/if}
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       MOBILE (< 1024px) DOCKED EDGE-TO-EDGE EXPORT / SHARE BAR (Only when course loaded)
+       MOBILE (< 1024px) END-OF-PAGE SHARE / EXPORT CTA (In-flow above global bottom nav)
        ═══════════════════════════════════════════════════════════════════════ -->
   {#if course}
-    <div
-      class="ta-no-print lg:hidden sticky bottom-0 z-30 mt-auto grid w-full grid-cols-2 gap-2 border-t border-ink bg-sheet px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
-    >
-      <button
-        type="button"
-        disabled={!result || !result.feasible}
-        onclick={() => openExportStudio('lockscreen')}
-        class="inline-flex items-center justify-center gap-1.5 rounded-[2px] bg-ink px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
-      >
-        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">smartphone</span>
-        <span>LOCK-SCREEN PNG</span>
-      </button>
-
+    <div class="ta-no-print lg:hidden px-3.5 py-4 bg-sheet">
       <button
         type="button"
         disabled={!result || !result.feasible}
         onclick={() => openExportStudio('gpx_crew')}
-        class="inline-flex items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-sheet px-2.5 py-2 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+        class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald disabled:opacity-45 dark:bg-white dark:text-slate-950 transition-colors duration-100"
       >
-        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-        <span>SHARE / GPX</span>
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">share</span>
+        <span>Share / Export Race Pack</span>
       </button>
     </div>
   {/if}

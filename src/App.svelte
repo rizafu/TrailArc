@@ -20,6 +20,7 @@
   import { savedPlansStore } from './lib/stores/savedPlans.svelte.ts';
   import { supportPromptStore } from './lib/stores/supportPromptStore.svelte.ts';
   import { pwaStore } from './lib/stores/pwaStore.svelte.ts';
+  import HomeLanding from './lib/components/HomeLanding.svelte';
   import RaceCalendar from './lib/components/calendar/RaceCalendar.svelte';
   import PaceStudio from './lib/components/PaceStudio.svelte';
   import SeasonArc from './lib/components/season/SeasonArc.svelte';
@@ -28,11 +29,11 @@
   import SupportModal from './lib/components/support/SupportModal.svelte';
   import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
 
-  type NavTab = 'calendar' | 'studio' | 'season';
+  type NavTab = 'home' | 'calendar' | 'studio' | 'season';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
-  let activeTab = $state<NavTab>('calendar');
+  let activeTab = $state<NavTab>('home');
   let isDark = $state(false);
   let seasonRaces = $state<SeasonRace[]>([]);
   let activePlanSnapshot = $state<PacePlan | null>(null);
@@ -179,7 +180,7 @@
 
   function handleLocationHash() {
     const hash = window.location.hash;
-    if (hash === '#calendar' || hash === '#studio' || hash === '#season') {
+    if (hash === '#home' || hash === '#calendar' || hash === '#studio' || hash === '#season') {
       activeTab = hash.slice(1) as NavTab;
       return;
     }
@@ -202,6 +203,11 @@
     const decodedCrew = decodeCrewShareHash(hash);
     if (decodedCrew) {
       sharedCrewPlan = decodedCrew;
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('race')) {
+      activeTab = 'calendar';
     }
   }
 
@@ -230,16 +236,12 @@
   });
 </script>
 
-<!-- Sticky Top Navbar — Cartographic Field Guide (hidden on mobile Pace Studio where studio owns compact header) -->
-<header
-  class="ta-no-print sticky top-0 z-30 h-14 border-b border-ink bg-sheet-alt {activeTab === 'studio'
-    ? 'hidden lg:block'
-    : ''}"
->
+<!-- Sticky Top Navbar — Cartographic Field Guide (always visible across all tabs) -->
+<header class="ta-no-print sticky top-0 z-30 h-14 border-b border-ink bg-sheet-alt">
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
     <button
       type="button"
-      onclick={() => (activeTab = 'calendar')}
+      onclick={() => (activeTab = 'home')}
       class="flex items-center gap-2.5 text-left"
     >
       <img
@@ -256,6 +258,7 @@
 
     <nav class="hidden md:flex h-full items-center gap-0.5 lg:gap-1" aria-label="Primary">
       {#each [
+        { id: 'home', label: 'HOME', count: null },
         { id: 'calendar', label: 'CALENDAR', count: null },
         { id: 'studio', label: 'PACE STUDIO', count: null },
         {
@@ -329,10 +332,25 @@
 
 <main
   class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'
-    ? 'w-full p-0 lg:mx-auto lg:max-w-[1440px]'
+    ? 'w-full p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
     : 'mx-auto max-w-[1440px] px-4 pt-3 pb-24 md:px-6 md:py-6'}"
 >
-  {#if activeTab === 'calendar'}
+  {#if activeTab === 'home'}
+    <div class="ta-no-print">
+      <HomeLanding
+        profile={runnerProfileStore.profile}
+        {seasonRaces}
+        onNavigate={(tab) => {
+          activeTab = tab;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenReadiness={() => (readinessModalOpen = true)}
+        onToggleSeasonRace={toggleSeasonRace}
+        onPlanRace={handlePlanRace}
+        onResumeSavedPlan={handleResumeSavedPlan}
+      />
+    </div>
+  {:else if activeTab === 'calendar'}
     <div class="ta-no-print">
       <RaceCalendar
         profile={runnerProfileStore.profile}
@@ -371,6 +389,8 @@
         backupProfile={runnerProfileStore.backupProfile}
         activePlan={activePlanSnapshot}
         {sharedSeasonPayload}
+        onOpenReadiness={() => (readinessModalOpen = true)}
+        onToggleSeasonRace={toggleSeasonRace}
         onUpdateSeasonRaces={updateSeasonRaces}
         onImportBackup={handleImportBackup}
         onPlanRace={handlePlanRace}
@@ -423,72 +443,68 @@
   </div>
 </footer>
 
-<!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md, hidden inside mobile Pace Studio which docks its own export bar) -->
-{#if activeTab !== 'studio'}
-  <nav
-    aria-label="Mobile navigation"
-    class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-ink bg-sheet-alt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+<!-- Fixed 4-Tab Mobile Bottom Navigation Bar (< md, always visible including Pace Studio) -->
+<nav
+  aria-label="Mobile navigation"
+  class="ta-no-print md:hidden fixed bottom-0 inset-x-0 z-30 grid min-h-16 grid-cols-4 border-t border-ink bg-sheet-alt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+>
+  <button
+    type="button"
+    onclick={() => (activeTab = 'home')}
+    aria-current={activeTab === 'home' ? 'page' : undefined}
+    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'home'
+      ? 'text-ink font-semibold'
+      : 'text-ink-muted'}"
   >
-    <button
-      type="button"
-      onclick={() => (activeTab = 'calendar')}
-      aria-current={activeTab === 'calendar' ? 'page' : undefined}
-      class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'calendar'
-        ? 'text-ink font-semibold'
-        : 'text-ink-muted'}"
-    >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
-      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Calendar</span>
-    </button>
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Home</span>
+  </button>
 
-    <button
-      type="button"
-      onclick={() => (activeTab = 'studio')}
-      class="flex flex-col items-center justify-center gap-0.5 text-ink-muted transition-colors duration-100 hover:text-ink"
-    >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
-      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Studio</span>
-    </button>
+  <button
+    type="button"
+    onclick={() => (activeTab = 'calendar')}
+    aria-current={activeTab === 'calendar' ? 'page' : undefined}
+    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'calendar'
+      ? 'text-ink font-semibold'
+      : 'text-ink-muted'}"
+  >
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Calendar</span>
+  </button>
 
-    <button
-      type="button"
-      onclick={() => (activeTab = 'season')}
-      aria-current={activeTab === 'season' ? 'page' : undefined}
-      class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'season'
-        ? 'text-ink font-semibold'
-        : 'text-ink-muted'}"
-    >
-      <span class="relative inline-flex">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
-        {#if seasonRaces.length > 0}
-          <span
-            class="absolute -right-2.5 -top-1 rounded-full bg-summit-orange px-1 font-mono text-[9px] font-semibold tabular-nums text-white"
-          >
-            {seasonRaces.length}
-          </span>
-        {/if}
-      </span>
-      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Season</span>
-    </button>
+  <button
+    type="button"
+    onclick={() => (activeTab = 'studio')}
+    aria-current={activeTab === 'studio' ? 'page' : undefined}
+    class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'studio'
+      ? 'text-ink font-semibold'
+      : 'text-ink-muted'}"
+  >
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">route</span>
+    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Studio</span>
+  </button>
 
-    <button
-      type="button"
-      onclick={() => (readinessModalOpen = true)}
-      class="flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {runnerProfileStore.profile
-        ? 'text-trail-emerald font-semibold'
-        : 'text-ink-muted hover:text-ink'}"
-    >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
-      <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">
-        {#if runnerProfileStore.profile}
-          <span class="font-mono tabular-nums">PI {runnerProfileStore.profile.itraIndex}</span>
-        {:else}
-          Ready
-        {/if}
-      </span>
-    </button>
-  </nav>
-{/if}
+  <button
+    type="button"
+    onclick={() => (activeTab = 'season')}
+    aria-current={activeTab === 'season' ? 'page' : undefined}
+    class="relative flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 {activeTab === 'season'
+      ? 'text-ink font-semibold'
+      : 'text-ink-muted'}"
+  >
+    <span class="relative inline-flex">
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+      {#if seasonRaces.length > 0}
+        <span
+          class="absolute -right-2.5 -top-1 rounded-full bg-summit-orange px-1 font-mono text-[9px] font-semibold tabular-nums text-white"
+        >
+          {seasonRaces.length}
+        </span>
+      {/if}
+    </span>
+    <span class="text-[10px] font-semibold uppercase tracking-wider leading-tight">Season</span>
+  </button>
+</nav>
 
 {#if sharedCrewPlan}
   <CrewShareView

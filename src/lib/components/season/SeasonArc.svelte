@@ -31,6 +31,8 @@
     type SeasonSharePayload,
   } from '../../engine/index.ts';
   import { savedPlansStore } from '../../stores/savedPlans.svelte.ts';
+  import RaceDetailDrawer from '../calendar/RaceDetailDrawer.svelte';
+  import type { GpxProfileMap } from '../calendar/sparkline.ts';
 
   interface Props {
     seasonRaces: SeasonRace[];
@@ -38,6 +40,8 @@
     backupProfile: RunnerProfile;
     activePlan: PacePlan | null;
     sharedSeasonPayload?: SeasonSharePayload | null;
+    onOpenReadiness?: () => void;
+    onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onUpdateSeasonRaces: (next: SeasonRace[]) => void;
     onImportBackup: (backup: TrailArcBackup) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
@@ -52,6 +56,8 @@
     backupProfile,
     activePlan,
     sharedSeasonPayload = null,
+    onOpenReadiness,
+    onToggleSeasonRace,
     onUpdateSeasonRaces,
     onImportBackup,
     onPlanRace,
@@ -69,6 +75,9 @@
 
   let activeSubTab = $state<HubSubTab>('season');
   let catalog = $state<Race[]>([]);
+  let gpxProfiles = $state<GpxProfileMap>({});
+  let detailRace = $state<Race | null>(null);
+  let detailCategoryId = $state<string | null>(null);
   let isLoading = $state(true);
   let statusMessage = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
   let yearFilter = $state<number | 'all'>('all');
@@ -392,15 +401,26 @@
     yearFilter = 2027;
   }
 
+  function openRaceDetail(race: Race, categoryId: string | null = null) {
+    detailRace = race;
+    detailCategoryId = categoryId ?? race.categories[0]?.id ?? null;
+  }
+
   onMount(async () => {
     try {
-      const res = await fetch('./data/races.json');
-      if (res.ok) {
-        catalog = (await res.json()) as Race[];
+      const [racesRes, profilesRes] = await Promise.all([
+        fetch('./data/races.json'),
+        fetch('./data/gpx-profiles.json').catch(() => null),
+      ]);
+      if (racesRes.ok) {
+        catalog = (await racesRes.json()) as Race[];
         if (catalog.length > 0) {
-          selectedRaceId = catalog[0]!.id;
-          selectedCategoryId = catalog[0]!.categories[0]?.id ?? '';
+          selectedRaceId = catalog[0]?.id ?? '';
+          selectedCategoryId = catalog[0]?.categories[0]?.id ?? '';
         }
+      }
+      if (profilesRes && profilesRes.ok) {
+        gpxProfiles = (await profilesRes.json()) as GpxProfileMap;
       }
     } finally {
       isLoading = false;
@@ -985,7 +1005,20 @@
                 </div>
 
                 <h3 class="mt-1 font-display text-lg font-bold uppercase tracking-tight text-ink">
-                  {entry.race.name}
+                  <button
+                    type="button"
+                    onclick={() => openRaceDetail(entry.race, entry.category.id)}
+                    class="group inline-flex items-center gap-1 text-left hover:text-trail-emerald transition-colors duration-100"
+                    title="View full race details"
+                  >
+                    <span class="group-hover:underline underline-offset-2">{entry.race.name}</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] text-ink-muted group-hover:text-trail-emerald"
+                      aria-hidden="true"
+                    >
+                      open_in_new
+                    </span>
+                  </button>
                 </h3>
                 <p class="font-sans text-xs text-ink-muted">
                   {entry.race.location} ·
@@ -1021,7 +1054,7 @@
               <button
                 type="button"
                 onclick={() => downloadIcs(entry.race, entry.category)}
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
+                class="inline-flex h-8 items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
                 title="Export .ics calendar reminder"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">event</span>
@@ -1032,7 +1065,7 @@
                 <button
                   type="button"
                   onclick={() => onResumeSavedPlan(savedForRace)}
-                  class="inline-flex items-center gap-1 rounded-[2px] bg-trail-emerald px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
+                  class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-trail-emerald px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
                   <span>Resume Plan</span>
@@ -1046,7 +1079,7 @@
                       category: entry.category,
                       seededTargetSec: seedTargetSecondsForCategory(entry.category, profile),
                     })}
-                  class="inline-flex items-center gap-1 rounded-[2px] bg-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
+                  class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-ink px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-trail-emerald dark:bg-white dark:text-slate-950"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">route</span>
                   <span>Plan Race</span>
@@ -1057,9 +1090,10 @@
                 type="button"
                 onclick={() => removeEntry(entry.race.id, entry.category.id)}
                 aria-label={`Remove ${entry.race.name} from season`}
-                class="rounded-[2px] border border-ink/30 bg-sheet p-1.5 text-ink-muted hover:border-status-danger hover:text-status-danger"
+                title="Remove from season"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger"
               >
-                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
+                <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
               </button>
             </div>
           </article>
@@ -1143,9 +1177,35 @@
                 </span>
               </div>
 
-              <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
-                {plan.planName}
-              </h3>
+              {#if plan.raceId}
+                {@const matchedRace = catalog.find((r) => r.id === plan.raceId) ?? null}
+                {#if matchedRace}
+                  <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                    <button
+                      type="button"
+                      onclick={() => openRaceDetail(matchedRace, plan.categoryId)}
+                      class="group inline-flex max-w-full items-center gap-1 text-left hover:text-trail-emerald transition-colors duration-100"
+                      title="View full race details"
+                    >
+                      <span class="truncate group-hover:underline underline-offset-2">{plan.planName}</span>
+                      <span
+                        class="material-symbols-outlined shrink-0 text-[16px] text-ink-muted group-hover:text-trail-emerald"
+                        aria-hidden="true"
+                      >
+                        open_in_new
+                      </span>
+                    </button>
+                  </h3>
+                {:else}
+                  <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                    {plan.planName}
+                  </h3>
+                {/if}
+              {:else}
+                <h3 class="font-display text-lg font-bold uppercase tracking-tight text-ink truncate">
+                  {plan.planName}
+                </h3>
+              {/if}
 
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-ink-muted">
                 <span>
@@ -1171,7 +1231,7 @@
               <button
                 type="button"
                 onclick={() => onResumeSavedPlan(plan)}
-                class="inline-flex items-center gap-1 rounded-[2px] bg-trail-emerald px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
+                class="inline-flex h-8 items-center gap-1 rounded-[2px] bg-trail-emerald px-3 font-sans text-xs font-semibold uppercase tracking-wider text-white hover:bg-primary-hover"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">play_arrow</span>
                 <span>Open in Studio</span>
@@ -1180,7 +1240,7 @@
               <button
                 type="button"
                 onclick={() => void copySavedPlanLink(plan)}
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
+                class="inline-flex h-8 items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
                 title="Copy editable #plan= link"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
@@ -1196,9 +1256,10 @@
                   statusMessage = { kind: 'ok', text: `Removed saved plan "${plan.planName}".` };
                 }}
                 aria-label={`Delete saved plan ${plan.planName}`}
-                class="rounded-[2px] border border-ink/30 bg-sheet p-1.5 text-ink-muted hover:border-status-danger hover:text-status-danger"
+                title="Delete saved plan"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-ink/30 bg-sheet text-ink-muted hover:border-status-danger hover:text-status-danger"
               >
-                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
+                <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">delete</span>
               </button>
             </div>
           </article>
@@ -1213,3 +1274,23 @@
     </div>
   {/if}
 </div>
+
+<RaceDetailDrawer
+  open={Boolean(detailRace)}
+  race={detailRace}
+  initialCategoryId={detailCategoryId}
+  {gpxProfiles}
+  {profile}
+  {seasonRaces}
+  {onOpenReadiness}
+  {onToggleSeasonRace}
+  onPlanRace={(race, category) => {
+    detailRace = null;
+    onPlanRace({
+      race,
+      category,
+      seededTargetSec: seedTargetSecondsForCategory(category, profile),
+    });
+  }}
+  onClose={() => (detailRace = null)}
+/>

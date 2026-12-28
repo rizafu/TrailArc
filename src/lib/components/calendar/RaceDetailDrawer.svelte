@@ -211,7 +211,7 @@
 
 {#if open && race && activeCategory && metrics}
   <div
-    class="fixed inset-0 z-50 flex justify-end bg-black/55"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4 md:p-6"
     role="dialog"
     aria-modal="true"
     aria-labelledby="race-detail-title"
@@ -222,11 +222,11 @@
       tabindex="-1"
       aria-label="Close event details overlay"
       onclick={onClose}
-      class="hidden sm:block sm:flex-1 cursor-default bg-transparent focus:outline-none"
+      class="absolute inset-0 cursor-default bg-transparent focus:outline-none"
     ></button>
 
     <div
-      class="flex h-full w-full max-w-2xl flex-col border-l border-ink bg-sheet"
+      class="relative z-10 flex h-full w-full flex-col overflow-hidden bg-sheet sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-[2px] sm:border sm:border-ink"
     >
       <!-- Drawer Header -->
       <div class="flex items-start justify-between gap-3 border-b border-ink bg-sheet-alt px-4 py-3.5 sm:px-6 sm:py-4">
