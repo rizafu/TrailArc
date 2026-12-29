@@ -574,6 +574,64 @@
     }
   }
 
+  interface CameraTrackPoint {
+    km: number;
+    lat: number;
+    lon: number;
+  }
+
+  function buildSmoothedCameraTrack(pts: ResampledPoint[]): CameraTrackPoint[] {
+    const n = pts.length;
+    if (n === 0) return [];
+    // ±5 points (~±500m) triangular-weighted spatial smoothing eliminates switchback camera whip
+    const radius = Math.min(6, Math.max(2, Math.floor(n / 25)));
+    const smoothed: CameraTrackPoint[] = new Array(n);
+    for (let i = 0; i < n; i++) {
+      let sumLat = 0;
+      let sumLon = 0;
+      let weightSum = 0;
+      const start = Math.max(0, i - radius);
+      const end = Math.min(n - 1, i + radius);
+      for (let j = start; j <= end; j++) {
+        const pt = pts[j];
+        if (!pt) continue;
+        const w = radius + 1 - Math.abs(j - i);
+        sumLat += pt.lat * w;
+        sumLon += pt.lon * w;
+        weightSum += w;
+      }
+      const base = pts[i]!;
+      smoothed[i] = {
+        km: base.cumDistMeters / 1000,
+        lat: weightSum > 0 ? sumLat / weightSum : base.lat,
+        lon: weightSum > 0 ? sumLon / weightSum : base.lon,
+      };
+    }
+    return smoothed;
+  }
+
+  function sampleCameraTrackAtKm(track: CameraTrackPoint[], km: number): { lat: number; lon: number } | null {
+    if (track.length === 0) return null;
+    if (km <= track[0]!.km) return { lat: track[0]!.lat, lon: track[0]!.lon };
+    const last = track[track.length - 1]!;
+    if (km >= last.km) return { lat: last.lat, lon: last.lon };
+    let lo = 0;
+    let hi = track.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (track[mid]!.km <= km) lo = mid;
+      else hi = mid;
+    }
+    const a = track[lo]!;
+    const b = track[hi]!;
+    const span = b.km - a.km;
+    const t = span > 1e-6 ? (km - a.km) / span : 0;
+    return {
+      lat: a.lat + (b.lat - a.lat) * t,
+      lon: a.lon + (b.lon - a.lon) * t,
+    };
+  }
+
   function startFlythrough() {
     if (!map || !mapReady || points.length < 2) return;
     stopFlythrough();
@@ -585,33 +643,71 @@
     const totalKm = lastPt ? lastPt.cumDistMeters / 1000 : 0;
     if (totalKm <= 0.1) return;
 
-    const durationMs = Math.max(12_000, Math.min(24_000, totalKm * 280));
-    const lookAheadKm = Math.max(0.25, Math.min(1.2, totalKm * 0.03));
+    const cameraTrack = buildSmoothedCameraTrack(points);
+    const durationMs = Math.max(14_000, Math.min(28_000, totalKm * 320));
+    const lookAheadKm = Math.max(0.5, Math.min(1.8, totalKm * 0.045));
+    const startSample = sampleCameraTrackAtKm(cameraTrack, 0);
+    const startAhead = sampleCameraTrackAtKm(cameraTrack, Math.min(totalKm, lookAheadKm));
+    if (!startSample || !startAhead) return;
+
     const startTs = performance.now();
+    let lastTs = startTs;
+    let lastHoverEmit = 0;
     isFlying = true;
-    flythroughLastBearing = map.getBearing();
+
+    let camLat = startSample.lat;
+    let camLon = startSample.lon;
+    let camZoom = 13.2;
+    flythroughLastBearing = computeBearingDeg(
+      startSample.lat,
+      startSample.lon,
+      startAhead.lat,
+      startAhead.lon,
+    );
+
+    // Gently frame the start before sweeping
+    map.jumpTo({
+      center: [camLon, camLat],
+      zoom: camZoom,
+      pitch: 62,
+      bearing: flythroughLastBearing,
+    });
 
     const step = (now: number) => {
       if (!isFlying || !map || !mapReady) {
         stopFlythrough();
         return;
       }
+      const dtSec = Math.min(0.08, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
       const progress = Math.min(1, (now - startTs) / durationMs);
       const km = progress * totalKm;
-      const curr = interpolatePointAtKm(points, km);
-      const ahead = interpolatePointAtKm(points, Math.min(totalKm, km + lookAheadKm));
-      if (curr && ahead) {
-        const targetBearing = computeBearingDeg(curr.lat, curr.lon, ahead.lat, ahead.lon);
-        // Smooth shortest-arc bearing interpolation
-        let delta = ((targetBearing - flythroughLastBearing + 540) % 360) - 180;
-        flythroughLastBearing = (flythroughLastBearing + delta * 0.08 + 360) % 360;
+      const targetPos = sampleCameraTrackAtKm(cameraTrack, km);
+      const aheadPos = sampleCameraTrackAtKm(cameraTrack, Math.min(totalKm, km + lookAheadKm));
+
+      if (targetPos && aheadPos) {
+        // Frame-rate-independent exponential damping for silky turns
+        const posAlpha = 1 - Math.exp(-dtSec / 0.35);
+        const bearingAlpha = 1 - Math.exp(-dtSec / 0.9);
+        camLat += (targetPos.lat - camLat) * posAlpha;
+        camLon += (targetPos.lon - camLon) * posAlpha;
+
+        const targetBearing = computeBearingDeg(camLat, camLon, aheadPos.lat, aheadPos.lon);
+        const bearingDelta = ((targetBearing - flythroughLastBearing + 540) % 360) - 180;
+        flythroughLastBearing = (flythroughLastBearing + bearingDelta * bearingAlpha + 360) % 360;
+
         map.jumpTo({
-          center: [curr.lon, curr.lat],
-          zoom: 13.4,
-          pitch: 64,
+          center: [camLon, camLat],
+          zoom: camZoom,
+          pitch: 62,
           bearing: flythroughLastBearing,
         });
-        onHoverKm(km);
+
+        if (now - lastHoverEmit >= 45 || progress >= 1) {
+          lastHoverEmit = now;
+          onHoverKm(km);
+        }
       }
 
       if (progress >= 1) {

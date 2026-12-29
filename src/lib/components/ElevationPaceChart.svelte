@@ -71,6 +71,7 @@
     onEditWaypoint,
   }: Props = $props();
 
+  let sectionEl: HTMLElement | null = null;
   let chartEl: HTMLDivElement | null = null;
   let chart: echarts.ECharts | null = null;
   let resizeObserver: ResizeObserver | null = null;
@@ -83,10 +84,59 @@
   let isExpanded = $state(false);
   let lastTotalDistKey = 0;
 
-  function toggleExpanded() {
-    isExpanded = !isExpanded;
+  interface LockableOrientation {
+    lock?: (orientation: 'landscape' | 'portrait' | 'any') => Promise<void>;
+    unlock?: () => void;
+  }
+
+  function unlockOrientationSafe() {
+    if (typeof screen === 'undefined') return;
+    try {
+      const orientation = screen.orientation as unknown as LockableOrientation | undefined;
+      orientation?.unlock?.();
+    } catch {
+      // Orientation unlock unsupported on this platform
+    }
+  }
+
+  async function enterExpanded() {
+    isExpanded = true;
+    if (typeof window === 'undefined') return;
+    const isTouchPhone = window.innerWidth < 1024 || window.matchMedia?.('(pointer: coarse)').matches;
+    if (sectionEl && typeof sectionEl.requestFullscreen === 'function' && !document.fullscreenElement) {
+      try {
+        await sectionEl.requestFullscreen();
+        if (isTouchPhone && typeof screen !== 'undefined') {
+          const orientation = screen.orientation as unknown as LockableOrientation | undefined;
+          await orientation?.lock?.('landscape');
+        }
+      } catch {
+        // Fallback cleanly to fixed full-viewport overlay (e.g. iOS Safari or denied fullscreen)
+      }
+    }
+    requestAnimationFrame(() => chart?.resize());
+  }
+
+  async function exitExpanded() {
+    isExpanded = false;
+    unlockOrientationSafe();
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        // Ignore if already exited
+      }
+    }
     if (typeof window !== 'undefined') {
       requestAnimationFrame(() => chart?.resize());
+    }
+  }
+
+  function toggleExpanded() {
+    if (isExpanded) {
+      void exitExpanded();
+    } else {
+      void enterExpanded();
     }
   }
 
@@ -96,14 +146,28 @@
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        isExpanded = false;
-        requestAnimationFrame(() => chart?.resize());
+        void exitExpanded();
       }
     };
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && isExpanded) {
+        isExpanded = false;
+        unlockOrientationSafe();
+      }
+      requestAnimationFrame(() => chart?.resize());
+    };
+    const onOrientationChange = () => {
+      requestAnimationFrame(() => chart?.resize());
+    };
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('orientationchange', onOrientationChange);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('orientationchange', onOrientationChange);
+      unlockOrientationSafe();
     };
   });
 
@@ -824,6 +888,7 @@
 </script>
 
 <section
+  bind:this={sectionEl}
   class="{isExpanded
     ? 'fixed inset-0 z-50 flex flex-col bg-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
     : 'w-full overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border'}"
