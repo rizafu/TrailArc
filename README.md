@@ -2,17 +2,17 @@
 
 # TrailArc (`trailarc.run`)
 
-**Plan your mountain course, race it offline, and debrief every split.**
+**Plan Your Ultra. Beat Every Cutoff.**
 
 TrailArc is a free, open-source, **100% static & offline-capable PWA** built for trail and ultramarathon runners across **Indonesia**, **Asia Regional**, and **Asian UTMB World Series** events. Everything—from 2D/3D GPX/`.FIT` parsing and Grade-Adjusted Pace (GAP) solving to Race-Day Companion mode, post-race debriefs, and watch/print exports—runs locally in your browser with **zero backend servers, zero login walls, and zero ads**.
 
 - **Live App:** [https://trailarc.run](https://trailarc.run) *(Installable PWA · English & Bahasa Indonesia)*
 - **Repository:** [https://github.com/rizafu/TrailArc](https://github.com/rizafu/TrailArc)
-- **Version:** `v4.0` · **License:** [MIT](./LICENSE)
+- **Version:** `v0.4.0` *(Pre-1.0 SemVer)* · **License:** [MIT](./LICENSE)
 
 ---
 
-## Key Features (Live in `v4.0`)
+## Key Features (Live in `v0.4`)
 
 ### 1. Trail Race Calendar & Readiness Finder (`/calendar`, `/race/:id`)
 - **Curated Asia & Indonesia Catalog (`80+` races · `250+` categories · `120+` official GPX-linked routes):** Covers **Indonesia**, **Asian UTMB World Series**, and **Asia Regional** flagship events with real GPX elevation sparklines, `H-X` countdowns, `+D`, `ITRA` (`0–6` pts), `MT Level`, and `UTMB Index` badges.
@@ -43,17 +43,17 @@ TrailArc is a free, open-source, **100% static & offline-capable PWA** built for
 
 ---
 
-## Roadmap (`v4.1+`)
+## Roadmap (`v0.5` → `v1.0`)
 
-See [`PLAN.md`](./PLAN.md#7-prioritized-evolution-roadmap-post-benchmark-v31--v40) for full specs. Upcoming zero-backend ultra logistics include:
-- **v4.1 (Up Next):** Solar Night-Section & Headlamp ON/OFF overlay, Dry-Stretch & Minimum Water-Carry Analyzer, A/B/C Goal Scenario Card, and Crew Handoff / Drop-Bag Planner.
-- **v4.2+ (Backlog):** Checkpoint Temperature Profile via altitude lapse rate (`−6.5°C / 1,000 m`), Live Projected Finish & COT risk in `/race-day`, Mandatory Gear & Pack Weight checklist, `.ics` reminders, Course Reversal, DEM Elevation Correction, and 3D Flythrough WebM export.
+See [`PLAN.md`](./PLAN.md) for full specs. Every release stays **100% static, zero-backend, free, and zero-login**:
+- **Next · `v0.5` (Up Next):** Solar Night-Section & Headlamp ON/OFF overlay, Dry-Stretch & Minimum Water-Carry Analyzer, A/B/C Goal Scenario Card, and Crew Handoff / Drop-Bag Planner.
+- **Backlog · `v0.6+` (Road to `v1.0`):** Checkpoint Temperature Profile via altitude lapse rate (`−6.5°C / 1,000 m`), Live Projected Finish & COT risk in `/race-day`, Mandatory Gear & Pack Weight checklist, `.ics` reminders, Course Reversal, DEM Elevation Correction, and 3D Flythrough WebM export.
 
 ---
 
 ## Project Documentation
 
-- **[PLAN.md](./PLAN.md)** — Product & technical specification: pacing math (Minetti/GAP + Bassett altitude), data schemas, and `v3.1 → v4.1+` roadmap.
+- **[PLAN.md](./PLAN.md)** — Product & technical specification: pacing math (Minetti/GAP + Bassett altitude), data schemas, and `v0.5 / v0.6+` roadmap.
 - **[DESIGN.md](./DESIGN.md)** — Design system tokens, `Barlow Condensed` + `IBM Plex Sans` + `IBM Plex Mono` typography, Light/Dark & OLED telemetry rules.
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Guidelines for code, pacing engine, UI, and trail race catalog (`public/data/races.json`) contributions.
 - **[SECURITY.md](./SECURITY.md)** — Static architecture security notes and private vulnerability reporting.

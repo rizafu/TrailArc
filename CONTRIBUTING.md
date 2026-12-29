@@ -18,7 +18,7 @@ Please also review our [Code of Conduct](./CODE_OF_CONDUCT.md) before participat
 ## Track 1: Code, UI & Pacing Engine
 
 1. **Read the specs first:**
-   - [`PLAN.md`](./PLAN.md) covers product modules, schemas, hybrid Minetti/GAP + Bassett altitude pacing math, and the `v4.1+` roadmap.
+   - [`PLAN.md`](./PLAN.md) covers product modules, schemas, hybrid Minetti/GAP + Bassett altitude pacing math, and the `v0.5 / v0.6+` roadmap.
    - [`DESIGN.md`](./DESIGN.md) covers the design system (Light/Dark + OLED Race-Day tokens, `Barlow Condensed` + `IBM Plex Sans` + `IBM Plex Mono` typography, `tabular-nums`, flat tonal surfaces, and semantic COT colors).
 2. **Discuss large changes first:** Open a GitHub Issue before building major new UI views or changing core GAP pacing formulas. Bug fixes, test coverage, and small UX improvements can go straight to a Pull Request.
 3. **Keep math pure and testable:** Keep GPX/watch parsing, elevation smoothing, calibration, debrief, and GAP solver logic inside pure TypeScript modules under `src/lib/engine/` (without browser DOM or Svelte component imports) so they run cleanly under `node --test`.
