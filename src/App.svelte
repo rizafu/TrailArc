@@ -375,7 +375,7 @@
 </script>
 
 <!-- Sticky Top Navbar — Clean Athletic Telemetry (always visible across all tabs) -->
-<header class="ta-no-print sticky top-0 z-30 h-14 border-b border-outline-variant bg-sheet">
+<header class="ta-no-print sticky top-0 z-30 h-14 shrink-0 border-b border-outline-variant bg-sheet">
   <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6">
     <a
       href="/"
@@ -504,8 +504,8 @@
 <PwaInstallPrompt />
 
 <main
-  class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'
-    ? 'w-full p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
+  class="{sharedCrewPlan ? 'ta-no-print ' : ''}w-full flex-1 {activeTab === 'studio'
+    ? 'p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
     : 'mx-auto max-w-[1440px] px-4 pt-4 pb-24 md:px-6 md:py-6'}"
 >
   {#if activeTab === 'home'}
@@ -596,7 +596,7 @@
 </main>
 
 <footer
-  class="ta-no-print border-t border-outline-variant bg-sheet pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
+  class="ta-no-print shrink-0 border-t border-outline-variant bg-sheet pb-20 text-xs font-sans text-ink-muted md:pb-0 {activeTab === 'studio'
     ? 'hidden lg:block'
     : 'mt-8'}"
 >

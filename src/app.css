@@ -200,6 +200,11 @@ select {
     overflow: visible !important;
   }
 
+  #app {
+    display: block !important;
+    min-height: auto !important;
+  }
+
   main {
     display: block !important;
     max-width: none !important;
