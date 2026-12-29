@@ -236,6 +236,22 @@ Compiled from benchmarking TrailArc against **COROS Pace Strategy**, **Larinesia
 | **P2** | **Offline Race-Day Companion Mode (`Mode Hari H`) + `.ics` Fueling/CP Reminders** | Race Planner LTC | Battery-friendly high-contrast PWA check-in view (live elapsed clock, next WS countdown, tap check-in ahead/behind plan delta, works offline via `sw.js`). |
 | **P3** | **3D Terrain Route Flythrough (& Optional Client-Side WebM Clip Export)** | RuteGPX, TrailArc V2 | MapLibre 3D camera sweep along course ridge with telemetry HUD + browser `MediaRecorder` export. |
 
+### Release v4.1+ — Backlog & Future Ultra Logistics *(100% Static, Zero-Backend)*
+*Pending & newly proposed runner-first logistics features to prioritize in future iterations:*
+
+| Priority | Feature | Focus Area | Notes |
+| :--- | :--- | :--- | :--- |
+| **Next** | **Night-Section, Headlamp & Sunrise/Sunset Overlay** | Pace Studio / Chart / Roadbook | Pure solar math from GPX lat/lon + date + flag-off: shades night segments on elevation chart, marks Headlamp ON/OFF KM & CP, and sums total night-running hours for battery planning. |
+| **Next** | **Dry-Stretch & Minimum Water-Carry Analyzer** | Logistics / Hydration | Flags longest time-between-water-stations (not just distance) and calculates exact minimum fluid volume (L) needed per leg from `ml/hr`, warning when a leg exceeds standard `2 × 500 ml` soft flasks. |
+| **Next** | **A / B / C Goal Scenario Card** | Pace Studio / Roadbook / Crew Share | Generates a compact 3-column A-Goal / B-Goal / C-Goal (COT Survival) checkpoint split table for the same course so runners have fallback ETAs on the mountain without recalculating. |
+| **Backlog** | **Crew Handoff & Drop-Bag Planner** | Waypoints / `#crew=` Share | Per-aid-station drop-bag & crew handoff checklists (headlamp, poles, dry socks, warm layer, backup gels), crew arrival windows (`Early / On-Plan / Late`), and pacer pick-up KM. |
+| **Backlog** | **Checkpoint Temperature Profile via Altitude Lapse Rate** | Weather / Logistics | Combines Open-Meteo forecast with atmospheric lapse rate (`-6.5°C / 1,000 m`) at each CP's elevation and ETA hour to guide thermal/windbreaker layer choices. |
+| **Backlog** | **Mandatory Gear Checklist & Base Pack Weight** | Pre-Race Prep (`localStorage`) | Distance-tier mandatory kit checklist (`25K / 50K / 100K+`) with optional gram weights to estimate dry pack weight + water/fuel carry weight per leg. |
+| **Backlog** | **Live Projected Finish & COT Risk in Race-Day Mode** | `/race-day` Companion | After 2+ CP check-ins, projects revised finish time and updated upcoming CP COT margins from actual pace ratio so far. |
+| **Pending** | **`.ics` Fueling & Checkpoint Reminders** | Exports | Calendar alerts for pre-race carb-load, flag-off, and key CP/fueling milestones. |
+| **Pending** | **DEM Elevation Correction & Course Reversal** | GPX Engine | Client-side course reversal (out-and-back / reverse-direction training) and optional DEM elevation smoothing/correction. |
+| **Pending** | **3D Flythrough WebM Video Clip Export** | 3D Map (`RouteMap.svelte`) | Browser `MediaRecorder` capture of the 3D terrain flythrough for sharing route previews. |
+
 ### Explicitly Out of Scope *(Architectural Guardrails)*
 - **Login Walls / Paid Membership Gates** *(LTC)* — All planning, analytics, and exports stay free and zero-login.
 - **Server-Side AI Coach / LLM Backend** *(LTC)* — Violates 100% static GitHub Pages architecture; replaced by deterministic client-side post-race analysis in `v4.0`.
