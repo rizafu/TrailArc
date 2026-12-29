@@ -33,7 +33,7 @@
   import SupportModal from './lib/components/support/SupportModal.svelte';
   import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
   import AboutModal from './lib/components/AboutModal.svelte';
-  import IosInstallBanner from './lib/components/IosInstallBanner.svelte';
+  import PwaInstallPrompt from './lib/components/PwaInstallPrompt.svelte';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
@@ -490,7 +490,7 @@
   </div>
 </header>
 
-<IosInstallBanner />
+<PwaInstallPrompt />
 
 <main
   class="{sharedCrewPlan ? 'ta-no-print ' : ''}{activeTab === 'studio'

@@ -5,6 +5,9 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const IOS_DISMISS_STORAGE_KEY = 'ios-install-dismissed';
+const ANDROID_DISMISS_UNTIL_KEY = 'trailarc-install-popup-dismissed-until';
+const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+const POPUP_DELAY_MS = 4500;
 
 function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -32,16 +35,35 @@ function readIosDismissed(): boolean {
   }
 }
 
+function readAndroidPopupDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(ANDROID_DISMISS_UNTIL_KEY);
+    if (!raw) return false;
+    const until = Number(raw);
+    return Number.isFinite(until) && Date.now() < until;
+  } catch {
+    return false;
+  }
+}
+
 function createPwaStore() {
   let deferredPrompt = $state<BeforeInstallPromptEvent | null>(null);
   let isInstalled = $state(detectStandalone());
   let isIos = $state(detectIos());
   let iosDismissed = $state(readIosDismissed());
+  let androidPopupDismissed = $state(readAndroidPopupDismissed());
+  let promptDelayElapsed = $state(false);
   let initialized = false;
   let persistRequested = false;
 
   const canInstall = $derived(!isInstalled && deferredPrompt !== null);
-  const showIosInstallBanner = $derived(!isInstalled && isIos && !iosDismissed && deferredPrompt === null);
+  const showAndroidInstallPopup = $derived(
+    !isInstalled && canInstall && promptDelayElapsed && !androidPopupDismissed,
+  );
+  const showIosInstallBanner = $derived(
+    !isInstalled && isIos && promptDelayElapsed && !iosDismissed && deferredPrompt === null,
+  );
 
   function init(): () => void {
     if (typeof window === 'undefined' || initialized) {
@@ -51,6 +73,11 @@ function createPwaStore() {
     isInstalled = detectStandalone();
     isIos = detectIos();
     iosDismissed = readIosDismissed();
+    androidPopupDismissed = readAndroidPopupDismissed();
+
+    const delayTimer = window.setTimeout(() => {
+      promptDelayElapsed = true;
+    }, POPUP_DELAY_MS);
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -91,6 +118,7 @@ function createPwaStore() {
     }
 
     return () => {
+      window.clearTimeout(delayTimer);
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
       displayModeMedia?.removeEventListener?.('change', onDisplayModeChange);
@@ -106,11 +134,25 @@ function createPwaStore() {
       deferredPrompt = null;
       if (outcome === 'accepted') {
         isInstalled = true;
+      } else {
+        dismissAndroidInstallPopup();
       }
       return outcome;
     } catch {
       deferredPrompt = null;
       return 'unavailable';
+    }
+  }
+
+  function dismissAndroidInstallPopup() {
+    androidPopupDismissed = true;
+    try {
+      window.localStorage.setItem(
+        ANDROID_DISMISS_UNTIL_KEY,
+        String(Date.now() + DISMISS_COOLDOWN_MS),
+      );
+    } catch {
+      // ignore storage errors
     }
   }
 
@@ -143,11 +185,15 @@ function createPwaStore() {
     get isIos() {
       return isIos;
     },
+    get showAndroidInstallPopup() {
+      return showAndroidInstallPopup;
+    },
     get showIosInstallBanner() {
       return showIosInstallBanner;
     },
     init,
     promptInstall,
+    dismissAndroidInstallPopup,
     dismissIosInstallBanner,
     requestPersistentStorage,
   };
