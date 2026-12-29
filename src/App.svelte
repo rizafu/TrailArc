@@ -12,9 +12,12 @@
     decodeCrewShareHash,
     decodePlanShareHash,
     decodeSeasonShareHash,
+    RACE_DAY_ACTIVE_EVENT,
+    readActiveRaceDaySession,
     seedTargetSecondsForCategory,
     type CrewSharePayload,
     type EditablePlanSharePayload,
+    type RaceDayActiveSession,
     type RacePreloadPayload,
     type SeasonSharePayload,
   } from './lib/engine/index.ts';
@@ -36,6 +39,7 @@
   import PwaInstallPrompt from './lib/components/PwaInstallPrompt.svelte';
   import RouteCompareView from './lib/components/RouteCompareView.svelte';
   import RaceDebriefView from './lib/components/RaceDebriefView.svelte';
+  import RaceDayPage from './lib/components/RaceDayPage.svelte';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
@@ -52,6 +56,8 @@
   let exportRequestSeq = $state(0);
   let readinessModalOpen = $state(false);
   let aboutModalOpen = $state(false);
+  let activeRaceSession = $state<RaceDayActiveSession | null>(null);
+  let activeRaceNowMs = $state(Date.now());
 
   let cachedCatalogRaces: Race[] | null = null;
   let studioResolveSeq = 0;
@@ -125,6 +131,8 @@
       navigate({ tab: 'compare', aKey: null, bKey: null });
     } else if (tab === 'debrief') {
       navigate({ tab: 'debrief', planId: null });
+    } else if (tab === 'race-day') {
+      navigate({ tab: 'race-day', planId: null });
     } else if (tab === 'studio') {
       navigate(
         preloadedRace
@@ -345,6 +353,8 @@
       document.title = 'Compare Races & GPX · TrailArc';
     } else if (activeRoute.tab === 'debrief') {
       document.title = 'Post-Race Debrief · TrailArc';
+    } else if (activeRoute.tab === 'race-day') {
+      document.title = 'Race-Day Mode · TrailArc';
     } else if (activeRoute.tab === 'season') {
       document.title = 'Season Arc · TrailArc';
     } else {
@@ -352,12 +362,30 @@
     }
   });
 
+  function formatActiveRaceHms(startedAtMs: number, now: number): string {
+    const safe = Math.max(0, Math.floor((now - startedAtMs) / 1000));
+    const h = Math.floor(safe / 3600);
+    const m = Math.floor((safe % 3600) / 60);
+    const s = safe % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
   onMount(() => {
     isDark = document.documentElement.classList.contains('dark');
     syncFromBrowserLocation();
     window.addEventListener('popstate', syncFromBrowserLocation);
     window.addEventListener('hashchange', syncFromBrowserLocation);
     const cleanupPwa = pwaStore.init();
+
+    const syncActiveRace = () => {
+      activeRaceSession = readActiveRaceDaySession();
+    };
+    syncActiveRace();
+    window.addEventListener(RACE_DAY_ACTIVE_EVENT, syncActiveRace);
+    window.addEventListener('storage', syncActiveRace);
+    const activeRaceTimer = setInterval(() => {
+      if (activeRaceSession) activeRaceNowMs = Date.now();
+    }, 1000);
 
     try {
       const savedSeason = localStorage.getItem(SEASON_STORAGE_KEY);
@@ -372,6 +400,9 @@
     }
 
     return () => {
+      clearInterval(activeRaceTimer);
+      window.removeEventListener(RACE_DAY_ACTIVE_EVENT, syncActiveRace);
+      window.removeEventListener('storage', syncActiveRace);
       window.removeEventListener('popstate', syncFromBrowserLocation);
       window.removeEventListener('hashchange', syncFromBrowserLocation);
       cleanupPwa();
@@ -509,6 +540,34 @@
 
 <PwaInstallPrompt />
 
+{#if activeRaceSession && activeTab !== 'race-day'}
+  <div class="ta-no-print border-b border-emerald-500/40 bg-[#060E20] text-white">
+    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2 md:px-6">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400" aria-hidden="true"></span>
+        <span class="truncate font-sans text-xs font-semibold text-white">
+          {activeRaceSession.courseTitle}
+        </span>
+        <span class="shrink-0 font-mono text-xs font-bold tabular-nums text-emerald-300">
+          {formatActiveRaceHms(activeRaceSession.startedAtMs, activeRaceNowMs)}
+        </span>
+      </div>
+      <button
+        type="button"
+        onclick={() =>
+          navigate({
+            tab: 'race-day',
+            planId: activeRaceSession?.planId ?? null,
+          })}
+        class="inline-flex h-7 shrink-0 items-center gap-1 rounded bg-emerald-600 px-2.5 font-mono text-[11px] font-bold text-white hover:bg-emerald-500"
+      >
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">play_arrow</span>
+        <span>{localeStore.t('Resume Race', 'Lanjutkan')}</span>
+      </button>
+    </div>
+  </div>
+{/if}
+
 <main
   class="{sharedCrewPlan ? 'ta-no-print ' : ''}w-full flex-1 {activeTab === 'studio'
     ? 'p-0 pb-24 md:pb-0 lg:mx-auto lg:max-w-[1440px]'
@@ -568,6 +627,17 @@
         onResumeSavedPlan={handleResumeSavedPlan}
       />
     </div>
+  {:else if activeTab === 'race-day'}
+    <div class="ta-no-print">
+      <RaceDayPage
+        initialPlanId={activeRoute.tab === 'race-day' ? activeRoute.planId : null}
+        onOpenStudio={() => navigateTab('studio')}
+        onOpenCalendar={() => navigateTab('calendar')}
+        onOpenStudioRace={(raceId, categoryId) =>
+          navigate({ tab: 'studio', raceId, categoryId })}
+        onClearPlanParam={() => navigate({ tab: 'race-day', planId: null }, { replace: true })}
+      />
+    </div>
   {:else if activeTab === 'studio'}
     <PaceStudio
       {isDark}
@@ -608,6 +678,7 @@
         onResumeSavedPlan={handleResumeSavedPlan}
         onOpenStudio={() => navigateTab('studio')}
         onOpenDebrief={(planId) => navigate({ tab: 'debrief', planId: planId ?? null })}
+        onOpenRaceDay={(planId) => navigate({ tab: 'race-day', planId: planId ?? null })}
         onDismissSharedSeason={dismissSharedSeason}
       />
     </div>

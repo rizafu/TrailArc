@@ -1,4 +1,4 @@
-export type NavTab = 'home' | 'calendar' | 'studio' | 'compare' | 'debrief' | 'season';
+export type NavTab = 'home' | 'calendar' | 'studio' | 'compare' | 'debrief' | 'race-day' | 'season';
 
 export type AppRoute =
   | { tab: 'home' }
@@ -6,6 +6,7 @@ export type AppRoute =
   | { tab: 'studio'; raceId: string | null; categoryId: string | null }
   | { tab: 'compare'; aKey: string | null; bKey: string | null }
   | { tab: 'debrief'; planId: string | null }
+  | { tab: 'race-day'; planId: string | null }
   | { tab: 'season' };
 
 function safeDecode(segment: string | undefined): string | null {
@@ -75,6 +76,13 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
     };
   }
 
+  if (first === 'race-day') {
+    return {
+      tab: 'race-day',
+      planId: safeDecode(params.get('plan') ?? undefined),
+    };
+  }
+
   if (first === 'season') {
     return { tab: 'season' };
   }
@@ -110,6 +118,12 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
     if (hash === '#debrief') {
       return {
         tab: 'debrief',
+        planId: safeDecode(params.get('plan') ?? undefined),
+      };
+    }
+    if (hash === '#race-day') {
+      return {
+        tab: 'race-day',
         planId: safeDecode(params.get('plan') ?? undefined),
       };
     }
@@ -153,6 +167,13 @@ export function buildRouteUrl(
     if (qs) builtSearch = `?${qs}`;
   } else if (route.tab === 'debrief') {
     path = '/debrief';
+    if (route.planId) {
+      const sp = new URLSearchParams();
+      sp.set('plan', route.planId);
+      builtSearch = `?${sp.toString()}`;
+    }
+  } else if (route.tab === 'race-day') {
+    path = '/race-day';
     if (route.planId) {
       const sp = new URLSearchParams();
       sp.set('plan', route.planId);

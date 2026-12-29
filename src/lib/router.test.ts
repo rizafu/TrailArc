@@ -18,6 +18,12 @@ describe('Clean URL Router (src/lib/router.ts)', () => {
       tab: 'debrief',
       planId: 'rinjani100-2027:60k',
     });
+    assert.deepEqual(parseRoute('/race-day'), { tab: 'race-day', planId: null });
+    assert.deepEqual(parseRoute('/race-day', '?plan=rinjani100-2027:60k'), {
+      tab: 'race-day',
+      planId: 'rinjani100-2027:60k',
+    });
+    assert.equal(buildRouteUrl({ tab: 'race-day', planId: 'abc' }), '/race-day?plan=abc');
     assert.deepEqual(parseRoute('/season'), { tab: 'season' });
   });
 

@@ -120,12 +120,33 @@ export interface Race {
   categories: RaceCategory[];
 }
 
+export interface PersonalGradeCalibration {
+  enabled: boolean;
+  /** Scales uphill grade cost deviation (M_grade - 1); 1.0 = generic Minetti, >1.0 = slower climber, <1.0 = stronger climber */
+  uphillScale: number;
+  /** Scales downhill grade cost deviation (M_grade - 1) on technical/steep descents; 1.0 = generic trail braking */
+  downhillScale: number;
+  /** Empirical climbing VAM (m/hr on >=8% climbs) averaged across uploaded recordings */
+  avgClimbingVamMPerHr: number | null;
+  /** Empirical descent speed (m/hr on <=-8% descents) */
+  avgDescentMPerHr: number | null;
+  /** Empirical flat reference pace (sec/km on -5%..+5%) */
+  flatPaceSecPerKm: number | null;
+  /** Empirical ultra fade drift suggested from recordings >= 20 km */
+  suggestedFatigueDrift: number | null;
+  sampleCount: number;
+  totalSampleKm: number;
+  sourceFileNames: string[];
+  updatedAt: string;
+}
+
 export interface RunnerProfile {
   itraIndex: number | null;
   comfortEffortPerHr: number | null;
   source?: 'itra' | 'road-estimate';
   marathonEquivalentMinutes?: number;
   altitudeAcclimatization?: AltitudeAcclimatization;
+  personalCalibration?: PersonalGradeCalibration | null;
   roadPr?: {
     distanceKm: number;
     timeSeconds: number;
@@ -388,6 +409,8 @@ export interface PaceStrategyInput {
   fatigueDrift?: number;
   /** Hypoxic slowdown mode above 1,500 m (Bassett 1999); defaults to 'lowland' */
   altitudeAcclimatization?: AltitudeAcclimatization;
+  /** Optional empirical uphill/downhill curve calibration from past trail recordings */
+  personalCalibration?: PersonalGradeCalibration | null;
   waypoints?: PlanWaypoint[];
   segmentOverrides?: SegmentOverride[];
   startTimeISO?: string | null;

@@ -256,6 +256,13 @@ const topRoutes = [
     url: `${ORIGIN}/debrief`,
   },
   {
+    dir: 'race-day',
+    title: 'Offline Race-Day Companion · TrailArc',
+    description:
+      'Launch your saved TrailArc pace plan in always-dark OLED Race-Day Mode with live elapsed clock, big-thumb CP check-ins, fueling cadence, offline topo map cache, and GPS radar.',
+    url: `${ORIGIN}/race-day`,
+  },
+  {
     dir: 'season',
     title: 'Season Arc · TrailArc',
     description:

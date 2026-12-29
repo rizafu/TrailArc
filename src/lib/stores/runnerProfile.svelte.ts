@@ -1,8 +1,13 @@
-import type { AltitudeAcclimatization, RunnerProfile } from '../types/domain.ts';
+import type {
+  AltitudeAcclimatization,
+  PersonalGradeCalibration,
+  RunnerProfile,
+} from '../types/domain.ts';
 import {
   DEFAULT_ALTITUDE_ACCLIMATIZATION,
   normalizeAcclimatization,
 } from '../engine/altitude.ts';
+import { sanitizePersonalCalibration } from '../engine/calibration.ts';
 import {
   estimateProfileFromItra,
   estimateProfileFromRoadPr,
@@ -13,6 +18,7 @@ import {
 
 export const RUNNER_PROFILE_STORAGE_KEY = 'trailarc.runnerProfile.v1';
 export const ALTITUDE_ACCLIM_STORAGE_KEY = 'trailarc.altitudeAcclimatization.v1';
+export const PERSONAL_CALIBRATION_STORAGE_KEY = 'trailarc.personalCalibration.v1';
 const LEGACY_PROFILE_STORAGE_KEY = 'trailarc-runner-profile';
 
 const VALID_EXPERIENCES = new Set<TrailExperience>([
@@ -112,10 +118,35 @@ function persistAcclimatization(acclim: AltitudeAcclimatization): void {
   }
 }
 
+function loadInitialCalibration(): PersonalGradeCalibration | null {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(PERSONAL_CALIBRATION_STORAGE_KEY);
+    if (!raw) return null;
+    return sanitizePersonalCalibration(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function persistCalibration(cal: PersonalGradeCalibration | null): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
+  try {
+    if (cal === null) {
+      localStorage.removeItem(PERSONAL_CALIBRATION_STORAGE_KEY);
+    } else {
+      localStorage.setItem(PERSONAL_CALIBRATION_STORAGE_KEY, JSON.stringify(cal));
+    }
+  } catch {
+    // ignore quota / storage errors
+  }
+}
+
 function createRunnerProfileStore() {
   const initialAcclim = loadInitialAcclimatization();
   let altitudeAcclimatization = $state<AltitudeAcclimatization>(initialAcclim);
   let activeProfile = $state<RunnerReadinessProfile | null>(loadInitialProfile(initialAcclim));
+  let personalCalibration = $state<PersonalGradeCalibration | null>(loadInitialCalibration());
 
   const hasProfile = $derived(activeProfile !== null);
 
@@ -125,6 +156,7 @@ function createRunnerProfileStore() {
         itraIndex: null,
         comfortEffortPerHr: null,
         altitudeAcclimatization,
+        personalCalibration,
       };
     }
     return {
@@ -135,9 +167,30 @@ function createRunnerProfileStore() {
       altitudeAcclimatization: normalizeAcclimatization(
         activeProfile.altitudeAcclimatization ?? altitudeAcclimatization,
       ),
+      personalCalibration,
       roadPr: activeProfile.roadPr ? { ...activeProfile.roadPr } : undefined,
     };
   });
+
+  function setPersonalCalibration(next: PersonalGradeCalibration | null) {
+    const clean = next ? sanitizePersonalCalibration(next) : null;
+    personalCalibration = clean;
+    persistCalibration(clean);
+  }
+
+  function togglePersonalCalibration(enabled?: boolean) {
+    if (!personalCalibration) return;
+    const next: PersonalGradeCalibration = {
+      ...personalCalibration,
+      enabled: enabled !== undefined ? enabled : !personalCalibration.enabled,
+    };
+    personalCalibration = next;
+    persistCalibration(next);
+  }
+
+  function clearPersonalCalibration() {
+    setPersonalCalibration(null);
+  }
 
   function setAltitudeAcclimatization(next: AltitudeAcclimatization) {
     const safe = normalizeAcclimatization(next);
@@ -191,6 +244,10 @@ function createRunnerProfileStore() {
     altitudeAcclimatization = importedAcclim;
     persistAcclimatization(importedAcclim);
 
+    if (backup.personalCalibration !== undefined) {
+      setPersonalCalibration(backup.personalCalibration);
+    }
+
     if (
       backup.source === 'road-estimate' &&
       backup.roadPr &&
@@ -228,10 +285,16 @@ function createRunnerProfileStore() {
     get altitudeAcclimatization() {
       return altitudeAcclimatization;
     },
+    get personalCalibration() {
+      return personalCalibration;
+    },
     get backupProfile() {
       return backupProfile;
     },
     setAltitudeAcclimatization,
+    setPersonalCalibration,
+    togglePersonalCalibration,
+    clearPersonalCalibration,
     setProfile,
     setFromItra,
     setFromRoadPr,

@@ -3,6 +3,7 @@ import type {
   CotStatus,
   PaceStrategyInput,
   PaceStrategyResult,
+  PersonalGradeCalibration,
   PlanWaypoint,
   ResampledPoint,
   SegmentOverride,
@@ -30,19 +31,33 @@ const BOUNDARY_EPSILON_METERS = 1e-3;
  *   M_grade(g) = (155.4*g^5 - 30.4*g^4 - 43.3*g^3 + 46.3*g^2 + 19.5*g + 3.6) / 3.6
  * - Downhill (g < 0, empirical trail quad-braking curve, fastest at -9%):
  *   M_grade(g) = 0.88 + 14.8 * (g + 0.09)^2
- * Input grade is clamped to [-0.45, 0.45].
+ * When an active PersonalGradeCalibration is supplied, scales uphill (g > 0) and downhill (g < 0)
+ * costs smoothly while preserving M_grade(0) === 1.0.
  */
-export function gradeMultiplier(grade: number): number {
+export function gradeMultiplier(
+  grade: number,
+  calibration?: PersonalGradeCalibration | null,
+): number {
   const g = clampGrade(grade);
+  let base: number;
   if (g >= 0) {
     const g2 = g * g;
     const g3 = g2 * g;
     const g4 = g2 * g2;
     const g5 = g4 * g;
-    return (155.4 * g5 - 30.4 * g4 - 43.3 * g3 + 46.3 * g2 + 19.5 * g + 3.6) / 3.6;
+    base = (155.4 * g5 - 30.4 * g4 - 43.3 * g3 + 46.3 * g2 + 19.5 * g + 3.6) / 3.6;
+  } else {
+    const shifted = g + 0.09;
+    base = 0.88 + 14.8 * shifted * shifted;
   }
-  const shifted = g + 0.09;
-  return 0.88 + 14.8 * shifted * shifted;
+
+  if (calibration && calibration.enabled && Math.abs(g) > 0.005) {
+    const blend = Math.min(1, Math.abs(g) / 0.05);
+    const scale = g > 0 ? calibration.uphillScale : calibration.downhillScale;
+    const factor = 1 + (scale - 1) * blend;
+    return Math.max(0.55, base * factor);
+  }
+  return base;
 }
 
 /**
@@ -299,7 +314,7 @@ export function solvePaceStrategy(input: PaceStrategyInput): PaceStrategyResult 
       midMeters / 1000,
       segmentOverrides,
     );
-    const mGrade = gradeMultiplier(grade);
+    const mGrade = gradeMultiplier(grade, input.personalCalibration ?? null);
     const mFatigue = fatigueMultiplier(midMeters, totalDistMeters, fatigueDrift);
     const mAltitude = getSegmentAltitudeMultiplier(startEleM, endEleM, {
       acclimatization: altitudeAcclimatization,

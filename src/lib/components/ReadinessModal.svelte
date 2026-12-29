@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import type { AltitudeAcclimatization, Race } from '../types/domain.ts';
   import {
     assessRaceReadiness,
@@ -7,20 +8,25 @@
     estimateProfileFromItra,
     estimateProfileFromRoadPr,
     estimateTrailBenchmarks,
+    fitPersonalGradeCalibration,
     formatDuration,
     formatPace,
     getItraTierLabel,
     normalizeAcclimatization,
     ROAD_PR_PRESETS,
+    WATCH_FILE_ACCEPT,
+    type CalibrationRecordingInput,
     type RunnerReadinessProfile,
     type TrailExperience,
   } from '../engine/index.ts';
+  import { GpxEngineWorkerClient } from '../workers/gpxWorkerClient.ts';
+  import { runnerProfileStore } from '../stores/runnerProfile.svelte.ts';
   import { localeStore } from '../stores/locale.svelte.ts';
 
   interface Props {
     open: boolean;
     initialProfile: RunnerReadinessProfile | null;
-    initialTab?: 'itra' | 'road-estimate';
+    initialTab?: 'itra' | 'road-estimate' | 'calibration';
     onSave: (profile: RunnerReadinessProfile) => void;
     onClear?: () => void;
     onClose: () => void;
@@ -28,7 +34,57 @@
 
   let { open, initialProfile, initialTab, onSave, onClear, onClose }: Props = $props();
 
-  type ModalTab = 'itra' | 'road-estimate';
+  type ModalTab = 'itra' | 'road-estimate' | 'calibration';
+
+  let calibrationWorker: GpxEngineWorkerClient | null = null;
+  let calibrationRecordings = $state<CalibrationRecordingInput[]>([]);
+  let isCalibrating = $state(false);
+  let calibrationError = $state<string | null>(null);
+
+  const savedCalibration = $derived(runnerProfileStore.personalCalibration);
+
+  async function handleCalibrationUpload(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files ?? []).slice(0, 3);
+    input.value = '';
+    if (files.length === 0) return;
+
+    calibrationError = null;
+    isCalibrating = true;
+    try {
+      if (!calibrationWorker) {
+        calibrationWorker = new GpxEngineWorkerClient();
+      }
+      const nextRecs: CalibrationRecordingInput[] = [...calibrationRecordings];
+      for (const file of files) {
+        const buffer = await file.arrayBuffer();
+        const bundle = await calibrationWorker.parseWatchFileWithRaw(buffer, file.name);
+        if (!bundle.course.activityStats) {
+          throw new Error(
+            localeStore.t(
+              `${file.name} has no recorded timestamps. Upload an actual watch recording (.fit, .tcx, or timestamped .gpx).`,
+              `${file.name} tidak memiliki timestamp rekaman. Unggah rekaman jam GPS asli (.fit, .tcx, atau .gpx ber-timestamp).`,
+            ),
+          );
+        }
+        nextRecs.push({ fileName: file.name, rawTrackPoints: bundle.rawTrackPoints });
+      }
+      const trimmed = nextRecs.slice(-3);
+      calibrationRecordings = trimmed;
+      const fitted = fitPersonalGradeCalibration(trimmed);
+      runnerProfileStore.setPersonalCalibration(fitted);
+    } catch (err) {
+      calibrationError =
+        err instanceof Error ? err.message : 'Unable to calibrate from uploaded recording.';
+    } finally {
+      isCalibrating = false;
+    }
+  }
+
+  onDestroy(() => {
+    calibrationWorker?.terminate();
+    calibrationWorker = null;
+  });
 
   const DEFAULT_SECONDS_BY_PRESET: Record<string, number> = {
     '5k': 24 * 60,
@@ -314,9 +370,9 @@
       <form onsubmit={handleSave} class="flex min-h-0 flex-1 flex-col">
         <!-- Scrollable Body -->
         <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          <!-- Two-Tab Segmented Switcher -->
+          <!-- Three-Tab Segmented Switcher -->
           <div
-            class="grid grid-cols-2 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
+            class="grid grid-cols-3 gap-1 rounded-md border border-outline-variant bg-sheet-alt p-1"
             role="tablist"
             aria-label={localeStore.t('Readiness input method', 'Metode input kesiapan')}
           >
@@ -325,7 +381,7 @@
               role="tab"
               aria-selected={activeTab === 'itra'}
               onclick={() => (activeTab = 'itra')}
-              class="flex items-center justify-center gap-1.5 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'itra'
+              class="flex items-center justify-center gap-1 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'itra'
                 ? 'bg-trail-emerald text-white'
                 : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
             >
@@ -338,13 +394,28 @@
               role="tab"
               aria-selected={activeTab === 'road-estimate'}
               onclick={() => (activeTab = 'road-estimate')}
-              class="flex items-center justify-center gap-1.5 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'road-estimate'
+              class="flex items-center justify-center gap-1 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'road-estimate'
                 ? 'bg-trail-emerald text-white'
                 : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
             >
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">directions_run</span>
-              <span class="sm:hidden">Road PR</span>
-              <span class="hidden sm:inline">{localeStore.t('Estimate from Road PR', 'Estimasi dari Road PR')}</span>
+              <span>Road PR</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'calibration'}
+              onclick={() => (activeTab = 'calibration')}
+              class="flex items-center justify-center gap-1 rounded py-1.5 font-sans text-xs font-semibold transition-colors duration-100 {activeTab === 'calibration'
+                ? 'bg-trail-emerald text-white'
+                : 'text-ink-muted hover:bg-sheet hover:text-ink'}"
+            >
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">show_chart</span>
+              <span>{localeStore.t('My Curve', 'Kurvaku')}</span>
+              {#if savedCalibration?.enabled}
+                <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+              {/if}
             </button>
           </div>
 
@@ -429,7 +500,7 @@
                 </div>
               </div>
             </div>
-          {:else}
+          {:else if activeTab === 'road-estimate'}
             <!-- Tab 2: Estimate from Road PR -->
             <div class="space-y-4">
               <!-- Distance Selector Pills -->
@@ -568,6 +639,168 @@
                   {/each}
                 </div>
               </div>
+            </div>
+          {:else}
+            <!-- Tab 3: Personal Grade & VAM Curve Calibration (Kurva Kakimu Sendiri) -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
+                    {localeStore.t('Personal Grade & VAM Curve', 'Kalibrasi Kurva Gradien & VAM Personal')}
+                  </div>
+                  <p class="mt-0.5 font-sans text-xs text-ink-muted">
+                    {localeStore.t(
+                      'Upload 1–3 past trail recordings (.fit, .tcx, .gpx) so Pace Studio adapts uphill & downhill splits to your actual legs instead of generic Minetti.',
+                      'Unggah 1–3 rekaman trail sebelumnya (.fit, .tcx, .gpx) agar Pace Studio menyesuaikan split tanjakan & turunan dengan kaki Anda sendiri, bukan rumus generik.',
+                    )}
+                  </p>
+                </div>
+                <label
+                  class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-trail-emerald px-3 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
+                  <span>
+                    {isCalibrating
+                      ? localeStore.t('Fitting…', 'Menghitung…')
+                      : localeStore.t('Add Recording', 'Tambah Rekaman')}
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept={WATCH_FILE_ACCEPT}
+                    onchange={handleCalibrationUpload}
+                    class="hidden"
+                  />
+                </label>
+              </div>
+
+              {#if calibrationError}
+                <div class="rounded-md border border-status-danger/40 bg-status-danger-bg px-3 py-2 font-sans text-xs text-status-danger">
+                  {calibrationError}
+                </div>
+              {/if}
+
+              {#if !savedCalibration}
+                <!-- Explicit Empty State (never assumes personal curve before real data is uploaded) -->
+                <div class="rounded-md border border-dashed border-outline-variant bg-sheet-alt px-4 py-6 text-center">
+                  <span class="material-symbols-outlined text-2xl text-ink-muted" aria-hidden="true">
+                    show_chart
+                  </span>
+                  <div class="mt-1.5 font-sans text-xs font-semibold text-ink">
+                    {localeStore.t('No personal trail recordings calibrated yet', 'Belum ada rekaman trail yang dikalibrasi')}
+                  </div>
+                  <p class="mt-0.5 font-sans text-[11px] text-ink-muted">
+                    {localeStore.t(
+                      'Pace Studio currently uses the generic Minetti (2002) + trail braking curve. Upload 1–3 past trail files to personalize it.',
+                      'Pace Studio saat ini memakai kurva generik Minetti (2002) + pengereman trail. Unggah 1–3 file trail sebelumnya untuk personalisasi.',
+                    )}
+                  </p>
+                </div>
+              {:else}
+                <div class="rounded-md border border-outline-variant bg-sheet-alt p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
+                        {savedCalibration.sampleCount} {localeStore.t('RUNS', 'REKAMAN')} · {savedCalibration.totalSampleKm} km
+                      </span>
+                      <span class="font-mono text-[10px] text-ink-muted">
+                        {savedCalibration.enabled
+                          ? localeStore.t('Active in Pace Studio', 'Aktif di Pace Studio')
+                          : localeStore.t('Paused (using generic)', 'Dijeda (pakai generik)')}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={savedCalibration.enabled}
+                        onclick={() => runnerProfileStore.togglePersonalCalibration()}
+                        class="rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase {savedCalibration.enabled
+                          ? 'border-trail-emerald bg-trail-emerald text-white'
+                          : 'border-outline-variant bg-sheet text-ink-muted'}"
+                      >
+                        {savedCalibration.enabled ? 'ON' : 'OFF'}
+                      </button>
+                      <button
+                        type="button"
+                        onclick={() => {
+                          calibrationRecordings = [];
+                          runnerProfileStore.clearPersonalCalibration();
+                        }}
+                        class="rounded border border-outline-variant bg-sheet px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-muted hover:text-status-danger"
+                      >
+                        {localeStore.t('Reset', 'Reset')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 font-mono tabular-nums">
+                    <div class="rounded border border-grid-line bg-sheet px-2.5 py-1.5">
+                      <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                        {localeStore.t('Uphill Factor', 'Faktor Tanjak')}
+                      </div>
+                      <div class="text-sm font-bold text-ink">
+                        ×{savedCalibration.uphillScale.toFixed(2)}
+                      </div>
+                      <div class="text-[10px] text-ink-muted">
+                        {savedCalibration.uphillScale < 0.97
+                          ? localeStore.t('Strong climber', 'Kuat menanjak')
+                          : savedCalibration.uphillScale > 1.03
+                            ? localeStore.t('Conservative climb', 'Tanjak konservatif')
+                            : localeStore.t('Matches Minetti', 'Sesuai Minetti')}
+                      </div>
+                    </div>
+
+                    <div class="rounded border border-grid-line bg-sheet px-2.5 py-1.5">
+                      <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                        {localeStore.t('Downhill Factor', 'Faktor Turun')}
+                      </div>
+                      <div class="text-sm font-bold text-ink">
+                        ×{savedCalibration.downhillScale.toFixed(2)}
+                      </div>
+                      <div class="text-[10px] text-ink-muted">
+                        {savedCalibration.downhillScale < 0.97
+                          ? localeStore.t('Fast descender', 'Cepat menurun')
+                          : savedCalibration.downhillScale > 1.03
+                            ? localeStore.t('Cautious descent', 'Turun hati-hati')
+                            : localeStore.t('Matches baseline', 'Sesuai standar')}
+                      </div>
+                    </div>
+
+                    <div class="rounded border border-grid-line bg-sheet px-2.5 py-1.5">
+                      <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                        {localeStore.t('Avg Climb VAM', 'Rata VAM')}
+                      </div>
+                      <div class="text-sm font-bold text-trail-emerald">
+                        {savedCalibration.avgClimbingVamMPerHr !== null
+                          ? `${savedCalibration.avgClimbingVamMPerHr} m/h`
+                          : '—'}
+                      </div>
+                      <div class="text-[10px] text-ink-muted">≥8% grade</div>
+                    </div>
+
+                    <div class="rounded border border-grid-line bg-sheet px-2.5 py-1.5">
+                      <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                        {localeStore.t('Empirical Drift', 'Drift Empiris')}
+                      </div>
+                      <div class="text-sm font-bold text-ink">
+                        {savedCalibration.suggestedFatigueDrift !== null
+                          ? `+${Math.round(savedCalibration.suggestedFatigueDrift * 100)}%`
+                          : '—'}
+                      </div>
+                      <div class="text-[10px] text-ink-muted">
+                        {localeStore.t('Ultra fade', 'Fade ultra')}
+                      </div>
+                    </div>
+                  </div>
+
+                  {#if savedCalibration.sourceFileNames.length > 0}
+                    <div class="truncate font-mono text-[10px] text-ink-muted">
+                      {localeStore.t('Sources:', 'Sumber:')} {savedCalibration.sourceFileNames.join(' · ')}
+                    </div>
+                  {/if}
+                </div>
+              {/if}
             </div>
           {/if}
 

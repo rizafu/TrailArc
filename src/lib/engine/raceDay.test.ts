@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ResampledPoint, SolvedInterval, SolvedLeg } from '../types/domain.ts';
 import {
+  buildElevationSilhouette,
   computeCorridorTileUrls,
   computeRaceDayStatus,
   evaluateGpsFix,
@@ -125,5 +126,16 @@ describe('Race-Day Companion Engine (raceDay.ts)', () => {
     assert.equal(status.activeRestRemainingSec, 180);
     assert.equal(status.liveCotBufferSec, 9000 - 3420);
     assert.equal(status.liveCotStatus, 'safe');
+  });
+
+  it('builds elevation silhouette SVG coordinates with summit peak, CP dots, and runner dot', () => {
+    const pts = makeTrack();
+    const sil = buildElevationSilhouette(pts, [], [], null, 1.0, 320, 76);
+    assert.ok(sil !== null);
+    assert.equal(sil?.minEleM, 1200);
+    assert.equal(sil?.maxEleM, 1400);
+    assert.ok((sil?.linePoints.length ?? 0) > 10);
+    assert.ok(sil?.areaPath.startsWith('M '));
+    assert.ok(sil?.runnerX !== null && sil?.runnerY !== null);
   });
 });

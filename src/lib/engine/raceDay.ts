@@ -9,6 +9,9 @@ import { findNearestKmOnTrack } from './geoHelpers.ts';
 
 export const RACE_TILE_CACHE_NAME = 'trailarc-race-tiles-v1';
 export const OFF_COURSE_THRESHOLD_METERS = 100;
+export const ACTIVE_RACE_DAY_STORAGE_KEY = 'trailarc-raceday-active';
+export const RACE_DAY_EMERGENCY_STORAGE_KEY = 'trailarc-raceday-emergency';
+export const RACE_DAY_ACTIVE_EVENT = 'trailarc:raceday-active-change';
 
 export interface RaceDayCheckIn {
   legIndex: number;
@@ -22,6 +25,42 @@ export interface RaceDaySession {
   courseKey: string;
   startedAtMs: number | null;
   checkIns: RaceDayCheckIn[];
+}
+
+export interface RaceDayActiveSession {
+  courseKey: string;
+  courseTitle: string;
+  planId: string | null;
+  raceId: string | null;
+  categoryId: string | null;
+  startedAtMs: number;
+}
+
+export interface RaceDayEmergencyInfo {
+  bibNumber: string;
+  sosContact: string;
+}
+
+export interface ElevationSilhouetteData {
+  width: number;
+  height: number;
+  linePoints: string;
+  areaPath: string;
+  minEleM: number;
+  maxEleM: number;
+  peakX: number;
+  peakY: number;
+  totalKm: number;
+  cpDots: Array<{
+    legIndex: number;
+    x: number;
+    y: number;
+    isDone: boolean;
+    isNext: boolean;
+    isFinish: boolean;
+  }>;
+  runnerX: number | null;
+  runnerY: number | null;
 }
 
 export interface RaceDayGpsFix {
@@ -272,4 +311,203 @@ export function computeRaceDayStatus(
     liveCotBufferSec,
     liveCotStatus,
   };
+}
+
+/**
+ * Builds a compact SVG elevation silhouette with summit peak coordinates,
+ * checkpoint markers, and optional live GPS/check-in progress dot.
+ */
+export function buildElevationSilhouette(
+  points: ResampledPoint[],
+  legs: SolvedLeg[],
+  checkIns: RaceDayCheckIn[],
+  nextLegIndex: number | null,
+  runnerKm: number | null,
+  width = 320,
+  height = 76,
+): ElevationSilhouetteData | null {
+  if (points.length < 2) return null;
+  const totalMeters = points[points.length - 1]?.cumDistMeters ?? 0;
+  if (totalMeters <= 0) return null;
+
+  const validPoints = points.filter((p) => p.ele !== null && Number.isFinite(p.ele));
+  if (validPoints.length < 2) return null;
+
+  let minEle = Infinity;
+  let maxEle = -Infinity;
+  let peakPoint: ResampledPoint = validPoints[0]!;
+  for (const pt of validPoints) {
+    const ele = pt.ele as number;
+    if (ele < minEle) minEle = ele;
+    if (ele > maxEle) {
+      maxEle = ele;
+      peakPoint = pt;
+    }
+  }
+  const spanEle = Math.max(10, maxEle - minEle);
+  const padX = 6;
+  const padTop = 14;
+  const padBottom = 6;
+  const plotW = width - padX * 2;
+  const plotH = height - padTop - padBottom;
+
+  const projectX = (distMeters: number) =>
+    padX + Math.max(0, Math.min(1, distMeters / totalMeters)) * plotW;
+  const projectY = (ele: number) =>
+    padTop + plotH - Math.max(0, Math.min(1, (ele - minEle) / spanEle)) * plotH;
+
+  const step = Math.max(1, Math.floor(validPoints.length / 120));
+  const coords: string[] = [];
+  for (let i = 0; i < validPoints.length; i += step) {
+    const pt = validPoints[i]!;
+    coords.push(`${projectX(pt.cumDistMeters).toFixed(1)},${projectY(pt.ele as number).toFixed(1)}`);
+  }
+  const last = validPoints[validPoints.length - 1]!;
+  const lastCoord = `${projectX(last.cumDistMeters).toFixed(1)},${projectY(last.ele as number).toFixed(1)}`;
+  if (coords[coords.length - 1] !== lastCoord) {
+    coords.push(lastCoord);
+  }
+
+  const baseY = (padTop + plotH).toFixed(1);
+  const linePoints = coords.join(' ');
+  const areaPath = `M ${padX.toFixed(1)},${baseY} L ${coords.join(' L ')} L ${(padX + plotW).toFixed(1)},${baseY} Z`;
+
+  const eleAtMeters = (targetM: number): number => {
+    let best = validPoints[0]!;
+    let bestDiff = Infinity;
+    for (const pt of validPoints) {
+      const diff = Math.abs(pt.cumDistMeters - targetM);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = pt;
+      }
+    }
+    return best.ele as number;
+  };
+
+  const checkedSet = new Set(checkIns.map((c) => c.legIndex));
+  const cpDots = legs.map((leg) => {
+    const targetM = leg.toKm * 1000;
+    return {
+      legIndex: leg.index,
+      x: Number(projectX(targetM).toFixed(1)),
+      y: Number(projectY(eleAtMeters(targetM)).toFixed(1)),
+      isDone: checkedSet.has(leg.index),
+      isNext: nextLegIndex === leg.index,
+      isFinish: leg.waypointType === 'finish',
+    };
+  });
+
+  let runnerX: number | null = null;
+  let runnerY: number | null = null;
+  if (runnerKm !== null && Number.isFinite(runnerKm) && runnerKm >= 0) {
+    const rm = runnerKm * 1000;
+    runnerX = Number(projectX(rm).toFixed(1));
+    runnerY = Number(projectY(eleAtMeters(rm)).toFixed(1));
+  }
+
+  return {
+    width,
+    height,
+    linePoints,
+    areaPath,
+    minEleM: Math.round(minEle),
+    maxEleM: Math.round(maxEle),
+    peakX: Number(projectX(peakPoint.cumDistMeters).toFixed(1)),
+    peakY: Number(projectY(peakPoint.ele as number).toFixed(1)),
+    totalKm: totalMeters / 1000,
+    cpDots,
+    runnerX,
+    runnerY,
+  };
+}
+
+function notifyActiveRaceChange(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(RACE_DAY_ACTIVE_EVENT));
+}
+
+export function readActiveRaceDaySession(): RaceDayActiveSession | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(ACTIVE_RACE_DAY_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const rec = parsed as Record<string, unknown>;
+    if (
+      typeof rec.courseKey !== 'string' ||
+      typeof rec.courseTitle !== 'string' ||
+      typeof rec.startedAtMs !== 'number' ||
+      !Number.isFinite(rec.startedAtMs)
+    ) {
+      return null;
+    }
+    return {
+      courseKey: rec.courseKey,
+      courseTitle: rec.courseTitle,
+      planId: typeof rec.planId === 'string' ? rec.planId : null,
+      raceId: typeof rec.raceId === 'string' ? rec.raceId : null,
+      categoryId: typeof rec.categoryId === 'string' ? rec.categoryId : null,
+      startedAtMs: rec.startedAtMs,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeActiveRaceDaySession(session: RaceDayActiveSession): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(ACTIVE_RACE_DAY_STORAGE_KEY, JSON.stringify(session));
+    notifyActiveRaceChange();
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearActiveRaceDaySession(courseKey?: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (courseKey) {
+      const current = readActiveRaceDaySession();
+      if (current && current.courseKey !== courseKey) return;
+    }
+    localStorage.removeItem(ACTIVE_RACE_DAY_STORAGE_KEY);
+    notifyActiveRaceChange();
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function readRaceDayEmergencyInfo(): RaceDayEmergencyInfo {
+  if (typeof localStorage === 'undefined') return { bibNumber: '', sosContact: '' };
+  try {
+    const raw = localStorage.getItem(RACE_DAY_EMERGENCY_STORAGE_KEY);
+    if (!raw) return { bibNumber: '', sosContact: '' };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { bibNumber: '', sosContact: '' };
+    const rec = parsed as Record<string, unknown>;
+    return {
+      bibNumber: typeof rec.bibNumber === 'string' ? rec.bibNumber : '',
+      sosContact: typeof rec.sosContact === 'string' ? rec.sosContact : '',
+    };
+  } catch {
+    return { bibNumber: '', sosContact: '' };
+  }
+}
+
+export function writeRaceDayEmergencyInfo(info: RaceDayEmergencyInfo): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(
+      RACE_DAY_EMERGENCY_STORAGE_KEY,
+      JSON.stringify({
+        bibNumber: info.bibNumber.trim().slice(0, 32),
+        sosContact: info.sosContact.trim().slice(0, 80),
+      }),
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
 }

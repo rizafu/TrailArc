@@ -49,6 +49,7 @@
     onResumeSavedPlan: (plan: SavedPacePlan) => void;
     onOpenStudio: () => void;
     onOpenDebrief?: (planId?: string | null) => void;
+    onOpenRaceDay?: (planId?: string | null) => void;
     onDismissSharedSeason?: () => void;
   }
 
@@ -66,6 +67,7 @@
     onResumeSavedPlan,
     onOpenStudio,
     onOpenDebrief,
+    onOpenRaceDay,
     onDismissSharedSeason,
   }: Props = $props();
 
@@ -523,16 +525,29 @@
         </span>
       </button>
 
-      {#if onOpenDebrief}
-        <button
-          type="button"
-          onclick={() => onOpenDebrief(null)}
-          class="ml-auto inline-flex items-center gap-1 self-center rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
-        >
-          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">analytics</span>
-          <span>{localeStore.t('Debrief', 'Bedah Hasil')}</span>
-        </button>
-      {/if}
+      <div class="ml-auto flex items-center gap-1.5 self-center">
+        {#if onOpenRaceDay}
+          <button
+            type="button"
+            onclick={() => onOpenRaceDay(null)}
+            class="inline-flex items-center gap-1 rounded-md border border-emerald-600/40 bg-[#060E20] px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300 hover:bg-slate-900 transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span>
+            <span>{localeStore.t('Race Day', 'Hari H')}</span>
+          </button>
+        {/if}
+
+        {#if onOpenDebrief}
+          <button
+            type="button"
+            onclick={() => onOpenDebrief(null)}
+            class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">analytics</span>
+            <span>{localeStore.t('Debrief', 'Bedah Hasil')}</span>
+          </button>
+        {/if}
+      </div>
     </div>
 
     {#if activeSubTab === 'season' && summary.availableYears.length > 1}
@@ -1252,6 +1267,18 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              {#if onOpenRaceDay}
+                <button
+                  type="button"
+                  onclick={() => onOpenRaceDay(plan.id)}
+                  class="inline-flex h-8 items-center gap-1 rounded-md border border-emerald-600/40 bg-[#060E20] px-2.5 font-mono text-xs font-semibold text-emerald-300 hover:bg-slate-900 transition-colors duration-100"
+                  title={localeStore.t('Launch directly in Offline Race-Day Mode', 'Buka langsung di Mode Hari H Offline')}
+                >
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span>
+                  <span>{localeStore.t('Race Day', 'Hari H')}</span>
+                </button>
+              {/if}
+
               <button
                 type="button"
                 onclick={() => onResumeSavedPlan(plan)}

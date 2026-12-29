@@ -1038,6 +1038,7 @@
       return;
     }
 
+    const activeCalibration = runnerProfileStore.personalCalibration;
     const token = ++solveToken;
     const t0 = performance.now();
     workerClient
@@ -1046,6 +1047,7 @@
         targetTotalSec: activeTarget,
         fatigueDrift: activeDrift,
         altitudeAcclimatization: activeAltitude,
+        personalCalibration: activeCalibration ? $state.snapshot(activeCalibration) : null,
         waypoints: $state.snapshot(activeWaypoints),
         segmentOverrides: $state.snapshot(activeOverrides),
         startTimeISO: activeStart,
@@ -1399,6 +1401,14 @@
           {#if courseShapeLabel}
             <span class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 text-[10px] uppercase">
               {courseShapeLabel}
+            </span>
+          {/if}
+          {#if runnerProfileStore.personalCalibration?.enabled}
+            <span
+              class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 text-[10px] font-semibold uppercase text-trail-emerald"
+              title={`Calibrated from ${runnerProfileStore.personalCalibration.sampleCount} trail recording(s): Uphill ×${runnerProfileStore.personalCalibration.uphillScale.toFixed(2)}, Downhill ×${runnerProfileStore.personalCalibration.downhillScale.toFixed(2)}`}
+            >
+              {localeStore.t('Personal Curve', 'Kurva Personal')}
             </span>
           {/if}
           <span class={flagOffUnset ? 'text-status-caution font-semibold' : ''}>
@@ -2414,7 +2424,10 @@
     {waypoints}
     paceResult={result}
     nutritionPlan={nutritionSummary}
+    {nutritionTargets}
     {startTimeISO}
+    raceId={activeRaceContext?.race.id ?? null}
+    categoryId={activeRaceContext?.category.id ?? null}
     onClose={() => (raceDayOpen = false)}
   />
 {/if}

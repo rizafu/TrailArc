@@ -4,11 +4,14 @@
   import 'maplibre-gl/dist/maplibre-gl.css';
   import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
   import type {
+    NutritionTargets,
     PaceStrategyResult,
     PlanWaypoint,
     ResampledPoint,
   } from '../types/domain.ts';
   import {
+    buildElevationSilhouette,
+    clearActiveRaceDaySession,
     computeBounds,
     computeCorridorTileUrls,
     computeRaceDayStatus,
@@ -17,7 +20,11 @@
     formatCotMargin,
     formatDuration,
     formatMetric,
+    formatPace,
     RACE_TILE_CACHE_NAME,
+    readRaceDayEmergencyInfo,
+    writeActiveRaceDaySession,
+    writeRaceDayEmergencyInfo,
     type RaceDayCheckIn,
     type RaceDayGpsFix,
     type RaceDaySession,
@@ -36,7 +43,11 @@
     waypoints: PlanWaypoint[];
     paceResult: PaceStrategyResult;
     nutritionPlan: RaceNutritionSummary | null;
+    nutritionTargets?: NutritionTargets | null;
     startTimeISO: string | null;
+    planId?: string | null;
+    raceId?: string | null;
+    categoryId?: string | null;
     onClose: () => void;
   }
 
@@ -47,7 +58,11 @@
     waypoints,
     paceResult,
     nutritionPlan,
+    nutritionTargets = null,
     startTimeISO,
+    planId = null,
+    raceId = null,
+    categoryId = null,
     onClose,
   }: Props = $props();
 
@@ -57,6 +72,12 @@
   let checkIns = $state<RaceDayCheckIn[]>([]);
   let nowMs = $state(Date.now());
   let confirmReset = $state(false);
+  let exitConfirmOpen = $state(false);
+
+  // Local Bib # & SOS / ICE Contact (Lock-Screen essentials)
+  let bibNumber = $state('');
+  let sosContact = $state('');
+  let editingEmergency = $state(false);
 
   // Live GPS state
   let gpsEnabled = $state(false);
@@ -110,6 +131,24 @@
     if (!id) return null;
     return waypoints.find((w) => w.id === id) ?? null;
   });
+
+  const runnerProgressKm = $derived.by(() => {
+    if (gpsFix && !gpsFix.isOffCourse) return gpsFix.snappedKm;
+    if (checkIns.length > 0) return checkIns[checkIns.length - 1]?.km ?? null;
+    return null;
+  });
+
+  const elevationSilhouette = $derived(
+    buildElevationSilhouette(
+      points,
+      paceResult.legs,
+      checkIns,
+      liveStatus.nextLeg?.index ?? null,
+      runnerProgressKm,
+      320,
+      78,
+    ),
+  );
 
   // Zero-battery SVG radar projection
   const radarData = $derived.by(() => {
@@ -201,6 +240,18 @@
         checkIns,
       };
       localStorage.setItem(storageKey, JSON.stringify(payload));
+      if (startedAtMs !== null) {
+        writeActiveRaceDaySession({
+          courseKey,
+          courseTitle,
+          planId,
+          raceId,
+          categoryId,
+          startedAtMs,
+        });
+      } else {
+        clearActiveRaceDaySession(courseKey);
+      }
     } catch {
       // Ignore storage quota errors
     }
@@ -214,6 +265,15 @@
       const parsed = JSON.parse(raw) as Partial<RaceDaySession>;
       if (typeof parsed.startedAtMs === 'number' && Number.isFinite(parsed.startedAtMs)) {
         startedAtMs = parsed.startedAtMs;
+        // Ensure global active session banner stays in sync when resuming
+        writeActiveRaceDaySession({
+          courseKey,
+          courseTitle,
+          planId,
+          raceId,
+          categoryId,
+          startedAtMs: parsed.startedAtMs,
+        });
       }
       if (Array.isArray(parsed.checkIns)) {
         checkIns = parsed.checkIns;
@@ -230,14 +290,11 @@
     persistSession();
   }
 
-  function resetSession() {
-    if (!confirmReset) {
-      confirmReset = true;
-      return;
-    }
+  function clearSessionStorage() {
     startedAtMs = null;
     checkIns = [];
     confirmReset = false;
+    clearActiveRaceDaySession(courseKey);
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.removeItem(storageKey);
@@ -245,6 +302,41 @@
         // ignore
       }
     }
+  }
+
+  function resetSession() {
+    if (!confirmReset) {
+      confirmReset = true;
+      return;
+    }
+    clearSessionStorage();
+  }
+
+  function handleRequestExit() {
+    if (startedAtMs === null) {
+      onClose();
+      return;
+    }
+    exitConfirmOpen = true;
+  }
+
+  function handleMinimizeKeepRunning() {
+    exitConfirmOpen = false;
+    persistSession();
+    onClose();
+  }
+
+  function handleStopAndEndRace() {
+    exitConfirmOpen = false;
+    gpsEnabled = false;
+    stopGpsWatch();
+    clearSessionStorage();
+    onClose();
+  }
+
+  function saveEmergencyInfo() {
+    writeRaceDayEmergencyInfo({ bibNumber, sosContact });
+    editingEmergency = false;
   }
 
   function handleCheckInNext() {
@@ -530,6 +622,9 @@
 
   onMount(() => {
     loadSession();
+    const info = readRaceDayEmergencyInfo();
+    bibNumber = info.bibNumber;
+    sosContact = info.sosContact;
     void refreshCachedTileCount();
 
     const clockInterval = setInterval(() => {
@@ -546,7 +641,13 @@
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (exitConfirmOpen) {
+          exitConfirmOpen = false;
+        } else {
+          handleRequestExit();
+        }
+      }
     };
 
     window.addEventListener('online', onOnline);
@@ -624,7 +725,7 @@
 
       <button
         type="button"
-        onclick={onClose}
+        onclick={handleRequestExit}
         aria-label={localeStore.t('Exit Race-Day Mode', 'Keluar Mode Hari H')}
         class="inline-flex h-8 items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 font-mono text-[11px] font-semibold text-slate-200 hover:border-slate-500"
       >
@@ -655,8 +756,8 @@
       </div>
     {/if}
 
-    <!-- Live Elapsed Clock & Ahead/Behind Delta -->
-    <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-4">
+    <!-- Live Elapsed Clock & Ahead/Behind Delta + Lock-Screen Target Strip -->
+    <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -688,7 +789,35 @@
         </div>
       </div>
 
-      <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-3">
+      <!-- Lock-Screen 3-Col Target Strip: Goal / Finish Clock / Base Pace -->
+      <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+        <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+            {localeStore.t('GOAL TIME', 'TARGET WAKTU')}
+          </div>
+          <div class="mt-0.5 text-sm font-bold text-white">
+            {formatDuration(paceResult.targetTotalSec, { compact: true })}
+          </div>
+        </div>
+        <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+            {localeStore.t('FINISH CLOCK', 'JAM FINIS')}
+          </div>
+          <div class="mt-0.5 text-sm font-bold text-emerald-300">
+            {startTimeISO ? formatClockTime(startTimeISO, paceResult.targetTotalSec) : '—'}
+          </div>
+        </div>
+        <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+          <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+            {localeStore.t('BASE PACE', 'PACE DASAR')}
+          </div>
+          <div class="mt-0.5 text-sm font-bold text-sky-300">
+            {formatPace(paceResult.baseFlatPaceSecPerKm)}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 border-t border-slate-800 pt-3">
         {#if startedAtMs === null}
           <button
             type="button"
@@ -700,7 +829,7 @@
           </button>
         {:else}
           <div class="font-mono text-[11px] tabular-nums text-slate-400">
-            CP {liveStatus.completedCount}/{liveStatus.totalLegs} · Target {formatDuration(paceResult.targetTotalSec, { compact: true })}
+            CP {liveStatus.completedCount}/{liveStatus.totalLegs} · {localeStore.t('Clock running', 'Waktu berjalan')}
           </div>
           <button
             type="button"
@@ -949,11 +1078,113 @@
       {/if}
     </section>
 
-    <!-- Compact Checkpoint Progress Log -->
+    <!-- Mini Course Elevation Silhouette (Lock-Screen Course Profile) -->
+    {#if elevationSilhouette}
+      <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            {localeStore.t('ELEVATION PROFILE', 'PROFIL ELEVASI')}
+          </span>
+          <span class="font-mono text-[10px] tabular-nums text-amber-300">
+            {localeStore.t('Peak', 'Puncak')} {elevationSilhouette.maxEleM}m · {elevationSilhouette.totalKm.toFixed(1)} km
+          </span>
+        </div>
+        <svg
+          viewBox="0 0 {elevationSilhouette.width} {elevationSilhouette.height}"
+          class="h-[78px] w-full rounded border border-slate-800 bg-[#060E20]"
+          role="img"
+          aria-label="Course elevation silhouette"
+        >
+          <path d={elevationSilhouette.areaPath} fill="#22C55E" fill-opacity="0.16" />
+          <polyline
+            points={elevationSilhouette.linePoints}
+            fill="none"
+            stroke="#22C55E"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          {#each elevationSilhouette.cpDots as dot (dot.legIndex)}
+            <circle
+              cx={dot.x}
+              cy={dot.y}
+              r={dot.isNext ? 4 : 2.6}
+              fill={dot.isDone ? '#22C55E' : dot.isNext ? '#F97316' : '#64748B'}
+              stroke="#060E20"
+              stroke-width="1"
+            />
+          {/each}
+          {#if elevationSilhouette.runnerX !== null && elevationSilhouette.runnerY !== null}
+            <circle
+              cx={elevationSilhouette.runnerX}
+              cy={elevationSilhouette.runnerY}
+              r="4.5"
+              fill="#38BDF8"
+              stroke="#FFFFFF"
+              stroke-width="1.5"
+            />
+          {/if}
+        </svg>
+      </section>
+    {/if}
+
+    <!-- Fueling & Intake Cadence Strip (Lock-Screen Fueling Essentials) -->
+    {#if nutritionPlan || nutritionTargets}
+      <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            {localeStore.t('FUELING & INTAKE CADENCE', 'TARGET NUTRISI & JADWAL ASUPAN')}
+          </span>
+          {#if nutritionPlan}
+            <span class="font-mono text-[10px] tabular-nums text-emerald-300">
+              {nutritionPlan.totalGels} {localeStore.t('gels', 'gel')} · {nutritionPlan.totalSaltCaps} {localeStore.t('salt', 'garam')}
+            </span>
+          {/if}
+        </div>
+        <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+          <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+            <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+              {localeStore.t('CARBS', 'KARBO')}
+            </div>
+            <div class="mt-0.5 text-xs font-bold text-amber-300">
+              {nutritionTargets ? `${nutritionTargets.carbsPerHr} g/hr` : '—'}
+            </div>
+          </div>
+          <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+            <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+              {localeStore.t('FLUIDS', 'CAIRAN')}
+            </div>
+            <div class="mt-0.5 text-xs font-bold text-sky-300">
+              {nutritionTargets ? `${nutritionTargets.fluidsMlPerHr} ml/hr` : '—'}
+            </div>
+          </div>
+          <div class="rounded border border-slate-800 bg-[#060E20] px-2.5 py-1.5">
+            <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+              {localeStore.t('SODIUM', 'NATRIUM')}
+            </div>
+            <div class="mt-0.5 text-xs font-bold text-emerald-300">
+              {nutritionTargets ? `${nutritionTargets.sodiumMgPerHr} mg/hr` : '—'}
+            </div>
+          </div>
+        </div>
+        {#if nutritionPlan?.cadence}
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-slate-800/80 bg-[#060E20] px-2.5 py-1.5 font-mono text-[10px] tabular-nums text-slate-300">
+            {#if nutritionPlan.cadence.gelEveryMin !== null}
+              <span>Gel q{nutritionPlan.cadence.gelEveryMin}m</span>
+            {/if}
+            <span>· {localeStore.t('Sip', 'Minum')} {nutritionPlan.cadence.sipMlPer15Min}ml/15m</span>
+            {#if nutritionPlan.cadence.saltEveryMin !== null}
+              <span>· {localeStore.t('Salt', 'Garam')} q{nutritionPlan.cadence.saltEveryMin}m</span>
+            {/if}
+          </div>
+        {/if}
+      </section>
+    {/if}
+
+    <!-- Enriched Checkpoint Split Table (CP | KM | +D | ETA | COT Buffer) -->
     <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-3.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
         <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          {localeStore.t('CHECKPOINT LOG', 'LOG CHECKPOINT')} ({liveStatus.completedCount}/{liveStatus.totalLegs})
+          {localeStore.t('CHECKPOINT SPLITS & COT', 'SPLIT CHECKPOINT & COT')} ({liveStatus.completedCount}/{liveStatus.totalLegs})
         </span>
         {#if checkIns.length > 0}
           <button
@@ -966,33 +1197,175 @@
         {/if}
       </div>
 
-      <div class="mt-2 divide-y divide-slate-800/80 font-mono text-xs tabular-nums">
+      <div class="mt-2 grid grid-cols-[minmax(0,1fr)_52px_68px_54px] gap-1.5 pb-1 font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-500">
+        <span>CP</span>
+        <span class="text-right">KM / +D</span>
+        <span class="text-right">{localeStore.t('ETA / ACT', 'ETA / AKT')}</span>
+        <span class="text-right">COT</span>
+      </div>
+
+      <div class="divide-y divide-slate-800/80 font-mono text-xs tabular-nums">
         {#each paceResult.legs as leg (leg.index)}
           {@const ci = checkIns.find((c) => c.legIndex === leg.index)}
           {@const isNext = liveStatus.nextLeg?.index === leg.index}
-          <div class="flex items-center justify-between gap-2 py-2 {isNext ? 'text-white font-semibold' : ci ? 'text-emerald-300' : 'text-slate-400'}">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">
+          <div class="grid grid-cols-[minmax(0,1fr)_52px_68px_54px] items-center gap-1.5 py-2 {isNext ? 'text-white font-semibold' : ci ? 'text-emerald-300' : 'text-slate-400'}">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">
                 {ci ? 'check_circle' : isNext ? 'arrow_forward' : 'radio_button_unchecked'}
               </span>
-              <span class="truncate font-sans">{leg.toName}</span>
-              <span class="shrink-0 text-[10px] text-slate-500">{leg.toKm.toFixed(1)}k</span>
+              <span class="truncate font-sans text-xs">{leg.toName}</span>
             </div>
-            <div class="shrink-0 text-right">
+            <div class="text-right text-[10px] leading-tight text-slate-400">
+              <div>{leg.toKm.toFixed(1)}k</div>
+              <div class="text-[9px] text-slate-500">+{Math.round(leg.gainM)}m</div>
+            </div>
+            <div class="text-right text-[11px] leading-tight">
               {#if ci}
-                <span>{formatDuration(ci.arrivedElapsedSec, { compact: true })}</span>
-                <span class="ml-1.5 text-[10px] {ci.arrivedElapsedSec - leg.arrivalSec <= 120 ? 'text-emerald-400' : 'text-amber-400'}">
+                <div class="text-emerald-300">{formatDuration(ci.arrivedElapsedSec, { compact: true })}</div>
+                <div class="text-[9px] {ci.arrivedElapsedSec - leg.arrivalSec <= 120 ? 'text-emerald-400' : 'text-amber-400'}">
                   {formatSignedDelta(ci.arrivedElapsedSec - leg.arrivalSec)}
-                </span>
+                </div>
               {:else}
-                <span class="text-slate-500">
+                <div>
+                  {startTimeISO ? formatClockTime(startTimeISO, leg.arrivalSec) : formatDuration(leg.arrivalSec, { compact: true })}
+                </div>
+                <div class="text-[9px] text-slate-500">
                   {formatDuration(leg.arrivalSec, { compact: true })}
-                </span>
+                </div>
               {/if}
+            </div>
+            <div
+              class="text-right text-[10px] font-semibold {leg.cotStatus === 'safe'
+                ? 'text-emerald-400'
+                : leg.cotStatus === 'tight'
+                  ? 'text-amber-400'
+                  : leg.cotStatus === 'missed'
+                    ? 'text-red-400'
+                    : 'text-slate-600'}"
+            >
+              {leg.cotMarginSec !== null ? formatCotMargin(leg.cotMarginSec) : '—'}
             </div>
           </div>
         {/each}
       </div>
     </section>
+
+    <!-- Bib # & SOS / ICE Contact Footer (Lock-Screen Safety Strip) -->
+    <section class="rounded-lg border border-slate-800 bg-[#0B1528] p-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          {localeStore.t('BIB # & SOS / ICE CONTACT', 'NOMOR BIB & KONTAK DARURAT (ICE)')}
+        </span>
+        <button
+          type="button"
+          onclick={() => (editingEmergency = !editingEmergency)}
+          class="font-mono text-[10px] font-semibold text-sky-300 hover:underline"
+        >
+          {editingEmergency ? localeStore.t('Cancel', 'Batal') : localeStore.t('Edit', 'Ubah')}
+        </button>
+      </div>
+
+      {#if editingEmergency}
+        <div class="mt-2.5 space-y-2">
+          <div class="grid grid-cols-[110px_minmax(0,1fr)] gap-2">
+            <div>
+              <label for="raceday-bib" class="block font-mono text-[9px] uppercase text-slate-400">
+                BIB #
+              </label>
+              <input
+                id="raceday-bib"
+                type="text"
+                bind:value={bibNumber}
+                placeholder="1042"
+                class="mt-0.5 h-8 w-full rounded border border-slate-700 bg-[#060E20] px-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="raceday-sos" class="block font-mono text-[9px] uppercase text-slate-400">
+                SOS / ICE
+              </label>
+              <input
+                id="raceday-sos"
+                type="text"
+                bind:value={sosContact}
+                placeholder="+62 812-xxxx-xxxx (Name)"
+                class="mt-0.5 h-8 w-full rounded border border-slate-700 bg-[#060E20] px-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick={saveEmergencyInfo}
+            class="inline-flex h-8 items-center rounded bg-emerald-600 px-3 font-mono text-[11px] font-bold text-white hover:bg-emerald-500"
+          >
+            {localeStore.t('Save Locally', 'Simpan Lokal')}
+          </button>
+        </div>
+      {:else}
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
+          <span class="text-slate-300">
+            BIB: <strong class="text-white">{bibNumber || '—'}</strong>
+          </span>
+          <span class="text-slate-300">
+            ICE: <strong class="text-amber-300">{sosContact || '—'}</strong>
+          </span>
+        </div>
+      {/if}
+    </section>
   </div>
+
+  <!-- Safe Exit Confirmation Modal (when Race Clock is Running) -->
+  {#if exitConfirmOpen}
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="raceday-exit-title"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4"
+    >
+      <div class="w-full max-w-sm rounded-lg border border-slate-700 bg-[#0B1528] p-4 space-y-3.5">
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-amber-400 text-[22px] shrink-0" aria-hidden="true">timer</span>
+          <div>
+            <h2 id="raceday-exit-title" class="font-sans text-sm font-bold text-white">
+              {localeStore.t('Race Clock is Running', 'Waktu Lomba Sedang Berjalan')}
+            </h2>
+            <p class="mt-1 font-sans text-xs text-slate-300">
+              {localeStore.t(
+                'Keep the clock ticking in the background (you can resume anytime from the banner), or stop and end this race session.',
+                'Biarkan waktu tetap berjalan di latar belakang (bisa dilanjutkan kapan saja dari banner), atau hentikan dan akhiri sesi lomba ini.',
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button
+            type="button"
+            onclick={handleMinimizeKeepRunning}
+            class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 font-sans text-xs font-bold text-white hover:bg-emerald-500"
+          >
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">minimize</span>
+            <span>{localeStore.t('Keep Running (Minimize)', 'Biarkan Berjalan (Minimalkan)')}</span>
+          </button>
+
+          <button
+            type="button"
+            onclick={handleStopAndEndRace}
+            class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-red-500/70 bg-red-950/70 px-3 font-sans text-xs font-bold text-red-200 hover:bg-red-900/70"
+          >
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop_circle</span>
+            <span>{localeStore.t('Stop & End Race (Clear Clock)', 'Hentikan & Akhiri Lomba (Reset)')}</span>
+          </button>
+
+          <button
+            type="button"
+            onclick={() => (exitConfirmOpen = false)}
+            class="inline-flex h-9 w-full items-center justify-center rounded-md border border-slate-700 bg-slate-900 px-3 font-mono text-[11px] font-semibold text-slate-300 hover:border-slate-500"
+          >
+            {localeStore.t('Stay in Race-Day Mode', 'Tetap di Mode Hari H')}
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
 </div>
