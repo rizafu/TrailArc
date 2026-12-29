@@ -80,7 +80,32 @@
   let showSlopeColors = $state(false);
   let showTopClimbs = $state(true);
   let focusedLegIndex = $state<number | null>(null);
+  let isExpanded = $state(false);
   let lastTotalDistKey = 0;
+
+  function toggleExpanded() {
+    isExpanded = !isExpanded;
+    if (typeof window !== 'undefined') {
+      requestAnimationFrame(() => chart?.resize());
+    }
+  }
+
+  $effect(() => {
+    if (typeof document === 'undefined' || !isExpanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        isExpanded = false;
+        requestAnimationFrame(() => chart?.resize());
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  });
 
   const SLOPE_LEGEND = [
     { label: '<-12%', color: '#6366F1' },
@@ -799,15 +824,42 @@
 </script>
 
 <section
-  class="w-full overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border"
+  class="{isExpanded
+    ? 'fixed inset-0 z-50 flex flex-col bg-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+    : 'w-full overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border'}"
 >
+  {#if isExpanded}
+    <div class="flex items-center justify-between border-b border-outline-variant bg-sheet-alt px-3 py-2">
+      <div class="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink">
+        <span class="material-symbols-outlined text-[15px] text-trail-emerald" aria-hidden="true">show_chart</span>
+        <span>{localeStore.t('Elevation & Pace Profile', 'Profil Elevasi & Pace')}</span>
+        {#if activeLeg && focusedLegIndex !== null}
+          <span class="rounded-[2px] border border-trail-emerald bg-status-safe-bg px-1.5 py-0.5 text-[10px] text-trail-emerald">
+            L{focusedLegIndex + 1}/{legs.length} · {activeLeg.fromKm.toFixed(1)}–{activeLeg.toKm.toFixed(1)}k
+          </span>
+        {/if}
+      </div>
+      <button
+        type="button"
+        onclick={toggleExpanded}
+        aria-label={localeStore.t('Exit fullscreen chart', 'Keluar dari grafik layar penuh')}
+        class="inline-flex h-7 items-center gap-1 rounded-[2px] border border-ink/40 bg-sheet px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink hover:border-ink"
+      >
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close_fullscreen</span>
+        <span>{localeStore.t('Close', 'Tutup')}</span>
+      </button>
+    </div>
+  {/if}
+
   <div
     bind:this={chartEl}
-    class="h-[196px] w-full cursor-crosshair lg:h-[240px]"
+    class="{isExpanded
+      ? 'min-h-0 flex-1 w-full cursor-crosshair'
+      : 'h-[196px] w-full cursor-crosshair lg:h-[240px]'}"
     aria-label="Interactive elevation and stepped target pace chart"
   ></div>
 
-  <!-- Elevation & Pace Info Bar Below Graph + Leg Stepper (< / >), Climb Bands & Slope Toggles -->
+  <!-- Elevation & Pace Info Bar Below Graph + Leg Stepper (< / >), Climb Bands, Slope & Fullscreen Toggles -->
   <div
     class="border-t border-grid-line bg-sheet-alt px-3 py-2 lg:px-4"
   >
@@ -910,6 +962,22 @@
         >
           <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
           <span>{localeStore.t('SLOPE', 'LERENG')}</span>
+        </button>
+
+        <button
+          type="button"
+          onclick={toggleExpanded}
+          aria-label={isExpanded
+            ? localeStore.t('Exit fullscreen chart', 'Keluar dari grafik layar penuh')
+            : localeStore.t('Expand chart fullscreen', 'Perbesar grafik layar penuh')}
+          title={isExpanded
+            ? localeStore.t('Exit fullscreen chart (Esc)', 'Keluar dari grafik layar penuh (Esc)')
+            : localeStore.t('Expand chart fullscreen / landscape view', 'Perbesar grafik layar penuh / lanskap')}
+          class="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[2px] border border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">
+            {isExpanded ? 'close_fullscreen' : 'open_in_full'}
+          </span>
         </button>
       </div>
     </div>

@@ -7,6 +7,7 @@ import type {
   RawTrackPoint,
   WaypointType,
 } from '../types/domain.ts';
+import { computeRecordedActivityStats } from './activityStats.ts';
 import { isFiniteNumber } from './format.ts';
 import {
   computeCumulativeDistances,
@@ -618,5 +619,10 @@ export function parseAndPreprocessGpx(
   },
 ): PreprocessedCourse {
   const parsed = parseGpxXml(xmlString);
-  return preprocessParsedGpx(parsed, options);
+  const course = preprocessParsedGpx(parsed, options);
+  return {
+    ...course,
+    sourceFormat: 'gpx',
+    activityStats: computeRecordedActivityStats(parsed.trackPoints),
+  };
 }

@@ -5,6 +5,7 @@ import type {
 } from '../types/domain.ts';
 import { parseAndPreprocessGpx } from '../engine/gpxParser.ts';
 import { solvePaceStrategy } from '../engine/paceSolver.ts';
+import { parseWatchFileBuffer } from '../engine/watchFileParser.ts';
 import type { GpxWorkerRequest, GpxWorkerResponse } from './gpxWorker.ts';
 import GpxWorker from './gpxWorker.ts?worker';
 
@@ -16,8 +17,8 @@ interface PendingCall {
 
 /**
  * Typed Promise wrapper around the TrailArc GPX & Pacing Web Worker.
- * Runs GPX resampling, smoothing, and GAP/COT solving off the main thread in browsers,
- * with transparent synchronous fallback if Workers are unavailable or fail to initialize.
+ * Runs GPX/TCX/FIT/GZ/ZIP parsing, resampling, smoothing, and GAP/COT solving off the main thread in browsers,
+ * with transparent main-thread fallback if Workers are unavailable or fail to initialize.
  */
 export class GpxEngineWorkerClient {
   private worker: Worker | null = null;
@@ -53,11 +54,22 @@ export class GpxEngineWorkerClient {
     }
   }
 
-  private runSynchronously(req: GpxWorkerRequest): PreprocessedCourse | PaceStrategyResult {
+  private runOnMainThread(req: GpxWorkerRequest): Promise<PreprocessedCourse | PaceStrategyResult> {
     if (req.type === 'parse') {
-      return parseAndPreprocessGpx(req.xmlString, req.options);
+      try {
+        return Promise.resolve(parseAndPreprocessGpx(req.xmlString, req.options));
+      } catch (err) {
+        return Promise.reject(err);
+      }
     }
-    return solvePaceStrategy(req.input);
+    if (req.type === 'parseFile') {
+      return parseWatchFileBuffer(new Uint8Array(req.buffer), req.fileName, req.options);
+    }
+    try {
+      return Promise.resolve(solvePaceStrategy(req.input));
+    } catch (err) {
+      return Promise.reject(err);
+    }
   }
 
   private fallbackPendingToMainThread(): void {
@@ -66,11 +78,7 @@ export class GpxEngineWorkerClient {
     const queued = [...this.pending.values()];
     this.pending.clear();
     for (const entry of queued) {
-      try {
-        entry.resolve(this.runSynchronously(entry.req));
-      } catch (err) {
-        entry.reject(err);
-      }
+      this.runOnMainThread(entry.req).then(entry.resolve, entry.reject);
     }
   }
 
@@ -93,7 +101,27 @@ export class GpxEngineWorkerClient {
         resolve: resolve as (v: unknown) => void,
         reject,
       });
-      this.worker!.postMessage(req);
+      this.worker?.postMessage(req);
+    });
+  }
+
+  parseWatchFile(
+    buffer: ArrayBuffer,
+    fileName: string,
+    options?: { resampleIntervalMeters?: number; smoothWindowMeters?: number },
+  ): Promise<PreprocessedCourse> {
+    if (!this.worker) {
+      return parseWatchFileBuffer(new Uint8Array(buffer), fileName, options);
+    }
+    const id = this.nextId++;
+    const req: GpxWorkerRequest = { id, type: 'parseFile', buffer, fileName, options };
+    return new Promise<PreprocessedCourse>((resolve, reject) => {
+      this.pending.set(id, {
+        req,
+        resolve: resolve as (v: unknown) => void,
+        reject,
+      });
+      this.worker?.postMessage(req);
     });
   }
 

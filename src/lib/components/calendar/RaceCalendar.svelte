@@ -37,6 +37,7 @@
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onSyncRaceRoute?: (raceId: string | null, categoryId: string | null) => void;
     onCompareRaces?: (aKey: string, bKey?: string) => void;
+    onOpenCompare?: () => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
 
@@ -49,6 +50,7 @@
     onToggleSeasonRace,
     onSyncRaceRoute,
     onCompareRaces,
+    onOpenCompare,
     onPlanRace,
   }: Props = $props();
 
@@ -403,15 +405,27 @@
 
 <div class="space-y-4">
   <!-- Clean Editorial Header -->
-  <div class="flex items-baseline justify-between gap-x-2">
+  <div class="flex items-center justify-between gap-x-2">
     <h1 class="min-w-0 truncate font-sans text-2xl sm:text-[28px] font-bold tracking-tight text-ink">
       {localeStore.t('Trail Race Calendar', 'Kalender Lomba Trail')}
     </h1>
-    {#if latestDataUpdatedLabel}
-      <span class="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium tabular-nums text-ink-muted">
-        {localeStore.t('Updated', 'Diperbarui')} {latestDataUpdatedLabel}
-      </span>
-    {/if}
+    <div class="flex shrink-0 items-center gap-2">
+      {#if latestDataUpdatedLabel}
+        <span class="hidden sm:inline whitespace-nowrap font-mono text-[11px] font-medium tabular-nums text-ink-muted">
+          {localeStore.t('Updated', 'Diperbarui')} {latestDataUpdatedLabel}
+        </span>
+      {/if}
+      {#if onOpenCompare}
+        <button
+          type="button"
+          onclick={onOpenCompare}
+          class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">compare_arrows</span>
+          <span>{localeStore.t('Compare', 'Bandingkan')}</span>
+        </button>
+      {/if}
+    </div>
   </div>
 
   <!-- Calm Hairline Filter Bar (keeps Race #1 visible above the fold on 375px mobile) -->

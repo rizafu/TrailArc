@@ -5,12 +5,23 @@ import type {
 } from '../types/domain.ts';
 import { parseAndPreprocessGpx } from '../engine/gpxParser.ts';
 import { solvePaceStrategy } from '../engine/paceSolver.ts';
+import { parseWatchFileBuffer } from '../engine/watchFileParser.ts';
 
 export type GpxWorkerRequest =
   | {
       id: number;
       type: 'parse';
       xmlString: string;
+      options?: {
+        resampleIntervalMeters?: number;
+        smoothWindowMeters?: number;
+      };
+    }
+  | {
+      id: number;
+      type: 'parseFile';
+      buffer: ArrayBuffer;
+      fileName: string;
       options?: {
         resampleIntervalMeters?: number;
         smoothWindowMeters?: number;
@@ -41,11 +52,19 @@ export type GpxWorkerResponse =
       error: string;
     };
 
-self.onmessage = (event: MessageEvent<GpxWorkerRequest>) => {
+self.onmessage = async (event: MessageEvent<GpxWorkerRequest>) => {
   const req = event.data;
   try {
     if (req.type === 'parse') {
       const course = parseAndPreprocessGpx(req.xmlString, req.options);
+      const res: GpxWorkerResponse = { id: req.id, ok: true, type: 'parse', course };
+      self.postMessage(res);
+    } else if (req.type === 'parseFile') {
+      const course = await parseWatchFileBuffer(
+        new Uint8Array(req.buffer),
+        req.fileName,
+        req.options,
+      );
       const res: GpxWorkerResponse = { id: req.id, ok: true, type: 'parse', course };
       self.postMessage(res);
     } else if (req.type === 'solve') {

@@ -535,6 +535,7 @@
         onToggleSeasonRace={toggleSeasonRace}
         onSyncRaceRoute={handleSyncRaceRoute}
         onCompareRaces={handleCompareRaces}
+        onOpenCompare={() => navigateTab('compare')}
         onPlanRace={handlePlanRace}
       />
     </div>

@@ -549,7 +549,91 @@
     }
   }
 
+  let isFlying = $state(false);
+  let flythroughRafId: number | null = null;
+  let flythroughLastBearing = -25;
+
+  function computeBearingDeg(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const phi1 = (lat1 * Math.PI) / 180;
+    const phi2 = (lat2 * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const y = Math.sin(dLon) * Math.cos(phi2);
+    const x =
+      Math.cos(phi1) * Math.sin(phi2) -
+      Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+
+  function stopFlythrough() {
+    if (flythroughRafId !== null) {
+      cancelAnimationFrame(flythroughRafId);
+      flythroughRafId = null;
+    }
+    if (isFlying) {
+      isFlying = false;
+    }
+  }
+
+  function startFlythrough() {
+    if (!map || !mapReady || points.length < 2) return;
+    stopFlythrough();
+    if (viewMode !== '3d') {
+      viewMode = '3d';
+      applyTerrainMode('3d', false);
+    }
+    const lastPt = points[points.length - 1];
+    const totalKm = lastPt ? lastPt.cumDistMeters / 1000 : 0;
+    if (totalKm <= 0.1) return;
+
+    const durationMs = Math.max(12_000, Math.min(24_000, totalKm * 280));
+    const lookAheadKm = Math.max(0.25, Math.min(1.2, totalKm * 0.03));
+    const startTs = performance.now();
+    isFlying = true;
+    flythroughLastBearing = map.getBearing();
+
+    const step = (now: number) => {
+      if (!isFlying || !map || !mapReady) {
+        stopFlythrough();
+        return;
+      }
+      const progress = Math.min(1, (now - startTs) / durationMs);
+      const km = progress * totalKm;
+      const curr = interpolatePointAtKm(points, km);
+      const ahead = interpolatePointAtKm(points, Math.min(totalKm, km + lookAheadKm));
+      if (curr && ahead) {
+        const targetBearing = computeBearingDeg(curr.lat, curr.lon, ahead.lat, ahead.lon);
+        // Smooth shortest-arc bearing interpolation
+        let delta = ((targetBearing - flythroughLastBearing + 540) % 360) - 180;
+        flythroughLastBearing = (flythroughLastBearing + delta * 0.08 + 360) % 360;
+        map.jumpTo({
+          center: [curr.lon, curr.lat],
+          zoom: 13.4,
+          pitch: 64,
+          bearing: flythroughLastBearing,
+        });
+        onHoverKm(km);
+      }
+
+      if (progress >= 1) {
+        stopFlythrough();
+        return;
+      }
+      flythroughRafId = requestAnimationFrame(step);
+    };
+
+    flythroughRafId = requestAnimationFrame(step);
+  }
+
+  function toggleFlythrough() {
+    if (isFlying) {
+      stopFlythrough();
+    } else {
+      startFlythrough();
+    }
+  }
+
   function setMode(mode: '2d' | '3d') {
+    if (mode === '2d') stopFlythrough();
     viewMode = mode;
     applyTerrainMode(mode, true);
   }
@@ -575,6 +659,9 @@
   }
 
   function setupInteractions(instance: maplibregl.Map) {
+    instance.on('dragstart', () => stopFlythrough());
+    instance.on('wheel', () => stopFlythrough());
+
     instance.on('mousemove', (e) => {
       if (points.length < 2) return;
 
@@ -693,6 +780,7 @@
   });
 
   onDestroy(() => {
+    stopFlythrough();
     resizeObserver?.disconnect();
     clearCheckpointMarkers();
     clearDistanceAndPeakMarkers();
@@ -828,30 +916,51 @@
     </button>
   </div>
 
-  <!-- Top-Right Floating 2D | 3D Switcher -->
-  <div
-    class="pointer-events-auto absolute right-2.5 top-2.5 z-10 inline-flex items-center divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
-    role="group"
-    aria-label={localeStore.t('Map projection mode', 'Mode proyeksi peta')}
-  >
-    <button
-      type="button"
-      onclick={() => setMode('2d')}
-      class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '2d'
-        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+  <!-- Top-Right Floating 2D | 3D Switcher + 3D Flythrough -->
+  <div class="pointer-events-auto absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">
+    {#if points.length >= 2}
+      <button
+        type="button"
+        onclick={toggleFlythrough}
+        aria-pressed={isFlying}
+        title={isFlying
+          ? localeStore.t('Stop 3D route flythrough', 'Hentikan tur 3D rute')
+          : localeStore.t('Play 3D terrain flythrough along course', 'Putar tur 3D menyusuri rute')}
+        class="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {isFlying
+          ? 'bg-summit-orange text-white border-summit-orange'
+          : 'border-outline-variant bg-sheet text-ink hover:bg-sheet-alt'}"
+      >
+        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">
+          {isFlying ? 'stop' : 'flight_takeoff'}
+        </span>
+        <span>{isFlying ? localeStore.t('STOP', 'STOP') : localeStore.t('FLY', 'TUR 3D')}</span>
+      </button>
+    {/if}
+
+    <div
+      class="inline-flex items-center divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
+      role="group"
+      aria-label={localeStore.t('Map projection mode', 'Mode proyeksi peta')}
     >
-      2D
-    </button>
-    <button
-      type="button"
-      onclick={() => setMode('3d')}
-      class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '3d'
-        ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
-        : 'bg-sheet text-ink hover:bg-sheet-alt'}"
-    >
-      3D
-    </button>
+      <button
+        type="button"
+        onclick={() => setMode('2d')}
+        class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '2d'
+          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+      >
+        2D
+      </button>
+      <button
+        type="button"
+        onclick={() => setMode('3d')}
+        class="px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-100 {viewMode === '3d'
+          ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
+          : 'bg-sheet text-ink hover:bg-sheet-alt'}"
+      >
+        3D
+      </button>
+    </div>
   </div>
 
   <!-- Active Checkpoint Callout Pill (shown when user clicks a checkpoint in Checkpoint Roadbook) -->

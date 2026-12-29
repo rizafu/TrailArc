@@ -26,7 +26,7 @@
   interface Props {
     profile: RunnerReadinessProfile | null;
     seasonRaces: SeasonRace[];
-    onNavigate: (tab: 'home' | 'calendar' | 'studio' | 'season') => void;
+    onNavigate: (tab: 'home' | 'calendar' | 'compare' | 'studio' | 'season') => void;
     onOpenReadiness: () => void;
     onOpenAbout?: () => void;
     onToggleSeasonRace: (raceId: string, categoryId: string) => void;
@@ -226,6 +226,15 @@
         >
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">route</span>
           <span>{localeStore.t('Open GPX Pace Studio', 'Buka GPX Pace Studio')}</span>
+        </button>
+
+        <button
+          type="button"
+          onclick={() => onNavigate('compare')}
+          class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-outline-variant bg-sheet px-4 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
+          <span>{localeStore.t('Compare Races', 'Bandingkan Rute')}</span>
         </button>
       </div>
     </div>

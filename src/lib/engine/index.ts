@@ -16,3 +16,5 @@ export * from './altitude.ts';
 export * from './studioHelpers.ts';
 export * from './compare.ts';
 export * from './savedPlans.ts';
+export * from './activityStats.ts';
+export * from './watchFileParser.ts';

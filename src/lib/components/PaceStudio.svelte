@@ -38,6 +38,8 @@
     resolveStudioStartTimeISO,
     savedPlanToSharePayload,
     seedTargetSecondsForCategory,
+    stripWatchFileExtension,
+    WATCH_FILE_ACCEPT,
     type EditablePlanSharePayload,
     type RacePreloadPayload,
     type RouteWeatherResult,
@@ -511,7 +513,7 @@
   }
 
   async function loadGpxXml(
-    xml: string,
+    xmlOrFile: string | { buffer: ArrayBuffer; fileName: string },
     presets?: {
       flagOff?: string | null;
       flagOffUnset?: boolean;
@@ -528,7 +530,10 @@
     selectedLegIndex = null;
     routeWeather = null;
     try {
-      const parsed = await workerClient.parseGpx(xml);
+      const parsed =
+        typeof xmlOrFile === 'string'
+          ? await workerClient.parseGpx(xmlOrFile)
+          : await workerClient.parseWatchFile(xmlOrFile.buffer, xmlOrFile.fileName);
       course = parsed;
       segmentOverrides = [];
       customUploadName = presets?.uploadName ?? null;
@@ -797,8 +802,8 @@
   }
 
   async function handleFile(file: File) {
-    const text = await file.text();
-    const cleanName = file.name.replace(/\.gpx$/i, '').trim() || 'Uploaded GPX';
+    const buffer = await file.arrayBuffer();
+    const cleanName = stripWatchFileExtension(file.name);
 
     // Keep race context ONLY when filling in a missing GPX for an active non-GPX calendar race.
     // Otherwise clear previous official race context completely so title, date, timezone, and COT sync cleanly!
@@ -807,27 +812,32 @@
       activeRaceContext = null;
       customRaceDate = null;
       onClearPreload?.();
-      const customPlanId = buildSavedPlanId({
-        raceId: null,
-        categoryId: null,
-        gpxFileName: cleanName,
-        planName: cleanName,
-      });
-      void saveCustomGpxToCache(customPlanId, text);
+      if (/\.gpx$/i.test(file.name)) {
+        const customPlanId = buildSavedPlanId({
+          raceId: null,
+          categoryId: null,
+          gpxFileName: cleanName,
+          planName: cleanName,
+        });
+        void saveCustomGpxToCache(customPlanId, new TextDecoder('utf-8').decode(buffer));
+      }
     }
 
     const officialFlagOff = fillingMissingRaceGpx
       ? activeRaceContext?.category.flagOffTime ?? null
       : null;
 
-    await loadGpxXml(text, {
-      raceContext: fillingMissingRaceGpx ? activeRaceContext : null,
-      flagOff: officialFlagOff,
-      flagOffUnset: !officialFlagOff,
-      targetSec: fillingMissingRaceGpx ? activeRaceContext?.seededTargetSec : undefined,
-      uploadName: cleanName,
-      hydratePlan: pendingPlanHydration,
-    });
+    await loadGpxXml(
+      { buffer, fileName: file.name },
+      {
+        raceContext: fillingMissingRaceGpx ? activeRaceContext : null,
+        flagOff: officialFlagOff,
+        flagOffUnset: !officialFlagOff,
+        targetSec: fillingMissingRaceGpx ? activeRaceContext?.seededTargetSec : undefined,
+        uploadName: cleanName,
+        hydratePlan: pendingPlanHydration,
+      },
+    );
   }
 
   async function handleFileInput(event: Event) {
@@ -1309,7 +1319,7 @@
             >
               <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload_file</span>
               <span>{localeStore.t('Upload .GPX', 'Unggah .GPX')}</span>
-              <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+              <input type="file" accept={WATCH_FILE_ACCEPT} onchange={handleFileInput} class="hidden" />
             </label>
           </div>
         </div>
@@ -1413,7 +1423,7 @@
         >
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
           <span>{localeStore.t('Upload .GPX', 'Unggah .GPX')}</span>
-          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+          <input type="file" accept={WATCH_FILE_ACCEPT} onchange={handleFileInput} class="hidden" />
         </label>
 
         <button
@@ -1594,7 +1604,7 @@
               '100% sisi klien · ekstrak <wpt> water station otomatis',
             )}
           </span>
-          <input type="file" accept=".gpx,application/gpx+xml" onchange={handleFileInput} class="hidden" />
+          <input type="file" accept={WATCH_FILE_ACCEPT} onchange={handleFileInput} class="hidden" />
         </label>
 
         {#if activeRaceContext?.category.gpxSourceUrl}
@@ -1727,6 +1737,84 @@
           onAddWaypointAtKm={openAddWaypointAtKm}
           onEditWaypoint={openEditWaypoint}
         />
+
+        {#if course?.activityStats}
+          {@const act = course.activityStats}
+          <section
+            aria-label={localeStore.t('Recorded activity telemetry', 'Telemetri aktivitas terekam')}
+            class="ta-no-print w-full border-b border-outline-variant bg-sheet-alt px-3.5 py-2.5 lg:rounded-[2px] lg:border lg:px-4"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-[2px] border border-trail-emerald bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald">
+                  {localeStore.t('RECORDED', 'TEREKAM')} {course.sourceFormat ? course.sourceFormat.toUpperCase() : 'GPS'}
+                </span>
+                <span class="font-sans text-[11px] font-medium text-ink-muted">
+                  {localeStore.t('Actual watch activity telemetry', 'Telemetri aktual dari jam GPS')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onclick={() => {
+                  const clamped = Math.max(
+                    sliderBounds.minSec,
+                    Math.min(sliderBounds.maxSec, Math.round(act.elapsedSec / 60) * 60),
+                  );
+                  targetTotalSec = clamped;
+                }}
+                class="rounded-[2px] border border-outline-variant bg-sheet px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+              >
+                {localeStore.t('Match Elapsed', 'Samakan Waktu')}
+              </button>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 font-mono tabular-nums">
+              <div class="rounded-[2px] border border-grid-line bg-sheet px-2.5 py-1.5">
+                <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {localeStore.t('Moving / Elapsed', 'Gerak / Total')}
+                </div>
+                <div class="text-xs font-semibold text-ink">
+                  {formatDuration(act.movingSec, { compact: true })} / {formatDuration(act.elapsedSec, { compact: true })}
+                </div>
+                <div class="text-[10px] text-ink-muted">
+                  {localeStore.t('Stop', 'Berhenti')} {formatDuration(act.stoppedSec, { compact: true })}
+                </div>
+              </div>
+              <div class="rounded-[2px] border border-grid-line bg-sheet px-2.5 py-1.5">
+                <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {localeStore.t('Actual GAP', 'GAP Aktual')}
+                </div>
+                <div class="text-xs font-semibold text-trail-emerald">
+                  {formatPace(act.actualGapSecPerKm)}
+                </div>
+                <div class="text-[10px] text-ink-muted">
+                  {localeStore.t('Mov', 'Gerak')} {formatPace(act.avgMovingPaceSecPerKm)}
+                </div>
+              </div>
+              <div class="rounded-[2px] border border-grid-line bg-sheet px-2.5 py-1.5">
+                <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {localeStore.t('Climb VAM (≥8%)', 'VAM Tanjak (≥8%)')}
+                </div>
+                <div class="text-xs font-semibold text-ink">
+                  {act.climbingVamMPerHr !== null ? `${Math.round(act.climbingVamMPerHr)} m/hr` : '—'}
+                </div>
+                <div class="text-[10px] text-ink-muted">
+                  {act.climbingDistKm > 0 ? `${act.climbingDistKm.toFixed(1)} km` : '—'}
+                </div>
+              </div>
+              <div class="rounded-[2px] border border-grid-line bg-sheet px-2.5 py-1.5">
+                <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {localeStore.t('Descent (≤-8%)', 'Turun (≤-8%)')}
+                </div>
+                <div class="text-xs font-semibold text-ink">
+                  {act.descentMPerHr !== null ? `${Math.round(act.descentMPerHr)} m/hr` : '—'}
+                </div>
+                <div class="text-[10px] text-ink-muted">
+                  {act.descentDistKm > 0 ? `${act.descentDistKm.toFixed(1)} km` : '—'}
+                </div>
+              </div>
+            </div>
+          </section>
+        {/if}
 
         <!-- SINGLE UNIFIED TARGET FINISH CONTROL BAR (Readiness-Annotated Slider + Reset + 10K Benchmark) -->
         <section

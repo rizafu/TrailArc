@@ -18,6 +18,7 @@
     formatElevation,
     formatMetric,
     seedTargetSecondsForCategory,
+    WATCH_FILE_ACCEPT,
     type RacePreloadPayload,
     type RouteCompareItem,
     type RunnerReadinessProfile,
@@ -165,8 +166,8 @@
     if (!file || !workerClient) return;
     uploadError = null;
     try {
-      const xml = await file.text();
-      const parsed = await workerClient.parseGpx(xml);
+      const buffer = await file.arrayBuffer();
+      const parsed = await workerClient.parseWatchFile(buffer, file.name);
       const item = buildGpxCompareItem(parsed, file.name);
       if (slot === 'a') {
         customGpxA = item;
@@ -175,7 +176,7 @@
       }
       syncUrl();
     } catch (err) {
-      uploadError = err instanceof Error ? err.message : 'Unable to parse uploaded GPX file.';
+      uploadError = err instanceof Error ? err.message : 'Unable to parse uploaded route file.';
     }
   }
 
@@ -501,7 +502,7 @@
               <span>.GPX</span>
               <input
                 type="file"
-                accept=".gpx,application/gpx+xml"
+                accept={WATCH_FILE_ACCEPT}
                 onchange={(e) => handleUploadGpx('a', e)}
                 class="hidden"
               />
@@ -552,7 +553,7 @@
               <span>.GPX</span>
               <input
                 type="file"
-                accept=".gpx,application/gpx+xml"
+                accept={WATCH_FILE_ACCEPT}
                 onchange={(e) => handleUploadGpx('b', e)}
                 class="hidden"
               />

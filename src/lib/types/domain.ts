@@ -340,6 +340,26 @@ export interface HourlyFuelingSlot {
   cumSodiumMg: number;
 }
 
+export type WatchSourceFormat = 'gpx' | 'tcx' | 'fit';
+
+export interface RecordedActivityStats {
+  elapsedSec: number;
+  movingSec: number;
+  stoppedSec: number;
+  distanceKm: number;
+  avgElapsedPaceSecPerKm: number | null;
+  avgMovingPaceSecPerKm: number | null;
+  /** Grade-Adjusted Pace (GAP) across moving intervals using Minetti/trail curve */
+  actualGapSecPerKm: number | null;
+  /** Vertical ascent speed (m/hr) on moving climbs >= 8% grade */
+  climbingVamMPerHr: number | null;
+  climbingDistKm: number;
+  /** Vertical descent speed (m/hr) on moving descents <= -8% grade */
+  descentMPerHr: number | null;
+  descentDistKm: number;
+  recordedStartISO: string | null;
+}
+
 export interface PreprocessedCourse {
   name: string;
   description: string | null;
@@ -349,6 +369,8 @@ export interface PreprocessedCourse {
   gradeDistribution?: GradeDistributionBucket[];
   topClimbs?: TopClimb[];
   courseShape?: CourseShape;
+  sourceFormat?: WatchSourceFormat;
+  activityStats?: RecordedActivityStats | null;
   distanceKm: number;
   elevationGainM: number;
   elevationLossM: number;
