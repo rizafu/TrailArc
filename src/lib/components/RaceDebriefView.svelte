@@ -328,7 +328,7 @@
       <p class="mt-0.5 font-sans text-xs sm:text-sm text-ink-muted">
         {localeStore.t(
           'Audit your actual watch recording (.fit, .tcx, .gpx) against your TrailArc pace plan — 100% on-device.',
-          'Audit rekaman jam GPS asli (.fit, .tcx, .gpx) terhadap rencana pace TrailArc Anda — 100% di perangkat.',
+          'Bandingin rekaman jam GPS asli (.fit, .tcx, .gpx) sama pace plan TrailArc kamu — 100% diproses di perangkat.',
         )}
       </p>
     </div>
@@ -498,7 +498,7 @@
       <p class="mx-auto mt-1 max-w-lg font-sans text-xs text-ink-muted">
         {localeStore.t(
           'TrailArc matches your actual GPS timestamps against every planned checkpoint to audit aid-station overages, second-half climbing VAM decay, and pacing takeaways — 100% client-side.',
-          'TrailArc mencocokkan timestamp GPS asli Anda terhadap setiap checkpoint rencana untuk mengaudit durasi istirahat WS, penurunan VAM tanjakan paruh akhir, dan evaluasi pace — 100% lokal di browser.',
+          'TrailArc nyocokin timestamp GPS asli kamu sama tiap checkpoint di plan buat ngecek lama istirahat WS, drop VAM tanjakan di paruh akhir, dan evaluasi pace — 100% lokal di browser.',
         )}
       </p>
 

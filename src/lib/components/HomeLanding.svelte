@@ -119,73 +119,73 @@
   const ROADMAP_COLUMNS = $derived([
     {
       id: 'shipped',
-      badge: localeStore.t('Live · v4.0', 'Aktif · v4.0'),
-      title: localeStore.t('Shipped Now', 'Sudah Dirilis'),
+      badge: localeStore.t('Live · v0.4', 'Live · v0.4'),
+      title: localeStore.t('Shipped Now', 'Sudah Live'),
       accent: 'emerald' as const,
       items: [
         localeStore.t(
           'Race Calendar, Reality Check, Similar Courses & Personal Grade/VAM Curve Calibration',
-          'Kalender Lomba, Cek Kesiapan, Jalur Serupa & Kalibrasi Kurva Gradien/VAM Pribadi',
+          'Kalender Race, Cek Kesiapan, Jalur Serupa & Kalibrasi Kurva Nanjak/VAM pribadi',
         ),
         localeStore.t(
           'GPX Pace Studio: 2D/3D + Hybrid map, 3D Flythrough, .fit/.tcx/.gz/.zip intake, Leg Stepper & Fullscreen Chart',
-          'GPX Pace Studio: Peta 2D/3D + Hybrid, 3D Flythrough, impor .fit/.tcx/.gz/.zip, Leg Stepper & Grafik Layar Penuh',
+          'GPX Pace Studio: Peta 2D/3D + Hybrid, 3D Flythrough, import .fit/.tcx/.gz/.zip, Leg Stepper & Grafik Fullscreen',
         ),
         localeStore.t(
           'Side-by-side Race/GPX Compare, Offline Race-Day Mode (/race-day) & Post-Race Plan vs. Actual Debrief (/debrief)',
-          'Bandingkan Lomba/GPX, Mode Hari H Offline (/race-day) & Bedah Hasil Pasca-Lomba (/debrief)',
+          'Bandingin Race/GPX, Mode Hari H Offline (/race-day) & Bedah Hasil Plan vs Aktual (/debrief)',
         ),
         localeStore.t(
           'Export Studio: OLED Lock-Screen PNG, A6 Vest Card, Pace Wristband, Watch GPX & #crew=/#plan=/#season= links',
-          'Export Studio: OLED Lock-Screen PNG, Kartu Vest A6, Pace Wristband, GPX Jam & tautan #crew=/#plan=/#season=',
+          'Export Studio: Wallpaper OLED Lock-Screen, Kartu Vest A6, Pace Wristband, GPX Jam & link #crew=/#plan=/#season=',
         ),
       ],
     },
     {
       id: 'next',
-      badge: localeStore.t('Next · v4.1', 'Berikutnya · v4.1'),
-      title: localeStore.t('Up Next', 'Prioritas Berikutnya'),
+      badge: localeStore.t('Next · v0.5', 'Next · v0.5'),
+      title: localeStore.t('Up Next', 'Lanjut Dikerjain'),
       accent: 'orange' as const,
       items: [
         localeStore.t(
           'Night-Section, Headlamp ON/OFF KM & Sunrise/Sunset solar overlay on chart and roadbook',
-          'Overlay malam, penanda KM Headlamp ON/OFF & matahari terbit/terbenam di grafik dan roadbook',
+          'Penanda jalur malam, KM nyala/mati headlamp & sunrise/sunset langsung di grafik dan roadbook',
         ),
         localeStore.t(
           'Dry-Stretch & Minimum Water-Carry Analyzer flagging legs exceeding 2 × 500 ml soft flasks',
-          'Analisis jalur kering & volume cairan minimum dengan peringatan jika melebihi 2 × 500 ml flask',
+          'Cek jalur kering & batas bawa air minimal — langsung kasih warning kalau butuh lebih dari 2 × 500 ml flask',
         ),
         localeStore.t(
           'A / B / C Goal Scenario Card: 3-column fallback ETAs & COT survival table on one sheet',
-          'Kartu Skenario Target A / B / C: tabel 3 kolom ETA cadangan & batas selamat COT',
+          'Kartu Target A / B / C: 3 kolom ETA cadangan sampai batas aman COT dalam satu lembar',
         ),
         localeStore.t(
           'Crew Handoff & Drop-Bag Planner with Early/On-Plan/Late arrival windows & pacer KM',
-          'Perencana Drop-Bag & Kru dengan jendela waktu kedatangan (Cepat/Target/Lambat) & titik pacer',
+          'Checklist Drop-Bag & Crew dengan estimasi jam nyampe (Cepat / On-Plan / Telat) & titik ketemu pacer',
         ),
       ],
     },
     {
       id: 'future',
-      badge: localeStore.t('Backlog · v4.2+', 'Backlog · v4.2+'),
-      title: localeStore.t('Planned Logistics', 'Logistik Terencana'),
+      badge: localeStore.t('Backlog · v0.6+', 'Backlog · v0.6+'),
+      title: localeStore.t('Road to v1.0', 'Menuju v1.0'),
       accent: 'slate' as const,
       items: [
         localeStore.t(
           'Checkpoint Temperature Profile via altitude lapse rate (−6.5°C / 1,000 m) for layer choices',
-          'Profil suhu tiap checkpoint via lapse-rate ketinggian (−6,5°C / 1.000 m) untuk pilihan jaket',
+          'Prediksi suhu tiap CP sesuai ketinggian (−6,5°C / 1.000 m) biar gampang nentuin jaket & layer',
         ),
         localeStore.t(
           'Live Projected Finish & dynamic COT risk inside /race-day after 2+ CP check-ins',
-          'Proyeksi waktu finis & risiko COT dinamis di /race-day setelah 2+ check-in CP',
+          'Prediksi jam finis & risiko COT real-time di /race-day setelah 2+ kali check-in CP',
         ),
         localeStore.t(
           'Mandatory Gear Checklist & Base Pack Weight estimator (25K / 50K / 100K+)',
-          'Daftar perlengkapan wajib & estimasi berat tas (25K / 50K / 100K+)',
+          'Checklist mandatory gear & hitung estimasi berat vest (25K / 50K / 100K+)',
         ),
         localeStore.t(
           '.ics Fueling/CP Reminders, Course Reversal, DEM Elevation Correction & 3D Flythrough WebM clip',
-          'Pengingat .ics nutrisi/CP, balik arah rute, koreksi elevasi DEM & ekspor video 3D Flythrough WebM',
+          'Pengingat kalender .ics buat nutrisi/CP, balik arah GPX, koreksi elevasi DEM & export video 3D Flythrough',
         ),
       ],
     },
@@ -195,51 +195,51 @@
     {
       q: localeStore.t(
         'Do I need an account, and where is my data stored?',
-        'Apakah perlu akun, dan di mana data saya disimpan?',
+        'Perlu bikin akun gak? Data aku disimpen di mana?',
       ),
       a: localeStore.t(
         'No login or server exists. Your readiness PI, Season Arc, and edited GPX pace plans stay 100% locally in your browser (localStorage & IndexedDB). You can move or share plans across devices using #plan=, #crew=, or #season= URL links.',
-        'Tidak ada login atau server. Profil kesiapan PI, Season Arc, dan rencana pace GPX Anda tersimpan 100% lokal di browser (localStorage & IndexedDB). Anda bisa memindahkan atau membagikan rencana lintas perangkat lewat tautan #plan=, #crew=, atau #season=.',
+        'Gak perlu login dan gak ada server. Profil kesiapan PI, Season Arc, dan plan GPX kamu disimpen 100% lokal di browser (localStorage & IndexedDB). Kalau mau pindah HP atau share ke temen, tinggal copy link #plan=, #crew=, atau #season=.',
       ),
     },
     {
       q: localeStore.t(
         'How accurate are the predicted splits and COT margins?',
-        'Seberapa akurat prediksi split dan margin COT?',
+        'Seberapa akurat hitungan split dan margin COT-nya?',
       ),
       a: localeStore.t(
         'Splits combine Minetti (2002) slope metabolic cost, Bassett (1999) >1,500m altitude hypoxia, fatigue drift, and your personal grade calibration or per-segment terrain overrides. Real-world mud, heat, or technical rock can still slow pace — treat COT buffers under 20 minutes as tight.',
-        'Split menggabungkan model gradien Minetti (2002), penalti ketinggian Bassett (1999) >1.500m, fatigue drift, serta kalibrasi gradien pribadi atau override medan per segmen. Lumpur, panas, atau jalur teknis tetap bisa memperlambat pace — anggap buffer COT di bawah 20 menit sebagai tipis.',
+        'Split-nya ngitung beban tanjakan/turunan Minetti (2002), efek tipis oksigen >1.500 mdpl Bassett (1999), fatigue drift, plus kalibrasi kurva lari kamu sendiri. Kondisi asli kayak lumpur, panas terik, atau jalur teknikal tetap bisa bikin melambat — kalau sisa COT di bawah 20 menit, anggap udah mepet.',
       ),
     },
     {
       q: localeStore.t(
         'Can I upload my own GPX / FIT / TCX file or edit official checkpoints?',
-        'Bisakah saya unggah file GPX / FIT / TCX sendiri atau ubah checkpoint resmi?',
+        'Bisa upload GPX / FIT / TCX sendiri atau edit checkpoint resmi?',
       ),
       a: localeStore.t(
         'Yes. Drop any .gpx, .fit, .tcx, .gz, or .zip file into GPX Pace Studio or Post-Race Debrief. Files are parsed on-device inside a local Web Worker (never uploaded anywhere), and you can add, move, or set custom cut-offs and drop-bag notes on any checkpoint.',
-        'Bisa. Masukkan file .gpx, .fit, .tcx, .gz, atau .zip ke GPX Pace Studio atau Bedah Hasil. File diproses lokal di perangkat via Web Worker (tidak pernah diunggah ke server), dan Anda bebas menambah, mengedit, atau memberi catatan drop-bag dan COT pada setiap checkpoint.',
+        'Bisa banget. Tinggal drop file .gpx, .fit, .tcx, .gz, atau .zip di GPX Pace Studio atau Bedah Hasil. File diproses langsung di perangkat kamu (gak pernah di-upload ke server mana pun), dan kamu bebas nambah, geser, atau kasih catatan drop-bag & COT di tiap CP.',
       ),
     },
     {
       q: localeStore.t(
         'Does TrailArc work offline at mountain race venues?',
-        'Apakah TrailArc bisa dipakai offline di lokasi lomba gunung?',
+        'TrailArc bisa dipakai offline pas di gunung / venue race?',
       ),
       a: localeStore.t(
         'Yes. Core calculations, Offline Race-Day Mode (/race-day with corridor tile caching), saved plans, and exported OLED Lock-Screen PNGs or printed A6 Vest Cards / Wristbands work offline. Only uncached map tiles and live Open-Meteo forecasts require signal.',
-        'Ya. Perhitungan utama, Mode Hari H Offline (/race-day dengan cache peta koridor), rencana tersimpan, serta ekspor Lock-Screen PNG atau kartu cetak A6/Wristband bekerja offline. Hanya tile peta yang belum di-cache dan prakiraan cuaca Open-Meteo yang membutuhkan sinyal.',
+        'Bisa. Semua hitungan, Mode Hari H Offline (/race-day + cache peta jalur), plan tersimpan, sampai wallpaper OLED Lock-Screen dan kartu cetak A6/Wristband aman dipakai tanpa sinyal. Cuma tile peta baru dan cuaca live Open-Meteo yang butuh internet.',
       ),
     },
     {
       q: localeStore.t(
         'How do I share my race plan with my support crew or pacer?',
-        'Bagaimana cara membagikan rencana lomba ke kru atau pacer?',
+        'Gimana cara share race plan ke crew atau pacer?',
       ),
       a: localeStore.t(
         'In GPX Pace Studio, open Share & Exports → Links & Watch GPX. Copy a read-only #crew= link (opens a focused ETA/COT/carry sheet with WhatsApp share) or a #plan= link to resume editing on another device.',
-        'Di GPX Pace Studio, buka Share & Exports → Links & Watch GPX. Salin tautan read-only #crew= (menampilkan lembar ETA/COT/bawaan siap kirim via WhatsApp) atau tautan #plan= untuk lanjut mengedit di perangkat lain.',
+        'Di GPX Pace Studio, buka Share & Exports → Links & Watch GPX. Copy link #crew= (langsung kebuka lembar ETA/COT/bawaan yang siap kirim ke WhatsApp) atau link #plan= kalau mau lanjut edit di HP/laptop lain.',
       ),
     },
   ]);
@@ -293,14 +293,14 @@
         <span>{localeStore.t('100% Free · Zero Login · Offline-First', '100% Gratis · Tanpa Login · Siap Offline')}</span>
         {#if catalog.length > 0}
           <span class="font-normal text-ink-muted tabular-nums">
-            · {catalog.length} {localeStore.t('Races', 'Lomba')} · {catalogGpxCount} {localeStore.t('Official GPX', 'GPX Resmi')}
+            · {catalog.length} {localeStore.t('Races', 'Race')} · {catalogGpxCount} {localeStore.t('Official GPX', 'GPX Resmi')}
           </span>
         {/if}
       </div>
 
       <h1 class="mt-2 font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight leading-[0.96] text-ink">
         {#if localeStore.isId}
-          Rencanakan Ultra.<br />Taklukkan Setiap COT.
+          Rencanakan Ultra-mu.<br />Taklukkan Setiap COT.
         {:else}
           Plan Your Ultra.<br />Beat Every Cutoff.
         {/if}
@@ -309,11 +309,11 @@
       <p class="mt-3 max-w-xl font-sans text-sm sm:text-[15px] leading-relaxed text-ink-muted">
         {localeStore.t(
           'Open-source ultramarathon & trail race planner for Indonesian & Asian runners, crews, and first-time ultra finishers. Plan GPX/FIT splits, race offline in Race-Day Mode, and debrief Plan vs. Actual — 100% locally in your browser.',
-          'Perencana lari trail & ultramarathon open-source untuk pelari Indonesia & Asia, kru pendukung, dan finisher ultra pemula. Hitung split GPX/FIT, jalankan Mode Hari H offline, dan bedah hasil Rencana vs. Aktual — 100% lokal di browser Anda.',
+          'Tools gratis & open-source buat pelari trail & ultra Indonesia dan Asia, crew, sampai finisher ultra pertama kali. Atur split dari GPX/FIT, gas pakai Mode Hari H offline, sampai bedah hasil Plan vs Aktual — semua jalan di browser kamu.',
         )}
       </p>
 
-      <!-- Hero CTAs: Calendar & Pace Studio only -->
+      <!-- Hero CTAs: Calendar, Pace Studio & Steal our code (GitHub) -->
       <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
         <button
           type="button"
@@ -321,7 +321,7 @@
           class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-trail-emerald px-4 font-sans text-xs font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">calendar_month</span>
-          <span>{localeStore.t('Explore Race Calendar', 'Jelajahi Kalender Lomba')}</span>
+          <span>{localeStore.t('Explore Race Calendar', 'Cek Kalender Race')}</span>
         </button>
 
         <button
@@ -332,6 +332,18 @@
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">route</span>
           <span>{localeStore.t('Open GPX Pace Studio', 'Buka GPX Pace Studio')}</span>
         </button>
+
+        <a
+          href="https://github.com/rizafu/TrailArc"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-outline-variant bg-sheet-alt px-3.5 font-mono text-xs font-semibold text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
+        >
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>Steal our code</span>
+        </a>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted">
@@ -347,7 +359,7 @@
     <button
       type="button"
       onclick={() => onNavigate('studio')}
-      aria-label={localeStore.t('Open GPX Pace Studio preview', 'Buka pratinjau GPX Pace Studio')}
+      aria-label={localeStore.t('Open GPX Pace Studio preview', 'Buka preview GPX Pace Studio')}
       class="group block w-full overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
@@ -376,7 +388,7 @@
             viewBox="0 0 430 144"
             class="h-32 sm:h-36 w-full"
             role="img"
-            aria-label={localeStore.t('Pace Studio elevation, slope color, dashed pace, and checkpoint preview', 'Pratinjau grafik elevasi, warna gradien, garis pace putus-putus, dan checkpoint Pace Studio')}
+            aria-label={localeStore.t('Pace Studio elevation, slope color, dashed pace, and checkpoint preview', 'Preview grafik elevasi, warna gradien, garis pace putus-putus, dan checkpoint Pace Studio')}
           >
             <defs>
               <clipPath id="taHeroEleAreaClip">
@@ -504,13 +516,13 @@
   </section>
 
   <!-- 2. Compact Personal Status Bar: Your Race Desk (3 Horizontal Tiles) -->
-  <section aria-label={localeStore.t('Your Race Desk', 'Meja Lomba Anda')}>
+  <section aria-label={localeStore.t('Your Race Desk', 'Progress Kamu')}>
     <div class="mb-2 flex items-center justify-between gap-2">
       <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-        {localeStore.t('Your Race Desk', 'Meja Lomba Anda')}
+        {localeStore.t('Your Race Desk', 'Progress Kamu')}
       </h2>
       <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald">
-        {localeStore.t('Saved Locally', 'Tersimpan Lokal')}
+        {localeStore.t('Saved Locally', 'Simpan di HP/Browser')}
       </span>
     </div>
 
@@ -539,10 +551,10 @@
             </div>
           {:else}
             <div class="mt-0.5 font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Not Calibrated', 'Belum Dikalibrasi')}
+              {localeStore.t('Not Calibrated', 'Belum Diisi')}
             </div>
             <div class="truncate font-sans text-[11px] text-ink-muted">
-              {localeStore.t('Enter ITRA PI, road PR or calibrate GPX', 'Isi ITRA PI, PR jalan atau kalibrasi GPX')}
+              {localeStore.t('Enter ITRA PI, road PR or calibrate GPX', 'Masukin ITRA PI, PR road, atau kalibrasi GPX')}
             </div>
           {/if}
         </div>
@@ -555,7 +567,7 @@
       <div class="flex items-center justify-between gap-3 rounded-lg border border-outline-variant bg-sheet px-4 py-3">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            <span>{localeStore.t('Last GPX Plan', 'Rencana GPX Terakhir')}</span>
+            <span>{localeStore.t('Last GPX Plan', 'Plan GPX Terakhir')}</span>
             {#if savedPlans.length > 0}
               <span class="font-mono font-normal tabular-nums">({savedPlans.length})</span>
             {/if}
@@ -575,10 +587,10 @@
             </div>
           {:else}
             <div class="mt-0.5 font-sans text-sm font-semibold text-ink">
-              {localeStore.t('No Saved Plans', 'Belum Ada Rencana')}
+              {localeStore.t('No Saved Plans', 'Belum Ada Plan')}
             </div>
             <div class="truncate font-sans text-[11px] text-ink-muted">
-              {localeStore.t('Pace Studio auto-saves locally', 'Pace Studio otomatis simpan lokal')}
+              {localeStore.t('Pace Studio auto-saves locally', 'Edit di Pace Studio otomatis kesimpen')}
             </div>
           {/if}
         </div>
@@ -609,7 +621,7 @@
       >
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            <span>{localeStore.t('Next Season Race', 'Lomba Musim Berikutnya')}</span>
+            <span>{localeStore.t('Next Season Race', 'Race Berikutnya')}</span>
             <span class="font-mono font-normal tabular-nums">({seasonRaces.length})</span>
           </div>
           {#if nextSeasonEntry}
@@ -626,10 +638,10 @@
             </div>
           {:else}
             <div class="mt-0.5 font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Empty Season Arc', 'Musim Masih Kosong')}
+              {localeStore.t('Empty Season Arc', 'Jadwal Musim Kosong')}
             </div>
             <div class="truncate font-sans text-[11px] text-ink-muted">
-              {localeStore.t('Plot A/B/C races & recovery gaps', 'Susun lomba A/B/C & jeda pulih')}
+              {localeStore.t('Plot A/B/C races & recovery gaps', 'Susun target race A/B/C & jeda recovery')}
             </div>
           {/if}
         </div>
@@ -648,16 +660,16 @@
   </section>
 
   <!-- 3. Visual Feature Snapshots: Explore Every Tool (6 Shipped Modules in 3x2 / 2x3 Grid) -->
-  <section aria-label={localeStore.t('Explore Every Tool', 'Jelajahi Setiap Fitur')}>
+  <section aria-label={localeStore.t('Explore Every Tool', 'Coba Semua Fitur')}>
     <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
       <div>
         <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-ink">
-          {localeStore.t('Explore Every Tool', 'Jelajahi Setiap Fitur')}
+          {localeStore.t('Explore Every Tool', 'Coba Semua Fitur')}
         </h2>
         <p class="font-sans text-xs text-ink-muted">
           {localeStore.t(
             'Complete Plan → Race → Debrief toolkit — tap any snapshot to launch it directly.',
-            'Perangkat lengkap Rencanakan → Lomba → Bedah Hasil — ketuk pratinjau mana saja untuk langsung membukanya.',
+            'Lengkap dari Plan → Hari H → Bedah Hasil — tap kartu mana aja buat langsung coba.',
           )}
         </p>
       </div>
@@ -674,7 +686,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">calendar_month</span>
             <h3 class="truncate font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Race Calendar & Readiness', 'Kalender & Kesiapan')}
+              {localeStore.t('Race Calendar & Readiness', 'Kalender Race & Kesiapan')}
             </h3>
           </div>
           <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
@@ -705,7 +717,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               `Filter ${catalog.length > 0 ? `${catalog.length}+` : '40+'} Indonesia & Asia races by ITRA/UTMB, Effort-KM, DNF%, Similar Courses, and personal COT risk.`,
-              `Saring ${catalog.length > 0 ? `${catalog.length}+` : '40+'} lomba Indonesia & Asia via ITRA/UTMB, Effort-KM, DNF%, Jalur Serupa, dan risiko COT pribadi.`,
+              `Filter ${catalog.length > 0 ? `${catalog.length}+` : '40+'} race Indonesia & Asia dari ITRA/UTMB, Effort-KM, DNF%, Jalur Serupa, sampai seberapa aman COT buat kamu.`,
             )}
           </p>
         </div>
@@ -757,7 +769,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               '2D/3D Hybrid map & flythrough, .gpx/.fit/.tcx watch intake, Leg Stepper, fullscreen chart, COT roadbook, fueling & Open-Meteo weather.',
-              'Peta 2D/3D Hybrid & flythrough, impor .gpx/.fit/.tcx, Leg Stepper, grafik layar penuh, roadbook COT, nutrisi & cuaca Open-Meteo.',
+              'Peta 2D/3D Hybrid & flythrough, import .gpx/.fit/.tcx, Leg Stepper, grafik fullscreen, roadbook COT, nutrisi/garam & cuaca Open-Meteo.',
             )}
           </p>
         </div>
@@ -773,11 +785,11 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">compare_arrows</span>
             <h3 class="truncate font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Compare Races & GPX', 'Bandingkan Lomba & GPX')}
+              {localeStore.t('Compare Races & GPX', 'Bandingin Race & GPX')}
             </h3>
           </div>
           <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
-            {localeStore.t('Compare →', 'Bandingkan →')}
+            {localeStore.t('Compare →', 'Bandingin →')}
           </span>
         </div>
 
@@ -819,7 +831,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               'Overlay two official races or uploaded GPX files to compare elevation curves, Effort-KM, steepness, and COT tightness.',
-              'Tumpuk dua lomba resmi atau file GPX untuk membandingkan profil elevasi, Effort-KM, kecuraman, dan ketatnya COT.',
+              'Bandingin dua race resmi atau file GPX sebelah-sebelahan — cek profil tanjakan, Effort-KM, kecuraman, dan seberapa ketat COT-nya.',
             )}
           </p>
         </div>
@@ -839,7 +851,7 @@
             </h3>
           </div>
           <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
-            {localeStore.t('Launch →', 'Mulai →')}
+            {localeStore.t('Launch →', 'Gas →')}
           </span>
         </div>
 
@@ -865,7 +877,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               'Battery-saving OLED companion with live elapsed clock, 1-tap CP check-in, rest timer, offline corridor map cache & GPS snap.',
-              'Pendamping OLED hemat baterai dengan jam berjalan, check-in CP 1-ketuk, timer istirahat, cache peta koridor & GPS snap offline.',
+              'Mode layar gelap OLED hemat baterai buat di jalur: timer jalan terus, check-in WS sekali tap, timer istirahat, peta offline & GPS snap.',
             )}
           </p>
         </div>
@@ -881,7 +893,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">analytics</span>
             <h3 class="truncate font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Post-Race Debrief', 'Bedah Hasil Lomba')}
+              {localeStore.t('Post-Race Debrief', 'Bedah Hasil Race')}
             </h3>
           </div>
           <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
@@ -918,7 +930,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               'Compare your recorded .fit/.gpx against your saved plan for per-leg time deltas, VAM decay, rest analysis, and personal grade calibration.',
-              'Bandingkan rekaman .fit/.gpx dengan rencana Anda untuk delta waktu per leg, penurunan VAM, durasi istirahat & kalibrasi gradien pribadi.',
+              'Bandingin rekaman .fit/.gpx sama plan awal kamu — lihat selisih waktu tiap leg, drop VAM, lama istirahat & kalibrasi kurva nanjak pribadi.',
             )}
           </p>
         </div>
@@ -934,7 +946,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">explore</span>
             <h3 class="truncate font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Season Arc & Exports', 'Musim Lomba & Ekspor')}
+              {localeStore.t('Season Arc & Exports', 'Jadwal Musim & Export')}
             </h3>
           </div>
           <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
@@ -984,7 +996,7 @@
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
               'Plot 12-month A/B/C races with recovery warnings, manage saved GPX plans, and export OLED PNGs, print cards, Watch GPX, or crew links.',
-              'Petakan lomba A/B/C 12 bulan dengan cek pemulihan, kelola rencana GPX, dan ekspor OLED PNG, kartu cetak, GPX jam, atau tautan kru.',
+              'Atur jadwal race A/B/C setahun penuh biar gak overtraining, kelola plan GPX, dan export wallpaper OLED, kartu cetak, GPX jam, atau link crew.',
             )}
           </p>
         </div>
@@ -998,7 +1010,7 @@
     <div class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
       <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
         <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-          {localeStore.t('Next GPX-Ready Races', 'Lomba Terdekat dengan GPX Resmi')}
+          {localeStore.t('Next GPX-Ready Races', 'Race Terdekat (Ada GPX Resmi)')}
         </h2>
         <button
           type="button"
@@ -1043,7 +1055,7 @@
                     })}
                   class="shrink-0 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
                 >
-                  {localeStore.t('Plan GPX →', 'Atur GPX →')}
+                  {localeStore.t('Plan GPX →', 'Atur Pace →')}
                 </button>
               </div>
             {/if}
@@ -1053,7 +1065,7 @@
         <div class="p-4 sm:p-5 font-sans text-xs text-ink-muted">
           {localeStore.t(
             'Browse the Race Calendar to inspect upcoming Indonesia & Asia trail races with official GPX tracks.',
-            'Buka Kalender Lomba untuk melihat jadwal lomba trail Indonesia & Asia dengan rute GPX resmi.',
+            'Cek Kalender Race buat lihat jadwal lomba trail Indonesia & Asia yang udah ada GPX resminya.',
           )}
         </div>
       {/if}
@@ -1103,10 +1115,10 @@
   <section class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
       <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-        {localeStore.t('How the Pacing Engine Works', 'Cara Kerja Mesin Pacing')}
+        {localeStore.t('How the Pacing Engine Works', 'Cara Hitung Pace di TrailArc')}
       </h2>
       <span class="font-sans text-xs text-ink-muted">
-        {localeStore.t('Four mathematical layers built into every GPX trace', 'Empat lapisan matematis di setiap rute GPX')}
+        {localeStore.t('Four mathematical layers built into every GPX trace', '4 tahap hitungan otomatis di setiap file GPX')}
       </span>
     </div>
 
@@ -1118,7 +1130,7 @@
           <span class="text-ink-muted">Web Worker</span>
         </div>
         <h3 class="mt-1 font-sans text-xs font-semibold text-ink">
-          {localeStore.t('100m Resample & Smooth', 'Resample 100m & Haluskan')}
+          {localeStore.t('100m Resample & Smooth', 'Rapihin Titik GPX (100m)')}
         </h3>
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <svg viewBox="0 0 180 42" class="h-9 w-full" aria-hidden="true">
@@ -1136,7 +1148,7 @@
         <p class="mt-2 font-sans text-[11px] leading-relaxed text-ink-muted">
           {localeStore.t(
             'Uniform 100m Haversine nodes + 200m moving-average elevation filter removes GPS jitter.',
-            'Titik Haversine seragam 100m + perataan elevasi 200m menghilangkan noise GPS.',
+            'Titik GPX dirapihin tiap 100m + elevasi dihalusin tiap 200m biar GPS ngaco gak bikin nanjak palsu.',
           )}
         </p>
       </div>
@@ -1148,7 +1160,7 @@
           <span class="text-ink-muted">Minetti (2002)</span>
         </div>
         <h3 class="mt-1 font-sans text-xs font-semibold text-ink">
-          {localeStore.t('Grade Metabolic Cost', 'Biaya Metabolik Gradien')}
+          {localeStore.t('Grade Metabolic Cost', 'Beban Tanjakan & Turunan')}
         </h3>
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <div class="flex h-9 items-end gap-1">
@@ -1168,7 +1180,7 @@
         <p class="mt-2 font-sans text-[11px] leading-relaxed text-ink-muted">
           {localeStore.t(
             'Polynomial slope cost (−45% to +45%) + downhill quad-braking & personal VAM calibration.',
-            'Polinomial kemiringan (−45% s.d. +45%) + pengereman turunan & kalibrasi VAM pribadi.',
+            'Hitung tenaga nanjak/turun (−45% s.d. +45%), efek ngerem pas turunan curam & kalibrasi VAM pribadi.',
           )}
         </p>
       </div>
@@ -1180,7 +1192,7 @@
           <span class="text-ink-muted">Bassett (1999)</span>
         </div>
         <h3 class="mt-1 font-sans text-xs font-semibold text-ink">
-          {localeStore.t('>1,500m Hypoxia Penalty', 'Penalti Hipoksia >1.500m')}
+          {localeStore.t('>1,500m Hypoxia Penalty', 'Efek Ketinggian >1.500m')}
         </h3>
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <svg viewBox="0 0 180 42" class="h-9 w-full" aria-hidden="true">
@@ -1194,7 +1206,7 @@
         <p class="mt-2 font-sans text-[11px] leading-relaxed text-ink-muted">
           {localeStore.t(
             'Models aerobic slowdown above 1,500m for lowland vs. acclimatized runners + fatigue drift.',
-            'Memodelkan penurunan aerobik di atas 1.500 mdpl untuk pelari dataran rendah vs. teraklimatisasi.',
+            'Ngitung drop napas di atas 1.500 mdpl buat pelari dataran rendah vs yang udah biasa di gunung + fatigue drift.',
           )}
         </p>
       </div>
@@ -1206,7 +1218,7 @@
           <span class="text-ink-muted">COT − ETD</span>
         </div>
         <h3 class="mt-1 font-sans text-xs font-semibold text-ink">
-          {localeStore.t('Cutoff Safety Margins', 'Margin Keamanan COT')}
+          {localeStore.t('Cutoff Safety Margins', 'Batas Aman COT')}
         </h3>
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <div class="grid grid-cols-3 gap-1 text-center font-mono text-[9.5px] font-bold">
@@ -1216,14 +1228,14 @@
           </div>
           <div class="mt-1 grid grid-cols-3 gap-1 text-center font-sans text-[9px] font-semibold uppercase">
             <span class="text-trail-emerald">{localeStore.t('Safe', 'Aman')}</span>
-            <span class="text-status-caution">{localeStore.t('Tight', 'Tipis')}</span>
+            <span class="text-status-caution">{localeStore.t('Tight', 'Mepet')}</span>
             <span class="text-danger-red">{localeStore.t('Missed', 'Lewat')}</span>
           </div>
         </div>
         <p class="mt-2 font-sans text-[11px] leading-relaxed text-ink-muted">
           {localeStore.t(
             'Evaluates departure time (ETA + rest) against official cut-offs + Riegel road-to-trail PI.',
-            'Menghitung waktu keluar (ETA + istirahat) terhadap COT resmi + konversi PI Riegel.',
+            'Bandingin jam keluar WS (ETA + istirahat) sama COT resmi + estimasi PI dari PR lari jalan raya.',
           )}
         </p>
       </div>
@@ -1232,16 +1244,16 @@
     <!-- Compact Data Sources Attribution Footer -->
     <div class="grid grid-cols-1 gap-2 border-t border-grid-line bg-sheet-alt px-4 py-3 sm:grid-cols-2 lg:grid-cols-4 sm:px-5 font-sans text-[11px] text-ink-muted">
       <div>
-        <strong class="text-ink">{localeStore.t('Race Catalog:', 'Katalog Lomba:')}</strong>
-        {localeStore.t(' Official Organizers, ITRA & UTMB', ' Penyelenggara Resmi, ITRA & UTMB')}
+        <strong class="text-ink">{localeStore.t('Race Catalog:', 'Data Race:')}</strong>
+        {localeStore.t(' Official Organizers, ITRA & UTMB', ' Race Director resmi, ITRA & UTMB')}
       </div>
       <div>
-        <strong class="text-ink">{localeStore.t('GPX Tracks:', 'Rute GPX:')}</strong>
-        {localeStore.t(' Official organizer files or local upload', ' File resmi penyelenggara / unggah lokal')}
+        <strong class="text-ink">{localeStore.t('GPX Tracks:', 'File GPX:')}</strong>
+        {localeStore.t(' Official organizer files or local upload', ' File resmi panitia atau upload sendiri')}
       </div>
       <div>
         <strong class="text-ink">{localeStore.t('Weather:', 'Cuaca:')}</strong>
-        {localeStore.t(' Open-Meteo hourly alpine forecast', ' Prakiraan gunung per jam Open-Meteo')}
+        {localeStore.t(' Open-Meteo hourly alpine forecast', ' Prakiraan cuaca gunung per jam Open-Meteo')}
       </div>
       <div>
         <strong class="text-ink">{localeStore.t('Maps:', 'Peta:')}</strong>
@@ -1250,12 +1262,12 @@
     </div>
   </section>
 
-  <!-- 6. Product Roadmap (Positioned right above the Disclaimer card) -->
+  <!-- 6. Product Roadmap (Positioned right above the Disclaimer card · Pre-1.0 v0.x SemVer) -->
   <section class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
       <div>
         <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-          {localeStore.t('Product Roadmap', 'Peta Jalan Pengembangan')}
+          {localeStore.t('Product Roadmap', 'Roadmap Pengembangan')}
         </h2>
       </div>
       <a
@@ -1307,10 +1319,10 @@
     </div>
 
     <div class="border-t border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5 font-sans text-[11px] text-ink-muted">
-      <strong class="text-ink">{localeStore.t('Architectural Principle:', 'Prinsip Arsitektur:')}</strong>
+      <strong class="text-ink">{localeStore.t('Our Promise:', 'Komitmen TrailArc:')}</strong>
       {localeStore.t(
-        ' Every future release stays 100% static, zero-backend, free, and zero-login — your GPX files and plans always remain on your device.',
-        ' Setiap rilis mendatang tetap 100% statis, tanpa backend, gratis, dan tanpa login — file GPX dan rencana Anda selalu tersimpan di perangkat Anda.',
+        ' Every release stays 100% static, zero-backend, free, and zero-login — your GPX files and plans always stay on your device.',
+        ' Tiap update bakal tetap 100% gratis, tanpa login, dan tanpa server — file GPX & plan kamu selalu aman di perangkat sendiri.',
       )}
     </div>
   </section>
@@ -1319,10 +1331,10 @@
   <footer class="rounded-lg border border-outline-variant bg-sheet-alt px-4 py-3.5 sm:px-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p class="max-w-2xl font-sans text-xs leading-relaxed text-ink-muted">
-        <strong class="text-ink">{localeStore.t('Safety & Data Disclaimer:', 'Penafian Keselamatan & Data:')}</strong>
+        <strong class="text-ink">{localeStore.t('Safety & Data Disclaimer:', 'Catatan Penting & Disclaimer:')}</strong>
         {localeStore.t(
           'TrailArc is an independent planning aid. Official race briefings, organizer cut-off times, mandatory gear lists, and mountain weather conditions always take precedence.',
-          'TrailArc adalah alat bantu perencanaan independen. Race briefing resmi, COT penyelenggara, daftar perlengkapan wajib, dan kondisi cuaca gunung selalu menjadi acuan utama.',
+          'TrailArc cuma alat bantu bikin rencana. Race briefing resmi, COT panitia, mandatory gear, dan kondisi cuaca di gunung tetap jadi patokan utama.',
         )}
       </p>
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -1354,7 +1366,7 @@
           onclick={() => openLegal('disclaimer')}
           class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
         >
-          {localeStore.t('Full Disclaimer', 'Penafian')}
+          {localeStore.t('Full Disclaimer', 'Disclaimer')}
         </button>
       </div>
     </div>

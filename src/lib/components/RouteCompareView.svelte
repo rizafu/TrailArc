@@ -531,7 +531,7 @@
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
           {linkCopied ? 'check' : 'link'}
         </span>
-        <span>{linkCopied ? localeStore.t('Copied', 'Disalin') : localeStore.t('Copy Link', 'Salin Tautan')}</span>
+        <span>{linkCopied ? localeStore.t('Copied', 'Tersalin') : localeStore.t('Copy Link', 'Copy Link')}</span>
       </button>
     </div>
   </div>

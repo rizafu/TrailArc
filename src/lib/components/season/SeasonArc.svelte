@@ -443,7 +443,7 @@
       <p class="mt-0.5 font-sans text-xs text-ink-muted">
         {localeStore.t(
           'Plan A/B/C peaks, share your season as a link, and resume auto-saved GPX pace plans.',
-          'Susun target lomba A/B/C, bagikan rencana musim via tautan, dan lanjutkan rencana GPX tersimpan.',
+          'Susun target race A/B/C, share jadwal musim lewat link, dan lanjutin plan GPX tersimpan.',
         )}
       </p>
     </div>
@@ -456,7 +456,7 @@
         class="inline-flex h-8 items-center gap-1.5 rounded-md bg-trail-emerald px-3.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
       >
         <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
-        <span>{localeStore.t('Share Season Link', 'Bagikan Tautan Musim')}</span>
+        <span>{localeStore.t('Share Season Link', 'Share Link Musim')}</span>
       </button>
 
       {#if summary.raceCount > 0}
@@ -579,19 +579,19 @@
   <!-- Shared #season= Link Import Banner -->
   {#if sharedSeasonPayload}
     <section
-      aria-label={localeStore.t('Shared season link preview', 'Pratinjau tautan musim')}
+      aria-label={localeStore.t('Shared season link preview', 'Preview link musim')}
       class="rounded-lg border border-trail-emerald/50 bg-status-safe-bg p-4 space-y-3"
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div class="flex items-center gap-1.5 font-sans text-xs font-semibold text-trail-emerald">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">link</span>
-            <span>{localeStore.t('Shared Season Arc Link', 'Tautan Musim Lomba Dibagikan')} ({sharedSeasonPayload.races.length} {localeStore.t('races', 'lomba')})</span>
+            <span>{localeStore.t('Shared Season Arc Link', 'Link Jadwal Musim Di-share')} ({sharedSeasonPayload.races.length} {localeStore.t('races', 'race')})</span>
           </div>
           <p class="mt-0.5 font-sans text-xs text-ink">
             {localeStore.t(
               'Choose whether to replace your current season or merge these races without overwriting your existing bookmarks.',
-              'Pilih untuk mengganti musim Anda saat ini atau menggabungkan lomba tanpa menimpa daftar yang sudah ada.',
+              'Pilih mau ganti jadwal musim kamu sekarang atau gabungin race-nya tanpa nimpa daftar yang udah ada.',
             )}
           </p>
         </div>
@@ -658,7 +658,7 @@
     <div class="flex flex-col gap-2 rounded-lg border border-outline-variant bg-sheet p-3 sm:flex-row sm:items-center">
       <div class="min-w-0 flex-1">
         <div class="font-sans text-[11px] font-medium text-ink-muted">
-          {localeStore.t('Shareable Season URL (no account needed)', 'Tautan Musim Lomba (tanpa akun)')}
+          {localeStore.t('Shareable Season URL (no account needed)', 'Link Jadwal Musim (tanpa akun)')}
         </div>
         <input
           type="text"
@@ -921,7 +921,7 @@
       <section class="rounded-lg border border-outline-variant bg-sheet p-8 text-center">
         <span class="material-symbols-outlined text-[36px] text-trail-emerald" aria-hidden="true">timeline</span>
         <h3 class="mt-2 font-sans text-lg font-bold text-ink">
-          {localeStore.t('Your Season Arc is empty', 'Musim Lomba Anda masih kosong')}
+          {localeStore.t('Your Season Arc is empty', 'Jadwal Musim kamu masih kosong')}
         </h3>
         <p class="mt-1 font-sans text-xs text-ink-muted">
           {localeStore.t(
@@ -1183,7 +1183,7 @@
         <p class="mt-1 font-sans text-xs text-ink-muted">
           {localeStore.t(
             'Every course you edit in GPX Pace Studio (official hosted GPX or your own uploaded .GPX) is auto-saved right here so you can resume or share it anytime.',
-            'Setiap rute yang Anda atur di GPX Pace Studio (GPX resmi atau unggahan pribadi) otomatis tersimpan di sini agar dapat dilanjutkan atau dibagikan kapan saja.',
+            'Tiap rute yang kamu atur di GPX Pace Studio (GPX resmi atau upload sendiri) otomatis kesimpen di sini biar gampang dilanjutin atau di-share kapan aja.',
           )}
         </p>
         <button
@@ -1292,12 +1292,12 @@
                 type="button"
                 onclick={() => void copySavedPlanLink(plan)}
                 class="inline-flex h-8 items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 font-sans text-xs font-medium text-ink hover:border-ink/40 transition-colors duration-100"
-                title={localeStore.t('Copy editable #plan= link', 'Salin tautan #plan= yang dapat diedit')}
+                title={localeStore.t('Copy editable #plan= link', 'Copy link #plan= yang bisa diedit')}
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
                   {copiedPlanId === plan.id ? 'check' : 'link'}
                 </span>
-                <span>{copiedPlanId === plan.id ? localeStore.t('Copied', 'Tersalin') : localeStore.t('Copy Link', 'Salin Tautan')}</span>
+                <span>{copiedPlanId === plan.id ? localeStore.t('Copied', 'Tersalin') : localeStore.t('Copy Link', 'Copy Link')}</span>
               </button>
 
               <button
@@ -1329,7 +1329,7 @@
       <strong class="text-ink">{localeStore.t('100% private & local:', '100% privat & lokal:')}</strong>
       {localeStore.t(
         `Your ${seasonRaces.length} season ${seasonRaces.length === 1 ? 'race' : 'races'}, ${savedPlans.length} saved GPX ${savedPlans.length === 1 ? 'plan' : 'plans'}, and Readiness profile live in this browser's local storage. Use Share Season Link, Copy Link, or Backup (.trailarc.json) to move plans between phone and desktop.`,
-        `${seasonRaces.length} lomba musim, ${savedPlans.length} rencana GPX tersimpan, dan profil Kesiapan Anda tersimpan lokal di browser ini. Gunakan Bagikan Tautan Musim, Salin Tautan, atau Cadangan (.trailarc.json) untuk memindahkan data antar perangkat.`,
+        `${seasonRaces.length} race musim, ${savedPlans.length} plan GPX tersimpan, dan profil Kesiapan kamu kesimpen lokal di browser ini. Pakai Share Link Musim, Copy Link, atau Backup (.trailarc.json) buat pindah data ke perangkat lain.`,
       )}
     </div>
   {/if}

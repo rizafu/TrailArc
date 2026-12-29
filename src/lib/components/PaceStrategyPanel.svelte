@@ -84,7 +84,7 @@
             {#if flagOffUnset}
               <span
                 class="rounded-sm border border-summit-orange/50 bg-sheet px-1 py-0.25 font-mono text-[8.5px] font-bold text-summit-orange"
-                title={localeStore.t('Official flag-off time not in catalog yet — set your wave start time', 'Waktu flag-off resmi belum tersedia di katalog — atur jam mulai Anda')}
+                title={localeStore.t('Official flag-off time not in catalog yet — set your wave start time', 'Jam flag-off resmi belum ada di katalog — atur jam start kamu sendiri')}
               >
                 {localeStore.t('SET START', 'ATUR MULAI')}
               </span>
@@ -333,7 +333,7 @@
         <div class="mt-0.5">
           {localeStore.t(
             'Buffer is under 20 minutes at your tightest checkpoint.',
-            'Sisa margin di bawah 20 menit pada checkpoint paling ketat Anda.',
+            'Sisa margin di bawah 20 menit di checkpoint paling mepet kamu.',
           )}
         </div>
       </div>

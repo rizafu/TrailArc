@@ -1192,7 +1192,7 @@
       >
         <span class="material-symbols-outlined text-[40px] text-trail-emerald">upload_file</span>
         <div class="font-display text-2xl font-extrabold uppercase text-ink">
-          {localeStore.t('Drop your .GPX track anywhere', 'Lepas file .GPX Anda di sini')}
+          {localeStore.t('Drop your .GPX track anywhere', 'Drop file .GPX kamu di sini')}
         </div>
         <div class="font-sans text-sm text-ink-muted">
           {localeStore.t(
@@ -1215,12 +1215,12 @@
         </span>
         <span class="font-sans text-ink">
           <strong class="font-semibold">
-            {localeStore.t('Viewing a shared plan', 'Melihat rencana yang dibagikan')}
+            {localeStore.t('Viewing a shared plan', 'Lagi buka plan yang di-share')}
           </strong>
           —
           {localeStore.t(
             'Your saved plans are untouched. Editing creates a new link to share or save.',
-            'Rencana tersimpan Anda tidak diubah. Edit akan membuat tautan baru untuk disimpan atau dibagikan.',
+            'Plan tersimpan kamu gak berubah. Kalau diedit, nanti bikin link baru buat disimpen atau di-share.',
           )}
         </span>
       </div>
@@ -1231,15 +1231,15 @@
           class="rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold text-ink hover:border-ink transition-colors duration-100"
         >
           {sharedPlanLinkCopied
-            ? localeStore.t('Link Copied', 'Tautan Disalin')
-            : localeStore.t('Copy Updated Link', 'Salin Tautan Baru')}
+            ? localeStore.t('Link Copied', 'Link Tersalin')
+            : localeStore.t('Copy Updated Link', 'Copy Link Baru')}
         </button>
         <button
           type="button"
           onclick={saveSharedPlanToMyPlans}
           class="rounded-md bg-trail-emerald px-2.5 py-1 font-sans text-[11px] font-semibold text-white hover:bg-primary-hover transition-colors duration-100"
         >
-          {localeStore.t('Save to My Plans', 'Simpan ke Rencanaku')}
+          {localeStore.t('Save to My Plans', 'Simpen ke Plan Saya')}
         </button>
       </div>
     </div>
@@ -1250,7 +1250,7 @@
     >
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
       <span class="font-semibold">
-        {localeStore.t('Saved to your browser plans.', 'Tersimpan ke rencana browser Anda.')}
+        {localeStore.t('Saved to your browser plans.', 'Kesimpen ke daftar plan di browser kamu.')}
       </span>
     </div>
   {/if}
@@ -1521,7 +1521,7 @@
           <strong>{localeStore.t('Shared editable plan ready', 'Rencana siap dilanjutkan')} ({pendingPlanHydration.planName}):</strong>
           {localeStore.t(
             `drop or upload your local .GPX file below to apply your saved target (${formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategy, checkpoints, and fueling.`,
-            `unggah file .GPX lokal Anda di bawah untuk menerapkan target (${formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategi, checkpoint, dan nutrisi.`,
+            `upload file .GPX lokal kamu di bawah buat nerapin target (${formatDuration(pendingPlanHydration.targetTotalSec, { compact: true })}), strategi, checkpoint, dan nutrisi.`,
           )}
         </span>
       </div>
@@ -1876,7 +1876,7 @@
                   onclick={resetTargetToBaseline}
                   title={localeStore.t(
                     `Reset target to ${profilePredictedSec !== null ? 'your predicted baseline' : 'initial seeded estimate'} (${formatDuration(sliderReferenceSec, { compact: true })})`,
-                    `Reset target ke ${profilePredictedSec !== null ? 'prediksi awal Anda' : 'estimasi bawaan'} (${formatDuration(sliderReferenceSec, { compact: true })})`,
+                    `Reset target ke ${profilePredictedSec !== null ? 'prediksi awal kamu' : 'estimasi bawaan'} (${formatDuration(sliderReferenceSec, { compact: true })})`,
                   )}
                   class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
                 >
@@ -1891,7 +1891,7 @@
                   onclick={seedTargetFromProfile}
                   title={localeStore.t(
                     `Seed realistic target from your ITRA PI ${profile.itraIndex}`,
-                    `Atur target realistis dari ITRA PI ${profile.itraIndex} Anda`,
+                    `Atur target realistis dari ITRA PI ${profile.itraIndex} kamu`,
                   )}
                   class="inline-flex items-center gap-1 rounded-md border border-trail-emerald/40 bg-status-safe-bg px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
                 >

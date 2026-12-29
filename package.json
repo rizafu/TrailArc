@@ -1,7 +1,7 @@
 {
   "name": "trailarc",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "type": "module",
   "license": "MIT",
   "description": "TrailArc (trailarc.run) — 100% static client-side trail & ultramarathon race planner",

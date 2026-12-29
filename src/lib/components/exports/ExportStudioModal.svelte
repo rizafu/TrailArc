@@ -566,7 +566,7 @@
             { id: 'lockscreen', short: 'PNG', full: localeStore.t('Lock-Screen PNG', 'Lock-Screen PNG'), icon: 'smartphone' },
             { id: 'credit_card', short: localeStore.t('Vest/Band', 'Saku/Gelang'), full: localeStore.t('Vest Card / Band', 'Kartu Saku / Gelang'), icon: 'badge' },
             { id: 'a4_sheet', short: 'A4/CSV', full: 'A4 PDF / CSV', icon: 'description' },
-            { id: 'gpx_crew', short: localeStore.t('Links/GPX', 'Tautan/GPX'), full: localeStore.t('Links & Watch GPX', 'Tautan & GPX Jam'), icon: 'share' },
+            { id: 'gpx_crew', short: localeStore.t('Links/GPX', 'Link/GPX'), full: localeStore.t('Links & Watch GPX', 'Link & GPX Jam'), icon: 'share' },
           ] as tab (tab.id)}
             <button
               type="button"
@@ -1309,19 +1309,19 @@
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">edit_note</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
-                    {localeStore.t('Editable Pace Plan Link (Resume Editing)', 'Tautan Rencana Pace (Lanjut Edit)')}
+                    {localeStore.t('Editable Pace Plan Link (Resume Editing)', 'Link Pace Plan (Lanjut Edit)')}
                   </h3>
                 </div>
                 <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-trail-emerald">
                   {raceId && categoryId
-                    ? localeStore.t('Auto-Loads Official GPX', 'Muat GPX Resmi Otomatis')
-                    : localeStore.t('State Link (Re-drop Local GPX)', 'Tautan Status (Unggah Ulang GPX)')}
+                    ? localeStore.t('Auto-Loads Official GPX', 'Otomatis Muat GPX Resmi')
+                    : localeStore.t('State Link (Re-drop Local GPX)', 'Link Plan (Upload Ulang GPX)')}
                 </span>
               </div>
               <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
                 {localeStore.t(
                   'Saves your full Pace Studio editing state — target finish, flag-off time, fatigue drift, altitude mode, fueling targets, custom checkpoints/COTs/notes, and segment overrides — inside a zero-backend URL so you can resume editing on any device or share an editable template without exporting GPX.',
-                  'Menyimpan seluruh pengaturan Pace Studio Anda — target finis, jam flag-off, faktor kelelahan, mode ketinggian, target nutrisi, checkpoint/COT/catatan kustom, dan penyesuaian segmen — dalam URL tanpa server agar dapat dilanjutkan di perangkat lain.',
+                  'Nyimpen semua setting Pace Studio kamu — target finis, jam flag-off, fatigue drift, mode ketinggian, target nutrisi, CP/COT/catatan kustom, dan override segmen — langsung di dalam URL biar bisa lanjut edit di HP/laptop lain.',
                 )}
               </p>
 
@@ -1330,7 +1330,7 @@
                   type="text"
                   readonly
                   value={editablePlanUrl}
-                  aria-label={localeStore.t('Editable Pace Studio state URL', 'URL status Pace Studio yang dapat diedit')}
+                  aria-label={localeStore.t('Editable Pace Studio state URL', 'URL plan Pace Studio yang bisa diedit')}
                   class="w-full rounded-md border border-outline-variant bg-sheet-alt px-2.5 py-1.5 font-mono text-xs text-ink-muted"
                 />
                 <button
@@ -1339,7 +1339,7 @@
                   class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-4 py-1.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover sm:w-auto transition-colors duration-100"
                 >
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
-                  <span>{copyPlanSuccess ? localeStore.t('Copied Plan Link!', 'Tautan Tersalin!') : localeStore.t('Copy Plan Link', 'Salin Tautan Rencana')}</span>
+                  <span>{copyPlanSuccess ? localeStore.t('Copied Plan Link!', 'Link Tersalin!') : localeStore.t('Copy Plan Link', 'Copy Link Plan')}</span>
                 </button>
               </div>
             </div>
@@ -1350,13 +1350,13 @@
                 <div class="flex items-center gap-2 text-trail-emerald">
                   <span class="material-symbols-outlined text-[20px]">groups</span>
                   <h3 class="font-display text-lg font-bold uppercase text-ink">
-                    {localeStore.t('Read-Only Crew Popup Link', 'Tautan Kru (Baca Saja)')}
+                    {localeStore.t('Read-Only Crew Popup Link', 'Link Crew (Baca Saja)')}
                   </h3>
                 </div>
                 <p class="mt-2 font-sans text-xs sm:text-sm text-ink-muted">
                   {localeStore.t(
                     'Opens as a focused popup sheet for your crew with ETAs, ETDs, exact COT cut-off clocks, per-leg carry (gels · flasks · Na), drop-bag notes, and SOS contact.',
-                    'Terbuka sebagai lembar ringkas untuk kru Anda berisi ETA, ETD, jam cut-off COT, bawaan per etape (gel · flask · Na), catatan drop-bag, dan kontak darurat SOS.',
+                    'Kebuka sebagai lembar ringkas buat crew kamu berisi ETA, ETD, jam COT, bawaan per leg (gel · flask · Na), catatan drop-bag, dan kontak darurat SOS.',
                   )}
                 </p>
 

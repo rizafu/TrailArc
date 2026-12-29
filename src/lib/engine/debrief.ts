@@ -313,7 +313,7 @@ function buildInsights(
       titleEn: `Finished ${absFinishMin} min ahead of plan`,
       titleId: `Finis ${absFinishMin} menit lebih cepat dari rencana`,
       detailEn: `Strong execution across the course. Your actual pace beat your target finish time by ${formatDuration(Math.abs(finishDeltaSec), { compact: true })}.`,
-      detailId: `Eksekusi sangat solid. Pace aktual Anda melampaui target finis sebesar ${formatDuration(Math.abs(finishDeltaSec), { compact: true })}.`,
+      detailId: `Eksekusi mantap! Pace aktual kamu lebih cepat ${formatDuration(Math.abs(finishDeltaSec), { compact: true })} dari target finis.`,
     });
   } else if (finishDeltaSec <= 600) {
     insights.push({

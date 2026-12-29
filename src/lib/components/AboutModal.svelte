@@ -62,14 +62,14 @@
               {localeStore.t('About TrailArc', 'Tentang TrailArc')}
             </h2>
             <p class="font-mono text-[11px] text-ink-muted">
-              trailarc.run · {localeStore.t('Open-Source Trail & Ultra Planner', 'Perencana Trail & Ultra Open-Source')}
+              trailarc.run · {localeStore.t('Open-Source Trail & Ultra Planner', 'Tools Trail & Ultra Open-Source')}
             </p>
           </div>
         </div>
         <button
           type="button"
           onclick={onClose}
-          aria-label={localeStore.t('Close about dialog', 'Tutup dialog tentang')}
+          aria-label={localeStore.t('Close about dialog', 'Tutup jendela tentang')}
           class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -83,7 +83,7 @@
           <p>
             {localeStore.t(
               'TrailArc is an independent, 100% static ultramarathon and trail running planner built for runners and support crews across Indonesia and Asia. It brings together verified race calendars, Minetti grade-adjusted GPX pacing, Bassett >1,500m altitude modeling, fueling & sodium strategy, and race-day exports — with zero accounts, zero paywalls, and zero ads or tracking cookies.',
-              'TrailArc adalah perencana lari trail dan ultramarathon yang 100% statis dan independen, dibuat untuk pelari dan kru pendukung di Indonesia dan Asia. Menggabungkan kalender lomba terverifikasi, pacing GPX berbasis gradien Minetti, penalti ketinggian Bassett >1.500m, strategi nutrisi & natrium, serta ekspor hari-H lomba — tanpa akun, tanpa paywall, dan tanpa iklan atau cookie pelacak.',
+              'TrailArc adalah tools trail & ultramarathon independen yang 100% gratis dan jalan di browser, dibuat buat pelari dan crew di Indonesia & Asia. Lengkap dari kalender race terverifikasi, pacing GPX Minetti, efek ketinggian >1.500m, strategi nutrisi & natrium, sampai export hari-H — tanpa login, tanpa paywall, dan tanpa iklan atau cookie pelacak.',
             )}
           </p>
         </section>
@@ -91,7 +91,7 @@
         <!-- Developer Credit -->
         <section class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
           <div class="font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            {localeStore.t('Developer Behind TrailArc', 'Pengembang di Balik TrailArc')}
+            {localeStore.t('Developer Behind TrailArc', 'Developer di Balik TrailArc')}
           </div>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
@@ -101,7 +101,7 @@
               <p class="mt-0.5 font-sans text-xs text-ink-muted">
                 {localeStore.t(
                   'Independent developer & trail runner building open tools for the mountain running community.',
-                  'Pengembang independen & pelari trail yang membangun alat terbuka untuk komunitas lari gunung.',
+                  'Developer independen & pelari trail yang bikin tools open-source buat komunitas lari gunung.',
                 )}
               </p>
             </div>
@@ -124,16 +124,16 @@
                 class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1.5 font-sans text-xs font-medium text-ink-muted hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
               >
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">code</span>
-                <span>{localeStore.t('Source Repo', 'Repositori')}</span>
+                <span>{localeStore.t('Source Repo', 'Repo Kode')}</span>
               </a>
             </div>
           </div>
         </section>
 
         <!-- Social & Contact Channels -->
-        <section aria-label={localeStore.t('Social and contact links', 'Tautan sosial dan kontak')}>
+        <section aria-label={localeStore.t('Social and contact links', 'Link sosial dan kontak')}>
           <div class="mb-2 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-            {localeStore.t('Connect & Follow TrailArc', 'Terhubung & Ikuti TrailArc')}
+            {localeStore.t('Connect & Follow TrailArc', 'Follow & Kontak TrailArc')}
           </div>
 
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">

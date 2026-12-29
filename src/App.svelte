@@ -760,11 +760,11 @@
         </a>
 
         <a
-          href="https://github.com/rizafu"
+          href="https://github.com/rizafu/TrailArc"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Developer GitHub (@rizafu)"
-          title="Developer GitHub (@rizafu)"
+          aria-label="TrailArc GitHub Repository (rizafu/TrailArc)"
+          title="GitHub · rizafu/TrailArc"
           class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
         >
           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

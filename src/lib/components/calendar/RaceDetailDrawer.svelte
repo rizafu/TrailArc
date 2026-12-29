@@ -335,8 +335,8 @@
           <button
             type="button"
             onclick={copyRaceLink}
-            aria-label={localeStore.t('Copy shareable race link', 'Salin tautan lomba')}
-            title={localeStore.t('Copy shareable race link', 'Salin tautan lomba')}
+            aria-label={localeStore.t('Copy shareable race link', 'Copy link race')}
+            title={localeStore.t('Copy shareable race link', 'Copy link race')}
             class="inline-flex h-8 items-center justify-center gap-1 rounded-md border px-2.5 font-sans text-[11px] font-semibold transition-colors duration-100 {linkCopied
               ? 'border-trail-emerald/50 bg-status-safe-bg text-trail-emerald'
               : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
@@ -487,7 +487,7 @@
             onclick={() => onPlanRace(race, activeCategory)}
             class="flex w-full items-center justify-between gap-3 rounded-md border border-dashed border-outline-variant bg-sheet-alt px-3.5 py-2.5 text-left font-sans text-xs text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
           >
-            <span>{localeStore.t('No official GPX file available yet — upload your own GPX track in Pace Studio.', 'File GPX resmi belum tersedia — unggah file GPX Anda sendiri di Pace Studio.')}</span>
+            <span>{localeStore.t('No official GPX file available yet — upload your own GPX track in Pace Studio.', 'File GPX resmi belum ada — upload file GPX kamu sendiri di Pace Studio.')}</span>
             <span class="inline-flex shrink-0 items-center gap-1 font-semibold text-trail-emerald">
               <span>Pace Studio</span>
               <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
@@ -579,7 +579,7 @@
           <section class="flex flex-wrap items-center justify-between gap-2.5 rounded-md border border-outline-variant bg-sheet-alt px-3.5 py-2.5">
             <div class="flex items-center gap-2 font-sans text-xs text-ink-muted">
               <span class="material-symbols-outlined text-[17px] text-trail-emerald" aria-hidden="true">verified_user</span>
-              <span>{localeStore.t('Estimate your finish time & COT margin for this course.', 'Estimasi waktu finis & margin COT Anda untuk rute ini.')}</span>
+              <span>{localeStore.t('Estimate your finish time & COT margin for this course.', 'Estimasi jam finis & sisa COT kamu buat rute ini.')}</span>
             </div>
             <button
               type="button"
@@ -942,7 +942,7 @@
         <section class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              {localeStore.t('Data Sources & Links', 'Sumber Data & Tautan')}
+              {localeStore.t('Data Sources & Links', 'Sumber Data & Link')}
             </h3>
             {#if race.verificationStatus || race.lastVerifiedAt}
               <span

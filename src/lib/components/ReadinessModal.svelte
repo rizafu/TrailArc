@@ -433,7 +433,7 @@
                   <p class="mt-0.5 font-sans text-xs text-ink-muted">
                     {localeStore.t(
                       'Range 200–950. Enter your index or pick a benchmark tier below.',
-                      'Rentang 200–950. Masukkan indeks Anda atau pilih preset di bawah.',
+                      'Rentang 200–950. Masukin indeks kamu atau pilih preset di bawah.',
                     )}
                   </p>
                 </div>
@@ -651,7 +651,7 @@
                   <p class="mt-0.5 font-sans text-xs text-ink-muted">
                     {localeStore.t(
                       'Upload 1–3 past trail recordings (.fit, .tcx, .gpx) so Pace Studio adapts uphill & downhill splits to your actual legs instead of generic Minetti.',
-                      'Unggah 1–3 rekaman trail sebelumnya (.fit, .tcx, .gpx) agar Pace Studio menyesuaikan split tanjakan & turunan dengan kaki Anda sendiri, bukan rumus generik.',
+                      'Upload 1–3 rekaman trail sebelumnya (.fit, .tcx, .gpx) biar Pace Studio nyesuaiin split nanjak & turunan pakai kaki kamu sendiri, bukan rumus generik.',
                     )}
                   </p>
                 </div>
@@ -945,7 +945,7 @@
               <p class="mt-2 font-sans text-xs font-medium text-status-caution">
                 {localeStore.t(
                   'Enter a valid time (at least 10:00) or ITRA PI (100–950) to preview your trail profile.',
-                  'Masukkan waktu valid (minimal 10:00) atau ITRA PI (100–950) untuk melihat profil trail Anda.',
+                  'Masukin waktu valid (minimal 10:00) atau ITRA PI (100–950) buat lihat profil trail kamu.',
                 )}
               </p>
             {/if}

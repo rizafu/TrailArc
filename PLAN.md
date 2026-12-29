@@ -236,8 +236,8 @@ Compiled from benchmarking TrailArc against **COROS Pace Strategy**, **Larinesia
 | **P2** | **Offline Race-Day Companion Mode (`Mode Hari H`) + `.ics` Fueling/CP Reminders** | Race Planner LTC | Battery-friendly high-contrast PWA check-in view (live elapsed clock, next WS countdown, tap check-in ahead/behind plan delta, works offline via `sw.js`). |
 | **P3** | **3D Terrain Route Flythrough (& Optional Client-Side WebM Clip Export)** | RuteGPX, TrailArc V2 | MapLibre 3D camera sweep along course ridge with telemetry HUD + browser `MediaRecorder` export. |
 
-### Release v4.1+ — Backlog & Future Ultra Logistics *(100% Static, Zero-Backend)*
-*Pending & newly proposed runner-first logistics features to prioritize in future iterations:*
+### Release v0.5 / v0.6+ — Backlog & Future Ultra Logistics *(Pre-1.0 SemVer · 100% Static, Zero-Backend)*
+*Current live release is **`v0.4.0`** (includes all Milestone 1–4, v3.1, v3.2, and v4.0 features above). Pending & newly proposed runner-first logistics features to prioritize in `v0.5` (`Next`) and `v0.6+` (`Backlog` / `Pending`) ahead of `v1.0`:*
 
 | Priority | Feature | Focus Area | Notes |
 | :--- | :--- | :--- | :--- |
