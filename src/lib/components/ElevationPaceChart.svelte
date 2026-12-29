@@ -82,7 +82,7 @@
   let showTopClimbs = $state(true);
   let focusedLegIndex = $state<number | null>(null);
   let isExpanded = $state(false);
-  let nativeFullscreenEnteredAt = 0;
+  let enteredNativeFullscreen = false;
   let lastTotalDistKey = 0;
 
   interface LockableOrientation {
@@ -102,7 +102,7 @@
 
   async function enterExpanded() {
     isExpanded = true;
-    nativeFullscreenEnteredAt = 0;
+    enteredNativeFullscreen = false;
     if (typeof window === 'undefined') return;
     const isTouchPhone =
       window.innerWidth < 1024 || Boolean(window.matchMedia?.('(pointer: coarse)').matches);
@@ -117,7 +117,7 @@
       try {
         await sectionEl.requestFullscreen();
         if (document.fullscreenElement === sectionEl) {
-          nativeFullscreenEnteredAt = Date.now();
+          enteredNativeFullscreen = true;
         }
         if (typeof screen !== 'undefined') {
           const orientation = screen.orientation as unknown as LockableOrientation | undefined;
@@ -125,7 +125,7 @@
         }
       } catch {
         // Fallback cleanly to fixed full-viewport overlay (e.g. iOS Safari or denied fullscreen)
-        nativeFullscreenEnteredAt = 0;
+        enteredNativeFullscreen = false;
       }
     }
     requestAnimationFrame(() => chart?.resize());
@@ -133,13 +133,18 @@
 
   async function exitExpanded() {
     isExpanded = false;
-    nativeFullscreenEnteredAt = 0;
+    enteredNativeFullscreen = false;
     unlockOrientationSafe();
-    if (typeof document !== 'undefined' && document.fullscreenElement) {
-      try {
-        await document.exitFullscreen();
-      } catch {
-        // Ignore if already exited
+    if (typeof document !== 'undefined') {
+      if (document.body.style.overflow === 'hidden') {
+        document.body.style.overflow = '';
+      }
+      if (document.fullscreenElement) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // Ignore if already exited
+        }
       }
     }
     if (typeof window !== 'undefined') {
@@ -157,8 +162,6 @@
 
   $effect(() => {
     if (typeof document === 'undefined' || !isExpanded) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         void exitExpanded();
@@ -166,16 +169,14 @@
     };
     const onFullscreenChange = () => {
       if (document.fullscreenElement === sectionEl) {
-        nativeFullscreenEnteredAt = Date.now();
-      } else if (
-        nativeFullscreenEnteredAt > 0 &&
-        Date.now() - nativeFullscreenEnteredAt > 300 &&
-        !document.fullscreenElement &&
-        isExpanded
-      ) {
+        enteredNativeFullscreen = true;
+      } else if (enteredNativeFullscreen && !document.fullscreenElement && isExpanded) {
         isExpanded = false;
-        nativeFullscreenEnteredAt = 0;
+        enteredNativeFullscreen = false;
         unlockOrientationSafe();
+        if (document.body.style.overflow === 'hidden') {
+          document.body.style.overflow = '';
+        }
       }
       requestAnimationFrame(() => chart?.resize());
     };
@@ -186,7 +187,6 @@
     document.addEventListener('fullscreenchange', onFullscreenChange);
     window.addEventListener('orientationchange', onOrientationChange);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       window.removeEventListener('orientationchange', onOrientationChange);
@@ -913,7 +913,7 @@
 <section
   bind:this={sectionEl}
   class="{isExpanded
-    ? 'fixed inset-0 z-50 flex flex-col bg-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+    ? 'fixed inset-0 z-50 flex flex-col overscroll-contain bg-sheet pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
     : 'w-full overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border'}"
 >
   {#if isExpanded}
