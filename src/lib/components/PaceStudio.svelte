@@ -1683,7 +1683,7 @@
 
         <!-- Mobile-Only 4-Column KPI Strip -->
         <div
-          class="lg:hidden grid w-full grid-cols-4 divide-x divide-grid-line border-b border-ink bg-sheet"
+          class="lg:hidden grid w-full grid-cols-4 divide-x divide-grid-line border-b border-outline-variant bg-sheet"
         >
           <div class="px-2 py-2 text-center">
             <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">DIST</div>
@@ -1909,7 +1909,7 @@
       </div>
 
       <!-- RIGHT COLUMN (Desktop always open) / ACCORDION #1 (Mobile OPEN by default): CHECKPOINT ROADBOOK -->
-      <div class="min-w-0 border-b border-ink bg-sheet lg:border-b-0 lg:bg-transparent">
+      <div class="min-w-0 border-b border-outline-variant bg-sheet lg:border-b-0 lg:bg-transparent">
         <button
           type="button"
           onclick={() => (splitsOpen = !splitsOpen)}
@@ -1975,7 +1975,7 @@
          ═══════════════════════════════════════════════════════════════════════ -->
     <div class="w-full lg:px-4 lg:pb-8 lg:space-y-3">
       <!-- Accordion #2: TERRAIN & TOP CLIMBS (Grade Distribution + T1-T5) -->
-      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
+      <section class="overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (terrainOpen = !terrainOpen)}
@@ -2027,7 +2027,7 @@
       </section>
 
       <!-- Accordion #3: RACE STRATEGY & PACING -->
-      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
+      <section class="overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (strategyOpen = !strategyOpen)}
@@ -2084,7 +2084,7 @@
       </section>
 
       <!-- Accordion #4: NUTRITION & DROP-BAG -->
-      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
+      <section class="overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (nutritionOpen = !nutritionOpen)}
@@ -2136,7 +2136,7 @@
       </section>
 
       <!-- Accordion #5: ROUTE WEATHER (OPEN-METEO) -->
-      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
+      <section class="overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (weatherOpen = !weatherOpen)}
@@ -2184,7 +2184,7 @@
       </section>
 
       <!-- Accordion #5: COURSE SEGMENTS & PER-SEGMENT OVERRIDES -->
-      <section class="border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
+      <section class="overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border">
         <button
           type="button"
           onclick={() => (segmentsOpen = !segmentsOpen)}

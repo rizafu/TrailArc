@@ -125,11 +125,11 @@
 </script>
 
 <section
-  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[790px] lg:rounded-[2px] lg:border lg:border-ink"
+  class="flex w-full flex-col bg-sheet lg:h-full lg:max-h-[790px] lg:overflow-hidden lg:rounded-lg lg:border lg:border-outline-variant"
 >
   <!-- Desktop Roadbook Header (mobile uses parent accordion + compact mode strip) -->
   <div
-    class="hidden lg:flex items-center justify-between gap-2 border-b border-ink bg-sheet-alt px-3.5 py-2.5 shrink-0"
+    class="hidden lg:flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-3.5 py-2.5 shrink-0"
   >
     <div class="flex items-center gap-2 min-w-0">
       <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-ink">
@@ -146,7 +146,7 @@
 
     <div class="flex items-center gap-1.5 shrink-0">
       <div
-        class="inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+        class="inline-flex divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
         role="tablist"
         aria-label={localeStore.t('Splits view mode', 'Mode tampilan split')}
       >
@@ -178,7 +178,7 @@
         <button
           type="button"
           onclick={onAddCheckpoint}
-          class="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+          class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:border-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
           <span>{localeStore.t('Add CP', 'Tambah CP')}</span>
@@ -190,11 +190,11 @@
   <!-- Sub-toolbar: Mobile CPs|5km toggle + Bulk Rest Shortcut -->
   {#if result && result.feasible}
     <div
-      class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/25 bg-sheet px-2.5 py-1.5 lg:px-3 shrink-0"
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet px-2.5 py-1.5 lg:px-3 shrink-0"
     >
       <!-- Mobile-only CPs | 5 km switcher -->
       <div
-        class="lg:hidden inline-flex divide-x divide-ink/35 rounded-[2px] border border-ink bg-sheet"
+        class="lg:hidden inline-flex divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
         role="tablist"
         aria-label={localeStore.t('Splits view mode', 'Mode tampilan split')}
       >
@@ -237,7 +237,7 @@
                     onBulkUpdateRest(mins);
                     bulkRestOpen = false;
                   }}
-                  class="rounded-[2px] border border-ink/40 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink hover:border-ink hover:bg-ink hover:text-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+                  class="rounded-md border border-outline-variant bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink hover:border-trail-emerald hover:bg-trail-emerald hover:text-white transition-colors duration-100"
                   title={mins === 0 ? localeStore.t('Reset all checkpoint rests to 0 min', 'Reset semua istirahat CP ke 0 mnt') : localeStore.t(`Set all checkpoints to ${mins} min rest`, `Atur semua CP istirahat ${mins} mnt`)}
                 >
                   {mins === 0 ? '0m' : `${mins}m`}
@@ -247,7 +247,7 @@
                 type="button"
                 onclick={() => (bulkRestOpen = false)}
                 aria-label={localeStore.t('Close bulk rest menu', 'Tutup menu istirahat massal')}
-                class="rounded-[2px] px-1 text-ink-muted hover:text-ink"
+                class="rounded-md px-1 text-ink-muted hover:text-ink"
               >
                 <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
               </button>
@@ -255,7 +255,7 @@
               <button
                 type="button"
                 onclick={() => (bulkRestOpen = true)}
-                class="inline-flex items-center gap-1 rounded-[2px] border border-ink/35 bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink hover:text-ink transition-colors duration-100"
+                class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
                 title={localeStore.t('Apply same rest time to all checkpoints or reset all to 0', 'Terapkan waktu istirahat yang sama ke semua CP')}
               >
                 <span class="material-symbols-outlined text-[12px]" aria-hidden="true">timer</span>
@@ -410,7 +410,7 @@
                         Number((e.currentTarget as HTMLInputElement).value),
                       )}
                     aria-label={`Rest minutes at ${leg.toName}`}
-                    class="w-9 sm:w-11 rounded-[2px] border border-ink/30 bg-sheet px-1 py-0.5 text-center font-mono text-[11px] sm:text-xs tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-ink focus:outline-none"
+                    class="w-9 sm:w-11 rounded-md border border-outline-variant bg-sheet px-1 py-0.5 text-center font-mono text-[11px] sm:text-xs tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus:border-trail-emerald focus:outline-none"
                   />
                 {:else}
                   <span>—</span>
@@ -440,7 +440,7 @@
                       if (leg.waypointId) onEditCheckpoint(leg.waypointId, true);
                       else onEditFinishCot();
                     }}
-                    class="rounded-[2px] border border-dashed border-ink/30 px-1 py-0.5 font-mono text-[10px] text-ink-muted hover:border-ink hover:text-ink"
+                    class="rounded-md border border-dashed border-outline-variant px-1.5 py-0.5 font-mono text-[10px] text-ink-muted hover:border-ink/40 hover:text-ink"
                   >
                     +COT
                   </button>
@@ -451,7 +451,7 @@
         </div>
 
         <!-- Mobile-only inline + Add Checkpoint strip at bottom of split sheet -->
-        <div class="lg:hidden border-t border-dashed border-ink/20 px-2.5 py-2.5">
+        <div class="lg:hidden border-t border-dashed border-grid-line px-2.5 py-2.5">
           <button
             type="button"
             onclick={onAddCheckpoint}
@@ -487,7 +487,7 @@
 
     <div class="flex-1 lg:overflow-y-auto">
       {#if result && result.feasible && fixed5kSplits.length > 0}
-        <div class="divide-y divide-dashed divide-ink/15">
+        <div class="divide-y divide-dashed divide-grid-line">
           {#each fixed5kSplits as split (split.index)}
             {@const barPct = Math.max(8, Math.round((split.splitSec / max5kSplitSec) * 100))}
             <div
@@ -501,7 +501,7 @@
               </div>
 
               <div class="min-w-0">
-                <div class="h-2.5 w-full overflow-hidden rounded-[2px] bg-sheet-alt border border-ink/15">
+                <div class="h-2.5 w-full overflow-hidden rounded-sm bg-sheet-alt border border-grid-line">
                   <div
                     class="h-full rounded-[1px]"
                     style={`width: ${barPct}%; background-color: ${splitBarColor(split.avgGrade)};`}
@@ -538,7 +538,7 @@
 
   <!-- Desktop Bottom Export Footer Bar -->
   <div
-    class="hidden lg:grid shrink-0 grid-cols-2 gap-2 border-t border-ink bg-sheet-alt p-3"
+    class="hidden lg:grid shrink-0 grid-cols-2 gap-2 border-t border-grid-line bg-sheet-alt p-3"
   >
     <button
       type="button"

@@ -799,7 +799,7 @@
 </script>
 
 <section
-  class="w-full overflow-hidden border-b border-ink bg-sheet lg:rounded-[2px] lg:border"
+  class="w-full overflow-hidden border-b border-outline-variant bg-sheet lg:rounded-lg lg:border"
 >
   <div
     bind:this={chartEl}
@@ -809,7 +809,7 @@
 
   <!-- Elevation & Pace Info Bar Below Graph + Leg Stepper (< / >), Climb Bands & Slope Toggles -->
   <div
-    class="border-t border-ink/20 bg-sheet-alt px-3 py-2 lg:border-ink lg:px-4"
+    class="border-t border-grid-line bg-sheet-alt px-3 py-2 lg:px-4"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] tabular-nums text-ink-muted">
@@ -888,9 +888,9 @@
             role="switch"
             aria-checked={showTopClimbs}
             onclick={() => (showTopClimbs = !showTopClimbs)}
-            class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showTopClimbs
-              ? 'border-summit-orange bg-status-caution-bg text-summit-orange'
-              : 'border-ink/40 bg-sheet text-ink-muted hover:border-ink hover:text-ink'}"
+            class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showTopClimbs
+              ? 'border-summit-orange/50 bg-status-caution-bg text-summit-orange'
+              : 'border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink'}"
             title={localeStore.t('Toggle T1–T5 hardest climb bands on the elevation chart', 'Tampilkan/sembunyikan zona tanjakan terberat T1–T5 di grafik elevasi')}
           >
             <span class="material-symbols-outlined text-[13px]" aria-hidden="true">landscape</span>
@@ -903,9 +903,9 @@
           role="switch"
           aria-checked={showSlopeColors}
           onclick={() => (showSlopeColors = !showSlopeColors)}
-          class="inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
+          class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showSlopeColors
             ? 'border-ink bg-ink text-white dark:bg-white dark:text-slate-950'
-            : 'border-ink/40 bg-sheet text-ink hover:border-ink'}"
+            : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
           title={localeStore.t('Toggle colored slope grade segments below the elevation line', 'Tampilkan/sembunyikan warna gradien lereng di bawah garis elevasi')}
         >
           <span class="material-symbols-outlined text-[13px]" aria-hidden="true">gradient</span>
@@ -916,7 +916,7 @@
 
     {#if showSlopeColors}
       <div
-        class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-dashed border-ink/20 pt-1.5 font-mono text-[9px] tabular-nums text-ink-muted"
+        class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-dashed border-grid-line pt-1.5 font-mono text-[9px] tabular-nums text-ink-muted"
       >
         {#each SLOPE_LEGEND as item (item.label)}
           <span class="inline-flex items-center gap-1">

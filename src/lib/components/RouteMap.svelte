@@ -782,7 +782,7 @@
   bind:this={sectionEl}
   class="relative overflow-hidden bg-sheet {isExpanded
     ? 'fixed inset-0 z-50 border-0 rounded-none'
-    : 'border-b border-ink lg:rounded-[2px] lg:border'}"
+    : 'border-b border-outline-variant lg:rounded-lg lg:border'}"
 >
   <div
     bind:this={containerEl}
@@ -798,7 +798,7 @@
       type="button"
       disabled={points.length < 2}
       onclick={openAddCheckpointPopup}
-      class="flex items-center gap-1 rounded-[2px] border border-ink bg-sheet px-2 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-white disabled:opacity-45 dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-100"
+      class="flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-ink hover:border-trail-emerald hover:bg-trail-emerald hover:text-white disabled:opacity-45 transition-colors duration-100"
       title={localeStore.t('Open Add Checkpoint popup (or click directly on the green route line)', 'Buka popup Tambah Checkpoint (atau klik langsung di garis rute)')}
     >
       <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_location_alt</span>
@@ -808,7 +808,7 @@
     <button
       type="button"
       onclick={() => fitRouteBounds(true)}
-      class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
+      class="flex h-[26px] w-[26px] items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink hover:border-ink/40 hover:bg-sheet-alt transition-colors duration-100"
       aria-label={localeStore.t('Recenter map to route', 'Pusatkan peta ke rute')}
       title={localeStore.t('Recenter route', 'Pusatkan rute')}
     >
@@ -818,7 +818,7 @@
     <button
       type="button"
       onclick={() => void toggleFullscreen()}
-      class="flex h-[26px] w-[26px] items-center justify-center rounded-[2px] border border-ink bg-sheet text-ink hover:bg-sheet-alt transition-colors duration-100"
+      class="flex h-[26px] w-[26px] items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink hover:border-ink/40 hover:bg-sheet-alt transition-colors duration-100"
       aria-label={isExpanded ? localeStore.t('Exit fullscreen map', 'Keluar layar penuh') : localeStore.t('Expand map fullscreen', 'Perbesar peta layar penuh')}
       title={isExpanded ? localeStore.t('Exit fullscreen', 'Keluar layar penuh') : localeStore.t('Fullscreen map', 'Peta layar penuh')}
     >
@@ -828,9 +828,9 @@
     </button>
   </div>
 
-  <!-- Top-Right Sharp Floating 2D | 3D Switcher -->
+  <!-- Top-Right Floating 2D | 3D Switcher -->
   <div
-    class="pointer-events-auto absolute right-2.5 top-2.5 z-10 inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+    class="pointer-events-auto absolute right-2.5 top-2.5 z-10 inline-flex items-center divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
     role="group"
     aria-label={localeStore.t('Map projection mode', 'Mode proyeksi peta')}
   >
@@ -857,7 +857,7 @@
   <!-- Active Checkpoint Callout Pill (shown when user clicks a checkpoint in Checkpoint Roadbook) -->
   {#if selectedCheckpoint}
     <div
-      class="pointer-events-auto absolute left-2.5 right-12 bottom-11 z-20 flex max-w-xs items-center justify-between gap-2 rounded-[2px] border border-ink bg-ink px-2.5 py-1.5 text-white dark:bg-sheet dark:text-ink"
+      class="pointer-events-auto absolute left-2.5 right-12 bottom-11 z-20 flex max-w-xs items-center justify-between gap-2 rounded-md border border-outline-variant bg-ink px-2.5 py-1.5 text-white dark:bg-sheet dark:text-ink"
     >
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-summit-orange font-mono text-[9px] font-semibold text-white">
@@ -875,7 +875,7 @@
           type="button"
           onclick={onClearSelectedCheckpoint}
           aria-label={localeStore.t('Clear checkpoint highlight', 'Hapus sorotan checkpoint')}
-          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] opacity-80 hover:opacity-100"
+          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm opacity-80 hover:opacity-100"
         >
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
         </button>
@@ -886,7 +886,7 @@
   <!-- Bottom-Left Free Basemap Style Switcher (TOPO | SAT) + KM Markers Toggle -->
   <div class="pointer-events-auto absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5">
     <div
-      class="inline-flex items-center divide-x divide-ink rounded-[2px] border border-ink bg-sheet"
+      class="inline-flex items-center divide-x divide-outline-variant overflow-hidden rounded-md border border-outline-variant bg-sheet"
       role="group"
       aria-label={localeStore.t('Map basemap style', 'Gaya peta dasar')}
     >
@@ -910,7 +910,7 @@
       aria-checked={showKmMarkers}
       onclick={() => (showKmMarkers = !showKmMarkers)}
       title={localeStore.t('Toggle 5 km / 10 km track distance markers', 'Tampilkan/sembunyikan penanda jarak 5 km / 10 km')}
-      class="rounded-[2px] border border-ink px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showKmMarkers
+      class="rounded-md border border-outline-variant px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors duration-100 {showKmMarkers
         ? 'bg-ink text-white dark:bg-white dark:text-slate-950'
         : 'bg-sheet text-ink-muted hover:text-ink'}"
     >
@@ -921,7 +921,7 @@
   <!-- Synced Live Hover Telemetry Readout (Desktop, when hovering without selected callout overlap) -->
   {#if hoveredSample && !selectedCheckpoint}
     <div
-      class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-11 z-10 items-center gap-3.5 rounded-[2px] border border-ink bg-sheet px-3 py-1.5"
+      class="pointer-events-none hidden lg:flex absolute left-2.5 bottom-11 z-10 items-center gap-3.5 rounded-md border border-outline-variant bg-sheet px-3 py-1.5"
     >
       <div>
         <div class="font-sans text-[9px] font-semibold uppercase tracking-wider text-ink-muted">{localeStore.t('DIST', 'JARAK')}</div>
