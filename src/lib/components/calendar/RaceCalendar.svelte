@@ -36,6 +36,7 @@
     onOpenReadiness?: () => void;
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onSyncRaceRoute?: (raceId: string | null, categoryId: string | null) => void;
+    onCompareRaces?: (aKey: string, bKey?: string) => void;
     onPlanRace: (payload: RacePreloadPayload) => void;
   }
 
@@ -47,6 +48,7 @@
     onOpenReadiness,
     onToggleSeasonRace,
     onSyncRaceRoute,
+    onCompareRaces,
     onPlanRace,
   }: Props = $props();
 
@@ -810,11 +812,19 @@
   open={drawerOpen}
   race={drawerRace}
   initialCategoryId={drawerCategoryId}
+  allRaces={races}
   {gpxProfiles}
   {profile}
   {seasonRaces}
   {onOpenReadiness}
   {onToggleSeasonRace}
+  onInspectSimilar={openDetail}
+  onCompareRaces={onCompareRaces
+    ? (aKey, bKey) => {
+        drawerOpen = false;
+        onCompareRaces(aKey, bKey);
+      }
+    : undefined}
   onCategoryChange={(catId) => {
     drawerCategoryId = catId;
     if (drawerRace) onSyncRaceRoute?.(drawerRace.id, catId);

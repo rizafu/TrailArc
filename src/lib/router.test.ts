@@ -8,6 +8,11 @@ describe('Clean URL Router (src/lib/router.ts)', () => {
     assert.deepEqual(parseRoute('/home'), { tab: 'home' });
     assert.deepEqual(parseRoute('/calendar/'), { tab: 'calendar', raceId: null, categoryId: null });
     assert.deepEqual(parseRoute('/studio'), { tab: 'studio', raceId: null, categoryId: null });
+    assert.deepEqual(parseRoute('/compare', '?a=rinjani100-2027:60k&b=bts100-2026:70k'), {
+      tab: 'compare',
+      aKey: 'rinjani100-2027:60k',
+      bKey: 'bts100-2026:70k',
+    });
     assert.deepEqual(parseRoute('/season'), { tab: 'season' });
   });
 

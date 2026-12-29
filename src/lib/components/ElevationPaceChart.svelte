@@ -79,6 +79,8 @@
   let isCompact = $state(typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
   let showSlopeColors = $state(false);
   let showTopClimbs = $state(true);
+  let focusedLegIndex = $state<number | null>(null);
+  let lastTotalDistKey = 0;
 
   const SLOPE_LEGEND = [
     { label: '<-12%', color: '#6366F1' },
@@ -91,6 +93,46 @@
   const totalDistKm = $derived(
     points.length > 0 ? points[points.length - 1]!.cumDistMeters / 1000 : 0,
   );
+
+  const legs = $derived(paceResult?.feasible ? paceResult.legs : []);
+  const activeLeg = $derived(
+    focusedLegIndex !== null && focusedLegIndex >= 0 && focusedLegIndex < legs.length
+      ? legs[focusedLegIndex]!
+      : null,
+  );
+
+  $effect(() => {
+    const key = Math.round(totalDistKm * 10);
+    if (key !== lastTotalDistKey) {
+      lastTotalDistKey = key;
+      focusedLegIndex = null;
+    } else if (focusedLegIndex !== null && focusedLegIndex >= legs.length) {
+      focusedLegIndex = null;
+    }
+  });
+
+  function stepLeg(delta: -1 | 1) {
+    if (legs.length === 0) return;
+    let next: number | null;
+    if (focusedLegIndex === null) {
+      next = delta > 0 ? 0 : legs.length - 1;
+    } else {
+      const candidate = focusedLegIndex + delta;
+      if (candidate < 0 || candidate >= legs.length) {
+        next = null;
+      } else {
+        next = candidate;
+      }
+    }
+    focusedLegIndex = next;
+    const targetLeg = next !== null ? legs[next] : null;
+    onHoverKm(targetLeg ? targetLeg.toKm : null);
+  }
+
+  function resetLegZoom() {
+    focusedLegIndex = null;
+    onHoverKm(null);
+  }
 
   const nightBands = $derived.by(() => {
     if (!paceResult?.feasible) return [];
@@ -535,8 +577,8 @@
       },
       xAxis: {
         type: 'value',
-        min: 0,
-        max: Number(totalDistKm.toFixed(2)),
+        min: activeLeg ? Number(activeLeg.fromKm.toFixed(2)) : 0,
+        max: activeLeg ? Number(activeLeg.toKm.toFixed(2)) : Number(totalDistKm.toFixed(2)),
         splitNumber: compact ? 4 : 6,
         axisLine: { lineStyle: { color: gridLine } },
         axisTick: { show: !compact, lineStyle: { color: gridLine } },
@@ -547,7 +589,7 @@
           fontSize: compact ? 9 : 10,
           margin: compact ? 5 : 7,
           hideOverlap: true,
-          formatter: (val: number) => `${Math.round(val)}k`,
+          formatter: (val: number) => (activeLeg ? `${val.toFixed(1)}k` : `${Math.round(val)}k`),
         },
       },
       yAxis: [
@@ -721,6 +763,7 @@
     void isCompact;
     void showSlopeColors;
     void showTopClimbs;
+    void activeLeg;
     void suppressTooltip;
     void nightBands;
     if (!chart) return;
@@ -764,7 +807,7 @@
     aria-label="Interactive elevation and stepped target pace chart"
   ></div>
 
-  <!-- Elevation & Pace Info Bar Below Graph + Climb Bands & Colored Slope Toggles -->
+  <!-- Elevation & Pace Info Bar Below Graph + Leg Stepper (< / >), Climb Bands & Slope Toggles -->
   <div
     class="border-t border-ink/20 bg-sheet-alt px-3 py-2 lg:border-ink lg:px-4"
   >
@@ -794,7 +837,51 @@
         </span>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        {#if legs.length > 1}
+          <div
+            class="inline-flex items-center rounded-[2px] border border-ink/40 bg-sheet font-mono text-[10px] font-semibold tabular-nums"
+            role="group"
+            aria-label={localeStore.t('Zoom chart by leg', 'Perbesar grafik per segmen')}
+          >
+            <button
+              type="button"
+              onclick={() => stepLeg(-1)}
+              aria-label={localeStore.t('Previous leg', 'Segmen sebelumnya')}
+              title={localeStore.t('Previous leg', 'Segmen sebelumnya')}
+              class="inline-flex h-5 w-5 items-center justify-center text-ink-muted hover:bg-sheet-alt hover:text-ink transition-colors duration-100"
+            >
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              onclick={resetLegZoom}
+              disabled={activeLeg === null}
+              title={activeLeg
+                ? localeStore.t('Click to zoom back to full course', 'Klik untuk kembali ke rute penuh')
+                : localeStore.t('Step through individual checkpoint legs', 'Telusuri segmen antar checkpoint')}
+              class="max-w-[140px] truncate border-x border-ink/25 px-1.5 py-0.5 uppercase tracking-wider {activeLeg
+                ? 'bg-status-safe-bg text-trail-emerald'
+                : 'text-ink-muted'}"
+            >
+              {#if activeLeg && focusedLegIndex !== null}
+                L{focusedLegIndex + 1}/{legs.length} · {activeLeg.fromKm.toFixed(0)}–{activeLeg.toKm.toFixed(0)}k
+              {:else}
+                {localeStore.t('LEG', 'SEGMEN')} 1–{legs.length}
+              {/if}
+            </button>
+            <button
+              type="button"
+              onclick={() => stepLeg(1)}
+              aria-label={localeStore.t('Next leg', 'Segmen berikutnya')}
+              title={localeStore.t('Next leg', 'Segmen berikutnya')}
+              class="inline-flex h-5 w-5 items-center justify-center text-ink-muted hover:bg-sheet-alt hover:text-ink transition-colors duration-100"
+            >
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        {/if}
+
         {#if topClimbs.length > 0}
           <button
             type="button"

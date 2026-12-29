@@ -6,6 +6,7 @@
     computeCountdownDays,
     computeTrailMetrics,
     downloadTextFile,
+    findSimilarRaceCategories,
     formatClockTime,
     formatCotMargin,
     formatCountdown,
@@ -36,12 +37,15 @@
     open: boolean;
     race: Race | null;
     initialCategoryId: string | null;
+    allRaces?: Race[];
     gpxProfiles?: GpxProfileMap;
     profile: RunnerReadinessProfile | null;
     seasonRaces?: SeasonRace[];
     onOpenReadiness?: () => void;
     onToggleSeasonRace?: (raceId: string, categoryId: string) => void;
     onCategoryChange?: (categoryId: string) => void;
+    onInspectSimilar?: (race: Race, category: RaceCategory) => void;
+    onCompareRaces?: (aKey: string, bKey?: string) => void;
     onPlanRace: (race: Race, category: RaceCategory) => void;
     onClose: () => void;
   }
@@ -50,12 +54,15 @@
     open,
     race,
     initialCategoryId,
+    allRaces = [],
     gpxProfiles = {},
     profile,
     seasonRaces = [],
     onOpenReadiness,
     onToggleSeasonRace,
     onCategoryChange,
+    onInspectSimilar,
+    onCompareRaces,
     onPlanRace,
     onClose,
   }: Props = $props();
@@ -87,6 +94,12 @@
     if (!race) return null;
     return race.categories.find((c) => c.id === activeCategoryId) ?? race.categories[0] ?? null;
   });
+
+  const similarCourses = $derived(
+    race && activeCategory && allRaces.length > 0
+      ? findSimilarRaceCategories(race, activeCategory, allRaces, 4)
+      : [],
+  );
 
   const metrics = $derived(activeCategory ? computeTrailMetrics(activeCategory) : null);
   const assessment = $derived(
@@ -847,6 +860,80 @@
                   {/each}
                 </tbody>
               </table>
+            </div>
+          </section>
+        {/if}
+
+        <!-- Similar Courses (Jalur Serupa — matched by Effort-KM & Vertical Density) -->
+        {#if similarCourses.length > 0}
+          <section class="rounded-md border border-outline-variant bg-sheet-alt p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-sans text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                {localeStore.t('Similar Courses', 'Jalur Serupa')}
+              </h3>
+              {#if onCompareRaces}
+                <button
+                  type="button"
+                  onclick={() =>
+                    onCompareRaces(
+                      `${race.id}:${activeCategory.id}`,
+                      `${similarCourses[0]!.race.id}:${similarCourses[0]!.category.id}`,
+                    )}
+                  class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2 py-0.5 font-sans text-[11px] font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+                >
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">compare_arrows</span>
+                  <span>{localeStore.t('Compare', 'Bandingkan')}</span>
+                </button>
+              {/if}
+            </div>
+
+            <div class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {#each similarCourses as match (`${match.race.id}:${match.category.id}`)}
+                <div
+                  class="flex items-center justify-between gap-2 rounded-md border border-outline-variant bg-sheet px-3 py-2 hover:border-ink/40 transition-colors duration-100"
+                >
+                  <button
+                    type="button"
+                    onclick={() => onInspectSimilar?.(match.race, match.category)}
+                    class="min-w-0 flex-1 text-left"
+                  >
+                    <div class="flex items-center gap-1.5">
+                      <span class="truncate font-sans text-xs font-semibold text-ink">
+                        {match.race.name}
+                      </span>
+                      <span
+                        class="shrink-0 rounded bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-trail-emerald"
+                      >
+                        {match.similarityPct}%
+                      </span>
+                    </div>
+                    <div class="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[10.5px] tabular-nums text-ink-muted">
+                      <span class="font-semibold text-ink">{match.category.label}</span>
+                      <span>{formatMetric(match.category.distanceKm, 0, ' km')}</span>
+                      <span>{formatElevation(match.category.elevationGainM, { signed: true })}</span>
+                      <span>E-KM {formatMetric(match.effortKm, 0)}</span>
+                    </div>
+                  </button>
+
+                  {#if onCompareRaces}
+                    <button
+                      type="button"
+                      onclick={() =>
+                        onCompareRaces(
+                          `${race.id}:${activeCategory.id}`,
+                          `${match.race.id}:${match.category.id}`,
+                        )}
+                      title={localeStore.t('Compare side-by-side', 'Bandingkan berdampingan')}
+                      aria-label={`Compare with ${match.race.name} ${match.category.label}`}
+                      class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-sheet-alt text-ink-muted hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+                    >
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">
+                        compare_arrows
+                      </span>
+                    </button>
+                  {/if}
+                </div>
+              {/each}
             </div>
           </section>
         {/if}

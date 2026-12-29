@@ -26,7 +26,7 @@
     maplibregl.setWorkerUrl(new URL(maplibreWorkerUrl, window.location.href).href);
   }
 
-  type MapBasemapStyle = 'topo' | 'satellite';
+  type MapBasemapStyle = 'topo' | 'satellite' | 'hybrid';
 
   export interface SelectedMapCheckpoint {
     index: number;
@@ -89,6 +89,7 @@
   const BASEMAP_OPTIONS: Array<{ id: MapBasemapStyle; label: string; title: string }> = [
     { id: 'topo', label: 'TOPO', title: 'OpenTopoMap contours & relief (free, no API key)' },
     { id: 'satellite', label: 'SAT', title: 'Esri World Imagery satellite (free, no API key)' },
+    { id: 'hybrid', label: 'HYBRID', title: 'Esri Satellite + Place & Peak Labels (free, no API key)' },
   ];
 
   const activeFocusKm = $derived(hoveredKm ?? selectedCheckpoint?.km ?? null);
@@ -361,6 +362,15 @@
           maxzoom: 18,
           attribution: 'Imagery &copy; Esri — Esri, Maxar, Earthstar Geographics',
         },
+        'basemap-hybrid-labels': {
+          type: 'raster',
+          tiles: [
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          ],
+          tileSize: 256,
+          maxzoom: 18,
+          attribution: 'Labels &copy; Esri',
+        },
         'terrarium-terrain': {
           type: 'raster-dem',
           tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -392,6 +402,13 @@
           paint: { 'raster-opacity': 1 },
         },
         {
+          id: 'basemap-hybrid-labels-layer',
+          type: 'raster',
+          source: 'basemap-hybrid-labels',
+          layout: { visibility: 'none' },
+          paint: { 'raster-opacity': 0.92 },
+        },
+        {
           id: 'terrain-hillshade',
           type: 'hillshade',
           source: 'terrarium-hillshade',
@@ -407,13 +424,21 @@
 
   function applyBasemapStyle(instance: maplibregl.Map, style: MapBasemapStyle) {
     const showTopo = style === 'topo';
-    const showSat = style === 'satellite';
+    const showSat = style === 'satellite' || style === 'hybrid';
+    const showHybridLabels = style === 'hybrid';
 
     if (instance.getLayer('basemap-topo-layer')) {
       instance.setLayoutProperty('basemap-topo-layer', 'visibility', showTopo ? 'visible' : 'none');
     }
     if (instance.getLayer('basemap-satellite-layer')) {
       instance.setLayoutProperty('basemap-satellite-layer', 'visibility', showSat ? 'visible' : 'none');
+    }
+    if (instance.getLayer('basemap-hybrid-labels-layer')) {
+      instance.setLayoutProperty(
+        'basemap-hybrid-labels-layer',
+        'visibility',
+        showHybridLabels ? 'visible' : 'none',
+      );
     }
     if (instance.getLayer('terrain-hillshade')) {
       instance.setLayoutProperty('terrain-hillshade', 'visibility', showSat ? 'none' : 'visible');

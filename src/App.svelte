@@ -34,6 +34,7 @@
   import PostExportSupportToast from './lib/components/support/PostExportSupportToast.svelte';
   import AboutModal from './lib/components/AboutModal.svelte';
   import PwaInstallPrompt from './lib/components/PwaInstallPrompt.svelte';
+  import RouteCompareView from './lib/components/RouteCompareView.svelte';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
@@ -119,6 +120,8 @@
       navigate({ tab: 'home' });
     } else if (tab === 'calendar') {
       navigate({ tab: 'calendar', raceId: null, categoryId: null });
+    } else if (tab === 'compare') {
+      navigate({ tab: 'compare', aKey: null, bKey: null });
     } else if (tab === 'studio') {
       navigate(
         preloadedRace
@@ -128,6 +131,11 @@
     } else {
       navigate({ tab: 'season' });
     }
+  }
+
+  function handleCompareRaces(aKey: string, bKey?: string) {
+    navigate({ tab: 'compare', aKey, bKey: bKey ?? null });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleNavClick(e: MouseEvent, tab: NavTab) {
@@ -330,6 +338,8 @@
         : 'Pace Studio · TrailArc';
     } else if (activeRoute.tab === 'calendar') {
       document.title = 'Trail Race Calendar · TrailArc';
+    } else if (activeRoute.tab === 'compare') {
+      document.title = 'Compare Races & GPX · TrailArc';
     } else if (activeRoute.tab === 'season') {
       document.title = 'Season Arc · TrailArc';
     } else {
@@ -389,6 +399,7 @@
         { id: 'home' as const, href: '/', label: localeStore.t('Home', 'Beranda'), count: null },
         { id: 'calendar' as const, href: '/calendar', label: localeStore.t('Calendar', 'Kalender'), count: null },
         { id: 'studio' as const, href: '/studio', label: 'Pace Studio', count: null },
+        { id: 'compare' as const, href: '/compare', label: localeStore.t('Compare', 'Bandingkan'), count: null },
         {
           id: 'season' as const,
           href: '/season',
@@ -523,6 +534,19 @@
         onOpenReadiness={() => (readinessModalOpen = true)}
         onToggleSeasonRace={toggleSeasonRace}
         onSyncRaceRoute={handleSyncRaceRoute}
+        onCompareRaces={handleCompareRaces}
+        onPlanRace={handlePlanRace}
+      />
+    </div>
+  {:else if activeTab === 'compare'}
+    <div class="ta-no-print">
+      <RouteCompareView
+        {isDark}
+        initialAKey={activeRoute.tab === 'compare' ? activeRoute.aKey : null}
+        initialBKey={activeRoute.tab === 'compare' ? activeRoute.bKey : null}
+        profile={runnerProfileStore.profile}
+        onSyncCompareRoute={(aKey, bKey) =>
+          navigate({ tab: 'compare', aKey, bKey }, { replace: true })}
         onPlanRace={handlePlanRace}
       />
     </div>

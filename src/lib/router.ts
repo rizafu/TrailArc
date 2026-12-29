@@ -1,9 +1,10 @@
-export type NavTab = 'home' | 'calendar' | 'studio' | 'season';
+export type NavTab = 'home' | 'calendar' | 'studio' | 'compare' | 'season';
 
 export type AppRoute =
   | { tab: 'home' }
   | { tab: 'calendar'; raceId: string | null; categoryId: string | null }
   | { tab: 'studio'; raceId: string | null; categoryId: string | null }
+  | { tab: 'compare'; aKey: string | null; bKey: string | null }
   | { tab: 'season' };
 
 function safeDecode(segment: string | undefined): string | null {
@@ -41,7 +42,7 @@ export function resolvePublicAssetUrl(rawPath: string): string {
 
 /**
  * Parses pathname + query + hash into a typed AppRoute.
- * Supports clean paths (`/`, `/calendar`, `/race/:id/:cat?`, `/studio/:id?/:cat?`, `/season`)
+ * Supports clean paths (`/`, `/calendar`, `/race/:id/:cat?`, `/studio/:id?/:cat?`, `/compare`, `/season`)
  * and remains 100% backward-compatible with legacy `#home`, `#calendar`, `#studio`, `#season`, and `?race=&cat=`.
  */
 export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
@@ -55,6 +56,14 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
       tab: 'studio',
       raceId: safeDecode(segments[1]) ?? safeDecode(params.get('race') ?? undefined),
       categoryId: safeDecode(segments[2]) ?? safeDecode(params.get('cat') ?? undefined),
+    };
+  }
+
+  if (first === 'compare') {
+    return {
+      tab: 'compare',
+      aKey: safeDecode(params.get('a') ?? undefined),
+      bKey: safeDecode(params.get('b') ?? undefined),
     };
   }
 
@@ -83,6 +92,13 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
     if (hash === '#studio') {
       return { tab: 'studio', raceId: null, categoryId: null };
     }
+    if (hash === '#compare') {
+      return {
+        tab: 'compare',
+        aKey: safeDecode(params.get('a') ?? undefined),
+        bKey: safeDecode(params.get('b') ?? undefined),
+      };
+    }
     if (hash === '#season') {
       return { tab: 'season' };
     }
@@ -108,10 +124,19 @@ export function buildRouteUrl(
   options?: { search?: string; hash?: string },
 ): string {
   let path = '/';
+  let builtSearch = '';
+
   if (route.tab === 'home') {
     path = '/';
   } else if (route.tab === 'season') {
     path = '/season';
+  } else if (route.tab === 'compare') {
+    path = '/compare';
+    const sp = new URLSearchParams();
+    if (route.aKey) sp.set('a', route.aKey);
+    if (route.bKey) sp.set('b', route.bKey);
+    const qs = sp.toString();
+    if (qs) builtSearch = `?${qs}`;
   } else if (route.tab === 'studio') {
     if (route.raceId) {
       path = `/studio/${encodeURIComponent(route.raceId)}`;
@@ -131,7 +156,7 @@ export function buildRouteUrl(
   }
 
   const rawSearch = options?.search?.trim() ?? '';
-  const search = rawSearch ? (rawSearch.startsWith('?') ? rawSearch : `?${rawSearch}`) : '';
+  const search = builtSearch || (rawSearch ? (rawSearch.startsWith('?') ? rawSearch : `?${rawSearch}`) : '');
   const rawHash = options?.hash?.trim() ?? '';
   const hash = rawHash ? (rawHash.startsWith('#') ? rawHash : `#${rawHash}`) : '';
   return `${path}${search}${hash}`;

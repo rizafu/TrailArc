@@ -242,6 +242,13 @@ const topRoutes = [
     url: `${ORIGIN}/studio`,
   },
   {
+    dir: 'compare',
+    title: 'Compare Trail Races & GPX Routes · TrailArc',
+    description:
+      'Compare two trail or ultramarathon races or GPX routes side-by-side: overlaid elevation profiles, Effort-KM, climb density, peak altitude, and COT tightness.',
+    url: `${ORIGIN}/compare`,
+  },
+  {
     dir: 'season',
     title: 'Season Arc · TrailArc',
     description:
