@@ -82,7 +82,7 @@
   let showTopClimbs = $state(true);
   let focusedLegIndex = $state<number | null>(null);
   let isExpanded = $state(false);
-  let enteredNativeFullscreen = false;
+  let nativeFullscreenEnteredAt = 0;
   let lastTotalDistKey = 0;
 
   interface LockableOrientation {
@@ -102,22 +102,30 @@
 
   async function enterExpanded() {
     isExpanded = true;
-    enteredNativeFullscreen = false;
+    nativeFullscreenEnteredAt = 0;
     if (typeof window === 'undefined') return;
-    const isTouchPhone = window.innerWidth < 1024 || window.matchMedia?.('(pointer: coarse)').matches;
-    if (sectionEl && typeof sectionEl.requestFullscreen === 'function' && !document.fullscreenElement) {
+    const isTouchPhone =
+      window.innerWidth < 1024 || Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+    // On mobile/Android, enter native fullscreen + lock landscape (like COROS native app).
+    // On desktop, the fixed full-viewport overlay avoids jarring OS fullscreen transitions.
+    if (
+      isTouchPhone &&
+      sectionEl &&
+      typeof sectionEl.requestFullscreen === 'function' &&
+      !document.fullscreenElement
+    ) {
       try {
         await sectionEl.requestFullscreen();
         if (document.fullscreenElement === sectionEl) {
-          enteredNativeFullscreen = true;
+          nativeFullscreenEnteredAt = Date.now();
         }
-        if (isTouchPhone && typeof screen !== 'undefined') {
+        if (typeof screen !== 'undefined') {
           const orientation = screen.orientation as unknown as LockableOrientation | undefined;
           await orientation?.lock?.('landscape');
         }
       } catch {
         // Fallback cleanly to fixed full-viewport overlay (e.g. iOS Safari or denied fullscreen)
-        enteredNativeFullscreen = false;
+        nativeFullscreenEnteredAt = 0;
       }
     }
     requestAnimationFrame(() => chart?.resize());
@@ -125,7 +133,7 @@
 
   async function exitExpanded() {
     isExpanded = false;
-    enteredNativeFullscreen = false;
+    nativeFullscreenEnteredAt = 0;
     unlockOrientationSafe();
     if (typeof document !== 'undefined' && document.fullscreenElement) {
       try {
@@ -158,10 +166,15 @@
     };
     const onFullscreenChange = () => {
       if (document.fullscreenElement === sectionEl) {
-        enteredNativeFullscreen = true;
-      } else if (enteredNativeFullscreen && !document.fullscreenElement && isExpanded) {
+        nativeFullscreenEnteredAt = Date.now();
+      } else if (
+        nativeFullscreenEnteredAt > 0 &&
+        Date.now() - nativeFullscreenEnteredAt > 300 &&
+        !document.fullscreenElement &&
+        isExpanded
+      ) {
         isExpanded = false;
-        enteredNativeFullscreen = false;
+        nativeFullscreenEnteredAt = 0;
         unlockOrientationSafe();
       }
       requestAnimationFrame(() => chart?.resize());
