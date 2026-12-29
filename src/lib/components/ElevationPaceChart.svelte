@@ -82,6 +82,7 @@
   let showTopClimbs = $state(true);
   let focusedLegIndex = $state<number | null>(null);
   let isExpanded = $state(false);
+  let enteredNativeFullscreen = false;
   let lastTotalDistKey = 0;
 
   interface LockableOrientation {
@@ -101,17 +102,22 @@
 
   async function enterExpanded() {
     isExpanded = true;
+    enteredNativeFullscreen = false;
     if (typeof window === 'undefined') return;
     const isTouchPhone = window.innerWidth < 1024 || window.matchMedia?.('(pointer: coarse)').matches;
     if (sectionEl && typeof sectionEl.requestFullscreen === 'function' && !document.fullscreenElement) {
       try {
         await sectionEl.requestFullscreen();
+        if (document.fullscreenElement === sectionEl) {
+          enteredNativeFullscreen = true;
+        }
         if (isTouchPhone && typeof screen !== 'undefined') {
           const orientation = screen.orientation as unknown as LockableOrientation | undefined;
           await orientation?.lock?.('landscape');
         }
       } catch {
         // Fallback cleanly to fixed full-viewport overlay (e.g. iOS Safari or denied fullscreen)
+        enteredNativeFullscreen = false;
       }
     }
     requestAnimationFrame(() => chart?.resize());
@@ -119,6 +125,7 @@
 
   async function exitExpanded() {
     isExpanded = false;
+    enteredNativeFullscreen = false;
     unlockOrientationSafe();
     if (typeof document !== 'undefined' && document.fullscreenElement) {
       try {
@@ -150,8 +157,11 @@
       }
     };
     const onFullscreenChange = () => {
-      if (!document.fullscreenElement && isExpanded) {
+      if (document.fullscreenElement === sectionEl) {
+        enteredNativeFullscreen = true;
+      } else if (enteredNativeFullscreen && !document.fullscreenElement && isExpanded) {
         isExpanded = false;
+        enteredNativeFullscreen = false;
         unlockOrientationSafe();
       }
       requestAnimationFrame(() => chart?.resize());
