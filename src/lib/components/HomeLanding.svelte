@@ -26,7 +26,9 @@
   interface Props {
     profile: RunnerReadinessProfile | null;
     seasonRaces: SeasonRace[];
-    onNavigate: (tab: 'home' | 'calendar' | 'compare' | 'studio' | 'season') => void;
+    onNavigate: (
+      tab: 'home' | 'calendar' | 'compare' | 'studio' | 'debrief' | 'race-day' | 'season',
+    ) => void;
     onOpenReadiness: () => void;
     onOpenAbout?: () => void;
     onToggleSeasonRace: (raceId: string, categoryId: string) => void;
@@ -102,24 +104,36 @@
     { m: 'D', h: 22, tone: 'idle', badge: null },
   ] as const;
 
+  // Matches ElevationPaceChart.svelte SLOPE_LEGEND colors exactly
+  const HERO_SLOPE_BANDS = [
+    { x: 34, w: 46, color: '#15803D' }, // ±5% runnable
+    { x: 80, w: 56, color: '#F97316' }, // +5..12% climb
+    { x: 136, w: 32, color: '#DC2626' }, // >+12% steep climb
+    { x: 168, w: 28, color: '#0284C7' }, // -12..-5% descent
+    { x: 196, w: 54, color: '#DC2626' }, // >+12% summit push
+    { x: 250, w: 42, color: '#6366F1' }, // <-12% steep descent
+    { x: 292, w: 52, color: '#0284C7' }, // -12..-5% descent
+    { x: 344, w: 46, color: '#15803D' }, // ±5% runnable
+  ] as const;
+
   const ROADMAP_COLUMNS = $derived([
     {
       id: 'shipped',
-      badge: localeStore.t('Live · v3.1', 'Aktif · v3.1'),
+      badge: localeStore.t('Live · v4.0', 'Aktif · v4.0'),
       title: localeStore.t('Shipped Now', 'Sudah Dirilis'),
       accent: 'emerald' as const,
       items: [
         localeStore.t(
-          'Indonesia & Asia Race Calendar with ITRA/UTMB, DNF%, Effort-KM & Readiness check',
-          'Kalender Lomba Indonesia & Asia dengan ITRA/UTMB, DNF%, Effort-KM & cek kesiapan',
+          'Race Calendar, Reality Check, Similar Courses & Personal Grade/VAM Curve Calibration',
+          'Kalender Lomba, Cek Kesiapan, Jalur Serupa & Kalibrasi Kurva Gradien/VAM Pribadi',
         ),
         localeStore.t(
-          'GPX Pace Studio: 2D/3D Map, Minetti GAP + >1,500m altitude, COT alerts, 7-bucket grade & top climbs',
-          'GPX Pace Studio: Peta 2D/3D, Minetti GAP + ketinggian >1.500m, peringatan COT, distribusi gradien & tanjakan utama',
+          'GPX Pace Studio: 2D/3D + Hybrid map, 3D Flythrough, .fit/.tcx/.gz/.zip intake, Leg Stepper & Fullscreen Chart',
+          'GPX Pace Studio: Peta 2D/3D + Hybrid, 3D Flythrough, impor .fit/.tcx/.gz/.zip, Leg Stepper & Grafik Layar Penuh',
         ),
         localeStore.t(
-          'Side-by-side Race & GPX Compare + 12-Month Season Arc with recovery gap checks',
-          'Bandingkan Lomba & GPX berdampingan + Musim Lomba 12 bulan dengan cek jeda pemulihan',
+          'Side-by-side Race/GPX Compare, Offline Race-Day Mode (/race-day) & Post-Race Plan vs. Actual Debrief (/debrief)',
+          'Bandingkan Lomba/GPX, Mode Hari H Offline (/race-day) & Bedah Hasil Pasca-Lomba (/debrief)',
         ),
         localeStore.t(
           'Export Studio: OLED Lock-Screen PNG, A6 Vest Card, Pace Wristband, Watch GPX & #crew=/#plan=/#season= links',
@@ -129,49 +143,49 @@
     },
     {
       id: 'next',
-      badge: localeStore.t('Next · v3.2', 'Berikutnya · v3.2'),
-      title: localeStore.t('In Development', 'Sedang Dikembangkan'),
+      badge: localeStore.t('Next · v4.1', 'Berikutnya · v4.1'),
+      title: localeStore.t('Up Next', 'Prioritas Berikutnya'),
       accent: 'orange' as const,
       items: [
         localeStore.t(
-          'Multi-format watch file import (.fit, .tcx, .gz, .zip) parsed locally in Web Worker',
-          'Impor multi-format file jam (.fit, .tcx, .gz, .zip) diproses lokal di Web Worker',
+          'Night-Section, Headlamp ON/OFF KM & Sunrise/Sunset solar overlay on chart and roadbook',
+          'Overlay malam, penanda KM Headlamp ON/OFF & matahari terbit/terbenam di grafik dan roadbook',
         ),
         localeStore.t(
-          'Recorded activity telemetry: moving vs. elapsed GAP, climbing VAM (m/hr) & descent rate',
-          'Telemetri aktivitas rekaman: GAP bergerak vs. total, VAM tanjakan (m/jam) & laju turunan',
+          'Dry-Stretch & Minimum Water-Carry Analyzer flagging legs exceeding 2 × 500 ml soft flasks',
+          'Analisis jalur kering & volume cairan minimum dengan peringatan jika melebihi 2 × 500 ml flask',
         ),
         localeStore.t(
-          'Similar Courses ("Jalur Serupa") recommendations + chart leg stepper & mobile landscape view',
-          'Rekomendasi Jalur Serupa + navigasi per-leg di grafik & mode lanskap mobile',
+          'A / B / C Goal Scenario Card: 3-column fallback ETAs & COT survival table on one sheet',
+          'Kartu Skenario Target A / B / C: tabel 3 kolom ETA cadangan & batas selamat COT',
         ),
         localeStore.t(
-          'Climate-hinted fueling presets (Cool / Warm / Hot) + collapsible hour-by-hour intake schedule',
-          'Preset nutrisi berbasis cuaca (Sejuk / Hangat / Panas) + jadwal asupan per jam',
+          'Crew Handoff & Drop-Bag Planner with Early/On-Plan/Late arrival windows & pacer KM',
+          'Perencana Drop-Bag & Kru dengan jendela waktu kedatangan (Cepat/Target/Lambat) & titik pacer',
         ),
       ],
     },
     {
       id: 'future',
-      badge: localeStore.t('Planned · v4.0', 'Terencana · v4.0'),
-      title: localeStore.t('Future Major', 'Rilis Besar Berikutnya'),
+      badge: localeStore.t('Backlog · v4.2+', 'Backlog · v4.2+'),
+      title: localeStore.t('Planned Logistics', 'Logistik Terencana'),
       accent: 'slate' as const,
       items: [
         localeStore.t(
-          'Post-race "Plan vs. Actual" Debrief comparing recorded .fit/.gpx against your saved plan',
-          'Bedah Hasil pasca-lomba ("Rencana vs. Aktual") membandingkan .fit/.gpx dengan rencana tersimpan',
+          'Checkpoint Temperature Profile via altitude lapse rate (−6.5°C / 1,000 m) for layer choices',
+          'Profil suhu tiap checkpoint via lapse-rate ketinggian (−6,5°C / 1.000 m) untuk pilihan jaket',
         ),
         localeStore.t(
-          'Personal Grade & VAM Curve Calibration derived locally from 1–3 past trail recordings',
-          'Kalibrasi Kurva Gradien & VAM pribadi dari 1–3 rekaman lari trail sebelumnya',
+          'Live Projected Finish & dynamic COT risk inside /race-day after 2+ CP check-ins',
+          'Proyeksi waktu finis & risiko COT dinamis di /race-day setelah 2+ check-in CP',
         ),
         localeStore.t(
-          'Offline Race-Day Companion Mode ("Mode Hari H") with live elapsed clock & CP ahead/behind delta',
-          'Mode Hari H offline hemat baterai dengan timer berjalan & selisih waktu tiap checkpoint',
+          'Mandatory Gear Checklist & Base Pack Weight estimator (25K / 50K / 100K+)',
+          'Daftar perlengkapan wajib & estimasi berat tas (25K / 50K / 100K+)',
         ),
         localeStore.t(
-          '3D Terrain Route Flythrough along mountain ridges with telemetry HUD overlay',
-          'Animasi 3D Terrain Flythrough menyusuri punggungan gunung dengan HUD telemetri',
+          '.ics Fueling/CP Reminders, Course Reversal, DEM Elevation Correction & 3D Flythrough WebM clip',
+          'Pengingat .ics nutrisi/CP, balik arah rute, koreksi elevasi DEM & ekspor video 3D Flythrough WebM',
         ),
       ],
     },
@@ -194,18 +208,18 @@
         'Seberapa akurat prediksi split dan margin COT?',
       ),
       a: localeStore.t(
-        'Splits combine Minetti (2002) slope metabolic cost, Bassett (1999) >1,500m altitude hypoxia, fatigue drift, and your custom per-segment terrain overrides. Real-world mud, heat, or technical rock can still slow pace — treat COT buffers under 20 minutes as tight.',
-        'Split menggabungkan model gradien Minetti (2002), penalti ketinggian Bassett (1999) >1.500m, fatigue drift, dan override medan per segmen. Lumpur, panas, atau jalur teknis tetap bisa memperlambat pace — anggap buffer COT di bawah 20 menit sebagai tipis.',
+        'Splits combine Minetti (2002) slope metabolic cost, Bassett (1999) >1,500m altitude hypoxia, fatigue drift, and your personal grade calibration or per-segment terrain overrides. Real-world mud, heat, or technical rock can still slow pace — treat COT buffers under 20 minutes as tight.',
+        'Split menggabungkan model gradien Minetti (2002), penalti ketinggian Bassett (1999) >1.500m, fatigue drift, serta kalibrasi gradien pribadi atau override medan per segmen. Lumpur, panas, atau jalur teknis tetap bisa memperlambat pace — anggap buffer COT di bawah 20 menit sebagai tipis.',
       ),
     },
     {
       q: localeStore.t(
-        'Can I upload my own GPX file or edit official checkpoints?',
-        'Bisakah saya unggah file GPX sendiri atau ubah checkpoint resmi?',
+        'Can I upload my own GPX / FIT / TCX file or edit official checkpoints?',
+        'Bisakah saya unggah file GPX / FIT / TCX sendiri atau ubah checkpoint resmi?',
       ),
       a: localeStore.t(
-        'Yes. Drop any .gpx file into GPX Pace Studio. Your file is parsed on-device inside a local Web Worker (never uploaded anywhere), and you can add, move, or set custom cut-offs and drop-bag notes on any checkpoint.',
-        'Bisa. Masukkan file .gpx apa pun ke GPX Pace Studio. File diproses lokal di perangkat via Web Worker (tidak pernah diunggah ke server), dan Anda bebas menambah, mengedit, atau memberi catatan drop-bag dan COT pada setiap checkpoint.',
+        'Yes. Drop any .gpx, .fit, .tcx, .gz, or .zip file into GPX Pace Studio or Post-Race Debrief. Files are parsed on-device inside a local Web Worker (never uploaded anywhere), and you can add, move, or set custom cut-offs and drop-bag notes on any checkpoint.',
+        'Bisa. Masukkan file .gpx, .fit, .tcx, .gz, atau .zip ke GPX Pace Studio atau Bedah Hasil. File diproses lokal di perangkat via Web Worker (tidak pernah diunggah ke server), dan Anda bebas menambah, mengedit, atau memberi catatan drop-bag dan COT pada setiap checkpoint.',
       ),
     },
     {
@@ -214,8 +228,8 @@
         'Apakah TrailArc bisa dipakai offline di lokasi lomba gunung?',
       ),
       a: localeStore.t(
-        'Yes. Core calculations, saved plans, and exported OLED Lock-Screen PNGs or printed A6 Vest Cards / Wristbands work offline. Only interactive map tiles and live Open-Meteo forecasts require signal.',
-        'Ya. Perhitungan utama, rencana tersimpan, serta ekspor Lock-Screen PNG atau kartu cetak A6/Wristband bekerja offline. Hanya tile peta interaktif dan prakiraan cuaca Open-Meteo yang membutuhkan sinyal.',
+        'Yes. Core calculations, Offline Race-Day Mode (/race-day with corridor tile caching), saved plans, and exported OLED Lock-Screen PNGs or printed A6 Vest Cards / Wristbands work offline. Only uncached map tiles and live Open-Meteo forecasts require signal.',
+        'Ya. Perhitungan utama, Mode Hari H Offline (/race-day dengan cache peta koridor), rencana tersimpan, serta ekspor Lock-Screen PNG atau kartu cetak A6/Wristband bekerja offline. Hanya tile peta yang belum di-cache dan prakiraan cuaca Open-Meteo yang membutuhkan sinyal.',
       ),
     },
     {
@@ -272,8 +286,8 @@
 </script>
 
 <div class="space-y-6">
-  <!-- 1. Asymmetric Hero + Live Telemetry Product Snapshot -->
-  <section class="grid grid-cols-1 gap-6 lg:grid-cols-[1.08fr_1.02fr] lg:items-center">
+  <!-- 1. Asymmetric Hero + Authentic Pace Studio Chart Snapshot -->
+  <section class="grid grid-cols-1 gap-6 lg:grid-cols-[1.06fr_1.04fr] lg:items-center">
     <div class="pt-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-trail-emerald">
         <span>{localeStore.t('100% Free · Zero Login · Offline-First', '100% Gratis · Tanpa Login · Siap Offline')}</span>
@@ -294,11 +308,12 @@
 
       <p class="mt-3 max-w-xl font-sans text-sm sm:text-[15px] leading-relaxed text-ink-muted">
         {localeStore.t(
-          'Open-source ultramarathon & trail race planner for Indonesian & Asian runners, crews, and first-time ultra finishers. Load any GPX, compute grade & altitude splits, check cut-off margins, and export weatherproof race-day cards — 100% locally in your browser.',
-          'Perencana lari trail & ultramarathon open-source untuk pelari Indonesia & Asia, kru pendukung, dan finisher ultra pemula. Muat GPX apa saja, hitung split berbasis gradien & ketinggian, cek margin COT, dan ekspor kartu hari-H — 100% lokal di browser Anda.',
+          'Open-source ultramarathon & trail race planner for Indonesian & Asian runners, crews, and first-time ultra finishers. Plan GPX/FIT splits, race offline in Race-Day Mode, and debrief Plan vs. Actual — 100% locally in your browser.',
+          'Perencana lari trail & ultramarathon open-source untuk pelari Indonesia & Asia, kru pendukung, dan finisher ultra pemula. Hitung split GPX/FIT, jalankan Mode Hari H offline, dan bedah hasil Rencana vs. Aktual — 100% lokal di browser Anda.',
         )}
       </p>
 
+      <!-- Hero CTAs: Calendar & Pace Studio only -->
       <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
         <button
           type="button"
@@ -317,27 +332,18 @@
           <span class="material-symbols-outlined text-[17px]" aria-hidden="true">route</span>
           <span>{localeStore.t('Open GPX Pace Studio', 'Buka GPX Pace Studio')}</span>
         </button>
-
-        <button
-          type="button"
-          onclick={() => onNavigate('compare')}
-          class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-outline-variant bg-sheet px-4 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
-        >
-          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">compare_arrows</span>
-          <span>{localeStore.t('Compare Races', 'Bandingkan Rute')}</span>
-        </button>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-muted">
-        <span>{localeStore.t('100m resampled GPX', 'Resampling GPX 100m')}</span>
+        <span>GPX · FIT · TCX</span>
         <span aria-hidden="true">·</span>
         <span>Minetti GAP + &gt;1,500m</span>
         <span aria-hidden="true">·</span>
-        <span>{localeStore.t('Offline PWA & local save', 'PWA offline & simpan lokal')}</span>
+        <span>{localeStore.t('Offline Race-Day PWA', 'PWA Hari-H Offline')}</span>
       </div>
     </div>
 
-    <!-- Right: Interactive Telemetry Hero Snapshot (Elevation/Grade + Docked OLED Lock-Screen Preview) -->
+    <!-- Right: Authentic Pace Studio Elevation & Pace Chart Snapshot -->
     <button
       type="button"
       onclick={() => onNavigate('studio')}
@@ -356,103 +362,141 @@
         </span>
       </div>
 
-      <div class="p-4">
+      <div class="p-3.5 sm:p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-muted">
           <span>DIST <strong class="text-ink">36.4 km</strong> · EFFORT <strong class="text-ink">66.4</strong> · GAP <strong class="text-trail-emerald">7:42 /km</strong></span>
           <span class="text-[10px] uppercase tracking-wider text-trail-emerald group-hover:underline">
-            {localeStore.t('Try Studio →', 'Coba Studio →')}
+            {localeStore.t('Open Studio →', 'Buka Studio →')}
           </span>
         </div>
 
-        <!-- Crisp Cartographic Elevation & Slope-Segment SVG -->
-        <div class="mt-2.5 rounded-md border border-grid-line bg-sheet-alt/70 p-2.5">
+        <!-- Authentic ElevationPaceChart.svelte Replica: Green Line + Slope Color Area Underneath + Dashed Stepped Pace + Orange CPs -->
+        <div class="mt-2.5 rounded-md border border-grid-line bg-sheet p-2">
           <svg
-            viewBox="0 0 420 132"
-            class="h-28 sm:h-32 w-full"
+            viewBox="0 0 430 144"
+            class="h-32 sm:h-36 w-full"
             role="img"
-            aria-label={localeStore.t('Sample elevation and grade-colored pace profile', 'Contoh grafik elevasi dan gradien pace')}
+            aria-label={localeStore.t('Pace Studio elevation, slope color, dashed pace, and checkpoint preview', 'Pratinjau grafik elevasi, warna gradien, garis pace putus-putus, dan checkpoint Pace Studio')}
           >
             <defs>
-              <linearGradient id="taHeroSlopeFill" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#15803D" stop-opacity="0.22" />
-                <stop offset="28%" stop-color="#D97706" stop-opacity="0.24" />
-                <stop offset="56%" stop-color="#DC2626" stop-opacity="0.26" />
-                <stop offset="76%" stop-color="#EA580C" stop-opacity="0.22" />
-                <stop offset="100%" stop-color="#15803D" stop-opacity="0.20" />
-              </linearGradient>
-              <linearGradient id="taHeroSlopeStroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#15803D" />
-                <stop offset="30%" stop-color="#D97706" />
-                <stop offset="55%" stop-color="#DC2626" />
-                <stop offset="76%" stop-color="#EA580C" />
-                <stop offset="100%" stop-color="#15803D" />
-              </linearGradient>
+              <clipPath id="taHeroEleAreaClip">
+                <path d="M34 110 L58 106 L80 100 L106 86 L136 62 L168 48 L196 58 L224 38 L250 18 L272 42 L292 64 L318 82 L344 96 L368 102 L390 108 L390 118 L34 118 Z" />
+              </clipPath>
             </defs>
 
+            <!-- Top Climb T1 Highlight Band (matches showTopClimbs) -->
+            <rect x="196" y="10" width="54" height="108" fill="#F97316" fill-opacity="0.10" />
+            <text x="223" y="19" text-anchor="middle" fill="#EA580C" class="font-mono text-[8px] font-bold">T1</text>
+
             <!-- Horizontal elevation gridlines -->
-            <line x1="34" y1="22" x2="412" y2="22" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="2 3" />
-            <line x1="34" y1="54" x2="412" y2="54" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="2 3" />
-            <line x1="34" y1="86" x2="412" y2="86" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="2 3" />
-            <line x1="34" y1="112" x2="412" y2="112" stroke="currentColor" stroke-opacity="0.2" />
+            <line x1="34" y1="24" x2="390" y2="24" stroke="currentColor" stroke-opacity="0.11" />
+            <line x1="34" y1="56" x2="390" y2="56" stroke="currentColor" stroke-opacity="0.11" />
+            <line x1="34" y1="88" x2="390" y2="88" stroke="currentColor" stroke-opacity="0.11" />
+            <line x1="34" y1="118" x2="390" y2="118" stroke="currentColor" stroke-opacity="0.22" />
 
-            <!-- Y-axis elevation labels -->
-            <text x="30" y="25" text-anchor="end" class="fill-ink-muted font-mono text-[8px]">2,640m</text>
-            <text x="30" y="57" text-anchor="end" class="fill-ink-muted font-mono text-[8px]">1,800m</text>
-            <text x="30" y="89" text-anchor="end" class="fill-ink-muted font-mono text-[8px]">1,150m</text>
+            <!-- Left Y-axis: Elevation -->
+            <text x="30" y="27" text-anchor="end" class="fill-ink-muted font-mono text-[7.5px]">2,640m</text>
+            <text x="30" y="59" text-anchor="end" class="fill-ink-muted font-mono text-[7.5px]">1,800m</text>
+            <text x="30" y="91" text-anchor="end" class="fill-ink-muted font-mono text-[7.5px]">1,150m</text>
 
-            <!-- >1,500m Hypoxia threshold band -->
-            <line x1="34" y1="67" x2="412" y2="67" stroke="#EA580C" stroke-opacity="0.35" stroke-dasharray="4 3" />
-            <text x="410" y="64" text-anchor="end" fill="#EA580C" class="font-mono text-[7.5px] font-semibold">&gt;1,500m</text>
+            <!-- Right Y-axis: Target Pace (min/km) -->
+            <text x="394" y="27" text-anchor="start" class="fill-ink-muted font-mono text-[7.5px]">6:00</text>
+            <text x="394" y="59" text-anchor="start" class="fill-ink-muted font-mono text-[7.5px]">9:30</text>
+            <text x="394" y="91" text-anchor="start" class="fill-ink-muted font-mono text-[7.5px]">14:00</text>
 
-            <!-- Elevation Area & Slope-Colored Line -->
+            <!-- 1,500m Hypoxia Dashed Line (matches ElevationPaceChart markLine) -->
+            <line x1="34" y1="71" x2="390" y2="71" stroke="#F97316" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-width="1" />
+            <text x="388" y="68" text-anchor="end" fill="#F97316" class="font-mono text-[7px] font-semibold">1,500m HYPOXIA</text>
+
+            <!-- Colored Slope-Grade Area Fill Underneath Green Line -->
+            <g clip-path="url(#taHeroEleAreaClip)" opacity="0.33">
+              {#each HERO_SLOPE_BANDS as band (band.x)}
+                <rect x={band.x} y="10" width={band.w} height="110" fill={band.color} />
+              {/each}
+            </g>
+
+            <!-- Crisp Green Elevation Line on Top (#15803D) -->
             <path
-              d="M36 108 L64 102 L95 92 L122 76 L146 60 L172 68 L198 44 L220 50 L248 22 L276 42 L306 58 L334 74 L362 66 L390 94 L410 104 L410 112 L36 112 Z"
-              fill="url(#taHeroSlopeFill)"
-            />
-            <path
-              d="M36 108 L64 102 L95 92 L122 76 L146 60 L172 68 L198 44 L220 50 L248 22 L276 42 L306 58 L334 74 L362 66 L390 94 L410 104"
+              d="M34 110 L58 106 L80 100 L106 86 L136 62 L168 48 L196 58 L224 38 L250 18 L272 42 L292 64 L318 82 L344 96 L368 102 L390 108"
               fill="none"
-              stroke="url(#taHeroSlopeStroke)"
-              stroke-width="2.2"
-              stroke-linecap="round"
+              stroke="#15803D"
+              stroke-width="2"
               stroke-linejoin="round"
+              stroke-linecap="round"
             />
 
-            <!-- Checkpoint pins -->
-            <circle cx="146" cy="60" r="3.2" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2" />
-            <text x="146" y="51" text-anchor="middle" class="fill-ink font-sans text-[8px] font-semibold">Pos 2</text>
+            <!-- Dashed Stepped Target Pace Line (matches ElevationPaceChart Target Pace series) -->
+            <path
+              d="M34 38 H80 V58 H136 V84 H168 V46 H196 V94 H250 V52 H292 V42 H344 V36 H390"
+              fill="none"
+              stroke="#64748B"
+              stroke-width="1.3"
+              stroke-dasharray="4 3"
+              opacity="0.85"
+            />
 
-            <circle cx="248" cy="22" r="3.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2" />
-            <text x="248" y="13" text-anchor="middle" class="fill-ink font-sans text-[8px] font-semibold">Pelawangan</text>
+            <!-- Orange Checkpoint Vertical Dashed Lines + Dots + Numbered Pills (#F97316) -->
+            {#each [
+              { x: 136, y: 62, n: '1' },
+              { x: 250, y: 18, n: '2' },
+              { x: 344, y: 96, n: '3' },
+            ] as cp (cp.n)}
+              <line x1={cp.x} y1={cp.y} x2={cp.x} y2="118" stroke="#F97316" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+              <circle cx={cp.x} cy={cp.y} r="3.5" fill="#F97316" stroke="#FFFFFF" stroke-width="1.4" />
+              <rect x={cp.x - 6} y={cp.y - 16} width="12" height="11" rx="2" class="fill-sheet" stroke="#F97316" stroke-width="1" />
+              <text x={cp.x} y={cp.y - 8} text-anchor="middle" class="fill-ink font-mono text-[7.5px] font-bold">{cp.n}</text>
+            {/each}
 
-            <circle cx="410" cy="104" r="3" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2" />
-
-            <!-- X-axis km labels -->
-            <text x="36" y="124" class="fill-ink-muted font-mono text-[8px]">0 km</text>
-            <text x="146" y="124" text-anchor="middle" class="fill-ink-muted font-mono text-[8px]">12.8 km</text>
-            <text x="248" y="124" text-anchor="middle" class="fill-ink-muted font-mono text-[8px]">22.4 km</text>
-            <text x="410" y="124" text-anchor="end" class="fill-ink-muted font-mono text-[8px]">36.4 km</text>
+            <!-- X-axis Distance Labels -->
+            <text x="34" y="131" class="fill-ink-muted font-mono text-[7.5px]">0 km</text>
+            <text x="136" y="131" text-anchor="middle" class="fill-ink-muted font-mono text-[7.5px]">12.8 km</text>
+            <text x="250" y="131" text-anchor="middle" class="fill-ink-muted font-mono text-[7.5px]">22.4 km</text>
+            <text x="344" y="131" text-anchor="middle" class="fill-ink-muted font-mono text-[7.5px]">31.2 km</text>
+            <text x="390" y="131" text-anchor="end" class="fill-ink-muted font-mono text-[7.5px]">36.4 km</text>
           </svg>
-        </div>
 
-        <!-- Permanently Dark OLED Lock-Screen Preview Bar (#060E20 per DESIGN.md) -->
-        <div class="mt-2.5 flex items-center justify-between gap-3 rounded-md border border-[#334155] bg-[#060E20] px-3.5 py-2.5 text-[#DAE2FD]">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-              <span>OLED LOCK-SCREEN · 9:19.5</span>
+          <!-- Compact Studio Legend Strip (matching ElevationPaceChart footer) -->
+          <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-grid-line pt-1.5 font-mono text-[9.5px] text-ink-muted">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-0.5 w-3 bg-trail-emerald"></span>
+                <span>{localeStore.t('Elev', 'Elevasi')}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-0 w-3 border-t border-dashed border-ink-muted"></span>
+                <span>Pace</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-2 w-2 rounded-full bg-[#F97316]"></span>
+                <span>CP</span>
+              </span>
             </div>
-            <div class="mt-1 space-y-0.5 font-mono text-[11px] tabular-nums">
-              <div class="truncate">
-                <span class="text-[#94A3B8]">CP1 POS 2</span> · 12.8km · <span class="text-white font-semibold">ETA 09:14</span>
-              </div>
-              <div class="truncate">
-                <span class="text-[#94A3B8]">CP2 SENARU</span> · 22.4km · <span class="text-white font-semibold">ETA 12:45</span>
-              </div>
+            <div class="flex items-center gap-1">
+              <span class="inline-block h-2 w-2 rounded-sm bg-[#6366F1]"></span>
+              <span class="inline-block h-2 w-2 rounded-sm bg-[#0284C7]"></span>
+              <span class="inline-block h-2 w-2 rounded-sm bg-[#15803D]"></span>
+              <span class="inline-block h-2 w-2 rounded-sm bg-[#F97316]"></span>
+              <span class="inline-block h-2 w-2 rounded-sm bg-[#DC2626]"></span>
+              <span class="ml-0.5">{localeStore.t('Slope', 'Gradien')}</span>
             </div>
           </div>
-          <div class="shrink-0 rounded border border-[#22C55E]/40 bg-[#14532D] px-2.5 py-1.5 text-center font-mono tabular-nums">
-            <div class="text-sm font-bold leading-none text-[#86EFAC]">+34m</div>
-            <div class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#86EFAC]">SAFE</div>
+        </div>
+
+        <!-- Permanently Dark OLED Lock-Screen / Race-Day Strip (#060E20 per DESIGN.md) -->
+        <div class="mt-2.5 flex items-center justify-between gap-3 rounded-md border border-[#334155] bg-[#060E20] px-3.5 py-2 text-[#DAE2FD]">
+          <div class="min-w-0">
+            <div class="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              OLED LOCK-SCREEN · RACE-DAY MODE
+            </div>
+            <div class="mt-0.5 truncate font-mono text-[11px] tabular-nums">
+              <span class="text-[#94A3B8]">CP1 POS 2</span> · 12.8km · <span class="font-semibold text-white">ETA 09:14</span>
+              <span class="mx-1.5 text-[#475569]">|</span>
+              <span class="text-[#94A3B8]">CP2 SENARU</span> · <span class="font-semibold text-white">12:45</span>
+            </div>
+          </div>
+          <div class="shrink-0 rounded border border-[#22C55E]/40 bg-[#14532D] px-2.5 py-1 text-center font-mono tabular-nums">
+            <div class="text-xs font-bold leading-none text-[#86EFAC]">+34m</div>
+            <div class="mt-0.5 text-[8.5px] font-semibold uppercase tracking-wider text-[#86EFAC]">SAFE</div>
           </div>
         </div>
       </div>
@@ -498,7 +542,7 @@
               {localeStore.t('Not Calibrated', 'Belum Dikalibrasi')}
             </div>
             <div class="truncate font-sans text-[11px] text-ink-muted">
-              {localeStore.t('Enter ITRA PI or road PR', 'Isi ITRA PI atau PR jalan raya')}
+              {localeStore.t('Enter ITRA PI, road PR or calibrate GPX', 'Isi ITRA PI, PR jalan atau kalibrasi GPX')}
             </div>
           {/if}
         </div>
@@ -603,7 +647,7 @@
     </div>
   </section>
 
-  <!-- 3. Visual Feature Snapshots: Explore Every Tool (2x2 Bento Grid) -->
+  <!-- 3. Visual Feature Snapshots: Explore Every Tool (6 Shipped Modules in 3x2 / 2x3 Grid) -->
   <section aria-label={localeStore.t('Explore Every Tool', 'Jelajahi Setiap Fitur')}>
     <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
       <div>
@@ -612,14 +656,14 @@
         </h2>
         <p class="font-sans text-xs text-ink-muted">
           {localeStore.t(
-            'Four connected modules — tap any snapshot to launch it directly.',
-            'Empat modul terhubung — ketuk pratinjau mana saja untuk langsung membukanya.',
+            'Complete Plan → Race → Debrief toolkit — tap any snapshot to launch it directly.',
+            'Perangkat lengkap Rencanakan → Lomba → Bedah Hasil — ketuk pratinjau mana saja untuk langsung membukanya.',
           )}
         </p>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <!-- Snapshot 1: Race Calendar & Reality Check -->
       <button
         type="button"
@@ -627,52 +671,41 @@
         class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
       >
         <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">calendar_month</span>
-            <h3 class="font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Race Calendar & Reality Check', 'Kalender Lomba & Cek Kesiapan')}
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">
+              {localeStore.t('Race Calendar & Readiness', 'Kalender & Kesiapan')}
             </h3>
           </div>
-          <span class="font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
             {localeStore.t('Open →', 'Buka →')}
           </span>
         </div>
 
-        <div class="p-4">
-          <!-- Mini Calendar Table Snapshot -->
+        <div class="flex flex-1 flex-col justify-between p-4">
           <div class="overflow-hidden rounded-md border border-grid-line bg-sheet-alt/60">
-            <div class="grid grid-cols-[1.5fr_auto_auto_auto] items-center gap-2 border-b border-grid-line px-3 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              <span>{localeStore.t('Race', 'Lomba')}</span>
-              <span>ITRA / UTMB</span>
-              <span>DNF%</span>
-              <span>{localeStore.t('Status', 'Status')}</span>
-            </div>
             <div class="divide-y divide-grid-line text-xs">
-              <div class="grid grid-cols-[1.5fr_auto_auto_auto] items-center gap-2 bg-sheet px-3 py-2">
+              <div class="flex items-center justify-between gap-2 bg-sheet px-3 py-2">
                 <div class="min-w-0">
                   <div class="truncate font-sans font-semibold text-ink">Rinjani100 · 36K</div>
-                  <div class="font-mono text-[10px] tabular-nums text-ink-muted">66.0 e-km · +3,000m</div>
+                  <div class="font-mono text-[10px] tabular-nums text-ink-muted">ITRA 2 · 66 e-km · DNF 18%</div>
                 </div>
-                <span class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink">ITRA 2</span>
-                <span class="font-mono text-[11px] tabular-nums text-ink-muted">18%</span>
-                <span class="rounded-full bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-trail-emerald">READY</span>
+                <span class="shrink-0 rounded-full bg-status-safe-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-trail-emerald">READY</span>
               </div>
-              <div class="grid grid-cols-[1.5fr_auto_auto_auto] items-center gap-2 bg-sheet px-3 py-2">
+              <div class="flex items-center justify-between gap-2 bg-sheet px-3 py-2">
                 <div class="min-w-0">
                   <div class="truncate font-sans font-semibold text-ink">BTS Ultra · 70K</div>
-                  <div class="font-mono text-[10px] tabular-nums text-ink-muted">102.5 e-km · +3,250m</div>
+                  <div class="font-mono text-[10px] tabular-nums text-ink-muted">UTMB 100K · 102 e-km</div>
                 </div>
-                <span class="rounded-sm border border-grid-line bg-sheet-alt px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink">100K</span>
-                <span class="font-mono text-[11px] tabular-nums text-status-caution">31%</span>
-                <span class="rounded-full bg-status-caution-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-status-caution">STRETCH</span>
+                <span class="shrink-0 rounded-full bg-status-caution-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-status-caution">STRETCH</span>
               </div>
             </div>
           </div>
 
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
-              `Filter ${catalog.length > 0 ? `${catalog.length}+` : '40+'} Indonesia & Asia trail races by ITRA/UTMB points, Effort-KM, fee value, historical DNF%, and personal COT risk.`,
-              `Saring ${catalog.length > 0 ? `${catalog.length}+` : '40+'} lomba trail Indonesia & Asia berdasarkan poin ITRA/UTMB, Effort-KM, nilai biaya, DNF% historis, dan risiko COT pribadi.`,
+              `Filter ${catalog.length > 0 ? `${catalog.length}+` : '40+'} Indonesia & Asia races by ITRA/UTMB, Effort-KM, DNF%, Similar Courses, and personal COT risk.`,
+              `Saring ${catalog.length > 0 ? `${catalog.length}+` : '40+'} lomba Indonesia & Asia via ITRA/UTMB, Effort-KM, DNF%, Jalur Serupa, dan risiko COT pribadi.`,
             )}
           </p>
         </div>
@@ -685,71 +718,46 @@
         class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
       >
         <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">route</span>
-            <h3 class="font-sans text-sm font-semibold text-ink">GPX Pace Studio</h3>
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">GPX Pace Studio</h3>
           </div>
-          <span class="font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
             {localeStore.t('Open →', 'Buka →')}
           </span>
         </div>
 
-        <div class="p-4">
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-[0.95fr_1.25fr]">
-            <!-- Mini Topo Trace SVG -->
-            <div class="rounded-md border border-grid-line bg-sheet-alt/70 p-2">
-              <svg viewBox="0 0 180 84" class="h-20 w-full" aria-hidden="true">
-                <path d="M8 22 Q46 8 92 26 T172 18" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
-                <path d="M8 52 Q58 34 108 54 T172 48" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
-                <path d="M8 74 Q64 60 116 74 T172 68" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
-                <path
-                  d="M18 66 C42 54, 48 24, 78 30 C104 35, 110 64, 134 46 C148 35, 156 22, 166 18"
-                  fill="none"
-                  stroke="#15803D"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                />
-                <circle cx="18" cy="66" r="3.5" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2" />
-                <circle cx="78" cy="30" r="3.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.2" />
-                <circle cx="166" cy="18" r="3.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.2" />
-                <text x="18" y="79" class="fill-ink font-mono text-[8px] font-semibold">AS1</text>
-                <text x="78" y="21" text-anchor="middle" class="fill-ink font-mono text-[8px] font-semibold">AS2</text>
-                <text x="166" y="32" text-anchor="end" class="fill-ink font-mono text-[8px] font-semibold">PEAK</text>
-              </svg>
+        <div class="flex flex-1 flex-col justify-between p-4">
+          <div class="rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
+            <div class="space-y-1.5 font-mono text-[11px] tabular-nums">
+              <div class="flex items-center justify-between text-[9.5px] uppercase tracking-wider text-ink-muted">
+                <span>SPLIT</span>
+                <span>ETA</span>
+                <span>COT</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-ink">AS1 Pos 2</span>
+                <span class="text-ink-muted">09:14</span>
+                <span class="font-semibold text-trail-emerald">+42m</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-ink">AS2 Crater</span>
+                <span class="text-ink-muted">12:45</span>
+                <span class="font-semibold text-status-caution">+14m</span>
+              </div>
             </div>
 
-            <!-- Mini Splits + Fueling Telemetry -->
-            <div class="flex flex-col justify-between gap-2 rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
-              <div class="space-y-1.5 font-mono text-[11px] tabular-nums">
-                <div class="flex items-center justify-between text-[9.5px] uppercase tracking-wider text-ink-muted">
-                  <span>SPLIT</span>
-                  <span>ETA</span>
-                  <span>COT</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-ink">AS1 Pos 2</span>
-                  <span class="text-ink-muted">09:14</span>
-                  <span class="font-semibold text-trail-emerald">+42m</span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-ink">AS2 Crater</span>
-                  <span class="text-ink-muted">12:45</span>
-                  <span class="font-semibold text-status-caution">+14m</span>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-1.5 border-t border-grid-line pt-1.5 font-mono text-[10px] tabular-nums">
-                <span class="rounded-sm bg-status-safe-bg px-1.5 py-0.5 font-semibold text-trail-emerald">65g carb/h</span>
-                <span class="rounded-sm bg-sheet px-1.5 py-0.5 text-ink-muted border border-grid-line">550ml/h</span>
-                <span class="rounded-sm bg-status-caution-bg px-1.5 py-0.5 font-semibold text-status-caution">600mg Na</span>
-              </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1 border-t border-grid-line pt-1.5 font-mono text-[9.5px] tabular-nums">
+              <span class="rounded-sm bg-status-safe-bg px-1.5 py-0.5 font-semibold text-trail-emerald">3D Flythrough</span>
+              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5 text-ink-muted">.fit/.tcx</span>
+              <span class="rounded-sm bg-status-caution-bg px-1.5 py-0.5 font-semibold text-status-caution">600mg Na</span>
             </div>
           </div>
 
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
-              '2D/3D MapLibre topo & satellite, synced elevation/pace graph, aid-station COT roadbook, gel/solid/sodium fueling, and Open-Meteo route weather.',
-              'Peta 2D/3D topo & satelit, grafik elevasi/pace tersinkron, roadbook COT water station, nutrisi gel/padat/natrium, dan cuaca rute Open-Meteo.',
+              '2D/3D Hybrid map & flythrough, .gpx/.fit/.tcx watch intake, Leg Stepper, fullscreen chart, COT roadbook, fueling & Open-Meteo weather.',
+              'Peta 2D/3D Hybrid & flythrough, impor .gpx/.fit/.tcx, Leg Stepper, grafik layar penuh, roadbook COT, nutrisi & cuaca Open-Meteo.',
             )}
           </p>
         </div>
@@ -762,39 +770,36 @@
         class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
       >
         <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">compare_arrows</span>
-            <h3 class="font-sans text-sm font-semibold text-ink">
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">
               {localeStore.t('Compare Races & GPX', 'Bandingkan Lomba & GPX')}
             </h3>
           </div>
-          <span class="font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
             {localeStore.t('Compare →', 'Bandingkan →')}
           </span>
         </div>
 
-        <div class="p-4">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1.2fr_1fr] sm:items-center rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
-            <!-- Dual Overlaid Elevation SVG -->
-            <svg viewBox="0 0 220 76" class="h-20 w-full" aria-hidden="true">
-              <line x1="4" y1="68" x2="216" y2="68" stroke="currentColor" stroke-opacity="0.16" />
-              <!-- Course A (Emerald) -->
+        <div class="flex flex-1 flex-col justify-between p-4">
+          <div class="rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
+            <svg viewBox="0 0 220 56" class="h-14 w-full" aria-hidden="true">
+              <line x1="4" y1="50" x2="216" y2="50" stroke="currentColor" stroke-opacity="0.16" />
               <path
-                d="M6 64 L36 52 L66 36 L98 44 L130 14 L164 40 L196 58 L214 64 L214 68 L6 68 Z"
+                d="M6 46 L38 36 L72 24 L106 32 L138 10 L172 30 L214 46 L214 50 L6 50 Z"
                 fill="#15803D"
-                fill-opacity="0.14"
+                fill-opacity="0.15"
               />
               <path
-                d="M6 64 L36 52 L66 36 L98 44 L130 14 L164 40 L196 58 L214 64"
+                d="M6 46 L38 36 L72 24 L106 32 L138 10 L172 30 L214 46"
                 fill="none"
                 stroke="#15803D"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- Course B (Summit Orange) -->
               <path
-                d="M6 64 L42 58 L78 46 L112 34 L148 22 L182 48 L214 62"
+                d="M6 46 L44 42 L82 32 L118 22 L154 16 L186 36 L214 45"
                 fill="none"
                 stroke="#EA580C"
                 stroke-width="2"
@@ -803,66 +808,148 @@
                 stroke-linejoin="round"
               />
             </svg>
-
-            <!-- Delta Chips -->
-            <div class="space-y-1.5 font-mono text-[11px] tabular-nums">
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5 text-ink">
-                  <span class="h-2 w-2 rounded-full bg-trail-emerald"></span>
-                  Rinjani 36K
-                </span>
-                <span class="text-ink-muted">+3,000m</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5 text-ink">
-                  <span class="h-2 w-2 rounded-full bg-summit-orange"></span>
-                  Bromo 50K
-                </span>
-                <span class="text-ink-muted">+2,150m</span>
-              </div>
-              <div class="flex flex-wrap gap-1 pt-1 border-t border-grid-line">
-                <span class="rounded-sm bg-status-safe-bg px-1.5 py-0.5 text-[10px] font-semibold text-trail-emerald">+14 km</span>
-                <span class="rounded-sm bg-status-caution-bg px-1.5 py-0.5 text-[10px] font-semibold text-status-caution">+850m D+</span>
-              </div>
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-grid-line pt-1.5 font-mono text-[10px] tabular-nums">
+              <span class="text-trail-emerald font-semibold">Rinjani 36K</span>
+              <span class="text-ink-muted">vs</span>
+              <span class="text-summit-orange font-semibold">Bromo 50K</span>
+              <span class="rounded-sm bg-status-safe-bg px-1.5 py-0.5 font-semibold text-trail-emerald">+850m D+</span>
             </div>
           </div>
 
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
-              'Overlay any two official races or uploaded GPX tracks side-by-side to compare elevation profiles, Effort-KM, vertical density, and COT tightness.',
-              'Tumpuk dua lomba resmi atau file GPX berdampingan untuk membandingkan profil elevasi, Effort-KM, kepadatan vertikal, dan tingkat ketatnya COT.',
+              'Overlay two official races or uploaded GPX files to compare elevation curves, Effort-KM, steepness, and COT tightness.',
+              'Tumpuk dua lomba resmi atau file GPX untuk membandingkan profil elevasi, Effort-KM, kecuraman, dan ketatnya COT.',
             )}
           </p>
         </div>
       </button>
 
-      <!-- Snapshot 4: Season Arc & Race-Day Exports -->
+      <!-- Snapshot 4: Offline Race-Day Companion Mode (/race-day) -->
+      <button
+        type="button"
+        onclick={() => onNavigate('race-day')}
+        class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
+      >
+        <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">timer</span>
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">
+              {localeStore.t('Offline Race-Day Mode', 'Mode Hari H Offline')}
+            </h3>
+          </div>
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+            {localeStore.t('Launch →', 'Mulai →')}
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col justify-between p-4">
+          <div class="rounded-md border border-[#334155] bg-[#060E20] p-2.5 text-[#DAE2FD]">
+            <div class="flex items-center justify-between font-mono text-[10px]">
+              <span class="inline-flex items-center gap-1 text-[#86EFAC]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#22C55E]"></span>
+                LIVE · OLED
+              </span>
+              <span class="tabular-nums text-[#94A3B8]">GPS SNAP</span>
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
+              <span class="text-lg font-bold text-white">04:18:22</span>
+              <span class="rounded bg-[#14532D] px-1.5 py-0.5 text-[10px] font-bold text-[#86EFAC]">−6m AHEAD</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between border-t border-[#1E293B] pt-1.5 font-mono text-[10px] text-[#94A3B8]">
+              <span>Next: AS2 Pelawangan</span>
+              <span class="text-white font-semibold">Check-In ✓</span>
+            </div>
+          </div>
+
+          <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
+            {localeStore.t(
+              'Battery-saving OLED companion with live elapsed clock, 1-tap CP check-in, rest timer, offline corridor map cache & GPS snap.',
+              'Pendamping OLED hemat baterai dengan jam berjalan, check-in CP 1-ketuk, timer istirahat, cache peta koridor & GPS snap offline.',
+            )}
+          </p>
+        </div>
+      </button>
+
+      <!-- Snapshot 5: Post-Race Debrief (/debrief) -->
+      <button
+        type="button"
+        onclick={() => onNavigate('debrief')}
+        class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
+      >
+        <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">analytics</span>
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">
+              {localeStore.t('Post-Race Debrief', 'Bedah Hasil Lomba')}
+            </h3>
+          </div>
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+            {localeStore.t('Debrief →', 'Bedah →')}
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col justify-between p-4">
+          <div class="rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
+            <svg viewBox="0 0 220 52" class="h-12 w-full" aria-hidden="true">
+              <!-- Zero baseline (On Plan) -->
+              <line x1="6" y1="26" x2="214" y2="26" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="3 3" />
+              <!-- Actual vs Plan Delta Curve -->
+              <path
+                d="M6 26 L44 20 L86 16 L128 24 L170 36 L214 32"
+                fill="none"
+                stroke="#EA580C"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="86" cy="16" r="2.8" fill="#15803D" />
+              <circle cx="170" cy="36" r="2.8" fill="#DC2626" />
+              <text x="86" y="10" text-anchor="middle" fill="#15803D" class="font-mono text-[7.5px] font-bold">−5m</text>
+              <text x="170" y="48" text-anchor="middle" fill="#DC2626" class="font-mono text-[7.5px] font-bold">+11m</text>
+            </svg>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-grid-line pt-1.5 font-mono text-[9.5px] tabular-nums">
+              <span class="rounded-sm bg-status-safe-bg px-1.5 py-0.5 font-semibold text-trail-emerald">VAM 640 m/h</span>
+              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5 text-ink-muted">Plan vs Actual</span>
+              <span class="rounded-sm bg-status-caution-bg px-1.5 py-0.5 font-semibold text-status-caution">Fade −9%</span>
+            </div>
+          </div>
+
+          <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
+            {localeStore.t(
+              'Compare your recorded .fit/.gpx against your saved plan for per-leg time deltas, VAM decay, rest analysis, and personal grade calibration.',
+              'Bandingkan rekaman .fit/.gpx dengan rencana Anda untuk delta waktu per leg, penurunan VAM, durasi istirahat & kalibrasi gradien pribadi.',
+            )}
+          </p>
+        </div>
+      </button>
+
+      <!-- Snapshot 6: Season Arc & Race-Day Exports -->
       <button
         type="button"
         onclick={() => onNavigate('season')}
         class="group flex flex-col justify-between overflow-hidden rounded-lg border border-outline-variant bg-sheet text-left hover:border-trail-emerald transition-colors duration-100"
       >
         <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <span class="material-symbols-outlined text-[18px] text-trail-emerald" aria-hidden="true">explore</span>
-            <h3 class="font-sans text-sm font-semibold text-ink">
-              {localeStore.t('Season Arc & Race-Day Exports', 'Musim Lomba & Ekspor Hari-H')}
+            <h3 class="truncate font-sans text-sm font-semibold text-ink">
+              {localeStore.t('Season Arc & Exports', 'Musim Lomba & Ekspor')}
             </h3>
           </div>
-          <span class="font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
+          <span class="shrink-0 font-sans text-xs font-semibold text-trail-emerald group-hover:underline">
             {localeStore.t('Plan →', 'Susun →')}
           </span>
         </div>
 
-        <div class="p-4">
-          <!-- Mini 12-Month Timeline + Export Chips -->
+        <div class="flex flex-1 flex-col justify-between p-4">
           <div class="rounded-md border border-grid-line bg-sheet-alt/60 p-2.5">
-            <div class="grid grid-cols-12 items-end gap-1.5 h-16">
+            <div class="grid grid-cols-12 items-end gap-1 h-12">
               {#each SEASON_PREVIEW_MONTHS as item, idx (idx)}
                 <div class="flex h-full flex-col items-center justify-end gap-0.5">
                   {#if item.badge}
                     <span
-                      class="rounded-sm px-1 font-mono text-[8.5px] font-bold leading-tight text-white {item.tone === 'a'
+                      class="rounded-sm px-0.5 font-mono text-[8px] font-bold leading-tight text-white {item.tone === 'a'
                         ? 'bg-trail-emerald'
                         : item.tone === 'b'
                           ? 'bg-summit-orange'
@@ -879,25 +966,25 @@
                         : item.tone === 'build'
                           ? 'bg-trail-emerald/35'
                           : 'bg-grid-line'}"
-                    style="height: {Math.round(item.h * 0.45)}px"
+                    style="height: {Math.round(item.h * 0.34)}px"
                   ></div>
-                  <span class="font-mono text-[8.5px] text-ink-muted">{item.m}</span>
+                  <span class="font-mono text-[8px] text-ink-muted">{item.m}</span>
                 </div>
               {/each}
             </div>
 
-            <div class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-grid-line pt-2 font-mono text-[10px] text-ink">
-              <span class="rounded-sm border border-[#334155] bg-[#060E20] px-1.5 py-0.5 text-[#86EFAC]">OLED Lock-Screen</span>
-              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5">A6 Vest Card</span>
+            <div class="mt-2 flex flex-wrap items-center gap-1 border-t border-grid-line pt-1.5 font-mono text-[9.5px] text-ink">
+              <span class="rounded-sm border border-[#334155] bg-[#060E20] px-1.5 py-0.5 text-[#86EFAC]">OLED PNG</span>
+              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5">A6 Card</span>
               <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5">Wristband</span>
-              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5">#crew= / #plan=</span>
+              <span class="rounded-sm border border-grid-line bg-sheet px-1.5 py-0.5">#crew=</span>
             </div>
           </div>
 
           <p class="mt-3 font-sans text-xs leading-relaxed text-ink-muted">
             {localeStore.t(
-              'Map A/B/C races across 12 months with recovery-gap warnings, manage saved GPX plans, and export lock-screen PNGs, print cards, Watch GPX, or crew links.',
-              'Petakan lomba A/B/C selama 12 bulan dengan peringatan jeda pemulihan, kelola rencana GPX tersimpan, dan ekspor PNG lock-screen, kartu cetak, GPX jam, atau tautan kru.',
+              'Plot 12-month A/B/C races with recovery warnings, manage saved GPX plans, and export OLED PNGs, print cards, Watch GPX, or crew links.',
+              'Petakan lomba A/B/C 12 bulan dengan cek pemulihan, kelola rencana GPX, dan ekspor OLED PNG, kartu cetak, GPX jam, atau tautan kru.',
             )}
           </p>
         </div>
@@ -905,7 +992,114 @@
     </div>
   </section>
 
-  <!-- 4. Visual Telemetry Infographic: How the Pacing Engine Works + Data Sources -->
+  <!-- 4. Actionable Row: Next GPX-Ready Races + Q&A Accordion -->
+  <section class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+    <!-- Left: Next GPX-Ready Races -->
+    <div class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
+      <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
+        <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
+          {localeStore.t('Next GPX-Ready Races', 'Lomba Terdekat dengan GPX Resmi')}
+        </h2>
+        <button
+          type="button"
+          onclick={() => onNavigate('calendar')}
+          class="font-sans text-xs font-semibold text-trail-emerald hover:underline"
+        >
+          {localeStore.t('View All →', 'Lihat Semua →')}
+        </button>
+      </div>
+
+      {#if featuredUpcomingRaces.length > 0}
+        <div class="divide-y divide-grid-line">
+          {#each featuredUpcomingRaces as race (race.id)}
+            {@const gpxCat = race.categories.find((c) => Boolean(c.gpxUrl)) ?? race.categories[0]}
+            {@const days = computeCountdownDays(race.startDate)}
+            {#if gpxCat}
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick={() => openRaceDetail(race, gpxCat.id)}
+                      class="truncate text-left font-sans text-sm font-semibold text-ink hover:text-trail-emerald hover:underline underline-offset-2"
+                    >
+                      {race.name}
+                    </button>
+                    <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-trail-emerald">
+                      {gpxCat.label}
+                    </span>
+                  </div>
+                  <div class="mt-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
+                    {race.startDate} ({formatCountdown(days, race.status)}) · {formatMetric(gpxCat.distanceKm, 0, ' km')} · {formatElevation(gpxCat.elevationGainM, { signed: true })}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick={() =>
+                    onPlanRace({
+                      race,
+                      category: gpxCat,
+                      seededTargetSec: seedTargetSecondsForCategory(gpxCat, profile),
+                    })}
+                  class="shrink-0 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+                >
+                  {localeStore.t('Plan GPX →', 'Atur GPX →')}
+                </button>
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {:else}
+        <div class="p-4 sm:p-5 font-sans text-xs text-ink-muted">
+          {localeStore.t(
+            'Browse the Race Calendar to inspect upcoming Indonesia & Asia trail races with official GPX tracks.',
+            'Buka Kalender Lomba untuk melihat jadwal lomba trail Indonesia & Asia dengan rute GPX resmi.',
+          )}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Right: Q&A Accordion -->
+    <div class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
+      <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
+        <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
+          {localeStore.t('Questions & Answers (Q&A)', 'Tanya Jawab (Q&A)')}
+        </h2>
+        <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          {FAQ_ITEMS.length} {localeStore.t('topics', 'topik')}
+        </span>
+      </div>
+
+      <div class="divide-y divide-grid-line">
+        {#each FAQ_ITEMS as item, idx (item.q)}
+          {@const isOpen = openFaqIndex === idx}
+          <div>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onclick={() => (openFaqIndex = isOpen ? null : idx)}
+              class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-sans text-xs sm:text-[13px] font-semibold text-ink hover:bg-sheet-alt/60 transition-colors duration-100 sm:px-5"
+            >
+              <span>{item.q}</span>
+              <span
+                class="material-symbols-outlined shrink-0 text-[18px] text-ink-muted transition-transform duration-150 {isOpen ? 'rotate-180' : ''}"
+                aria-hidden="true"
+              >
+                expand_more
+              </span>
+            </button>
+            {#if isOpen}
+              <div class="px-4 pb-3.5 font-sans text-xs leading-relaxed text-ink-muted sm:px-5">
+                {item.a}
+              </div>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Visual Telemetry Infographic: How the Pacing Engine Works + Data Sources -->
   <section class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
       <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
@@ -929,7 +1123,7 @@
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <svg viewBox="0 0 180 42" class="h-9 w-full" aria-hidden="true">
             <polyline points="8,32 24,18 38,28 54,12 72,22" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="2 2" />
-            <path d="M84 21 L98 21" stroke="#15803D" stroke-width="1.5" marker-end="none" />
+            <path d="M84 21 L98 21" stroke="#15803D" stroke-width="1.5" />
             <polygon points="98,18 104,21 98,24" fill="#15803D" />
             <polyline points="112,30 128,24 144,18 160,15 174,12" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" />
             <circle cx="112" cy="30" r="2.2" fill="#15803D" />
@@ -958,14 +1152,14 @@
         </h3>
         <div class="mt-2.5 rounded border border-grid-line bg-sheet-alt/70 p-2">
           <div class="flex h-9 items-end gap-1">
-            <div class="flex-1 rounded-t-sm bg-trail-emerald/70" style="height: 30%"></div>
-            <div class="flex-1 rounded-t-sm bg-trail-emerald" style="height: 44%"></div>
-            <div class="flex-1 rounded-t-sm bg-amber-500" style="height: 60%"></div>
-            <div class="flex-1 rounded-t-sm bg-summit-orange" style="height: 78%"></div>
-            <div class="flex-1 rounded-t-sm bg-danger-red" style="height: 96%"></div>
+            <div class="flex-1 rounded-t-sm bg-[#6366F1]" style="height: 36%"></div>
+            <div class="flex-1 rounded-t-sm bg-[#0284C7]" style="height: 28%"></div>
+            <div class="flex-1 rounded-t-sm bg-[#15803D]" style="height: 46%"></div>
+            <div class="flex-1 rounded-t-sm bg-[#F97316]" style="height: 74%"></div>
+            <div class="flex-1 rounded-t-sm bg-[#DC2626]" style="height: 96%"></div>
           </div>
           <div class="mt-1 flex justify-between font-mono text-[8.5px] text-ink-muted">
-            <span>−15%</span>
+            <span>−12%</span>
             <span>0%</span>
             <span>+12%</span>
             <span>+30%</span>
@@ -973,8 +1167,8 @@
         </div>
         <p class="mt-2 font-sans text-[11px] leading-relaxed text-ink-muted">
           {localeStore.t(
-            'Polynomial slope cost (−45% to +45%) + downhill quad-braking & per-segment terrain multipliers.',
-            'Polinomial kemiringan (−45% s.d. +45%) + pengereman turunan & faktor medan per segmen.',
+            'Polynomial slope cost (−45% to +45%) + downhill quad-braking & personal VAM calibration.',
+            'Polinomial kemiringan (−45% s.d. +45%) + pengereman turunan & kalibrasi VAM pribadi.',
           )}
         </p>
       </div>
@@ -1056,7 +1250,7 @@
     </div>
   </section>
 
-  <!-- 5. Product Roadmap: What's Shipped, In Development & Planned -->
+  <!-- 6. Product Roadmap (Positioned right above the Disclaimer card) -->
   <section class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
       <div>
@@ -1118,113 +1312,6 @@
         ' Every future release stays 100% static, zero-backend, free, and zero-login — your GPX files and plans always remain on your device.',
         ' Setiap rilis mendatang tetap 100% statis, tanpa backend, gratis, dan tanpa login — file GPX dan rencana Anda selalu tersimpan di perangkat Anda.',
       )}
-    </div>
-  </section>
-
-  <!-- 6. Bottom 2-Column Row: Q&A Accordion + Next GPX-Ready Races -->
-  <section class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
-    <!-- Left: Q&A Accordion -->
-    <div class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
-      <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
-        <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-          {localeStore.t('Questions & Answers (Q&A)', 'Tanya Jawab (Q&A)')}
-        </h2>
-        <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-          {FAQ_ITEMS.length} {localeStore.t('topics', 'topik')}
-        </span>
-      </div>
-
-      <div class="divide-y divide-grid-line">
-        {#each FAQ_ITEMS as item, idx (item.q)}
-          {@const isOpen = openFaqIndex === idx}
-          <div>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onclick={() => (openFaqIndex = isOpen ? null : idx)}
-              class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-sans text-xs sm:text-[13px] font-semibold text-ink hover:bg-sheet-alt/60 transition-colors duration-100 sm:px-5"
-            >
-              <span>{item.q}</span>
-              <span
-                class="material-symbols-outlined shrink-0 text-[18px] text-ink-muted transition-transform duration-150 {isOpen ? 'rotate-180' : ''}"
-                aria-hidden="true"
-              >
-                expand_more
-              </span>
-            </button>
-            {#if isOpen}
-              <div class="px-4 pb-3.5 font-sans text-xs leading-relaxed text-ink-muted sm:px-5">
-                {item.a}
-              </div>
-            {/if}
-          </div>
-        {/each}
-      </div>
-    </div>
-
-    <!-- Right: Next GPX-Ready Races -->
-    <div class="overflow-hidden rounded-lg border border-outline-variant bg-sheet">
-      <div class="flex items-center justify-between gap-2 border-b border-grid-line bg-sheet-alt px-4 py-2.5 sm:px-5">
-        <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-ink">
-          {localeStore.t('Next GPX-Ready Races', 'Lomba Terdekat dengan GPX Resmi')}
-        </h2>
-        <button
-          type="button"
-          onclick={() => onNavigate('calendar')}
-          class="font-sans text-xs font-semibold text-trail-emerald hover:underline"
-        >
-          {localeStore.t('View All →', 'Lihat Semua →')}
-        </button>
-      </div>
-
-      {#if featuredUpcomingRaces.length > 0}
-        <div class="divide-y divide-grid-line">
-          {#each featuredUpcomingRaces as race (race.id)}
-            {@const gpxCat = race.categories.find((c) => Boolean(c.gpxUrl)) ?? race.categories[0]}
-            {@const days = computeCountdownDays(race.startDate)}
-            {#if gpxCat}
-              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onclick={() => openRaceDetail(race, gpxCat.id)}
-                      class="truncate text-left font-sans text-sm font-semibold text-ink hover:text-trail-emerald hover:underline underline-offset-2"
-                    >
-                      {race.name}
-                    </button>
-                    <span class="rounded-sm border border-trail-emerald/40 bg-status-safe-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-trail-emerald">
-                      {gpxCat.label}
-                    </span>
-                  </div>
-                  <div class="mt-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
-                    {race.startDate} ({formatCountdown(days, race.status)}) · {formatMetric(gpxCat.distanceKm, 0, ' km')} · {formatElevation(gpxCat.elevationGainM, { signed: true })}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onclick={() =>
-                    onPlanRace({
-                      race,
-                      category: gpxCat,
-                      seededTargetSec: seedTargetSecondsForCategory(gpxCat, profile),
-                    })}
-                  class="shrink-0 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-semibold text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
-                >
-                  {localeStore.t('Plan GPX →', 'Atur GPX →')}
-                </button>
-              </div>
-            {/if}
-          {/each}
-        </div>
-      {:else}
-        <div class="p-4 sm:p-5 font-sans text-xs text-ink-muted">
-          {localeStore.t(
-            'Browse the Race Calendar to inspect upcoming Indonesia & Asia trail races with official GPX tracks.',
-            'Buka Kalender Lomba untuk melihat jadwal lomba trail Indonesia & Asia dengan rute GPX resmi.',
-          )}
-        </div>
-      {/if}
     </div>
   </section>
 

@@ -435,7 +435,6 @@
         { id: 'home' as const, href: '/', label: localeStore.t('Home', 'Beranda'), count: null },
         { id: 'calendar' as const, href: '/calendar', label: localeStore.t('Calendar', 'Kalender'), count: null },
         { id: 'studio' as const, href: '/studio', label: 'Pace Studio', count: null },
-        { id: 'compare' as const, href: '/compare', label: localeStore.t('Compare', 'Bandingkan'), count: null },
         { id: 'debrief' as const, href: '/debrief', label: localeStore.t('Debrief', 'Bedah Hasil'), count: null },
         {
           id: 'season' as const,
