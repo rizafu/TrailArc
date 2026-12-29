@@ -1,5 +1,6 @@
 const CACHE_NAME = 'trailarc-pwa-v3';
 const TILE_CACHE_NAME = 'trailarc-tiles-v1';
+const RACE_TILE_CACHE_NAME = 'trailarc-race-tiles-v1';
 const MAX_TILE_ENTRIES = 150;
 
 const APP_SHELL_URLS = [
@@ -17,6 +18,10 @@ const APP_SHELL_URLS = [
 ];
 
 const MAP_TILE_HOST_RE = /(^|\.)(opentopomap\.org|openstreetmap\.org)$/i;
+
+function canonicalTileKey(requestUrl) {
+  return requestUrl.replace(/^https:\/\/[abc]\.tile\.opentopomap\.org\//i, 'https://a.tile.opentopomap.org/');
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -43,7 +48,8 @@ self.addEventListener('activate', (event) => {
             .filter(
               (key) =>
                 (key.startsWith('trailarc-pwa-') && key !== CACHE_NAME) ||
-                (key.startsWith('trailarc-tiles-') && key !== TILE_CACHE_NAME),
+                (key.startsWith('trailarc-tiles-') && key !== TILE_CACHE_NAME) ||
+                (key.startsWith('trailarc-race-tiles-') && key !== RACE_TILE_CACHE_NAME),
             )
             .map((key) => caches.delete(key)),
         ),
@@ -61,14 +67,19 @@ async function trimCache(cacheName, maxEntries) {
 }
 
 async function boundedTileCache(request) {
+  const canonicalUrl = canonicalTileKey(request.url);
+  const raceCache = await caches.open(RACE_TILE_CACHE_NAME);
+  const raceHit = (await raceCache.match(canonicalUrl)) || (await raceCache.match(request));
+  if (raceHit) return raceHit;
+
   const cache = await caches.open(TILE_CACHE_NAME);
-  const cached = await cache.match(request);
+  const cached = (await cache.match(canonicalUrl)) || (await cache.match(request));
   if (cached) return cached;
 
   const response = await fetch(request);
   if (response && (response.ok || response.type === 'opaque')) {
     cache
-      .put(request, response.clone())
+      .put(canonicalUrl, response.clone())
       .then(() => trimCache(TILE_CACHE_NAME, MAX_TILE_ENTRIES))
       .catch(() => undefined);
   }

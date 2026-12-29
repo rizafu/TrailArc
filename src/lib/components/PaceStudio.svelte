@@ -62,6 +62,7 @@
   import RouteWeatherCard from './RouteWeatherCard.svelte';
   import NutritionGearCard from './NutritionGearCard.svelte';
   import ExportStudioModal from './exports/ExportStudioModal.svelte';
+  import RaceDayCompanion from './RaceDayCompanion.svelte';
 
   type ExportTab = 'lockscreen' | 'credit_card' | 'a4_sheet' | 'gpx_crew';
 
@@ -119,6 +120,7 @@
   let solveMs = $state<number | null>(null);
   let isDraggingFile = $state(false);
   let exportModalOpen = $state(false);
+  let raceDayOpen = $state(false);
   let exportInitialTab = $state<ExportTab>('lockscreen');
 
   // Single-page prioritized accordion states (Roadbook OPEN by default; secondary sections collapsed)
@@ -1273,25 +1275,35 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-3 gap-1.5">
         <button
           type="button"
           onclick={() => (mobileCoursePickerOpen = !mobileCoursePickerOpen)}
           aria-label={localeStore.t('Switch race course or upload GPX', 'Ganti rute lomba atau unggah GPX')}
           aria-expanded={mobileCoursePickerOpen}
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 font-sans text-xs font-semibold transition-colors duration-100 {mobileCoursePickerOpen
+          class="inline-flex h-9 items-center justify-center gap-1 rounded-md border px-2 font-sans text-[11px] font-semibold transition-colors duration-100 {mobileCoursePickerOpen
             ? 'border-trail-emerald bg-status-safe-bg text-trail-emerald'
             : 'border-outline-variant bg-sheet text-ink hover:border-ink/40'}"
         >
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
-          <span>{localeStore.t('Change GPX', 'Ganti GPX')}</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">swap_horiz</span>
+          <span class="truncate">{localeStore.t('GPX', 'GPX')}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!result || !result.feasible}
+          onclick={() => (raceDayOpen = true)}
+          class="inline-flex h-9 items-center justify-center gap-1 rounded-md border border-ink bg-[#060E20] px-2 font-sans text-[11px] font-semibold text-white hover:bg-slate-900 disabled:opacity-45 transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px] text-emerald-400" aria-hidden="true">timer</span>
+          <span class="truncate">{localeStore.t('Race Day', 'Hari H')}</span>
         </button>
 
         <button
           type="button"
           disabled={!result || !result.feasible}
           onclick={() => openExportStudio('gpx_crew')}
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-trail-emerald px-2.5 font-sans text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
+          class="inline-flex h-9 items-center justify-center gap-1 rounded-md bg-trail-emerald px-2 font-sans text-[11px] font-semibold text-white hover:bg-primary-hover disabled:opacity-45 transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
           <span>{localeStore.t('Share / Export', 'Bagikan / Ekspor')}</span>
@@ -1434,6 +1446,17 @@
           class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-outline-variant bg-sheet text-ink-muted hover:border-ink/40 hover:text-ink transition-colors duration-100"
         >
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!result || !result.feasible}
+          onclick={() => (raceDayOpen = true)}
+          title={localeStore.t('Launch Offline Race-Day Companion (OLED dark mode + live GPS)', 'Buka Mode Hari H Offline (tema gelap OLED + GPS langsung)')}
+          class="inline-flex h-8 items-center gap-1.5 rounded-md border border-ink bg-[#060E20] px-3 font-sans text-xs font-semibold text-white hover:bg-slate-900 disabled:opacity-45 transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px] text-emerald-400" aria-hidden="true">timer</span>
+          <span>{localeStore.t('Race Day', 'Mode Hari H')}</span>
         </button>
 
         <button
@@ -2380,3 +2403,18 @@
   {nutritionTargets}
   onClose={() => (exportModalOpen = false)}
 />
+
+{#if raceDayOpen && course && result && result.feasible}
+  <RaceDayCompanion
+    courseKey={activeRaceContext
+      ? `${activeRaceContext.race.id}:${activeRaceContext.category.id}`
+      : courseDisplayTitle}
+    courseTitle={courseDisplayTitle}
+    points={course.points}
+    {waypoints}
+    paceResult={result}
+    nutritionPlan={nutritionSummary}
+    {startTimeISO}
+    onClose={() => (raceDayOpen = false)}
+  />
+{/if}

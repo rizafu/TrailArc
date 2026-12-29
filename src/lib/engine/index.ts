@@ -19,3 +19,4 @@ export * from './savedPlans.ts';
 export * from './activityStats.ts';
 export * from './watchFileParser.ts';
 export * from './debrief.ts';
+export * from './raceDay.ts';
