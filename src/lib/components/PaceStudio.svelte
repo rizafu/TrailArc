@@ -1165,7 +1165,9 @@
   ondragover={handleDragOver}
   ondragleave={handleDragLeave}
   ondrop={handleDrop}
-  class="ta-no-print relative flex min-h-[100dvh] flex-col bg-sheet lg:block lg:min-h-0 lg:bg-transparent"
+  class="ta-no-print relative flex flex-col lg:block {course
+    ? 'min-h-[100dvh] bg-sheet lg:min-h-0 lg:bg-transparent'
+    : 'bg-transparent'}"
 >
   {#if isDraggingFile}
     <div
