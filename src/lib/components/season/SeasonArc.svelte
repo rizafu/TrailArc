@@ -493,14 +493,14 @@
   </div>
 
   <!-- Sub-Tab Switcher: Season Arc vs Saved GPX Plans -->
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant">
-    <div class="flex items-center gap-1" role="tablist" aria-label={localeStore.t('Season hub views', 'Tampilan musim')}>
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-outline-variant pb-2 sm:pb-0">
+    <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label={localeStore.t('Season hub views', 'Tampilan musim')}>
       <button
         type="button"
         role="tab"
         aria-selected={activeSubTab === 'season'}
         onclick={() => (activeSubTab = 'season')}
-        class="inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'season'
+        class="inline-flex items-center gap-1.5 border-b-2 px-2.5 sm:px-3 py-2 sm:py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'season'
           ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
@@ -515,7 +515,7 @@
         role="tab"
         aria-selected={activeSubTab === 'plans'}
         onclick={() => (activeSubTab = 'plans')}
-        class="inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'plans'
+        class="inline-flex items-center gap-1.5 border-b-2 px-2.5 sm:px-3 py-2 sm:py-2.5 font-sans text-[13px] font-medium transition-colors duration-100 {activeSubTab === 'plans'
           ? 'border-trail-emerald text-ink font-semibold'
           : 'border-transparent text-ink-muted hover:text-ink'}"
       >
@@ -524,30 +524,30 @@
           {savedPlans.length}
         </span>
       </button>
+    </div>
 
-      <div class="ml-auto flex items-center gap-1.5 self-center">
-        {#if onOpenRaceDay}
-          <button
-            type="button"
-            onclick={() => onOpenRaceDay(null)}
-            class="inline-flex items-center gap-1 rounded-md border border-emerald-600/40 bg-[#060E20] px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300 hover:bg-slate-900 transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span>
-            <span>{localeStore.t('Race Day', 'Hari H')}</span>
-          </button>
-        {/if}
+    <div class="flex flex-wrap items-center gap-1.5">
+      {#if onOpenRaceDay}
+        <button
+          type="button"
+          onclick={() => onOpenRaceDay(null)}
+          class="inline-flex items-center gap-1 rounded-md border border-emerald-600/40 bg-[#060E20] px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300 hover:bg-slate-900 transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer</span>
+          <span>{localeStore.t('Race Day', 'Hari H')}</span>
+        </button>
+      {/if}
 
-        {#if onOpenDebrief}
-          <button
-            type="button"
-            onclick={() => onOpenDebrief(null)}
-            class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
-          >
-            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">analytics</span>
-            <span>{localeStore.t('Debrief', 'Bedah Hasil')}</span>
-          </button>
-        {/if}
-      </div>
+      {#if onOpenDebrief}
+        <button
+          type="button"
+          onclick={() => onOpenDebrief(null)}
+          class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">analytics</span>
+          <span>{localeStore.t('Debrief', 'Bedah Hasil')}</span>
+        </button>
+      {/if}
     </div>
 
     {#if activeSubTab === 'season' && summary.availableYears.length > 1}
