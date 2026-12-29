@@ -249,6 +249,13 @@ const topRoutes = [
     url: `${ORIGIN}/compare`,
   },
   {
+    dir: 'debrief',
+    title: 'Post-Race Plan vs. Actual Debrief · TrailArc',
+    description:
+      'Audit your actual race watch recording (.fit, .tcx, .gpx) against your TrailArc pace plan: per-leg deltas, aid-station rest overages, VAM decay, and pacing takeaways.',
+    url: `${ORIGIN}/debrief`,
+  },
+  {
     dir: 'season',
     title: 'Season Arc · TrailArc',
     description:

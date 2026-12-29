@@ -48,6 +48,7 @@
     onPlanRace: (payload: RacePreloadPayload) => void;
     onResumeSavedPlan: (plan: SavedPacePlan) => void;
     onOpenStudio: () => void;
+    onOpenDebrief?: (planId?: string | null) => void;
     onDismissSharedSeason?: () => void;
   }
 
@@ -64,6 +65,7 @@
     onPlanRace,
     onResumeSavedPlan,
     onOpenStudio,
+    onOpenDebrief,
     onDismissSharedSeason,
   }: Props = $props();
 
@@ -520,6 +522,17 @@
           {savedPlans.length}
         </span>
       </button>
+
+      {#if onOpenDebrief}
+        <button
+          type="button"
+          onclick={() => onOpenDebrief(null)}
+          class="ml-auto inline-flex items-center gap-1 self-center rounded-md border border-outline-variant bg-sheet px-2.5 py-1 font-sans text-xs font-medium text-ink hover:border-trail-emerald hover:text-trail-emerald transition-colors duration-100"
+        >
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">analytics</span>
+          <span>{localeStore.t('Debrief', 'Bedah Hasil')}</span>
+        </button>
+      {/if}
     </div>
 
     {#if activeSubTab === 'season' && summary.availableYears.length > 1}

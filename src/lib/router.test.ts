@@ -13,6 +13,11 @@ describe('Clean URL Router (src/lib/router.ts)', () => {
       aKey: 'rinjani100-2027:60k',
       bKey: 'bts100-2026:70k',
     });
+    assert.deepEqual(parseRoute('/debrief'), { tab: 'debrief', planId: null });
+    assert.deepEqual(parseRoute('/debrief', '?plan=rinjani100-2027:60k'), {
+      tab: 'debrief',
+      planId: 'rinjani100-2027:60k',
+    });
     assert.deepEqual(parseRoute('/season'), { tab: 'season' });
   });
 

@@ -1,10 +1,11 @@
-export type NavTab = 'home' | 'calendar' | 'studio' | 'compare' | 'season';
+export type NavTab = 'home' | 'calendar' | 'studio' | 'compare' | 'debrief' | 'season';
 
 export type AppRoute =
   | { tab: 'home' }
   | { tab: 'calendar'; raceId: string | null; categoryId: string | null }
   | { tab: 'studio'; raceId: string | null; categoryId: string | null }
   | { tab: 'compare'; aKey: string | null; bKey: string | null }
+  | { tab: 'debrief'; planId: string | null }
   | { tab: 'season' };
 
 function safeDecode(segment: string | undefined): string | null {
@@ -42,7 +43,7 @@ export function resolvePublicAssetUrl(rawPath: string): string {
 
 /**
  * Parses pathname + query + hash into a typed AppRoute.
- * Supports clean paths (`/`, `/calendar`, `/race/:id/:cat?`, `/studio/:id?/:cat?`, `/compare`, `/season`)
+ * Supports clean paths (`/`, `/calendar`, `/race/:id/:cat?`, `/studio/:id?/:cat?`, `/compare`, `/debrief`, `/season`)
  * and remains 100% backward-compatible with legacy `#home`, `#calendar`, `#studio`, `#season`, and `?race=&cat=`.
  */
 export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
@@ -64,6 +65,13 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
       tab: 'compare',
       aKey: safeDecode(params.get('a') ?? undefined),
       bKey: safeDecode(params.get('b') ?? undefined),
+    };
+  }
+
+  if (first === 'debrief') {
+    return {
+      tab: 'debrief',
+      planId: safeDecode(params.get('plan') ?? undefined),
     };
   }
 
@@ -97,6 +105,12 @@ export function parseRoute(pathname: string, search = '', hash = ''): AppRoute {
         tab: 'compare',
         aKey: safeDecode(params.get('a') ?? undefined),
         bKey: safeDecode(params.get('b') ?? undefined),
+      };
+    }
+    if (hash === '#debrief') {
+      return {
+        tab: 'debrief',
+        planId: safeDecode(params.get('plan') ?? undefined),
       };
     }
     if (hash === '#season') {
@@ -137,6 +151,13 @@ export function buildRouteUrl(
     if (route.bKey) sp.set('b', route.bKey);
     const qs = sp.toString();
     if (qs) builtSearch = `?${qs}`;
+  } else if (route.tab === 'debrief') {
+    path = '/debrief';
+    if (route.planId) {
+      const sp = new URLSearchParams();
+      sp.set('plan', route.planId);
+      builtSearch = `?${sp.toString()}`;
+    }
   } else if (route.tab === 'studio') {
     if (route.raceId) {
       path = `/studio/${encodeURIComponent(route.raceId)}`;

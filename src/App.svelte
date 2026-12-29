@@ -35,6 +35,7 @@
   import AboutModal from './lib/components/AboutModal.svelte';
   import PwaInstallPrompt from './lib/components/PwaInstallPrompt.svelte';
   import RouteCompareView from './lib/components/RouteCompareView.svelte';
+  import RaceDebriefView from './lib/components/RaceDebriefView.svelte';
 
   const SEASON_STORAGE_KEY = 'trailarc-season-races';
 
@@ -122,6 +123,8 @@
       navigate({ tab: 'calendar', raceId: null, categoryId: null });
     } else if (tab === 'compare') {
       navigate({ tab: 'compare', aKey: null, bKey: null });
+    } else if (tab === 'debrief') {
+      navigate({ tab: 'debrief', planId: null });
     } else if (tab === 'studio') {
       navigate(
         preloadedRace
@@ -340,6 +343,8 @@
       document.title = 'Trail Race Calendar · TrailArc';
     } else if (activeRoute.tab === 'compare') {
       document.title = 'Compare Races & GPX · TrailArc';
+    } else if (activeRoute.tab === 'debrief') {
+      document.title = 'Post-Race Debrief · TrailArc';
     } else if (activeRoute.tab === 'season') {
       document.title = 'Season Arc · TrailArc';
     } else {
@@ -400,6 +405,7 @@
         { id: 'calendar' as const, href: '/calendar', label: localeStore.t('Calendar', 'Kalender'), count: null },
         { id: 'studio' as const, href: '/studio', label: 'Pace Studio', count: null },
         { id: 'compare' as const, href: '/compare', label: localeStore.t('Compare', 'Bandingkan'), count: null },
+        { id: 'debrief' as const, href: '/debrief', label: localeStore.t('Debrief', 'Bedah Hasil'), count: null },
         {
           id: 'season' as const,
           href: '/season',
@@ -551,6 +557,17 @@
         onPlanRace={handlePlanRace}
       />
     </div>
+  {:else if activeTab === 'debrief'}
+    <div class="ta-no-print">
+      <RaceDebriefView
+        {isDark}
+        initialPlanId={activeRoute.tab === 'debrief' ? activeRoute.planId : null}
+        onSyncDebriefRoute={(planId) =>
+          navigate({ tab: 'debrief', planId }, { replace: true })}
+        onOpenStudio={() => navigateTab('studio')}
+        onResumeSavedPlan={handleResumeSavedPlan}
+      />
+    </div>
   {:else if activeTab === 'studio'}
     <PaceStudio
       {isDark}
@@ -590,6 +607,7 @@
         onPlanRace={handlePlanRace}
         onResumeSavedPlan={handleResumeSavedPlan}
         onOpenStudio={() => navigateTab('studio')}
+        onOpenDebrief={(planId) => navigate({ tab: 'debrief', planId: planId ?? null })}
         onDismissSharedSeason={dismissSharedSeason}
       />
     </div>

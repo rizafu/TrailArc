@@ -5,7 +5,11 @@ import type {
 } from '../types/domain.ts';
 import { parseAndPreprocessGpx } from '../engine/gpxParser.ts';
 import { solvePaceStrategy } from '../engine/paceSolver.ts';
-import { parseWatchFileBuffer } from '../engine/watchFileParser.ts';
+import {
+  parseWatchFileBuffer,
+  parseWatchFileBufferWithRaw,
+  type ParsedWatchFileBundle,
+} from '../engine/watchFileParser.ts';
 import type { GpxWorkerRequest, GpxWorkerResponse } from './gpxWorker.ts';
 import GpxWorker from './gpxWorker.ts?worker';
 
@@ -38,6 +42,8 @@ export class GpxEngineWorkerClient {
             entry.reject(new Error(res.error));
           } else if (res.type === 'parse') {
             entry.resolve(res.course);
+          } else if (res.type === 'parseWithRaw') {
+            entry.resolve({ course: res.course, rawTrackPoints: res.rawTrackPoints });
           } else {
             entry.resolve(res.result);
           }
@@ -54,7 +60,9 @@ export class GpxEngineWorkerClient {
     }
   }
 
-  private runOnMainThread(req: GpxWorkerRequest): Promise<PreprocessedCourse | PaceStrategyResult> {
+  private runOnMainThread(
+    req: GpxWorkerRequest,
+  ): Promise<PreprocessedCourse | ParsedWatchFileBundle | PaceStrategyResult> {
     if (req.type === 'parse') {
       try {
         return Promise.resolve(parseAndPreprocessGpx(req.xmlString, req.options));
@@ -64,6 +72,9 @@ export class GpxEngineWorkerClient {
     }
     if (req.type === 'parseFile') {
       return parseWatchFileBuffer(new Uint8Array(req.buffer), req.fileName, req.options);
+    }
+    if (req.type === 'parseFileWithRaw') {
+      return parseWatchFileBufferWithRaw(new Uint8Array(req.buffer), req.fileName, req.options);
     }
     try {
       return Promise.resolve(solvePaceStrategy(req.input));
@@ -116,6 +127,26 @@ export class GpxEngineWorkerClient {
     const id = this.nextId++;
     const req: GpxWorkerRequest = { id, type: 'parseFile', buffer, fileName, options };
     return new Promise<PreprocessedCourse>((resolve, reject) => {
+      this.pending.set(id, {
+        req,
+        resolve: resolve as (v: unknown) => void,
+        reject,
+      });
+      this.worker?.postMessage(req);
+    });
+  }
+
+  parseWatchFileWithRaw(
+    buffer: ArrayBuffer,
+    fileName: string,
+    options?: { resampleIntervalMeters?: number; smoothWindowMeters?: number },
+  ): Promise<ParsedWatchFileBundle> {
+    if (!this.worker) {
+      return parseWatchFileBufferWithRaw(new Uint8Array(buffer), fileName, options);
+    }
+    const id = this.nextId++;
+    const req: GpxWorkerRequest = { id, type: 'parseFileWithRaw', buffer, fileName, options };
+    return new Promise<ParsedWatchFileBundle>((resolve, reject) => {
       this.pending.set(id, {
         req,
         resolve: resolve as (v: unknown) => void,

@@ -551,14 +551,19 @@ export function parseFitBuffer(bytes: Uint8Array, fallbackName = 'Uploaded FIT')
 
 /* ── Unified Multi-Format Watch Intake Pipeline ──────────────────────────── */
 
-export async function parseWatchFileBuffer(
+export interface ParsedWatchFileBundle {
+  course: PreprocessedCourse;
+  rawTrackPoints: RawTrackPoint[];
+}
+
+export async function parseWatchFileBufferWithRaw(
   bytes: Uint8Array,
   fileName: string,
   options?: {
     resampleIntervalMeters?: number;
     smoothWindowMeters?: number;
   },
-): Promise<PreprocessedCourse> {
+): Promise<ParsedWatchFileBundle> {
   let workingBytes = bytes;
   let workingName = fileName;
 
@@ -597,8 +602,23 @@ export async function parseWatchFileBuffer(
 
   const course = preprocessParsedGpx(parsed, options);
   return {
-    ...course,
-    sourceFormat,
-    activityStats: computeRecordedActivityStats(parsed.trackPoints),
+    course: {
+      ...course,
+      sourceFormat,
+      activityStats: computeRecordedActivityStats(parsed.trackPoints),
+    },
+    rawTrackPoints: parsed.trackPoints,
   };
+}
+
+export async function parseWatchFileBuffer(
+  bytes: Uint8Array,
+  fileName: string,
+  options?: {
+    resampleIntervalMeters?: number;
+    smoothWindowMeters?: number;
+  },
+): Promise<PreprocessedCourse> {
+  const { course } = await parseWatchFileBufferWithRaw(bytes, fileName, options);
+  return course;
 }
