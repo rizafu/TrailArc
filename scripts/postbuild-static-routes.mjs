@@ -335,6 +335,44 @@ for (const race of races) {
   }
 }
 
+// 4. Generate dist/sitemap.xml for search engine indexing
+const todayIso = new Date().toISOString().slice(0, 10);
+const sitemapUrls = [
+  { loc: `${ORIGIN}/`, priority: '1.0' },
+  ...topRoutes.map((r) => ({ loc: r.url, priority: '0.8' })),
+];
+for (const race of races) {
+  sitemapUrls.push({
+    loc: `${ORIGIN}/race/${encodeURIComponent(race.id)}`,
+    priority: '0.7',
+  });
+  for (const cat of race.categories ?? []) {
+    sitemapUrls.push({
+      loc: `${ORIGIN}/race/${encodeURIComponent(race.id)}/${encodeURIComponent(cat.id)}`,
+      priority: '0.6',
+    });
+    sitemapUrls.push({
+      loc: `${ORIGIN}/studio/${encodeURIComponent(race.id)}/${encodeURIComponent(cat.id)}`,
+      priority: '0.6',
+    });
+  }
+}
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls
+  .map(
+    (entry) => `  <url>
+    <loc>${escapeXml(entry.loc)}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <priority>${entry.priority}</priority>
+  </url>`,
+  )
+  .join('\n')}
+</urlset>
+`;
+writeFileSync(join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+
 console.log(
-  `[postbuild-static-routes] Generated dist/404.html, ${topRoutes.length} top routes, ${ogCount} OG PNG cards, and ${routeHtmlCount} race/studio HTML entrypoints.`,
+  `[postbuild-static-routes] Generated dist/404.html, ${topRoutes.length} top routes, ${ogCount} OG PNG cards, ${routeHtmlCount} race/studio HTML entrypoints, and sitemap.xml (${sitemapUrls.length} URLs).`,
 );
